@@ -3,7 +3,7 @@ const KEY = 'vanphongso_banmau';
 /* PB_APP = số phiên bản app (khớp tên bộ nhớ đệm trong sw.js: vps-banmau-<PB_APP>). Cập nhật app KHÔNG xoá dữ liệu đang thử:
    chỉ tạo dữ liệu mẫu khi máy CHƯA có dữ liệu; phần mới thêm bằng các bước bổ sung trong taiDuLieu();
    trước mỗi lần lên bản mới, giữ 1 bản dữ liệu cũ ở KEY+'_truoc_capnhat' để khôi phục nếu cần. */
-const PB_APP = 30, PB_DL = 8;
+const PB_APP = 31, PB_DL = 8;
 let S;
 const UI = {viecTab:'cuatoi', viecLoc:'tatca', viecXem:'ds', viecTim:'', moXong:false, chonNhan:[], kpiNode:'PT', kpiKy:'2027', chamCard:null, chatKenh:null, chatTraLoi:null, chatTim:'', chatMo:{}, keo:null};
 
@@ -18,6 +18,8 @@ function taiDuLieu(){ let goc=null; try{ goc=localStorage.getItem(KEY); S = JSON
   /* kho lưu trữ chat: thêm tin có tệp / ảnh / liên kết mẫu (chỉ thêm tin chưa có) */
   if(!S.khoV && window.KHO_MAU){ KHO_MAU().forEach(m=>{ if(!S.msgs.some(x=>x.id===m.id)) S.msgs.push(m); }); S.khoV=1; }
   if(!S.lhV && window.LICH_MAU){ S.lichHen=(S.lichHen||[]).concat(LICH_MAU()); S.lhV=1; }
+  S.lienHe=S.lienHe||{}; S.loiMoi=S.loiMoi||[];
+  if(!S.lhKV && window.KETNOI_MAU){ const k=KETNOI_MAU(); Object.entries(k.lienHe).forEach(([a,ds])=>{ const l=S.lienHe[a]=S.lienHe[a]||[]; ds.forEach(b=>{ if(!l.includes(b)) l.push(b); }); }); k.loiMoi.forEach(x=>{ if(S.loiMoi.some(y=>y.id===x.id)) return; S.loiMoi.push(x); if(x.tt==='cho'&&U(x.tu)&&U(x.den)) S.tb.push({id:'tb-'+x.id,u:x.den,loai:'chat',t:`🤝 ${U(x.tu).name} muốn kết nối làm việc${x.loiNhan?': “'+x.loiNhan+'”':''}`,di:{k:'ketnoi'},at:x.at,doc:false,bao:true}); }); S.lhKV=1; }
   if(!S.tbV && window.TB_MAU){ TB_MAU().forEach(x=>{ if(!S.tb.some(y=>y.id===x.id)) S.tb.push(x); }); S.tbV=1; }
   /* lịch mẫu họp khách Úc chuyển sang trực tuyến – chỉ sửa lịch mẫu lh8 nếu chưa ai chỉnh hình thức */
   if(!S.lhHT){ const e=(S.lichHen||[]).find(x=>x.id==='lh8'); if(e&&!e.hinhThuc){ e.loai='hop'; e.hinhThuc='on'; e.link='https://teams.microsoft.com/l/meetup-join/vps-mau-khach-uc'; } S.lhHT=1; }
@@ -430,7 +432,7 @@ function trangNhanSu(){ const sel=UI.nsNode||'PT'; const o=O(sel);
   <div class="the"><div class="dau-the"><h2>${esc(o.name)}</h2><span class="nhan trang">${o.loai}</span><div class="phai"><button class="nut" onclick="moKenh('k:${sel}')">💬 Nhắn ${esc(o.loai.toLowerCase())} này</button><button class="nut" onclick="UI.chonNhan=[{t:'o',id:'${sel}'}];moGiaoViec('')">✅ Giao việc cho ${esc(o.loai.toLowerCase())}</button></div></div>
     <div style="margin-bottom:10px">Người đứng đầu: <b>${o.head?esc(U(o.head).name):'—'}</b> · ${ds.length} người</div>
     <table class="bang"><tr><th>Họ tên</th><th>Chức danh</th><th>Đơn vị</th><th></th></tr>
-    ${ds.map(u=>`<tr><td>${anh(u,22)} <b>${esc(u.name)}</b>${O(u.org).head===u.id?' <span class="nhan lam">Trưởng</span>':''}</td><td>${esc(u.title)}</td><td>${esc(tenNgan(O(u.org)))}</td><td style="white-space:nowrap"><button class="nut-chu" onclick="moChatRieng('${u.id}')">💬 Nhắn</button><button class="nut-chu" onclick="UI.chonNhan=[{t:'u',id:'${u.id}'}];moGiaoViec('')">✅ Giao việc</button></td></tr>`).join('')}</table>
+    ${ds.map(u=>`<tr><td>${anh(u,22)} <b>${esc(u.name)}</b>${O(u.org).head===u.id?' <span class="nhan lam">Trưởng</span>':''}</td><td>${esc(u.title)}</td><td>${esc(tenNgan(O(u.org)))}</td><td style="white-space:nowrap">${u.id===S.me?'':`<button class="nut-chu" onclick="moChatRieng('${u.id}')">${nhanDuoc(S.me,u.id)?'💬 Nhắn':'🤝 Kết nối'}</button>`}<button class="nut-chu" onclick="UI.chonNhan=[{t:'u',id:'${u.id}'}];moGiaoViec('')">✅ Giao việc</button></td></tr>`).join('')}</table>
     <div class="ghi-chu" style="margin-top:10px"><b>Quyền xem tự suy ra từ sơ đồ:</b> người đứng đầu thấy việc, chat và KPI của toàn bộ nhánh dưới mình; nhân viên chỉ thấy phần của mình. Điều chuyển nhân sự sang đơn vị khác thì quyền và kênh chat tự đổi theo.</div></div></div>`; }
 function cayHtml(id, onClickFn, sel, hienNguoi, dem){ const o=O(id); const cs=con(id);
   const mo = UI['cay_'+id]!==false;

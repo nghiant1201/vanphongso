@@ -784,3 +784,15 @@ img,canvas,video{max-width:100%}
 /* nút chọn tệp là <label>: mặc định inline nên margin dọc bị bỏ qua → đè lên dòng trên */
 label.nut{display:inline-flex;align-items:center;gap:4px;cursor:pointer;vertical-align:middle}
 .tab.tab-tb a{padding:8px 9px}
+
+/* danh bạ làm việc */
+.the-moi{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--vien);border-left:3px solid var(--chinh);border-radius:8px;padding:8px;margin-bottom:6px;background:#fff}
+.the-moi .ten{flex:1;min-width:0}
+.loi-nhan{font-style:italic;margin-top:2px}
+.phu-lh{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dong-lh{display:flex;gap:10px;align-items:center;padding:8px 2px;border-bottom:1px solid #eef1f4}
+.dong-lh .ten{flex:1;min-width:0}
+.nut-lh{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+@media (max-width:700px){ .dong-lh{flex-wrap:wrap} .nut-lh{width:100%;justify-content:flex-start;padding-left:42px} .nut-lh:empty{display:none} }
+.cay .nut-cay>.mui.mui-anh{width:26px;line-height:0;margin-top:2px}
+.chat-nhom.hang{flex-wrap:nowrap;white-space:nowrap}

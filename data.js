@@ -377,6 +377,11 @@ window.TB_MAU = () => { const T=(id,u,loai,t,di,off,hm)=>({id,u,loai,t,di,at:luc
   T('tbh12','u3','cv','Công văn mới 531/PT-CNTT: đăng ký đào tạo SAP cho kế toán đơn vị',{k:'cv',id:'cv3'},-4,'08:00'),
   T('tbh13','u6','cv','Công văn mới 530/TB-PT (Khẩn): Thông báo lịch đóng kỳ kế toán tháng 12/2026',{k:'cv',id:'cv1'},-3,'08:00'),
   ]; };
+/* danh bạ làm việc mẫu (thêm 1 lần bằng cờ S.lhKV): Yến (KT XNTL) ↔ Mến (KT NM Đá), Tùng (KD XNTL) ↔ Oanh (KD Nhôm sắt); Oanh đang mời Yến, Phúc (PX Đá) đang mời Lực (PX Tinh chế) */
+window.KETNOI_MAU = () => ({ lienHe:{u9:['u14'],u14:['u9'],u8:['u12'],u12:['u8']},
+  loiMoi:[{id:'km1',tu:'u12',den:'u9',at:luc(-1,'10:15'),loiNhan:'Chị ở KD Cty Nhôm sắt, cần đối chiếu công nợ bán hàng nội bộ với XN Thắng Lợi',tt:'cho'},
+          {id:'km2',tu:'u19',den:'u10',at:luc(-1,'14:40'),loiNhan:'Trao đổi cách bố trí chuyền và định mức nhân công',tt:'cho'},
+          {id:'km0',tu:'u14',den:'u9',at:luc(-6,'08:30'),loiNhan:'Mến KT NM Đá, hay cần hỏi về khấu hao trên SAP',tt:'dongy'}] });
 window.DU_LIEU_MAU = () => JSON.parse(JSON.stringify({
   phienban:8, me:'u1', org, users, vaiTro, nkQT, kpi, cards, tasks, msgs, lich, thamso, cv, soCV:{di:533, den:412},
   nhom:[{id:'g1',ten:'Đóng kỳ T12 – Ngành Gỗ',tao:'u17',qt:['u17'],tv:['u17','u6','u11','u9','u15','u3','u1'],at:luc(-2,'08:00')},
