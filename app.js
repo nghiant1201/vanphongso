@@ -3,7 +3,7 @@ const KEY = 'vanphongso_banmau';
 /* PB_APP = số phiên bản app (khớp tên bộ nhớ đệm trong sw.js: vps-banmau-<PB_APP>). Cập nhật app KHÔNG xoá dữ liệu đang thử:
    chỉ tạo dữ liệu mẫu khi máy CHƯA có dữ liệu; phần mới thêm bằng các bước bổ sung trong taiDuLieu();
    trước mỗi lần lên bản mới, giữ 1 bản dữ liệu cũ ở KEY+'_truoc_capnhat' để khôi phục nếu cần. */
-const PB_APP = 33, PB_DL = 8;
+const PB_APP = 34, PB_DL = 8;
 let S;
 const UI = {viecTab:'cuatoi', viecLoc:'tatca', viecXem:'ds', viecTim:'', moXong:false, chonNhan:[], kpiNode:'PT', kpiKy:'2027', chamCard:null, chatKenh:null, chatTraLoi:null, chatTim:'', chatMo:{}, keo:null};
 
@@ -20,6 +20,7 @@ function taiDuLieu(){ let goc=null; try{ goc=localStorage.getItem(KEY); S = JSON
   if(!S.lhV && window.LICH_MAU){ S.lichHen=(S.lichHen||[]).concat(LICH_MAU()); S.lhV=1; }
   S.lienHe=S.lienHe||{}; S.loiMoi=S.loiMoi||[];
   if(!S.lhKV && window.KETNOI_MAU){ const k=KETNOI_MAU(); Object.entries(k.lienHe).forEach(([a,ds])=>{ const l=S.lienHe[a]=S.lienHe[a]||[]; ds.forEach(b=>{ if(!l.includes(b)) l.push(b); }); }); k.loiMoi.forEach(x=>{ if(S.loiMoi.some(y=>y.id===x.id)) return; S.loiMoi.push(x); if(x.tt==='cho'&&U(x.tu)&&U(x.den)) S.tb.push({id:'tb-'+x.id,u:x.den,loai:'chat',t:`🤝 ${U(x.tu).name} muốn kết nối làm việc${x.loiNhan?': “'+x.loiNhan+'”':''}`,di:{k:'ketnoi'},at:x.at,doc:false,bao:true}); }); S.lhKV=1; }
+  if(!S.cvSoV && typeof cvDiTruSo==='function'){ try{ cvDiTruSo(); S.cvSoV=1; }catch(e){ console.error('cvDiTruSo',e); } }
   if(!S.tbV2 && window.TB_MAU2){ TB_MAU2().forEach(x=>{ if(!S.tb.some(y=>y.id===x.id)) S.tb.push(x); }); S.tbV2=1; }
   if(!S.tbV && window.TB_MAU){ TB_MAU().forEach(x=>{ if(!S.tb.some(y=>y.id===x.id)) S.tb.push(x); }); S.tbV=1; }
   /* lịch mẫu họp khách Úc chuyển sang trực tuyến – chỉ sửa lịch mẫu lh8 nếu chưa ai chỉnh hình thức */

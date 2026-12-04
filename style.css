@@ -828,3 +828,7 @@ label.nut{display:inline-flex;align-items:center;gap:4px;cursor:pointer;vertical
 .tuan-o.on{background:var(--chinh);border-color:var(--chinh);color:#fff}
 .tuan-o.on .dem{background:#fff;color:var(--chinh)} .tuan-o.on .dem.trong{background:transparent;color:#fff}
 .the-tuan .dau-the .phai{display:flex;gap:6px;align-items:center}
+/* công văn: sổ đang xem */
+.cv-so{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:0 0 6px}
+.cv-so select{width:auto;max-width:100%;font-weight:700}
+.cv-so-ghi{font-size:14px}
