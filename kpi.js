@@ -74,9 +74,9 @@ const BUOC_NUT = {dangky:'Gửi đăng ký',khoa:'Duyệt & khoá',tudanhgia:'G�
 function nguoiXuLyBuoc(c){ switch(c.stage){
   case 'dangky': case 'tudanhgia': return c.ot==='u'?[c.oid]:[O(c.oid).head];
   case 'khoa': case 'qldanhgia': return [c.ot==='u'?quanLyCua(c.oid):(O(O(c.oid).parent)||{}).head].filter(Boolean);
-  case 'xacnhan': return S.thamso.chuDuLieu.slice();
-  case 'raSoat': return S.users.filter(u=>u.role==='bankpi').map(u=>u.id);
-  case 'pheduyet': return S.users.filter(u=>u.role==='tgd').map(u=>u.id);
+  case 'xacnhan': return S.users.filter(u=>coQuyen(u,'kpiChuDL')).map(u=>u.id);
+  case 'raSoat': return S.users.filter(u=>coQuyen(u,'kpiBan')).map(u=>u.id);
+  case 'pheduyet': return S.users.filter(u=>coQuyen(u,'kpiPheDuyet')).map(u=>u.id);
   default: return []; } }
 function chuyenBuoc(id){ const c=C(id); const kq=ketQuaCaNhan(c);
   if(c.stage==='tudanhgia'){ const thieu=c.rows.filter(r=>!laTuDong(r)&&r.th==null); if(thieu.length && !hoi(`Còn ${thieu.length} KPI chưa nhập kết quả. Quy chế (Điều 22.3) không mặc nhiên cho 100% — vẫn gửi?`,()=>chuyenBuoc(id))) return; }
@@ -294,7 +294,7 @@ function trangThamSo(){ const t=S.thamso, sua=laQuanTri(toi());
   <div class="luoi"><div class="the"><h2>Thang xếp loại</h2><table class="bang"><tr><th>Xếp loại</th><th class="so">Quý từ</th><th class="so">Năm từ</th></tr>
    ${t.xlQuy.map((x,i)=>`<tr><td><span class="nhan ${mauXL(x.ten)}">${x.ten}</span></td><td class="so">${i<3?o('xlQuy.'+i+'.tu',x.tu)+'%':'còn lại'}</td><td class="so">${i<3?o('xlNam.'+i+'.tu',t.xlNam[i].tu)+'%':'còn lại'}</td></tr>`).join('')}</table></div>
   <div class="the"><h2>Quy tắc chấm</h2><table class="bang"><tr><td>Điểm tối đa (cap)</td><td class="so">${o('cap',t.cap)}%</td></tr><tr><td>Trọng số tối thiểu mỗi KPI</td><td class="so">${o('wMin',t.wMin)}%</td></tr><tr><td>Trọng số tối đa mỗi KPI</td><td class="so">${o('wMax',t.wMax)}%</td></tr></table>
-   <div class="ghi-chu" style="margin-top:8px">KPI thuận = TH/KH; nghịch = KH/TH (không phát sinh = 100%); đạt/không = 0/50/100%; theo mốc = tỷ trọng mốc đạt nghiệm thu (Điều 17–19).<br>Chủ dữ liệu: ${t.chuDuLieu.map(x=>esc(U(x).name)).join(', ')}.</div></div></div></div>`; }
+   <div class="ghi-chu" style="margin-top:8px">KPI thuận = TH/KH; nghịch = KH/TH (không phát sinh = 100%); đạt/không = 0/50/100%; theo mốc = tỷ trọng mốc đạt nghiệm thu (Điều 17–19).<br>Chủ dữ liệu (vai trò “Chủ dữ liệu KPI”, gán ở Tài khoản & phân quyền): ${S.users.filter(u=>coQuyen(u,'kpiChuDL')).map(x=>esc(x.name)).join(', ')}.</div></div></div></div>`; }
 function datThamSo(path,v){ const n=docSo(v); if(n==null){ toast('Số không hợp lệ'); ve(); return; } const p=path.split('.'); let o=S.thamso; for(let i=0;i<p.length-1;i++) o=o[p[i]]; o[p[p.length-1]]=n; luu(); ve(); toast('Đã lưu tham số – điểm tính lại ngay'); }
 
 /* ---------- giải thích KPI bằng lời thường (hộp gập/mở đầu mỗi trang KPI) ---------- */

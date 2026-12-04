@@ -8,7 +8,7 @@ let KY = null;           // trạng thái màn ký đang mở
 const CDN = 'https://cdnjs.cloudflare.com/ajax/libs/';
 const chuKyCua = u => (S.chuKy||{})[u];
 
-function nhanTepSoan(f){ if(/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name)) SO_PDF=f; return {ten:f.name,co:f.size,loai:f.type,url:null}; }
+function nhanTepSoan(f){ if(/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name)) SO_PDF=f; return ganTep(f); }
 function napThuVien(src, ten){ if(window[ten]) return Promise.resolve(window[ten]);
   return new Promise((ok,loi)=>{ const s=document.createElement('script'); s.src=CDN+src; s.onload=()=>window[ten]?ok(window[ten]):loi(new Error('Không nạp được '+ten)); s.onerror=()=>loi(new Error('Không tải được thư viện '+ten+' (cần mạng)')); document.head.appendChild(s); }); }
 async function napPdfJs(){ const lib=await napThuVien('pdf.js/3.11.174/pdf.min.js','pdfjsLib'); lib.GlobalWorkerOptions.workerSrc=CDN+'pdf.js/3.11.174/pdf.worker.min.js'; return lib; }
@@ -68,7 +68,9 @@ function trangMau(c){ const dv=donViPhatHanh(c.tuOrg), ky=U(c.nguoiKy), nn=c.kin
 /* ---------- màn ký ---------- */
 function moKySo(id){ const c=CVv(id); if(!c) return;
   KY={id, anh:chuKyCua(S.me), pdf:null, so:0, trang:0, x:null, y:null, w:.22, vao:false, tl:1};
-  dongNgan(); veManKy(); if(PDF_TAM[id]) docPdfKy(PDF_TAM[id]); }
+  dongNgan(); veManKy(); if(PDF_TAM[id]){ docPdfKy(PDF_TAM[id]); return; }
+  const p=(c.files||[]).filter(f=>f.kho&&laPdf(f)&&!/_daky\.pdf$/i.test(f.ten)).pop();   // dự thảo PDF đã đính kèm trước đó
+  if(p&&KY.anh) layTep(p.kho).then(b=>{ if(b&&KY&&KY.id===id&&!KY.pdf) docPdfKy(new File([b],p.ten,{type:'application/pdf'})); }); }
 function dongKy(){ $('#ky-man')?.remove(); KY=null; }
 function veManKy(){ const c=CVv(KY.id); $('#ky-man')?.remove(); const m=document.createElement('div'); m.id='ky-man'; m.className='ky-man';
   if(!KY.anh){ m.innerHTML=`<div class="ky-dau"><b style="flex:1">Bạn chưa có chữ ký</b><button class="nut" onclick="dongKy()">✕ Đóng</button></div>
@@ -128,7 +130,7 @@ async function dongDauPdf(){ const L=await napThuVien('pdf-lib/1.17.1/pdf-lib.mi
 
 async function xacNhanKy(){ const c=CVv(KY.id); if(KY.x==null||!$('#ky-kt')){ toast('Trang chưa hiện xong, chờ một chút rồi bấm lại'); return; }
   const lam=async()=>{ const dat={u:S.me,at:bayGio(),anh:KY.anh,trang:KY.trang,x:+KY.x.toFixed(4),y:+KY.y.toFixed(4),w:+KY.w.toFixed(4),tl:KY.tl,pdf:KY.pdf?KY.pdf.ten:null};
-    if(KY.pdf){ try{ toast('Đang đóng chữ ký vào PDF…'); const r=await dongDauPdf(); PDF_DA_KY[KY.id]=r; dat.pdfKy=r.ten; c.files=(c.files||[]).filter(f=>f.ten!==r.ten).concat([{ten:r.ten,co:r.byt.length,loai:'application/pdf',url:null}]); }
+    if(KY.pdf){ try{ toast('Đang đóng chữ ký vào PDF…'); const r=await dongDauPdf(); PDF_DA_KY[KY.id]=r; dat.pdfKy=r.ten; const kho=uid('f'); catTep(kho,new Blob([r.byt],{type:'application/pdf'})); c.files=(c.files||[]).filter(f=>f.ten!==r.ten).concat([{ten:r.ten,co:r.byt.length,loai:'application/pdf',url:null,kho}]); }
       catch(e){ toast('Lỗi đóng chữ ký vào PDF: '+e.message); return; } }
     c.chuKyDat=dat; const id=KY.id; dongKy(); kyCV(id); };
   if(!KY.pdf&&!KY.vao) hoi('Chữ ký chưa nằm trong ô “Khu vực ký”. Vẫn ký ở vị trí này?',lam); else lam(); }
@@ -137,7 +139,7 @@ async function xacNhanKy(){ const c=CVv(KY.id); if(KY.x==null||!$('#ky-kt')){ to
 function dongDaKy(c){ const k=c.chuKyDat; if(!k) return ''; const r=PDF_DA_KY[c.id];
   return `<div class="cv-daky"><img src="${k.anh}" alt=""><div style="flex:1;min-width:0"><b>Đã ký: ${esc(U(k.u).name)}</b><div>${gioVN(k.at)}${k.pdf?' · trên tệp '+esc(k.pdf):' · trên văn bản mẫu'}</div></div>
     <div class="hang"><button class="nut" onclick="xemDaKy('${c.id}')">👁 Xem bản đã ký</button>${r?`<a class="nut" href="${r.url}" download="${esc(r.ten)}">⬇ Tải PDF</a>`:''}</div></div>`; }
-async function xemDaKy(id){ const c=CVv(id), k=c.chuKyDat, r=PDF_DA_KY[id]; $('#ky-man')?.remove(); const m=document.createElement('div'); m.id='ky-man'; m.className='ky-man';
+async function xemDaKy(id){ const c=CVv(id), k=c.chuKyDat, r=PDF_DA_KY[id]; const fk=k.pdfKy&&(c.files||[]).find(f=>f.ten===k.pdfKy&&f.kho); if(fk&&!r){ moTep(fk.kho); return; } $('#ky-man')?.remove(); const m=document.createElement('div'); m.id='ky-man'; m.className='ky-man';
   m.innerHTML=`<div class="ky-dau"><div style="flex:1;min-width:0"><b>Bản đã ký${c.so?' – '+esc(c.so):''}</b><div class="mot-dong">${esc(c.trich)}</div></div>${r?`<a class="nut" href="${r.url}" download="${esc(r.ten)}">⬇ Tải PDF</a>`:''}<button class="nut" onclick="dongKy()">✕</button></div>
     <div class="ky-cuon" id="ky-cuon"></div>`; document.body.appendChild(m); const cuon=$('#ky-cuon');
   if(r){ try{ const lib=await napPdfJs(), doc=await lib.getDocument({data:await fetch(r.url).then(x=>x.arrayBuffer())}).promise;   // đọc lại chính tệp đã đóng dấu

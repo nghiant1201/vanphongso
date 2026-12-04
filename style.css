@@ -479,3 +479,42 @@ body.dang-keo{user-select:none;cursor:col-resize}
 .giai-thich summary span{font-weight:400;font-size:13px}
 .giai-thich>div{padding:0 16px 10px;line-height:1.55}
 .giai-thich p{margin:8px 0}.giai-thich ul{margin:6px 0;padding-left:20px}.giai-thich li{margin:4px 0}
+
+/* ---------- tài khoản & phân quyền ---------- */
+.luoi-tk{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+.luoi-tk label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:14px}
+.luoi-tk .o{width:100%;max-width:none;font-weight:400}
+.tk-vai{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:45%}
+.dong-tk.tk-khoa{background:#f6f7f8}
+.tk-vai-chon{display:grid;gap:6px}
+.tk-vai-chon label{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--vien);border-radius:7px;padding:7px 10px;flex-wrap:wrap}
+.tk-vai-chon label span{flex-basis:100%;font-size:13px;padding-left:24px}
+.tk-vai-chon label.mo{background:#f6f7f8}
+.tc-dong{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--vien);padding:7px 8px}
+.tc-dong .ten{flex:1;min-width:0}.tc-dong .phu{font-size:13px}
+.tc-ic{font-size:18px}
+.tc-nut{display:flex;gap:4px;flex:none}
+.tc-nut .nut{min-width:34px}
+.ma-quyen th{min-width:110px;vertical-align:bottom}.ma-quyen th small{font-weight:400}
+.ma-quyen td.o-quyen{text-align:center}.ma-quyen input{width:20px;height:20px}
+.vai-nhom{border-top:1px solid var(--vien);padding:8px 0}
+.mk-tam{font-family:Consolas,monospace;font-size:20px;letter-spacing:1px;background:#f1f3f5;padding:2px 8px;border-radius:5px}
+@media (max-width:700px){ .luoi-tk{grid-template-columns:1fr} .tk-vai{display:none} .tc-dong .phu{font-size:12.5px} }
+
+/* ---------- chống tràn ngang trên điện thoại ---------- */
+.luoi>*,.luoi-2>*,.luoi-3>*,.luoi-4>*{min-width:0}
+.the,.dau-the,.dau-the .phai,.dong-viec .ten{min-width:0}
+.the{overflow-wrap:anywhere}
+select,input,textarea,.o{max-width:100%}
+.dau-the{flex-wrap:wrap}
+img,canvas,video{max-width:100%}
+@media (max-width:700px){
+  html,body{overflow-x:hidden}
+  #noidung{max-width:100vw}
+  .the>table.bang,.the>div>table.bang{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .dau-the .phai{flex-wrap:wrap;width:100%}
+  .dau-the .phai select{width:100%}
+  .hopthoai{max-width:100vw}
+}
+@media (max-width:700px){ .tab-lon{flex-wrap:wrap} .tab-lon button{flex:1 1 40%;padding:8px 6px;font-size:14px} }
+.tep-viec{margin-bottom:6px}

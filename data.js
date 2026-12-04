@@ -24,7 +24,7 @@ const org = [
 
 const users = [
   {id:'u1', name:'Lê Quang Huy', title:'Tổng Giám đốc', org:'PT', role:'tgd'},
-  {id:'u2', name:'Phạm Thu Hà', title:'Trưởng Ban KPI', org:'CQ-KH', role:'bankpi'},
+  {id:'u2', name:'Phạm Thu Hà', title:'Trưởng Ban KPI', org:'CQ-KH', role:'tp'},
   {id:'u3', name:'Võ Đức Thành', title:'Trưởng phòng CNTT', org:'CQ-CNTT', role:'tp'},
   {id:'u4', name:'Ngô Minh Khoa', title:'Chuyên viên ERP', org:'CQ-CNTT', role:'nv'},
   {id:'u5', name:'Đinh Thị Lan', title:'Chuyên viên hạ tầng', org:'CQ-CNTT', role:'nv'},
@@ -42,8 +42,24 @@ const users = [
   {id:'u17', name:'Trịnh Bá Lộc', title:'Phó TGĐ phụ trách Ngành Gỗ', org:'NG', role:'gd'},
   {id:'u18', name:'Âu Minh Châu', title:'Phó TGĐ phụ trách Ngành Đá', org:'ND', role:'gd'},
   {id:'u19', name:'Quách Văn Phúc', title:'Quản đốc PX Sản xuất', org:'DBD-SX', role:'tp'},
-  {id:'u20', name:'Nguyễn Thị Thu', title:'Văn thư Công ty', org:'CQ', role:'vt'},
+  {id:'u20', name:'Nguyễn Thị Thu', title:'Văn thư Công ty', org:'CQ', role:'nv'},
 ];
+
+/* Tài khoản: mã NV, tên đăng nhập, điện thoại (giả), trạng thái, vai trò được gán */
+const boDau = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D');
+const VAI_U = {u1:['bgd'], u2:['bankpi','chudl'], u3:['qtht'], u7:['qtdv'], u9:['chudl'], u12:['qtdv'], u14:['qtdv','chudl'], u15:['chudl'], u20:['vt']};
+users.forEach((u,i)=>{ const p=boDau(u.name).toLowerCase().split(' ');
+  Object.assign(u,{ma:'PT'+String(1001+i), tk:p[p.length-1]+'.'+p.slice(0,-1).map(x=>x[0]).join(''), dt:'0905 '+String(100+i*37).padStart(3,'0')+' '+String(200+i*53).slice(-3), email:'', trangThai:'hoatdong', vai:VAI_U[u.id]||[], taoLuc:'2026-11-01T08:00:00.000Z'}); });
+/* Vai trò = gói quyền. he: vai trò hệ thống (không xoá); dv: quản trị đơn vị được phép gán */
+const vaiTro = [
+  {id:'bgd', ten:'Ban Giám đốc Công ty', quyen:['xemTatCa','kpiPheDuyet','nhomTatCa','saoLuu'], he:true, dv:false},
+  {id:'qtht', ten:'Quản trị hệ thống (P.CNTT)', quyen:['taiKhoan','toChuc','saoLuu','nhomTatCa'], he:true, dv:false},
+  {id:'qtdv', ten:'Quản trị đơn vị', quyen:['taiKhoanDV','toChuc'], he:true, dv:false},
+  {id:'bankpi', ten:'Ban KPI', quyen:['xemTatCa','kpiBan'], he:true, dv:false},
+  {id:'chudl', ten:'Chủ dữ liệu KPI', quyen:['kpiChuDL'], he:true, dv:true},
+  {id:'vt', ten:'Văn thư', quyen:['cvVanThu'], he:true, dv:true},
+];
+const nkQT = [{at:'2026-11-01T08:00:00.000Z', u:'u3', t:'Khởi tạo hệ thống: 20 tài khoản, 18 đơn vị / phòng, 6 vai trò'}];
 
 /* Từ điển KPI. kind: thuan | nghich | nhiphan | moc. tyle = KPI tỷ lệ (rã theo tử/mẫu). */
 const kpi = [
@@ -217,7 +233,6 @@ const thamso = {
   nam:{tp:{kpiCtyPhong:90,vanHoa:10}, nv:{kpiCtyPhong:20,caNhan:70,vanHoa:10}},
   xlQuy:[{tu:100,ten:'Xuất sắc'},{tu:90,ten:'Tốt'},{tu:80,ten:'Hoàn thành'},{tu:0,ten:'Chưa hoàn thành'}],
   xlNam:[{tu:90,ten:'Xuất sắc'},{tu:80,ten:'Tốt'},{tu:70,ten:'Hoàn thành'},{tu:0,ten:'Chưa hoàn thành'}],
-  chuDuLieu:['u2','u15','u9','u14'],
   hanBuoc:{tudanhgia:'2027-01-03',xacnhan:'2027-01-07',qldanhgia:'2027-01-08',raSoat:'2027-01-09',pheduyet:'2027-01-11'},
 };
 
@@ -277,7 +292,7 @@ const cv = [
 ];
 
 window.DU_LIEU_MAU = () => JSON.parse(JSON.stringify({
-  phienban:7, me:'u1', org, users, kpi, cards, tasks, msgs, lich, thamso, cv, soCV:{di:533, den:412},
+  phienban:8, me:'u1', org, users, vaiTro, nkQT, kpi, cards, tasks, msgs, lich, thamso, cv, soCV:{di:533, den:412},
   nhom:[{id:'g1',ten:'Đóng kỳ T12 – Ngành Gỗ',tao:'u17',qt:['u17'],tv:['u17','u6','u11','u9','u15','u3','u1'],at:luc(-2,'08:00')},
         {id:'g2',ten:'Triển khai KPI 2027',tao:'u2',qt:['u2'],tv:['u2','u1','u17','u18','u6','u11','u13','u3'],at:luc(-3,'14:00')}],
   tb:[{id:'tb1',u:'u1',loai:'cv',t:'Tạ Quốc Việt trình bạn ký: Kế hoạch kiểm kê tài sản, hàng tồn kho cuối năm 2026',di:{k:'cv',id:'cv4'},at:luc(-1,'09:30'),doc:false,bao:false},

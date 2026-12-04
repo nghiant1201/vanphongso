@@ -1,0 +1,258 @@
+/* Tài khoản & phân quyền: người dùng · sơ đồ tổ chức · vai trò × quyền · nhật ký quản trị.
+   Quyền của một người = hợp quyền các vai trò được gán (coQuyen trong app.js) + quyền theo vị trí (trưởng đơn vị, BGĐ…). */
+const QUYEN = [
+  ['xemTatCa','Xem & điều hành toàn hệ thống','Thấy việc, công văn, KPI mọi đơn vị; khoá thẻ KPI, sửa từ điển và tham số KPI'],
+  ['taiKhoan','Quản lý tài khoản toàn hệ thống','Tạo / sửa / khoá tài khoản mọi đơn vị, gán mọi vai trò, sửa bảng quyền này'],
+  ['taiKhoanDV','Quản lý tài khoản trong đơn vị mình','Tạo / sửa / khoá tài khoản thuộc đơn vị mình; chỉ gán vai trò được phép ở cấp đơn vị'],
+  ['toChuc','Sửa sơ đồ tổ chức','Thêm, đổi tên, chuyển, gộp, xoá đơn vị / phòng; chọn trưởng (quản trị đơn vị chỉ sửa bên trong đơn vị mình)'],
+  ['saoLuu','Sao lưu, khôi phục, cập nhật','Trang Quản trị hệ thống'],
+  ['cvVanThu','Văn thư','Vào sổ công văn đến, đánh dấu đã gửi công văn đi, xem mọi công văn'],
+  ['kpiBan','Ban KPI – rà soát','Giữ bước “Ban KS KPI rà soát” khi chấm KPI kỳ'],
+  ['kpiChuDL','Chủ dữ liệu KPI','Giữ bước “Chủ dữ liệu xác nhận” số liệu thực hiện'],
+  ['kpiPheDuyet','Phê duyệt KPI','Giữ bước “Ban TGĐ phê duyệt & công bố”'],
+  ['nhomTatCa','Mời mọi người vào nhóm chat','Thêm người ở mọi đơn vị vào nhóm chat (ngoài quyền theo vị trí)'],
+];
+const CAP = {tgd:'Tổng Giám đốc', gd:'Giám đốc / Phó TGĐ', tp:'Trưởng phòng / quản lý', nv:'Nhân viên'};
+const LOAI_DV = ['Ngành','Khối','Đơn vị','Phòng'];
+const IC_DV = {'Công ty mẹ':'🏛️','Ngành':'🗂️','Khối':'🏢','Đơn vị':'🏭','Phòng':'👥'};
+const VT = id => (S.vaiTro||[]).find(v=>v.id===id);
+const chuan = t => (typeof boDau2==='function'?boDau2:x=>x)(String(t||'')).toLowerCase().replace(/\s+/g,' ').trim();
+function boDau2(t){ return t.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D'); }
+function ghiNK(t){ S.nkQT=S.nkQT||[]; S.nkQT.unshift({at:new Date().toISOString(),u:S.me,t}); S.nkQT.length=Math.min(S.nkQT.length,300); }
+function donViCua(u){ u=typeof u==='string'?U(u):u; let o=O(u.org); while(o && !['Đơn vị','Khối','Ngành','Công ty mẹ'].includes(o.loai)) o=O(o.parent); return o||O('PT'); }
+const laQTHT = (u=toi()) => coQuyen(u,'taiKhoan');
+function phamViQT(u=toi()){ if(laQTHT(u)) return S.org.map(o=>o.id); if(coQuyen(u,'taiKhoanDV')||coQuyen(u,'toChuc')) return cayDuoi(donViCua(u).id); return []; }
+const gocPhamVi = (u=toi()) => laQTHT(u) ? 'PT' : donViCua(u).id;
+const quanLyDuocTK = (u=toi()) => coQuyen(u,'taiKhoan')||coQuyen(u,'taiKhoanDV');
+const ganDuocVai = (v, me=toi()) => laQTHT(me) || (v.dv && coQuyen(me,'taiKhoanDV'));
+function suaDuocNguoi(x, me=toi()){ if(!quanLyDuocTK(me) || !phamViQT(me).includes(x.org)) return false;
+  if(laQTHT(me)) return true; if(O(gocPhamVi(me)).head===x.id) return false;   // lãnh đạo đơn vị: chỉ Quản trị hệ thống sửa
+  return vaiCua(x).every(v=>v.dv); }   // quản trị đơn vị không sửa người đang giữ vai trò cấp hệ thống
+const conQTHT = (bo) => S.users.filter(u=>u.id!==bo && coQuyen(u,'taiKhoan')).length;
+function nhanVai(u){ return vaiCua(u).map(v=>`<span class="nhan lam">${esc(v.ten)}</span>`).join(' '); }
+function quyenViTri(u){ const r=[], dau=donViDungDau(u.id);
+  if(dau.length) r.push('Trưởng '+dau.map(o=>tenNgan(o)).join(', ')+': giao & theo dõi việc cấp dưới, xử lý / duyệt phản hồi công văn của đơn vị, đánh giá KPI cấp dưới');
+  if(u.role==='tgd'||(u.role==='gd'&&['Ngành','Công ty mẹ'].includes((O(u.org)||{}).loai))) r.push('Ban Giám đốc Công ty: mời mọi người vào nhóm chat');
+  else if(cayDuoi('CQ').includes(u.org)) r.push('Thuộc Cơ quan Công ty: mời người mọi đơn vị vào nhóm chat');
+  return r; }
+function danhSachDV(ids, chon, rong){ const goc=S.org.filter(o=>ids.includes(o.id)&&!ids.includes(o.parent));
+  const ve=(o,d)=>`<option value="${o.id}" ${o.id===chon?'selected':''}>${'   '.repeat(d)}${esc(o.name)}${o.loai==='Phòng'&&d===0?' – '+esc(viTat(O(o.parent)||{})):''}</option>`+con(o.id).filter(c=>ids.includes(c.id)).map(c=>ve(c,d+1)).join('');
+  return (rong?`<option value="">${rong}</option>`:'')+goc.map(o=>ve(o,0)).join(''); }
+
+/* ---------- trang chính ---------- */
+function trangTaiKhoan(){ const me=toi();
+  if(!quanLyDuocTK(me)&&!coQuyen(me,'toChuc')) return `<div class="the" style="max-width:720px"><h2 style="margin-top:0">Bạn chưa có quyền quản trị tài khoản</h2>
+    <div>Trang này dành cho <b>Quản trị hệ thống</b> (P.CNTT – toàn hệ thống) và <b>Quản trị đơn vị</b> (trong đơn vị mình).</div>
+    <div style="margin-top:8px">Vai trò của bạn: ${nhanVai(me)||'<b>chưa gán vai trò nào</b>'}</div>
+    <div class="ghi-chu" style="margin-top:10px">Bản mẫu: đổi sang vai <b>Võ Đức Thành</b> (quản trị hệ thống) hoặc <b>Mai Ngọc Trâm</b> (quản trị XN Thắng Lợi) để thử.</div></div>`;
+  const tab=UI.tkTab||'nguoi', b=(k,ic,t)=>`<button class="${tab===k?'on':''}" onclick="UI.tkTab='${k}';ve()">${ic} ${t}</button>`;
+  return `<div class="tab-lon" style="margin-bottom:10px">${b('nguoi','👤','Tài khoản')}${b('tochuc','🏢','Sơ đồ tổ chức')}${b('vaitro','🛡️','Vai trò')}${b('nhatky','📜','Nhật ký')}</div>
+    <div style="margin-bottom:10px">Phạm vi quản trị của bạn: <b>${laQTHT(me)?'Toàn hệ thống':esc(O(gocPhamVi(me)).name)}</b></div>`
+    + ({nguoi:tabNguoi, tochuc:tabToChuc, vaitro:tabVaiTro, nhatky:tabNhatKy}[tab]||tabNguoi)(); }
+
+/* ---------- 1. Tài khoản ---------- */
+function tabNguoi(){ const me=toi(), pv=phamViQT(me), dv=UI.tkDV&&pv.includes(UI.tkDV)?UI.tkDV:'', tt=UI.tkTT||'';
+  if(!quanLyDuocTK(me)) return '<div class="the">Bạn chỉ có quyền sửa sơ đồ tổ chức.</div>';
+  const loc=dv?cayDuoi(dv):pv; const ds=S.users.filter(u=>loc.includes(u.org)&&(!tt||(tt==='khoa')===(u.trangThai==='khoa')))
+    .sort((a,b)=>thuTu(a.org)-thuTu(b.org)||(O(b.org).head===b.id)-(O(a.org).head===a.id)||a.name.localeCompare(b.name,'vi'));
+  const nk=S.users.filter(u=>pv.includes(u.org)&&u.trangThai==='khoa').length;
+  return `<div class="the"><div class="hang" style="flex-wrap:wrap">
+      <button class="nut chinh to" onclick="moSuaTK()">＋ Tạo tài khoản</button><button class="nut" onclick="moNhapTK()">⬆ Nhập từ Excel</button><button class="nut" onclick="taiFileMau()">⬇ Tải file mẫu</button></div>
+    <div class="hang" style="margin-top:10px;flex-wrap:wrap"><input class="o" id="tk-tim" style="flex:1;min-width:180px" placeholder="🔍 Tìm tên, mã NV, điện thoại, tên đăng nhập" oninput="locTK(this.value)">
+      <select class="vaitro" onchange="UI.tkDV=this.value;ve()">${danhSachDV(pv,dv,'Mọi đơn vị trong phạm vi')}</select>
+      <select class="vaitro" onchange="UI.tkTT=this.value;ve()"><option value="">Mọi trạng thái</option><option value="hoatdong" ${tt==='hoatdong'?'selected':''}>Đang hoạt động</option><option value="khoa" ${tt==='khoa'?'selected':''}>Đã khoá (${nk})</option></select></div>
+    <div style="margin:10px 0 6px"><b>${ds.length}</b> tài khoản</div>
+    <div id="ds-tk">${ds.map(u=>{ const tr=O(u.org).head===u.id;
+      return `<div class="dong-viec dong-tk ${u.trangThai==='khoa'?'tk-khoa':''}" data-tim="${esc(chuan([u.name,u.ma,u.dt,u.tk,u.title].join(' ')))}" onclick="moSuaTK('${u.id}')">${anh(u,32)}
+        <div class="ten"><div class="t mot-dong">${esc(u.name)}${tr?' <span class="nhan">Trưởng</span>':''}${u.trangThai==='khoa'?' <span class="nhan do">Đã khoá</span>':''}${u.doiMK?' <span class="nhan">Chờ đổi mật khẩu</span>':''}</div>
+          <div class="phu"><span>${esc(u.title)}</span><span>· ${esc(tenNgan(O(u.org)))}</span><span>· ${esc(u.ma||'')}</span></div></div><div class="tk-vai">${nhanVai(u)}</div></div>`; }).join('')||'<div>Không có tài khoản nào.</div>'}</div></div>`; }
+function thuTu(org){ const i=S.org.findIndex(o=>o.id===org); return i<0?999:i; }
+function locTK(q){ q=chuan(q); document.querySelectorAll('#ds-tk .dong-tk').forEach(d=>d.style.display=!q||d.dataset.tim.includes(q)?'':'none'); }
+
+/* hộp tạo / sửa tài khoản */
+let TK=null;
+function moSuaTK(id){ const me=toi(), pv=phamViQT(me); const x=id?U(id):null;
+  if(x&&!suaDuocNguoi(x)){ toast(laQTHT(me)?'Không sửa được':'Lãnh đạo đơn vị / người giữ vai trò cấp hệ thống – chỉ Quản trị hệ thống sửa được'); return; }
+  TK = x ? JSON.parse(JSON.stringify(x)) : {id:null, name:'', ma:'', tk:'', dt:'', email:'', title:'', org:(UI.tkDV&&pv.includes(UI.tkDV))?UI.tkDV:(pv.includes(me.org)?me.org:pv[0]), role:'nv', vai:[], trangThai:'hoatdong'};
+  TK.truong = x ? O(x.org).head===x.id : false; TK.goc = x ? {org:x.org, vai:x.vai.slice(), truong:TK.truong} : null; veTK(); }
+function docTK(){ ['name','ma','tk','dt','email','title'].forEach(k=>{ const e=$('#tk-'+k); if(e) TK[k]=e.value.trim(); });
+  const o=$('#tk-org'); if(o) TK.org=o.value; const c=$('#tk-cap'); if(c) TK.role=c.value; const t=$('#tk-truong'); if(t) TK.truong=t.checked;
+  TK.vai=[...document.querySelectorAll('.tk-vai-chon input:checked')].map(i=>i.value); }
+function goiYTK(){ docTK(); if(TK.id||!TK.name) return; const p=boDau2(TK.name).toLowerCase().split(' ').filter(Boolean); if(p.length<2) return;
+  let g=p[p.length-1]+'.'+p.slice(0,-1).map(x=>x[0]).join(''), n=g, i=2; while(S.users.some(u=>u.tk===n)) n=g+(i++); $('#tk-tk').value=n; TK.tk=n; }
+function veTK(){ const me=toi(), pv=phamViQT(me), x=TK.id?U(TK.id):null, dangTruong=TK.goc&&TK.goc.truong;
+  const quyen=[...new Set(TK.vai.map(VT).filter(Boolean).flatMap(v=>v.quyen))];
+  const vt=quyenViTri(Object.assign({},TK,{id:TK.id||'_moi'}));
+  moHop(`<div class="dau"><h2 style="margin:0">${x?'Sửa tài khoản':'Tạo tài khoản mới'}</h2><button class="nut" style="margin-left:auto" onclick="dongHop()">✕</button></div><div class="than">
+    ${x&&x.trangThai==='khoa'?`<div class="kiem do">Tài khoản đang <b>bị khoá</b> từ ${gioVN(x.khoaLuc||x.taoLuc)}${x.khoaLyDo?' – lý do: '+esc(x.khoaLyDo):''}.</div>`:''}
+    <div class="luoi-tk">
+      <label>Họ và tên *<input class="o" id="tk-name" value="${esc(TK.name)}" onblur="goiYTK()"></label>
+      <label>Mã nhân viên<input class="o" id="tk-ma" value="${esc(TK.ma||'')}" placeholder="VD PT1021"></label>
+      <label>Tên đăng nhập *<input class="o" id="tk-tk" value="${esc(TK.tk||'')}" placeholder="tự gợi ý từ họ tên"></label>
+      <label>Điện thoại<input class="o" id="tk-dt" value="${esc(TK.dt||'')}" inputmode="tel"></label>
+      <label>Email<input class="o" id="tk-email" value="${esc(TK.email||'')}" inputmode="email"></label>
+      <label>Chức danh *<input class="o" id="tk-title" value="${esc(TK.title)}" placeholder="VD Nhân viên kế toán"></label>
+      <label>Đơn vị / phòng *<select class="o" id="tk-org" onchange="docTK();veTK()" ${dangTruong?'disabled':''}>${danhSachDV(pv,TK.org)}</select></label>
+      <label>Cấp<select class="o" id="tk-cap">${Object.entries(CAP).map(([k,t])=>`<option value="${k}" ${TK.role===k?'selected':''}>${t}</option>`).join('')}</select></label></div>
+    ${dangTruong?`<div class="ghi-chu">Đang là <b>trưởng ${esc(tenNgan(O(TK.goc.org)))}</b> nên chưa chuyển đơn vị được: chọn trưởng mới ở tab Sơ đồ tổ chức trước.</div>`:''}
+    <label class="hang" style="margin-top:8px"><input type="checkbox" id="tk-truong" ${TK.truong?'checked':''} ${dangTruong?'disabled':''} onchange="docTK();veTK()"> Là <b>trưởng</b> ${esc(tenNgan(O(TK.org)))}${O(TK.org).head&&O(TK.org).head!==TK.id&&TK.truong?` <span>(thay ${esc(U(O(TK.org).head).name)})</span>`:''}</label>
+    <h3>Vai trò</h3><div class="tk-vai-chon">${S.vaiTro.map(v=>{ const duoc=ganDuocVai(v), co=TK.vai.includes(v.id);
+      return `<label class="${duoc?'':'mo'}"><input type="checkbox" value="${v.id}" ${co?'checked':''} ${duoc?'':'disabled'} onchange="docTK();veTK()"> <b>${esc(v.ten)}</b><span>${v.quyen.map(k=>(QUYEN.find(q=>q[0]===k)||[,k])[1]).join(' · ')}</span></label>`; }).join('')}</div>
+    ${!laQTHT(me)?'<div class="ghi-chu">Quản trị đơn vị chỉ gán được Văn thư, Chủ dữ liệu KPI (và vai trò Quản trị hệ thống cho phép).</div>':''}
+    <h3>Quyền có được</h3><div class="ghi-chu"><b>Theo vai trò:</b> ${quyen.length?quyen.map(k=>(QUYEN.find(q=>q[0]===k)||[,k])[1]).join(' · '):'chỉ quyền cơ bản (chat, việc của mình, công văn gửi đơn vị mình, KPI của mình)'}<br>
+      <b>Theo vị trí (tự động):</b> ${vt.length?vt.join('; '):'không'}${TK.truong&&!(TK.goc&&TK.goc.truong)?'; sẽ thành trưởng '+esc(tenNgan(O(TK.org))):''}</div>
+    ${x?`<div class="ghi-chu" style="margin-top:8px">Tạo lúc ${gioVN(x.taoLuc)}${x.mkLuc?' · đặt lại mật khẩu lúc '+gioVN(x.mkLuc):''}</div>`:''}
+  </div><div class="chan">${x?`<button class="nut" onclick="datLaiMK('${x.id}')">🔑 Đặt lại mật khẩu</button>${x.trangThai==='khoa'?`<button class="nut" onclick="moKhoaTK('${x.id}')">🔓 Mở khoá</button>`:`<button class="nut" onclick="khoaTK('${x.id}')">🔒 Khoá</button>`}`:''}
+    <span style="flex:1"></span><button class="nut" onclick="dongHop()">Huỷ</button><button class="nut chinh" onclick="luuTK()">${x?'Lưu':'Tạo tài khoản'}</button></div>`,'min(720px,96vw)'); }
+function luuTK(){ docTK(); const me=toi(), pv=phamViQT(me), x=TK.id?U(TK.id):null;
+  if(!TK.name){ toast('Nhập họ và tên'); return; } if(!TK.title){ toast('Nhập chức danh'); return; } if(!TK.tk){ toast('Nhập tên đăng nhập'); return; }
+  if(!/^[a-z0-9._-]{3,}$/.test(TK.tk)){ toast('Tên đăng nhập: chữ thường không dấu, số, dấu chấm; ít nhất 3 ký tự'); return; }
+  if(S.users.some(u=>u.id!==TK.id&&u.tk===TK.tk)){ toast('Tên đăng nhập đã có người dùng'); return; }
+  if(TK.ma&&S.users.some(u=>u.id!==TK.id&&u.ma===TK.ma)){ toast('Mã nhân viên trùng với '+S.users.find(u=>u.id!==TK.id&&u.ma===TK.ma).name); return; }
+  if(!pv.includes(TK.org)){ toast('Đơn vị ngoài phạm vi quản trị của bạn'); return; }
+  const cu=x?x.vai:[], doi=[...TK.vai.filter(v=>!cu.includes(v)),...cu.filter(v=>!TK.vai.includes(v))];
+  if(doi.some(v=>!ganDuocVai(VT(v)))){ toast('Bạn không được gán / gỡ vai trò này'); return; }
+  if(x&&x.id===S.me&&coQuyen(x,'taiKhoan')&&!TK.vai.some(v=>VT(v).quyen.includes('taiKhoan'))){ toast('Không tự gỡ quyền quản trị của chính mình'); return; }
+  if(x&&coQuyen(x,'taiKhoan')&&!TK.vai.some(v=>VT(v).quyen.includes('taiKhoan'))&&!conQTHT(x.id)){ toast('Phải còn ít nhất 1 người quản lý tài khoản toàn hệ thống'); return; }
+  const ghi=[]; let u=x;
+  if(!u){ u={id:uid('u'), taoLuc:new Date().toISOString(), trangThai:'hoatdong', doiMK:true}; S.users.push(u); }
+  else { if(u.org!==TK.org) ghi.push(`chuyển ${tenNgan(O(u.org))} → ${tenNgan(O(TK.org))}`); if(doi.length) ghi.push('vai trò: '+(TK.vai.map(v=>VT(v).ten).join(', ')||'không')); if(u.title!==TK.title) ghi.push('chức danh: '+TK.title); }
+  Object.assign(u,{name:TK.name, ma:TK.ma, tk:TK.tk, dt:TK.dt, email:TK.email, title:TK.title, org:TK.org, role:TK.role, vai:TK.vai.slice()});
+  if(TK.truong&&O(TK.org).head!==u.id){ const cuT=O(TK.org).head; O(TK.org).head=u.id; ghi.push(`làm trưởng ${tenNgan(O(TK.org))}${cuT?' thay '+U(cuT).name:''}`); }
+  if(x){ ghiNK(`Sửa tài khoản ${u.name}${ghi.length?': '+ghi.join('; '):''}`); dongHop(); luu(); ve(); toast('Đã lưu '+u.name); return; }
+  ghiNK(`Tạo tài khoản ${u.name} (${u.tk}) – ${u.title}, ${tenNgan(O(u.org))}${u.vai.length?', vai trò '+u.vai.map(v=>VT(v).ten).join(', '):''}${ghi.length?'; '+ghi.join('; '):''}`);
+  dongHop(); luu(); ve(); hienMK(u,'Đã tạo tài khoản'); }
+function mkTam(){ const c='ABCDEFGHJKMNPQRSTUVWXYZ23456789abcdefghjkmnpqrstuvwxyz', a=new Uint32Array(8); crypto.getRandomValues(a); return [...a].map(x=>c[x%c.length]).join(''); }
+function hienMK(u,tieuDe){ const mk=mkTam(); u.doiMK=true; u.mkLuc=new Date().toISOString(); luu();   // bản mẫu không lưu mật khẩu, chỉ hiện 1 lần
+  hopNho(`<div class="hoi-noi"><b>${tieuDe}: ${esc(u.name)}</b><div style="margin-top:8px">Tên đăng nhập: <b>${esc(u.tk)}</b><br>Mật khẩu tạm: <b class="mk-tam">${mk}</b></div>
+    <div class="ghi-chu" style="margin-top:8px">Mật khẩu chỉ hiện <b>một lần</b>. Bản thật: hệ thống tự gửi qua SMS / Zalo ${u.dt?'tới số '+esc(u.dt):''}, hết hạn sau 24 giờ, bắt đổi mật khẩu khi đăng nhập lần đầu.</div></div>
+    <div class="hang phai-hang"><button class="nut to chinh" onclick="dongHopNho()">Đã ghi lại</button></div>`); }
+function datLaiMK(id){ const u=U(id); hoi(`Đặt lại mật khẩu cho ${u.name}? Mật khẩu cũ hết hiệu lực ngay.`,()=>{ ghiNK('Đặt lại mật khẩu '+u.name); dongHop(); hienMK(u,'Đã đặt lại mật khẩu'); ve(); }); }
+function khoaTK(id){ const u=U(id);
+  if(id===S.me){ toast('Không tự khoá tài khoản của mình'); return; }
+  if(coQuyen(u,'taiKhoan')&&!conQTHT(id)){ toast('Đây là người quản trị cuối cùng – không khoá được'); return; }
+  hoiLyDo(`Lý do khoá tài khoản ${u.name}? (nghỉ việc, chuyển công tác, nghi lộ mật khẩu…)`, ly=>{ u.trangThai='khoa'; u.khoaLuc=new Date().toISOString(); u.khoaLyDo=ly;
+    const dau=donViDungDau(id); ghiNK(`Khoá tài khoản ${u.name}: ${ly}`); dongHop(); luu(); ve();
+    toast(dau.length?`Đã khoá. ${u.name} vẫn đang là trưởng ${dau.map(o=>tenNgan(o)).join(', ')} – nên chọn trưởng mới.`:'Đã khoá '+u.name); }); }
+function moKhoaTK(id){ const u=U(id); hoi(`Mở khoá tài khoản ${u.name}?`,()=>{ u.trangThai='hoatdong'; delete u.khoaLyDo; ghiNK('Mở khoá tài khoản '+u.name); dongHop(); luu(); ve(); toast('Đã mở khoá '+u.name); }); }
+
+/* nhập từ Excel (SheetJS nạp từ cdnjs khi cần) */
+const COT_TK = [['ma','Mã NV'],['name','Họ và tên'],['title','Chức danh'],['org','Đơn vị / phòng'],['role','Cấp'],['truong','Trưởng đơn vị (x)'],['dt','Điện thoại'],['email','Email'],['vai','Vai trò'],['tk','Tên đăng nhập']];
+const napXlsx = () => napThuVien('xlsx/0.18.5/xlsx.full.min.js','XLSX');
+async function taiFileMau(){ try{ const X=await napXlsx(), pv=phamViQT();
+    const dv=S.org.filter(o=>pv.includes(o.id));
+    const a=[COT_TK.map(c=>c[1]), ['PT2001','Nguyễn Văn A','Nhân viên kế toán',dv.find(o=>o.loai==='Phòng')?.id||dv[0].id,'Nhân viên','','0905 123 456','','',''],
+      ['PT2002','Trần Thị B','Văn thư',dv[0].id,'Nhân viên','','','','Văn thư','']];
+    const wb=X.utils.book_new(); X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet(a),'Tai khoan');
+    X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet([['Mã đơn vị (ghi vào cột Đơn vị / phòng)','Tên'],...dv.map(o=>[o.id,tenNgan(o)])]),'Don vi');
+    X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet([['Vai trò (ghi tên, nhiều vai cách nhau dấu phẩy)','Quản trị đơn vị gán được'],...S.vaiTro.map(v=>[v.ten,v.dv?'Có':'Không'])]),'Vai tro');
+    X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet([['Cấp'],...Object.values(CAP).map(x=>[x])]),'Cap');
+    X.writeFile(wb,'MauNhapTaiKhoan_VanPhongSo.xlsx'); toast('Đã tải file mẫu'); }
+  catch(e){ toast('Không tạo được file mẫu: '+e.message); } }
+let NHAP=null;
+function moNhapTK(){ NHAP=null; moHop(`<div class="dau"><h2 style="margin:0">Nhập tài khoản từ Excel</h2><button class="nut" style="margin-left:auto" onclick="dongHop()">✕</button></div><div class="than">
+    <div>Dùng <a onclick="taiFileMau()">file mẫu</a> (hoặc file danh sách nhân sự có các cột: ${COT_TK.map(c=>'<b>'+c[1]+'</b>').join(', ')}). Đã có <b>Mã NV</b> trong hệ thống thì <b>cập nhật</b>, chưa có thì <b>tạo mới</b>.</div>
+    <label class="nut chinh to" style="margin-top:10px">📄 Chọn file Excel / CSV<input type="file" accept=".xlsx,.xls,.csv" class="an" onchange="docFileTK(this.files[0])"></label>
+    <div id="nhap-kq" style="margin-top:12px"></div></div>`,'min(980px,96vw)'); }
+function timDV(t, pv){ const s=chuan(t); if(!s) return null; const o=S.org.find(o=>o.id.toLowerCase()===s);
+  if(o) return o; const a=S.org.filter(o=>chuan(tenNgan(o))===s); if(a.length===1) return a[0]; const b=S.org.filter(o=>chuan(o.name)===s&&pv.includes(o.id)); return b.length===1?b[0]:null; }
+function timCap(t){ const s=chuan(t); if(!s) return 'nv'; if(CAP[s]) return s; if(s.includes('tong giam doc')) return 'tgd'; if(s.includes('giam doc')||s.includes('pho tgd')) return 'gd'; if(s.includes('truong')||s.includes('quan ly')||s.includes('quan doc')) return 'tp'; return 'nv'; }
+async function docFileTK(f){ if(!f) return; const kq=$('#nhap-kq'); kq.innerHTML='Đang đọc…';
+  try{ const X=await napXlsx(), wb=X.read(await f.arrayBuffer()), rows=X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});
+    const me=toi(), pv=phamViQT(me), mapCot={}; if(!rows.length){ kq.innerHTML='<div class="kiem do">File không có dòng dữ liệu.</div>'; return; }
+    Object.keys(rows[0]).forEach(h=>{ const c=chuan(h); const k=COT_TK.find(([k,t])=>chuan(t)===c||c.startsWith(chuan(t).split(' (')[0]))||(c==='ho ten'?['name']:c==='sdt'?['dt']:c==='ma'?['ma']:c.includes('don vi')||c==='phong'?['org']:null); if(k) mapCot[h]=k[0]; });
+    const thay=new Set(); NHAP=rows.map((r,i)=>{ const d={dong:i+2}; Object.entries(mapCot).forEach(([h,k])=>d[k]=String(r[h]).trim()); const loi=[];
+      if(!d.name) loi.push('thiếu họ tên'); const o=timDV(d.org,pv); if(!o) loi.push('không tìm thấy đơn vị “'+(d.org||'')+'”'); else if(!pv.includes(o.id)) loi.push('đơn vị ngoài phạm vi'); else d.orgId=o.id;
+      d.capId=timCap(d.role); d.vaiIds=String(d.vai||'').split(/[,;]/).map(x=>chuan(x)).filter(Boolean).map(x=>{ const v=S.vaiTro.find(v=>chuan(v.ten)===x||v.id===x); if(!v) loi.push('vai trò lạ “'+x+'”'); else if(!ganDuocVai(v)) loi.push('không được gán '+v.ten); return v&&v.id; }).filter(Boolean);
+      if(d.ma){ if(thay.has(d.ma)) loi.push('trùng mã trong file'); thay.add(d.ma); }
+      const cu=d.ma?S.users.find(u=>u.ma===d.ma):null; if(cu&&!suaDuocNguoi(cu)) loi.push('không có quyền sửa '+cu.name); d.cu=cu&&cu.id; d.loi=loi; return d; });
+    const ok=NHAP.filter(d=>!d.loi.length), moi=ok.filter(d=>!d.cu).length;
+    kq.innerHTML=`<div class="kiem ${ok.length===NHAP.length?'xanh':'do'}">${NHAP.length} dòng: <b>${moi}</b> tạo mới · <b>${ok.length-moi}</b> cập nhật · <b>${NHAP.length-ok.length}</b> lỗi (bỏ qua)</div>
+      <div style="overflow:auto;max-height:46vh"><table class="bang"><tr><th>Dòng</th><th>Mã NV</th><th>Họ tên</th><th>Chức danh</th><th>Đơn vị</th><th>Cấp</th><th>Vai trò</th><th>Kết quả</th></tr>
+      ${NHAP.map(d=>`<tr><td>${d.dong}</td><td>${esc(d.ma||'')}</td><td>${esc(d.name||'')}</td><td>${esc(d.title||'')}</td><td>${d.orgId?esc(tenNgan(O(d.orgId))):esc(d.org||'')}</td><td>${CAP[d.capId]}</td><td>${d.vaiIds.map(v=>esc(VT(v).ten)).join(', ')}</td>
+        <td>${d.loi.length?`<span class="nhan do">Lỗi</span> ${esc(d.loi.join('; '))}`:d.cu?'<span class="nhan lam">Cập nhật</span>':'<span class="nhan xanh">Tạo mới</span>'}</td></tr>`).join('')}</table></div>
+      <div class="hang phai-hang" style="margin-top:10px"><button class="nut chinh to" ${ok.length?'':'disabled'} onclick="xongNhapTK()">Nhập ${ok.length} dòng hợp lệ</button></div>`; }
+  catch(e){ kq.innerHTML=`<div class="kiem do">Không đọc được file: ${esc(e.message)}</div>`; } }
+function xongNhapTK(){ let tao=0, sua=0; const ten=new Set(S.users.map(u=>u.tk));
+  NHAP.filter(d=>!d.loi.length).forEach(d=>{ let u=d.cu?U(d.cu):null;
+    if(!u){ const p=boDau2(d.name).toLowerCase().split(' ').filter(Boolean); let g=d.tk||(p[p.length-1]+'.'+p.slice(0,-1).map(x=>x[0]).join('')), n=g, i=2; while(ten.has(n)) n=g+(i++); ten.add(n);
+      u={id:uid('u'), tk:n, taoLuc:new Date().toISOString(), trangThai:'hoatdong', doiMK:true, vai:[]}; S.users.push(u); tao++; } else sua++;
+    Object.assign(u,{name:d.name, ma:d.ma||u.ma||'', title:d.title||u.title||'', org:d.orgId, role:d.capId, dt:d.dt||u.dt||'', email:d.email||u.email||''});
+    u.vai=[...new Set((u.vai||[]).filter(v=>!ganDuocVai(VT(v))).concat(d.vaiIds))];
+    if(/^(x|co|có|1|yes)$/i.test(d.truong||'')) O(d.orgId).head=u.id; });
+  ghiNK(`Nhập Excel: tạo ${tao}, cập nhật ${sua} tài khoản`); dongHop(); luu(); ve(); toast(`Đã nhập: tạo ${tao}, cập nhật ${sua}. Mật khẩu tạm gửi qua SMS / Zalo (bản thật).`); }
+
+/* ---------- 2. Sơ đồ tổ chức ---------- */
+function tabToChuc(){ const me=toi(), sua=coQuyen(me,'toChuc'), pv=phamViQT(me), goc=gocPhamVi(me);
+  const nut=(o)=>{ if(!sua) return ''; const laGoc=o.id===goc&&!laQTHT(me);
+    return `<span class="tc-nut"><button class="nut nho" title="Thêm đơn vị / phòng con" onclick="moSuaDV(null,'${o.id}')">＋</button>${laGoc?'':`<button class="nut nho" title="Sửa" onclick="moSuaDV('${o.id}')">✏️</button>`}${laGoc||o.id==='PT'?'':`<button class="nut nho" title="Gộp vào đơn vị khác" onclick="moGopDV('${o.id}')">⇢</button><button class="nut nho" title="Xoá" onclick="xoaDV('${o.id}')">🗑</button>`}</span>`; };
+  const ve=(o,d)=>{ const tv=thanhVien(o.id), h=o.head&&U(o.head);
+    return `<div class="tc-dong" style="padding-left:${d*22+8}px"><span class="tc-ic">${IC_DV[o.loai]||'•'}</span><div class="ten"><b class="mot-dong">${esc(o.name)}</b>
+      <div class="phu">${esc(o.loai)} · ${tv.length} người · Trưởng: ${h?`<b>${esc(h.name)}</b>${h.trangThai==='khoa'?' <span class="nhan do">đã khoá</span>':''}`:'<span class="nhan do">chưa có</span>'}</div></div>${nut(o)}</div>`
+      + con(o.id).filter(c=>pv.includes(c.id)).map(c=>ve(c,d+1)).join(''); };
+  return `<div class="the">${sua?'':'<div class="ghi-chu">Bạn chỉ xem; sửa sơ đồ cần quyền “Sửa sơ đồ tổ chức”.</div>'}
+    <div class="ghi-chu" style="margin-bottom:8px">Kênh chat, phạm vi giao việc, nơi nhận công văn và quyền theo cấp đều <b>tự đi theo sơ đồ này</b>: thêm phòng là có kênh chat phòng; đổi trưởng là người mới nhận việc duyệt / phản hồi của đơn vị.</div>
+    ${ve(O(goc),0)}</div>`; }
+let DV=null;
+function moSuaDV(id, cha){ const o=id?O(id):null, p=O(o?o.parent:cha);
+  DV=o?{...o}:{id:null, name:'', loai:['Đơn vị','Khối'].includes(p.loai)?'Phòng':(p.loai==='Ngành'?'Đơn vị':'Phòng'), parent:cha, head:null, vt:''};
+  const pv=phamViQT(), conCua=o?cayDuoi(o.id):[], tv=o?thanhVien(o.id).filter(u=>u.trangThai!=='khoa'):[];
+  moHop(`<div class="dau"><h2 style="margin:0">${o?'Sửa '+esc(o.name):'Thêm vào '+esc(p.name)}</h2><button class="nut" style="margin-left:auto" onclick="dongHop()">✕</button></div><div class="than"><div class="luoi-tk">
+    <label>Tên *<input class="o" id="dv-name" value="${esc(DV.name)}" placeholder="VD Phòng Kỹ thuật"></label>
+    <label>Tên viết tắt<input class="o" id="dv-vt" value="${esc(DV.vt||'')}" placeholder="VD XN Thắng Lợi"></label>
+    <label>Loại<select class="o" id="dv-loai">${LOAI_DV.map(l=>`<option ${DV.loai===l?'selected':''}>${l}</option>`).join('')}</select></label>
+    <label>Thuộc<select class="o" id="dv-cha">${danhSachDV(pv.filter(x=>!conCua.includes(x)),DV.parent)}</select></label>
+    ${o?`<label>Trưởng<select class="o" id="dv-head"><option value="">— chưa có —</option>${tv.map(u=>`<option value="${u.id}" ${DV.head===u.id?'selected':''}>${esc(u.name)} – ${esc(u.title)}</option>`).join('')}</select></label>`:''}</div>
+    ${o&&!tv.length?'<div class="ghi-chu">Chưa có người trong đơn vị này: tạo / chuyển tài khoản vào trước rồi chọn trưởng.</div>':''}
+    ${o?'':'<div class="ghi-chu">Tạo xong sẽ có ngay kênh chat của đơn vị / phòng. Thêm người ở tab Tài khoản.</div>'}</div>
+    <div class="chan"><button class="nut" onclick="dongHop()">Huỷ</button><button class="nut chinh" onclick="luuDV()">${o?'Lưu':'Thêm'}</button></div>`,'min(640px,96vw)'); }
+function luuDV(){ const name=$('#dv-name').value.trim(), vt=$('#dv-vt').value.trim(), loai=$('#dv-loai').value, cha=$('#dv-cha').value, head=$('#dv-head')?$('#dv-head').value||null:null;
+  if(!name){ toast('Nhập tên'); return; } if(!phamViQT().includes(cha)){ toast('Ngoài phạm vi'); return; }
+  if(DV.id){ const o=O(DV.id), ghi=[]; if(o.name!==name) ghi.push(`đổi tên “${o.name}” → “${name}”`); if(o.parent!==cha) ghi.push('chuyển sang '+O(cha).name); if(o.loai!==loai) ghi.push('loại '+loai);
+    if((o.head||null)!==head) ghi.push('trưởng: '+(head?U(head).name:'bỏ trống'));
+    Object.assign(o,{name,vt,loai,parent:cha,head}); if(!vt) delete o.vt; ghiNK(`Sửa ${name}${ghi.length?': '+ghi.join('; '):''}`); }
+  else { const tat=boDau2(name).replace(/^(Phong|Phan xuong|Cong ty|Nha may|Xi nghiep)\s+/i,'').split(/\s+/).map(x=>x[0]||'').join('').toUpperCase().slice(0,4)||'DV';
+    let id=cha+'-'+tat, i=2; while(O(id)) id=cha+'-'+tat+(i++);
+    S.org.splice(S.org.findIndex(o=>o.id===cha)+1+cayDuoi(cha).length-1,0,{id,name,loai,parent:cha,head:null,...(vt?{vt}:{})}); ghiNK(`Thêm ${loai.toLowerCase()} ${name} thuộc ${O(cha).name}`); }
+  dongHop(); luu(); ve(); toast('Đã lưu sơ đồ tổ chức'); }
+function thamChieuDV(id){ const r=[]; if(S.cv.some(c=>(c.nhan||[]).includes(id)||c.tuOrg===id)) r.push('công văn'); if(S.cards.some(c=>c.ot==='o'&&c.oid===id)) r.push('thẻ KPI'); if(S.msgs.some(m=>m.ch==='k:'+id)) r.push('tin nhắn kênh'); return r; }
+function xoaDV(id){ const o=O(id);
+  if(con(id).length||thanhVien(id).length){ toast(`${o.name} còn ${con(id).length} đơn vị con và ${thanhVien(id).length} người – dùng ⇢ Gộp để chuyển đi trước`); return; }
+  const tc=thamChieuDV(id); if(tc.length){ toast(`${o.name} còn gắn với ${tc.join(', ')} cũ – giữ lại để tra cứu lịch sử (đã trống người)`); return; }
+  hoi(`Xoá ${o.name}?`,()=>{ S.org=S.org.filter(x=>x.id!==id); ghiNK('Xoá '+o.name); luu(); ve(); toast('Đã xoá '+o.name); }); }
+function moGopDV(id){ const o=O(id), pv=phamViQT().filter(x=>!cayDuoi(id).includes(x));
+  hopNho(`<div class="hoi-noi"><b>Gộp ${esc(o.name)} vào…</b><div style="margin-top:6px">${thanhVien(id).length} người và ${con(id).length} đơn vị con sẽ chuyển sang nơi được chọn.</div></div>
+    <select class="o" id="gop-dich" style="width:100%">${danhSachDV(pv,o.parent)}</select>
+    <div class="hang phai-hang"><button class="nut to" onclick="dongHopNho()">Huỷ</button><button class="nut to chinh" onclick="gopDV('${id}',$('#gop-dich').value)">Gộp</button></div>`); }
+function gopDV(id, dich){ const o=O(id), d=O(dich), n=thanhVien(id).length;
+  thanhVien(id).forEach(u=>u.org=dich); con(id).forEach(c=>c.parent=dich); o.head=null; if(!d.head&&n) d.head=null; dongHopNho();
+  const tc=thamChieuDV(id); if(!tc.length) S.org=S.org.filter(x=>x.id!==id);
+  ghiNK(`Gộp ${o.name} vào ${d.name}: chuyển ${n} người${tc.length?' (giữ tên cũ vì còn gắn '+tc.join(', ')+')':', xoá đơn vị cũ'}`); luu(); ve(); toast('Đã gộp vào '+d.name); }
+
+/* ---------- 3. Vai trò × quyền ---------- */
+function tabVaiTro(){ const sua=laQTHT(), dem=v=>S.users.filter(u=>u.vai.includes(v.id)).length;
+  return `<div class="the"><div class="dau-the"><h2>Bảng quyền theo vai trò</h2><div class="phai">${sua?'<button class="nut chinh" onclick="themVai()">＋ Thêm vai trò</button>':''}</div></div>
+    <div class="ghi-chu" style="margin-bottom:8px">Mỗi người có thể giữ nhiều vai trò; quyền = gộp quyền các vai trò. ${sua?'Bấm ô để bật / tắt.':'Chỉ Quản trị hệ thống sửa được bảng này.'}</div>
+    <div style="overflow:auto"><table class="bang ma-quyen"><tr><th>Quyền</th>${S.vaiTro.map(v=>`<th><div>${esc(v.ten)}</div><small>${dem(v)} người${v.dv?' · đơn vị gán được':''}</small></th>`).join('')}</tr>
+    ${QUYEN.map(([k,t,m])=>`<tr><td><b>${t}</b><div class="lien-ket">${m}</div></td>${S.vaiTro.map(v=>{ const co=v.quyen.includes(k);
+      return `<td class="o-quyen"><input type="checkbox" ${co?'checked':''} ${sua?'':'disabled'} onchange="doiQuyen('${v.id}','${k}',this.checked)" aria-label="${esc(v.ten)} – ${t}"></td>`; }).join('')}</tr>`).join('')}</table></div></div>
+    <div class="the" style="margin-top:12px"><h2>Ai đang giữ vai trò nào</h2>${S.vaiTro.map(v=>{ const ds=S.users.filter(u=>u.vai.includes(v.id));
+      return `<div class="vai-nhom"><div class="hang"><b>${esc(v.ten)}</b>${sua?`<label class="hang" style="margin-left:auto;font-weight:400"><input type="checkbox" ${v.dv?'checked':''} onchange="doiVaiDV('${v.id}',this.checked)"> Quản trị đơn vị gán được</label>${v.he?'':`<button class="nut nho" onclick="xoaVai('${v.id}')">🗑</button>`}`:''}</div>
+        <div class="hang" style="flex-wrap:wrap;gap:6px;margin-top:4px">${ds.map(u=>`<span class="nhan den" onclick="moSuaTK('${u.id}')" style="cursor:pointer">${esc(u.name)}${u.trangThai==='khoa'?' (khoá)':''}</span>`).join('')||'<span>Chưa có ai.</span>'}</div></div>`; }).join('')}</div>
+    <div class="the" style="margin-top:12px"><h2>Quyền theo vị trí (tự động, không cần gán)</h2><ul style="margin:0;padding-left:20px;line-height:1.6">
+      <li><b>Trưởng đơn vị / phòng</b> (chọn ở Sơ đồ tổ chức): giao và theo dõi việc của người bên dưới, nhận công văn nội bộ gửi đơn vị, giao người phản hồi, duyệt phản hồi, đánh giá KPI cấp dưới.</li>
+      <li><b>Người được chọn ký</b> trên công văn: ký & phát hành công văn đó.</li>
+      <li><b>Ban Giám đốc Công ty</b> và người thuộc <b>Cơ quan Công ty</b>: mời người mọi đơn vị vào nhóm chat; lãnh đạo đơn vị mời trong đơn vị mình, cứ thế xuống cấp.</li>
+      <li><b>Mọi người</b>: chat, việc của mình, công văn gửi tới đơn vị mình, thẻ KPI của mình, chữ ký cá nhân.</li></ul></div>`; }
+function doiQuyen(v,k,bat){ const r=VT(v), cu=r.quyen.slice(); r.quyen=bat?[...new Set(r.quyen.concat(k))]:r.quyen.filter(x=>x!==k);
+  if(!S.users.some(u=>coQuyen(u,'taiKhoan'))){ r.quyen=cu; toast('Phải còn ít nhất 1 người quản lý tài khoản toàn hệ thống'); ve(); return; }
+  ghiNK(`${bat?'Bật':'Tắt'} quyền “${QUYEN.find(q=>q[0]===k)[1]}” cho vai trò ${r.ten}`); luu(); ve(); }
+function doiVaiDV(v,bat){ const r=VT(v); r.dv=bat; ghiNK(`${bat?'Cho':'Không cho'} quản trị đơn vị gán vai trò ${r.ten}`); luu(); ve(); }
+function themVai(){ hoiLyDo('Tên vai trò mới (VD Thư ký giám đốc, Thủ quỹ…)', ten=>{ const id=uid('v'); S.vaiTro.push({id,ten,quyen:[],he:false,dv:false}); ghiNK('Thêm vai trò '+ten); luu(); ve(); toast('Đã thêm vai trò – bật quyền ở bảng'); }); }
+function xoaVai(v){ const r=VT(v), n=S.users.filter(u=>u.vai.includes(v)).length;
+  hoi(`Xoá vai trò ${r.ten}?${n?' '+n+' người đang giữ sẽ bị gỡ vai trò này.':''}`,()=>{ S.users.forEach(u=>u.vai=u.vai.filter(x=>x!==v)); S.vaiTro=S.vaiTro.filter(x=>x.id!==v); ghiNK('Xoá vai trò '+r.ten); luu(); ve(); }); }
+
+/* ---------- 4. Nhật ký ---------- */
+function tabNhatKy(){ const ds=(S.nkQT||[]).slice(0,200);
+  return `<div class="the"><h2 style="margin-top:0">Nhật ký quản trị</h2><div class="ghi-chu" style="margin-bottom:8px">Mọi thao tác tạo / sửa / khoá tài khoản, đổi quyền, sửa sơ đồ tổ chức đều ghi lại, không xoá được.</div>
+    <div class="nhat-ky-cv">${ds.map(l=>`<div>${gioVN(l.at)} · <b>${esc((U(l.u)||{name:l.u}).name)}</b>: ${esc(l.t)}</div>`).join('')||'Chưa có.'}</div></div>`; }

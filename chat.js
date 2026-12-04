@@ -72,12 +72,12 @@ function tinHtml(m, truoc){ if(m.he) return `<div class="tin-he">${esc(m.t)} · 
 function noiDungTin(m){ let h=esc(m.t); (m.tag||[]).forEach(id=>{ const n=U(id)?.name; if(n) h=h.split('@'+esc(n)).join(`<b class="nhac ${id===S.me?'toi':''}">@${esc(n)}</b>`); }); return h; }
 const coTep = n => n<1024 ? n+' B' : n<1048576 ? Math.round(n/1024)+' KB' : (n/1048576).toFixed(1).replace('.',',')+' MB';
 function bieuTuongTep(f){ const e=(f.ten.split('.').pop()||'').toLowerCase(); if(f.loai&&f.loai.startsWith('image/')) return '🖼️'; return {pdf:'📕',xlsx:'📊',xls:'📊',csv:'📊',docx:'📝',doc:'📝',pptx:'📽️',zip:'🗜️',rar:'🗜️'}[e]||'📄'; }
-function tepHtml(f){ if(f.loai&&f.loai.startsWith('image/')&&f.url) return `<img class="anh-tin" src="${f.url}" alt="${esc(f.ten)}" onclick="xemTep(this.src)">`;
-  return `<div class="the-tep" onclick="${f.url?`xemTep('${f.url}')`:`toast('Bản thật: tải tệp từ máy chủ')`}"><span class="tt">${bieuTuongTep(f)}</span><div style="min-width:0"><b>${esc(f.ten)}</b><div>${coTep(f.co||0)} · bấm để mở</div></div></div>`; }
+function tepHtml(f){ if(f.loai&&f.loai.startsWith('image/')&&f.url) return `<img class="anh-tin" src="${f.url}" alt="${esc(f.ten)}" onclick="${f.kho?`moTep('${f.kho}')`:'xemTep(this.src)'}">`;
+  return `<div class="the-tep" onclick="${nhanTep(f)}"><span class="tt">${bieuTuongTep(f)}</span><div style="min-width:0"><b>${esc(f.ten)}</b><div>${coTep(f.co||0)} · bấm để mở</div></div></div>`; }
 function xemTep(url){ hopNho(`<img src="${url}" style="display:block;max-width:100%;max-height:75vh;margin:0 auto;border-radius:8px"><div class="hang phai-hang"><button class="nut to" onclick="dongHopNho()">Đóng</button></div>`); }
-/* gửi tệp: bản mẫu giữ ảnh nhỏ trong trình duyệt; bản thật lưu tệp trên máy chủ */
+/* gửi tệp: nội dung cất vào kho tệp (kho.js); ảnh nhỏ giữ thêm bản xem nhanh */
 function chonTep(files){ UI.chatTep=UI.chatTep||[]; const giuNoiDung=$('#chat-o').value; let cho=files.length;
-  [...files].forEach(f=>{ const x={ten:f.name,co:f.size,loai:f.type,url:null};
+  [...files].forEach(f=>{ const x=ganTep(f);
     if(f.type.startsWith('image/') && f.size<=1500000){ const r=new FileReader(); r.onload=()=>{ x.url=r.result; xong(); }; r.readAsDataURL(f); } else xong();
     function xong(){ UI.chatTep.push(x); if(--cho===0){ ve(); $('#chat-o').value=giuNoiDung; $('#chat-o').focus(); } } }); }
 function danTep(e){ const fs=[...(e.clipboardData?.files||[])]; if(fs.length){ e.preventDefault(); chonTep(fs); } }
@@ -121,9 +121,10 @@ function nhacToi(ch){ const t=docLuc(ch); return S.msgs.some(m=>m.ch===ch&&m.u!=
 let CD=null;
 function nhanMacDinh(ch){ if(ch.startsWith('n:')) return []; if(ch.startsWith('r:')){ const kia=ch.split(':').slice(1).find(x=>x!==S.me); return [{t:'u',id:kia}]; }
   const o=O(ch.slice(2)); return o.head&&o.head!==S.me?[{t:'u',id:o.head}]:[{t:'o',id:o.id}]; }
-function moChiDao(tuTin){ const m=tuTin?S.msgs.find(x=>x.id===tuTin):null; const txt=m?m.t:($('#chat-o')?.value.trim()||'');
+function moChiDao(tuTin){ const m=tuTin?S.msgs.find(x=>x.id===tuTin):null; const tep=m?(m.files||[]):(UI.chatTep||[]);
+  const txt=(m?m.t:($('#chat-o')?.value.trim()||'')) || (tep.length?'Xử lý theo tệp đính kèm: '+tep.map(f=>f.ten).join(', '):'');
   const d=new Date(); d.setDate(d.getDate()+1);
-  CD={tuTin:tuTin||null, noi:txt, ds:nhanMacDinh(UI.chatKenh), han:d.toISOString().slice(0,10), gap:false, canNhan:true}; veChiDao(); }
+  CD={tuTin:tuTin||null, noi:txt, ds:nhanMacDinh(UI.chatKenh), han:d.toISOString().slice(0,10), gap:false, canNhan:true, files:tep.map(f=>({...f})), tuSoan:!m&&tep.length>0}; veChiDao(); }
 function veChiDao(){ moHop(`<div class="dau"><h2 style="margin:0">📌 Gửi chỉ đạo</h2><button class="nut" style="margin-left:auto" onclick="dongHop()">Đóng</button></div>
   <div class="than chu-to-hop">
     <label class="nhan-o">1. Nội dung chỉ đạo</label><textarea id="cd-noi" rows="3" style="width:100%" oninput="CD.noi=this.value">${esc(CD.noi)}</textarea>
@@ -131,16 +132,18 @@ function veChiDao(){ moHop(`<div class="dau"><h2 style="margin:0">📌 Gửi ch�
       ${CD.ds.length>1?`<span class="nhan tim">Mỗi nơi nhận một việc riêng, theo dõi được từng nơi</span>`:''}</div>
     <label class="nhan-o">3. Hạn hoàn thành</label><div class="hang">${[[0,'Hôm nay'],[1,'Ngày mai'],[3,'3 ngày'],[7,'1 tuần']].map(([n,l])=>{ const d=new Date(); d.setDate(d.getDate()+n); const v=d.toISOString().slice(0,10); return `<button class="nut to ${CD.han===v?'chinh':''}" onclick="CD.han='${v}';veChiDao()">${l}</button>`; }).join('')}
       <input type="date" value="${CD.han}" onchange="CD.han=this.value" style="border:1px solid var(--vien);border-radius:6px;padding:8px"></div>
-    <label class="nhan-o">4. Tuỳ chọn</label><div class="hang"><label><input type="checkbox" ${CD.gap?'checked':''} onchange="CD.gap=this.checked"> Gấp</label><label><input type="checkbox" ${CD.canNhan?'checked':''} onchange="CD.canNhan=this.checked"> Bắt buộc bấm “Đã nhận”</label></div>
+    <label class="nhan-o">4. Tệp gắn vào việc</label><div class="hang" style="flex-wrap:wrap">${CD.files.map((f,i)=>`<span class="nhan den">📎 ${esc(f.ten)} <a onclick="CD.files.splice(${i},1);veChiDao()">✕</a></span>`).join('')||'<span>Chưa có tệp.</span>'}<label class="nut">📎 Thêm tệp<input type="file" multiple class="an" onchange="CD.files=CD.files.concat([...this.files].map(ganTep));veChiDao()"></label></div>
+    ${CD.files.length?'<div class="ghi-chu">Người nhận mở việc là thấy tệp, bấm để xem / tải về.</div>':''}
+    <label class="nhan-o">5. Tuỳ chọn</label><div class="hang"><label><input type="checkbox" ${CD.gap?'checked':''} onchange="CD.gap=this.checked"> Gấp</label><label><input type="checkbox" ${CD.canNhan?'checked':''} onchange="CD.canNhan=this.checked"> Bắt buộc bấm “Đã nhận”</label></div>
   </div><div class="chan"><button class="nut to" onclick="dongHop()">Huỷ</button><button class="nut chinh to" onclick="guiChiDao()">📌 Gửi chỉ đạo</button></div>`,'min(720px,96vw)'); }
 function guiChiDao(){ const noi=(CD.noi||'').trim(); if(!noi){ toast('Nhập nội dung chỉ đạo'); return; } if(!CD.ds.length){ toast('Chọn người hoặc đơn vị nhận'); return; }
   const ch=UI.chatKenh, now=new Date().toISOString(); let goc=CD.tuTin?S.msgs.find(m=>m.id===CD.tuTin):null;
-  if(!goc || goc.u!==S.me || goc.chidao){ goc={id:uid('m'),ch,u:S.me,t:noi,at:now,reply:CD.tuTin&&goc?goc.id:null,pin:false,chidao:null,seen:[]}; S.msgs.push(goc); }
-  const ids=taoViec(noi.length>90?noi.slice(0,88)+'…':noi, CD.ds, CD.han, CD.gap?'cao':'tb', {desc:noi, tuChat:goc.id});
+  if(!goc || goc.u!==S.me || goc.chidao){ goc={id:uid('m'),ch,u:S.me,t:noi,at:now,reply:CD.tuTin&&goc?goc.id:null,pin:false,chidao:null,seen:[],files:CD.tuTin?[]:CD.files.map(f=>({...f}))}; S.msgs.push(goc); }
+  const ids=taoViec(noi.length>90?noi.slice(0,88)+'…':noi, CD.ds, CD.han, CD.gap?'cao':'tb', {desc:noi, tuChat:goc.id, files:CD.files});
   goc.chidao={tasks:ids, canNhan:CD.canNhan, nhieuNoi:CD.ds.length>1};
   if(CD.ds.length>1){ CD.ds.forEach((n,i)=>{ const kenhNoi = n.t==='o' ? 'k:'+n.id : 'k:'+U(n.id).org; if(kenhNoi===ch) return;
       S.msgs.push({id:uid('m'),ch:kenhNoi,u:S.me,t:noi,at:now,reply:null,pin:false,chidao:{tasks:[ids[i]],canNhan:CD.canNhan,nhieuNoi:true},seen:[]}); }); }
-  const cb=$('#chat-o'); if(cb) cb.value=''; luu(); dongHop(); toast(`Đã gửi chỉ đạo tới ${ids.length} nơi`); ve(); }
+  const cb=$('#chat-o'); if(cb) cb.value=''; if(CD.tuSoan) UI.chatTep=[]; luu(); dongHop(); toast(`Đã gửi chỉ đạo tới ${ids.length} nơi`); ve(); }
 
 /* ---------- Nhắn tới… (Ctrl+K) ---------- */
 function moNhanToi(){ moHop(`<div class="than"><input id="nt-o" class="o-lon" placeholder="Gõ tên đơn vị, phòng hoặc người — ví dụ: thắng lợi kế toán" oninput="veNhanToi()" onkeydown="if(event.key==='Enter'){const a=$('#nt-ds .muc-nt');a&&a.click()}">
@@ -173,10 +176,11 @@ function trangChiDao(){ const loc=UI.cdLoc||'toigiao'; const pv=phamVi(S.me);
 const NH = id => (S.nhom||[]).find(g=>g.id===id);
 function laBGDCty(u){ u=U(u); return u.role==='tgd' || (u.role==='gd' && ['Ngành','Công ty mẹ'].includes(O(u.org).loai)); }
 const laVPCty = u => cayDuoi('CQ').includes(U(u).org);
-function phamViThem(u=S.me){ if(laBGDCty(u)||laVPCty(u)) return S.org.map(o=>o.id);
+function phamViThem(u=S.me){ if(laBGDCty(u)||laVPCty(u)||coQuyen(u,'nhomTatCa')) return S.org.map(o=>o.id);
   const dd=donViDungDau(u); return dd.length?[...new Set(dd.flatMap(o=>cayDuoi(o.id)))]:[U(u).org]; }
 function moTaQuyen(u=S.me){ if(laBGDCty(u)) return 'Ban Giám đốc Công ty – thêm được mọi người';
   if(laVPCty(u)) return 'Văn phòng Công ty – thêm được người ở mọi đơn vị';
+  if(coQuyen(u,'nhomTatCa')) return 'Được gán quyền mời mọi người vào nhóm chat';
   const dd=donViDungDau(u); if(dd.length) return 'Lãnh đạo '+dd.map(o=>tenNgan(o)).join(', ')+' – thêm được người trong phạm vi này';
   return 'Thêm được người cùng '+tenNgan(O(U(u).org)); }
 const coTheThem = (u,ai) => phamViThem(u).includes(U(ai).org);
