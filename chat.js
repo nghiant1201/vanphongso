@@ -99,9 +99,9 @@ function theChiDao(m){ const ts=m.chidao.tasks.map(id=>S.tasks.find(t=>t.id===id
   const nhan=ts.filter(t=>t.nhan).length, xong=ts.filter(t=>t.status==='xong').length, qh=ts.filter(quaHan).length;
   const trangThai=t=> t.status==='xong'?'<span class="nhan xanh">Xong</span>'
     : quaHan(t)?`<span class="nhan do">Quá hạn ${soNgay(t.due,homNay())} ngày</span>`
-    : !t.nhan?(t.assignee===S.me?`<button class="nut chinh nho" onclick="nhanChiDao('${t.id}')">✓ Tôi đã nhận</button>`:'<span class="nhan den">Chưa nhận</span>')
+    : !t.nhan?(laNguoiLam(t)?`<button class="nut chinh nho" onclick="nhanChiDao('${t.id}')">✓ Tôi đã nhận</button>`:'<span class="nhan den">Chưa nhận</span>')
     : `<span class="nhan lam">${TT[t.status]}</span>`;
-  const ten=t=> t.assignee?`${anh(U(t.assignee),22)}<span class="t">${esc(U(t.assignee).name)}</span>`:`🏢 <span class="t">${esc(tenNgan(O(t.assigneeOrg)))}</span>`;
+  const ten=t=> t.assignee?`${anh(U(t.assignee),22)}<span class="t">${esc(U(t.assignee).name)}${(t.phoiHop||[]).length?` <small>+${t.phoiHop.length} phối hợp</small>`:''}</span>`:`🏢 <span class="t">${esc(tenNgan(O(t.assigneeOrg)))} <small>(việc chung – ${O(t.assigneeOrg).head?esc(U(O(t.assigneeOrg).head).name.split(' ').slice(-1)[0])+' nhận':'trưởng đơn vị nhận'})</small></span>`;
   return `<div class="the-chidao ${qh?'qh':''}"><div class="cd-dau"><b>📌 Chỉ đạo</b><span>Đã nhận ${nhan}/${ts.length} · Xong ${xong}/${ts.length}${m.chidao.nhieuNoi?' · gửi nhiều nơi':''}</span>${qh?`<span class="nhan do">${qh} quá hạn</span>`:''}</div>
     ${ts.map(t=>`<div class="cd-dong"><div class="cd-ten" title="${esc(t.assignee?U(t.assignee).name:'')}">${ten(t)}</div><span class="cd-han">${t.due?'Hạn '+ngayVN(t.due).slice(0,5):''}</span>${trangThai(t)}<a onclick="moViec('${t.id}')">Mở</a></div>`).join('')}</div>`; }
 function sauKhiVeChat(){ const ch=UI.chatKenh; if(innerWidth<=900 && UI.chatXem!=='tin') return; docTBTheo(x=>x.k==='chat'&&x.ch===ch); (S.daDoc[S.me]=S.daDoc[S.me]||{})[ch]=new Date().toISOString();
@@ -120,7 +120,7 @@ function nhacToi(ch){ const t=docLuc(ch); return S.msgs.some(m=>m.ch===ch&&m.u!=
 /* ---------- gửi chỉ đạo ---------- */
 let CD=null;
 function nhanMacDinh(ch){ if(ch.startsWith('n:')) return []; if(ch.startsWith('r:')){ const kia=ch.split(':').slice(1).find(x=>x!==S.me); return [{t:'u',id:kia}]; }
-  const o=O(ch.slice(2)); return o.head&&o.head!==S.me?[{t:'u',id:o.head}]:[{t:'o',id:o.id}]; }
+  const o=O(ch.slice(2)); return o.head&&o.head!==S.me?[{t:'u',id:o.head}]:[]; }  /* kênh phòng mình làm trưởng → chưa chọn sẵn, tự chọn người */
 function moChiDao(tuTin){ const m=tuTin?S.msgs.find(x=>x.id===tuTin):null; const tep=m?(m.files||[]):(UI.chatTep||[]);
   const txt=(m?m.t:($('#chat-o')?.value.trim()||'')) || (tep.length?'Xử lý theo tệp đính kèm: '+tep.map(f=>f.ten).join(', '):'');
   const d=new Date(); d.setDate(d.getDate()+1);
@@ -128,22 +128,25 @@ function moChiDao(tuTin){ const m=tuTin?S.msgs.find(x=>x.id===tuTin):null; const
 function veChiDao(){ moHop(`<div class="dau"><h2 style="margin:0">📌 Gửi chỉ đạo</h2><button class="nut" style="margin-left:auto" onclick="dongHop()">Đóng</button></div>
   <div class="than chu-to-hop">
     <label class="nhan-o">1. Nội dung chỉ đạo</label><textarea id="cd-noi" rows="3" style="width:100%" oninput="CD.noi=this.value">${esc(CD.noi)}</textarea>
-    <label class="nhan-o">2. Giao cho</label><div class="hang"><button class="nut to" onclick="chonNguoiNhan(CD.ds,ds=>{CD.ds=ds;veChiDao()},'Chỉ đạo cho ai?')">👤 ${esc(tenDsNhan(CD.ds))} — bấm để chọn</button>
+    <label class="nhan-o">2. Giao cho</label><div class="hang"><button class="nut to ${CD.ds.length?'':'chinh'}" onclick="chonNguoiNhan(CD.ds,ds=>{CD.ds=ds;veChiDao()},'Chỉ đạo cho ai?')">👤 ${CD.ds.length?esc(tenDsNhan(CD.ds))+' — bấm để đổi':'Chưa chọn — bấm để chọn người nhận'}</button>
       ${CD.ds.length>1?`<span class="nhan tim">Mỗi nơi nhận một việc riêng, theo dõi được từng nơi</span>`:''}</div>
+    ${htmlCachGiao('CD')}
+    ${CD.ds.some(n=>n.t==='o')?'<div class="ghi-chu">🏢 Chọn cả phòng / đơn vị = <b>việc chung</b>: trưởng phòng / đơn vị đó nhận rồi phân công lại cho người trong phòng.</div>':''}
+    ${loiNoiNhan(CD.ds)?`<div class="ghi-chu"><b>⚠ ${esc(loiNoiNhan(CD.ds))}</b></div>`:nhacTrung(CD.ds)?`<div class="ghi-chu"><b>⚠ ${esc(nhacTrung(CD.ds))}</b></div>`:''}
     <label class="nhan-o">3. Hạn hoàn thành</label><div class="hang">${[[0,'Hôm nay'],[1,'Ngày mai'],[3,'3 ngày'],[7,'1 tuần']].map(([n,l])=>{ const d=new Date(); d.setDate(d.getDate()+n); const v=d.toISOString().slice(0,10); return `<button class="nut to ${CD.han===v?'chinh':''}" onclick="CD.han='${v}';veChiDao()">${l}</button>`; }).join('')}
       <input type="date" value="${CD.han}" onchange="CD.han=this.value" style="border:1px solid var(--vien);border-radius:6px;padding:8px"></div>
     <label class="nhan-o">4. Tệp gắn vào việc</label><div class="hang" style="flex-wrap:wrap">${CD.files.map((f,i)=>`<span class="nhan den">📎 ${esc(f.ten)} <a onclick="CD.files.splice(${i},1);veChiDao()">✕</a></span>`).join('')||'<span>Chưa có tệp.</span>'}<label class="nut">📎 Thêm tệp<input type="file" multiple class="an" onchange="CD.files=CD.files.concat([...this.files].map(ganTep));veChiDao()"></label></div>
     ${CD.files.length?'<div class="ghi-chu">Người nhận mở việc là thấy tệp, bấm để xem / tải về.</div>':''}
     <label class="nhan-o">5. Tuỳ chọn</label><div class="hang"><label><input type="checkbox" ${CD.gap?'checked':''} onchange="CD.gap=this.checked"> Gấp</label><label><input type="checkbox" ${CD.canNhan?'checked':''} onchange="CD.canNhan=this.checked"> Bắt buộc bấm “Đã nhận”</label></div>
   </div><div class="chan"><button class="nut to" onclick="dongHop()">Huỷ</button><button class="nut chinh to" onclick="guiChiDao()">📌 Gửi chỉ đạo</button></div>`,'min(720px,96vw)'); }
-function guiChiDao(){ const noi=(CD.noi||'').trim(); if(!noi){ toast('Nhập nội dung chỉ đạo'); return; } if(!CD.ds.length){ toast('Chọn người hoặc đơn vị nhận'); return; }
+function guiChiDao(){ const noi=(CD.noi||'').trim(); if(!noi){ toast('Nhập nội dung chỉ đạo'); return; } if(!CD.ds.length){ toast('Chọn người hoặc đơn vị nhận'); return; } const loi=loiNoiNhan(CD.ds); if(loi){ toast(loi); return; }
   const ch=UI.chatKenh, now=new Date().toISOString(); let goc=CD.tuTin?S.msgs.find(m=>m.id===CD.tuTin):null;
   if(!goc || goc.u!==S.me || goc.chidao){ goc={id:uid('m'),ch,u:S.me,t:noi,at:now,reply:CD.tuTin&&goc?goc.id:null,pin:false,chidao:null,seen:[],files:CD.tuTin?[]:CD.files.map(f=>({...f}))}; S.msgs.push(goc); }
-  const ids=taoViec(noi.length>90?noi.slice(0,88)+'…':noi, CD.ds, CD.han, CD.gap?'cao':'tb', {desc:noi, tuChat:goc.id, files:CD.files});
-  goc.chidao={tasks:ids, canNhan:CD.canNhan, nhieuNoi:CD.ds.length>1};
-  if(CD.ds.length>1){ CD.ds.forEach((n,i)=>{ const kenhNoi = n.t==='o' ? 'k:'+n.id : 'k:'+U(n.id).org; if(kenhNoi===ch) return;
+  const ids=taoViec(noi.length>90?noi.slice(0,88)+'…':noi, CD.ds, CD.han, CD.gap?'cao':'tb', {desc:noi, tuChat:goc.id, files:CD.files, chung:CD.chung});
+  goc.chidao={tasks:ids, canNhan:CD.canNhan, nhieuNoi:ids.length>1};
+  if(ids.length>1){ CD.ds.forEach((n,i)=>{ const kenhNoi = n.t==='o' ? 'k:'+n.id : 'k:'+U(n.id).org; if(kenhNoi===ch) return;
       S.msgs.push({id:uid('m'),ch:kenhNoi,u:S.me,t:noi,at:now,reply:null,pin:false,chidao:{tasks:[ids[i]],canNhan:CD.canNhan,nhieuNoi:true},seen:[]}); }); }
-  const cb=$('#chat-o'); if(cb) cb.value=''; if(CD.tuSoan) UI.chatTep=[]; luu(); dongHop(); toast(`Đã gửi chỉ đạo tới ${ids.length} nơi`); ve(); }
+  const cb=$('#chat-o'); if(cb) cb.value=''; if(CD.tuSoan) UI.chatTep=[]; luu(); dongHop(); toast(ids.length>1?`Đã gửi chỉ đạo tới ${ids.length} nơi`:CD.ds.length>1?`Đã giao 1 việc chung cho ${CD.ds.length} người`:'Đã gửi chỉ đạo'); ve(); }
 
 /* ---------- Nhắn tới… (Ctrl+K) ---------- */
 function moNhanToi(){ moHop(`<div class="than"><input id="nt-o" class="o-lon" placeholder="Gõ tên đơn vị, phòng hoặc người — ví dụ: thắng lợi kế toán" oninput="veNhanToi()" onkeydown="if(event.key==='Enter'){const a=$('#nt-ds .muc-nt');a&&a.click()}">
@@ -159,7 +162,7 @@ function trangChiDao(){ const loc=UI.cdLoc||'toigiao'; const pv=phamVi(S.me);
   let ds=S.msgs.filter(m=>m.chidao && !(m.chidao.nhieuNoi && S.msgs.some(g=>g!==m&&g.chidao&&g.t===m.t&&g.u===m.u&&g.at===m.at&&g.chidao.tasks.length>m.chidao.tasks.length)));
   const tasksOf=m=>m.chidao.tasks.map(id=>S.tasks.find(t=>t.id===id)).filter(Boolean);
   if(loc==='toigiao') ds=ds.filter(m=>m.u===S.me);
-  else if(loc==='toinhan') ds=ds.filter(m=>tasksOf(m).some(t=>t.assignee===S.me||(t.assigneeOrg&&O(t.assigneeOrg).head===S.me)));
+  else if(loc==='toinhan') ds=ds.filter(m=>tasksOf(m).some(t=>laNguoiLam(t)||(t.assigneeOrg&&O(t.assigneeOrg).head===S.me)));
   else ds=ds.filter(m=>laQuanTri(toi())||m.u===S.me||tasksOf(m).some(t=>thayViec(t)));
   ds.sort((a,b)=>b.at.localeCompare(a.at));
   const tong=ds.reduce((a,m)=>{ const ts=tasksOf(m); a.n+=ts.length; a.qh+=ts.filter(quaHan).length; a.cn+=ts.filter(t=>!t.nhan&&t.status!=='xong').length; a.x+=ts.filter(t=>t.status==='xong').length; return a; },{n:0,qh:0,cn:0,x:0});

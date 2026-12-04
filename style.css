@@ -557,3 +557,8 @@ img,canvas,video{max-width:100%}
   table.bang-the.co-ma td:first-child{align-self:flex-start;padding-top:2px!important}
 }
 .logo img{height:36px;width:auto;flex:0 0 auto}
+/* giao nhiều người: riêng / chung */
+.cach-giao{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 4px}
+.cach-giao .nut{flex:1 1 160px}
+.viec-con-moi{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px}
+.viec-con-moi input{flex:1 1 220px;min-width:0;border:1px solid var(--vien);border-radius:6px;padding:6px 8px}
