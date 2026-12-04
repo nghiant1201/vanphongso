@@ -333,6 +333,22 @@ window.TIN_MAU = () => [
    noi:'Hội thao gồm kéo co, bóng đá mini, chạy tiếp sức – tổ chức sáng Chủ nhật 13/12/2026 tại sân nhà máy. Các tổ đăng ký với Phòng Kế toán trước 10/12.',
    anh:[anhMau('keo-co.svg','🪢','Kéo co','#e3f2f9'),anhMau('bong-da.svg','⚽','Bóng đá mini','#e6f4ea'),anhMau('chay-tiep-suc.svg','🏃','Chạy tiếp sức','#f1f3f5')],files:[],thich:['u13'],bl:[],xem:['u13','u14']},
 ];
+/* Lịch của tôi – lịch mẫu (giờ tính theo lúc mở app để có 1 lịch sắp tới được nhắc ngay) */
+window.LICH_MAU = () => { const hn=ngay(0), mai=ngay(1); const t=new Date(Date.now()+20*60000); t.setMinutes(Math.ceil(t.getMinutes()/5)*5,0,0);
+  const hm=d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); const t2=new Date(t.getTime()+3600000);
+  const ngT=new Date(t.getTime()-new Date(t).getTimezoneOffset()*60000).toISOString().slice(0,10);
+  const L=(id,u,ten,ngay,gio,den,o)=>Object.assign({id,u,ten,ngay,caNgay:!gio,gio:gio||'',den:den||'',noi:'',ghiChu:'',nhac:15,lap:'',quanTrong:false,moi:[],xong:[],daBao:[]},o||{});
+  return [
+  L('lh1','u1','Giao ban Ban Tổng giám đốc',hn,'07:30','08:30',{noi:'Phòng họp tầng 3',lap:'tuan',moi:['u2','u17','u18'],ghiChu:'Các Phó TGĐ báo cáo nhanh tình hình ngành trong tuần.'}),
+  L('lh2','u1','Họp chuẩn bị kế hoạch SXKD 2027',ngT,hm(t),hm(t2),{noi:'Phòng họp lớn',nhac:30,quanTrong:true,moi:['u2','u3','u15'],ghiChu:'P.TCKT gửi trước dự thảo ước thực hiện 2026; Ban KPI mang bộ chỉ tiêu 2027.'}),
+  L('lh3','u1','Gọi điện đối tác – đơn hàng gỗ Quý I/2027',hn,'16:30','',{ghiChu:'Chốt số container tháng 1 và giá mới.'}),
+  L('lh4','u1','Ký hồ sơ thanh toán cuối tháng',hn,'','',{nhac:null}),
+  L('lh5','u1','Làm việc tại Nhà máy Đá Bình Định',mai,'08:00','11:00',{noi:'NM Đá Bình Định',nhac:1440,moi:['u13','u18'],ghiChu:'Xem dây chuyền mới và kế hoạch hội thao 13/12.'}),
+  L('lh6','u1','Tiếp đoàn kiểm toán năm 2026',ngay(3),'09:00','11:30',{noi:'Phòng khách tầng 2',nhac:60,moi:['u15']}),
+  L('lh7','u3','Kiểm tra sao lưu SAP và máy chủ',hn,'10:00','10:30',{nhac:5,lap:'ngayLV',noi:'Phòng máy chủ'}),
+  L('lh8','u7','Họp khách hàng Úc – bàn ghế ngoài trời',mai,'14:00','15:30',{noi:'Văn phòng XN Thắng Lợi',nhac:60,moi:['u8','u6']}),
+  L('lh9','u9','Nộp tờ khai thuế GTGT tháng 11',ngay(2),'','',{nhac:2880,quanTrong:true}),
+  ]; };
 window.DU_LIEU_MAU = () => JSON.parse(JSON.stringify({
   phienban:8, me:'u1', org, users, vaiTro, nkQT, kpi, cards, tasks, msgs, lich, thamso, cv, soCV:{di:533, den:412},
   nhom:[{id:'g1',ten:'Đóng kỳ T12 – Ngành Gỗ',tao:'u17',qt:['u17'],tv:['u17','u6','u11','u9','u15','u3','u1'],at:luc(-2,'08:00')},

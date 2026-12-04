@@ -2,8 +2,8 @@
    Bản mẫu: chuông trong app + thông báo hệ thống của trình duyệt (khi đổi vai = giả lập người nhận mở máy).
    Bản thật trên VPS: Web Push qua service worker — điện thoại Android, máy tính (Chrome/Edge) nhận cả khi đã đóng app;
    iPhone cần iOS 16.4+ và đã "Thêm vào màn hình chính". */
-const LOAI_TB = {cv:['📄','Công văn'], viec:['✅','Việc được giao'], chat:['💬','Chat'], tin:['📰','Bảng tin']};
-function caiDatTB(u=S.me){ S.caiTB=S.caiTB||{}; S.caiTB[u]=S.caiTB[u]||{cv:true,viec:true,chat:true}; if(S.caiTB[u].tin===undefined) S.caiTB[u].tin=true; return S.caiTB[u]; }
+const LOAI_TB = {cv:['📄','Công văn'], viec:['✅','Việc được giao'], chat:['💬','Chat'], tin:['📰','Bảng tin'], lich:['📅','Lịch nhắc']};
+function caiDatTB(u=S.me){ S.caiTB=S.caiTB||{}; S.caiTB[u]=S.caiTB[u]||{cv:true,viec:true,chat:true}; if(S.caiTB[u].tin===undefined) S.caiTB[u].tin=true; if(S.caiTB[u].lich===undefined) S.caiTB[u].lich=true; return S.caiTB[u]; }
 function baoTin(ds,loai,t,di){ S.tb=S.tb||[]; const now=new Date().toISOString();
   [...new Set(ds)].filter(u=>u&&u!==S.me).forEach(u=>S.tb.push({id:uid('tb'),u,loai,t,di,at:now,doc:false,bao:false})); }
 function baoTinChat(m){ const ch=m.ch, ten=U(S.me).name, ngan=(m.t||'📎 Tệp').slice(0,70);
@@ -17,6 +17,7 @@ function moTB(id){ const x=S.tb.find(t=>t.id===id); if(!x) return; x.doc=true; l
 function diToi(d){ if(!d) return;
   if(d.k==='cv'){ if(location.hash!=='#congvan'){ location.hash='#congvan'; setTimeout(()=>moCV(d.id),80); } else { ve(); moCV(d.id); } }
   else if(d.k==='viec') moViec(d.id); else if(d.k==='chat') moKenh(d.ch);
+  else if(d.k==='lich'){ UI.lichNgay=d.ngay; UI.lichThang=d.ngay.slice(0,7); if(location.hash!=='#lich') location.hash='#lich'; else ve(); }
   else if(d.k==='tin'){ const cuon=()=>document.getElementById('tin-'+d.id)?.scrollIntoView({block:'start'}); if(location.hash!=='#bangtin'){ location.hash='#bangtin'; setTimeout(cuon,120); } else { ve(); cuon(); } } }
 function moHopTB(){ const ds=tbCuaToi().slice().sort((a,b)=>b.at.localeCompare(a.at)), cd=caiDatTB(), n=soTB();
   moHop(`<div class="dau"><h2 style="margin:0">🔔 Thông báo${n?` (${n} mới)`:''}</h2>${n?'<button class="nut nho" style="margin-left:auto" onclick="docHetTB()">Đã đọc hết</button>':''}<button class="nut" style="${n?'':'margin-left:auto'}" onclick="dongHop()">Đóng</button></div><div class="than">
