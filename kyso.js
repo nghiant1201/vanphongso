@@ -1,0 +1,151 @@
+/* Chữ ký cá nhân + ký văn bản: kéo chữ ký vào ô ký, kéo góc / bấm − + để chỉnh cỡ.
+   PDF thật: xem bằng pdf.js, đóng dấu chữ ký vào tệp bằng pdf-lib (tải từ cdnjs khi cần). */
+const PDF_TAM = {};      // id công văn → File PDF dự thảo (chỉ trong phiên này)
+const PDF_DA_KY = {};    // id công văn → {url, ten} PDF đã ký (chỉ trong phiên này)
+let SO_PDF = null;       // PDF vừa chọn trong hộp soạn, gắn vào công văn khi lưu
+function PDF_TAM_CHO(lay){ const f=SO_PDF; if(lay) SO_PDF=null; return f; }
+let KY = null;           // trạng thái màn ký đang mở
+const CDN = 'https://cdnjs.cloudflare.com/ajax/libs/';
+const chuKyCua = u => (S.chuKy||{})[u];
+
+function nhanTepSoan(f){ if(/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name)) SO_PDF=f; return {ten:f.name,co:f.size,loai:f.type,url:null}; }
+function napThuVien(src, ten){ if(window[ten]) return Promise.resolve(window[ten]);
+  return new Promise((ok,loi)=>{ const s=document.createElement('script'); s.src=CDN+src; s.onload=()=>window[ten]?ok(window[ten]):loi(new Error('Không nạp được '+ten)); s.onerror=()=>loi(new Error('Không tải được thư viện '+ten+' (cần mạng)')); document.head.appendChild(s); }); }
+async function napPdfJs(){ const lib=await napThuVien('pdf.js/3.11.174/pdf.min.js','pdfjsLib'); lib.GlobalWorkerOptions.workerSrc=CDN+'pdf.js/3.11.174/pdf.worker.min.js'; return lib; }
+
+/* ---------- xử lý ảnh chữ ký: bỏ nền trắng, cắt sát, tối đa 500px ---------- */
+function catChuKy(nguon, w, h, boNen){ const c=document.createElement('canvas'); c.width=w; c.height=h; const g=c.getContext('2d'); g.drawImage(nguon,0,0,w,h);
+  const d=g.getImageData(0,0,w,h), p=d.data; let x0=w,y0=h,x1=-1,y1=-1;
+  for(let i=0;i<p.length;i+=4){ if(boNen){ const s=(p[i]+p[i+1]+p[i+2])/3; if(s>215) p[i+3]=0; else if(s>160) p[i+3]=Math.round(p[i+3]*(215-s)/55); }
+    if(p[i+3]>24){ const k=i/4, x=k%w, y=(k-x)/w; if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; } }
+  if(x1<0) return null; g.putImageData(d,0,0);
+  const le=6; x0=Math.max(0,x0-le); y0=Math.max(0,y0-le); x1=Math.min(w-1,x1+le); y1=Math.min(h-1,y1+le);
+  const cw=x1-x0+1, ch=y1-y0+1, tl=Math.min(1,500/Math.max(cw,ch)); const o=document.createElement('canvas'); o.width=Math.round(cw*tl); o.height=Math.round(ch*tl);
+  o.getContext('2d').drawImage(c,x0,y0,cw,ch,0,0,o.width,o.height); return o.toDataURL('image/png'); }
+function docAnhKy(file, xong){ if(!file) return; if(!/^image\//.test(file.type)){ toast('Chọn tệp ảnh (PNG, JPG)'); return; }
+  const r=new FileReader(); r.onload=()=>{ const im=new Image(); im.onload=()=>{ const tl=Math.min(1,1200/Math.max(im.width,im.height));
+      const url=catChuKy(im,Math.round(im.width*tl),Math.round(im.height*tl),true); if(!url){ toast('Ảnh không thấy nét chữ ký'); return; } luuChuKy(url); xong&&xong(); };
+    im.src=r.result; }; r.readAsDataURL(file); }
+function luuChuKy(url){ S.chuKy=S.chuKy||{}; S.chuKy[S.me]=url; if(!luu()){ delete S.chuKy[S.me]; return; } toast('Đã lưu chữ ký của bạn'); }
+function xoaChuKy(){ hoi('Xoá chữ ký của bạn? Văn bản đã ký trước đây vẫn giữ nguyên.',()=>{ delete S.chuKy[S.me]; luu(); ve(); toast('Đã xoá chữ ký'); }); }
+
+/* ---------- vẽ chữ ký bằng tay / chuột ---------- */
+function htmlVeKy(){ return `<div class="ve-ky"><canvas id="bang-ve" width="600" height="240"></canvas><span class="ve-goi">Ký vào đây</span></div>
+  <div class="hang" style="margin-top:8px"><button class="nut" onclick="xoaBangVe()">↺ Vẽ lại</button><button class="nut chinh" onclick="luuBangVe()">💾 Lưu chữ ký vừa vẽ</button></div>`; }
+function ganBangVe(){ const c=$('#bang-ve'); if(!c) return; const g=c.getContext('2d'); g.lineWidth=4; g.lineCap='round'; g.lineJoin='round'; g.strokeStyle='#0d2a8a'; c._co=false;
+  const toaDo=e=>{ const r=c.getBoundingClientRect(); return [(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]; };
+  let ve=false; c.onpointerdown=e=>{ ve=true; try{ c.setPointerCapture(e.pointerId); }catch(_){} const [x,y]=toaDo(e); g.beginPath(); g.moveTo(x,y); c._co=true; c.parentNode.classList.add('co'); };
+  c.onpointermove=e=>{ if(!ve) return; const [x,y]=toaDo(e); g.lineTo(x,y); g.stroke(); };
+  c.onpointerup=c.onpointercancel=()=>{ ve=false; }; }
+function xoaBangVe(){ const c=$('#bang-ve'); c.getContext('2d').clearRect(0,0,c.width,c.height); c._co=false; c.parentNode.classList.remove('co'); }
+function luuBangVe(){ const c=$('#bang-ve'); if(!c._co){ toast('Hãy ký vào khung trước'); return; } const url=catChuKy(c,c.width,c.height,false); if(!url){ toast('Chưa thấy nét ký'); return; }
+  luuChuKy(url); if(KY&&!KY.anh){ KY.anh=url; veManKy(); } else ve(); }
+
+/* ---------- trang "Chữ ký của tôi" ---------- */
+function trangChuKy(){ const ck=chuKyCua(S.me); setTimeout(ganBangVe,30);
+  return `<div class="the" style="max-width:720px">
+    <h3 style="margin-top:0">Chữ ký đang dùng</h3>
+    <div class="khung-ky">${ck?`<img src="${ck}" alt="Chữ ký">`:'<b>Chưa có chữ ký.</b> Tải ảnh hoặc vẽ ở dưới.'}</div>
+    ${ck?`<div class="hang" style="margin-top:8px"><button class="nut" onclick="xoaChuKy()">🗑 Xoá chữ ký</button></div>`:''}
+    <h3>1. Tải ảnh chữ ký lên</h3>
+    <div>Ký bằng bút mực xanh / đen lên giấy trắng, chụp rõ hoặc quét. App <b>tự bỏ nền trắng và cắt sát</b> nét ký.</div>
+    <div style="margin-top:8px"><label class="nut chinh to">📷 Chọn ảnh chữ ký<input type="file" accept="image/*" class="an" onchange="docAnhKy(this.files[0],ve)"></label></div>
+    <h3>2. Hoặc ký trực tiếp</h3>
+    <div>Dùng ngón tay (điện thoại) hoặc chuột / bút cảm ứng (máy tính).</div>${htmlVeKy()}
+    <div class="ghi-chu" style="margin-top:14px"><b>Dùng ở đâu:</b> khi lãnh đạo bấm <b>✍️ Ký & phát hành</b> một công văn, chữ ký này hiện ra để <b>kéo vào ô ký</b> trên văn bản, kéo góc ◢ để to / nhỏ.<br>
+    <b>Lưu ý pháp lý:</b> chữ ký ảnh dùng cho luồng nội bộ. Văn bản gửi cơ quan bên ngoài cần <b>chữ ký số</b> (USB token / ký số từ xa) — bản thật sẽ nối thêm. Bản thật lưu chữ ký trên máy chủ, chỉ chủ tài khoản dùng được, mỗi lần ký đều ghi nhật ký.</div></div>`; }
+
+/* ---------- trang văn bản mẫu (khi dự thảo không phải PDF) ---------- */
+function trangMau(c){ const dv=donViPhatHanh(c.tuOrg), ky=U(c.nguoiKy), nn=c.kind==='noibo'?(c.nhan||[]).map(o=>tenNgan(O(o))):[c.noiNhan||''];
+  const ngay=new Date(); const tep=(c.files||[])[0];
+  return `<div class="vb"><div class="vb-dau"><div class="vb-trai"><div>CÔNG TY CỔ PHẦN PHÚ TÀI</div><b>${esc(dv.name||dv.ten||'')}</b><div class="vb-so">Số: ${c.so?esc(c.so):'…… (cấp khi phát hành)'}</div></div>
+    <div class="vb-phai"><b>CỘNG HOÀ XÃ HỘI CHỦ NGHĨA VIỆT NAM</b><div><u>Độc lập – Tự do – Hạnh phúc</u></div><i>Bình Định, ngày ${ngay.getDate()} tháng ${ngay.getMonth()+1} năm ${ngay.getFullYear()}</i></div></div>
+    <div class="vb-ten"><b>${esc((LOAI_CV[c.loai]||'Công văn').toUpperCase())}</b><div>${esc(c.trich)}</div></div>
+    <div class="vb-than">${tep?`<div>Nội dung theo dự thảo đính kèm: <b>${esc(tep.ten)}</b></div>`:''}${'<i></i>'.repeat(9)}</div>
+    <div class="vb-cuoi"><div class="vb-nn"><b><i>Nơi nhận:</i></b>${nn.map(x=>`<div>- ${esc(x)};</div>`).join('')}<div>- Lưu: VT.</div></div>
+      <div class="vb-ky"><b>${esc((ky.title||'').toUpperCase())}</b><div class="o-ky" id="o-ky"><span>Khu vực ký</span></div><b>${esc(ky.name)}</b></div></div></div>`; }
+
+/* ---------- màn ký ---------- */
+function moKySo(id){ const c=CVv(id); if(!c) return;
+  KY={id, anh:chuKyCua(S.me), pdf:null, so:0, trang:0, x:null, y:null, w:.22, vao:false, tl:1};
+  dongNgan(); veManKy(); if(PDF_TAM[id]) docPdfKy(PDF_TAM[id]); }
+function dongKy(){ $('#ky-man')?.remove(); KY=null; }
+function veManKy(){ const c=CVv(KY.id); $('#ky-man')?.remove(); const m=document.createElement('div'); m.id='ky-man'; m.className='ky-man';
+  if(!KY.anh){ m.innerHTML=`<div class="ky-dau"><b style="flex:1">Bạn chưa có chữ ký</b><button class="nut" onclick="dongKy()">✕ Đóng</button></div>
+    <div class="ky-cuon"><div class="the" style="max-width:640px;margin:0 auto"><div>Tạo chữ ký một lần, lần sau chỉ cần kéo vào văn bản.</div>
+      <div style="margin:10px 0"><label class="nut chinh to">📷 Tải ảnh chữ ký<input type="file" accept="image/*" class="an" onchange="docAnhKy(this.files[0],()=>{KY.anh=chuKyCua(S.me);veManKy();})"></label></div>
+      <div><b>Hoặc ký trực tiếp:</b></div>${htmlVeKy()}</div></div>`; document.body.appendChild(m); setTimeout(ganBangVe,30); return; }
+  const nhieu=KY.pdf&&KY.so>1, vaoTruoc=KY.vao;
+  m.innerHTML=`<div class="ky-dau"><div style="flex:1;min-width:0"><b>Ký văn bản</b><div class="mot-dong">${esc(c.trich)}</div></div>
+      <label class="nut">📄 ${KY.pdf?'Đổi PDF':'Mở PDF'}<input type="file" accept="application/pdf,.pdf" class="an" onchange="docPdfKy(this.files[0])"></label><button class="nut" onclick="dongKy()">✕</button></div>
+    <div class="ky-cuon" id="ky-cuon"><div class="ky-trang ${KY.pdf?'pdf':'mau'}" id="ky-trang">${KY.pdf?'<canvas id="ky-canvas"></canvas>':trangMau(c)}
+      <div class="ky-kt" id="ky-kt"><img src="${KY.anh}" alt="Chữ ký" draggable="false"><span class="ky-goc" id="ky-goc">◢</span></div></div></div>
+    <div class="ky-duoi"><div class="ky-goi" id="ky-goi">${KY.pdf?'Kéo chữ ký tới chỗ ký trên trang. Kéo góc ◢ để to / nhỏ.':'Kéo chữ ký vào khung <b>Khu vực ký</b>. Kéo góc ◢ để to / nhỏ.'}</div>
+      <div class="hang">${nhieu?`<button class="nut" onclick="doiTrangKy(-1)">‹</button><b>Trang ${KY.trang+1}/${KY.so}</b><button class="nut" onclick="doiTrangKy(1)">›</button>`:''}
+        <span class="nhom-co"><button class="nut" onclick="coKy(1/1.15)" title="Nhỏ lại">−</button><b>Cỡ</b><button class="nut" onclick="coKy(1.15)" title="To lên">＋</button></span>
+        <button class="nut" onclick="datVaoO()">🎯 Đặt vào ô ký</button>
+        <button class="nut chinh to" onclick="xacNhanKy()">✅ Ký & phát hành</button></div></div>`;
+  document.body.appendChild(m); ganKeoKy();
+  const im=$('#ky-kt img'); const xong=()=>{ KY.tl=im.naturalHeight/im.naturalWidth||.4; if(KY.pdf) veTrangPdf(); else { if(KY.x==null||vaoTruoc) datVaoO(true); else datViTri(); } };
+  im.complete?xong():im.onload=xong; }
+function trangRect(){ return $('#ky-trang').getBoundingClientRect(); }
+function caoKy(){ const r=trangRect(); return KY.w*KY.tl*r.width/r.height; }   // chiều cao chữ ký theo tỷ lệ chiều cao trang
+function datViTri(){ const k=$('#ky-kt'); if(!k) return; const h=caoKy();
+  KY.w=Math.max(.05,Math.min(.7,KY.w)); KY.x=Math.max(0,Math.min(1-KY.w,KY.x)); KY.y=Math.max(0,Math.min(1-h,KY.y));
+  Object.assign(k.style,{left:KY.x*100+'%',top:KY.y*100+'%',width:KY.w*100+'%'}); kiemVao(); }
+function oKyRect(){ const o=$('#o-ky'); if(!o) return null; const r=trangRect(), b=o.getBoundingClientRect(); return {x:(b.left-r.left)/r.width,y:(b.top-r.top)/r.height,w:b.width/r.width,h:b.height/r.height}; }
+function kiemVao(){ const o=oKyRect(); if(!o){ KY.vao=!!KY.pdf; return; } const h=caoKy(), cx=KY.x+KY.w/2, cy=KY.y+h/2;
+  KY.vao = cx>o.x && cx<o.x+o.w && cy>o.y && cy<o.y+o.h; $('#o-ky').classList.toggle('vao',KY.vao); $('#ky-kt').classList.toggle('vao',KY.vao);
+  $('#o-ky span').textContent=KY.vao?'✓ Đã vào ô ký':'Khu vực ký'; }
+function datVaoO(dau){ const o=oKyRect();
+  if(!o){ const r=trangRect(); KY.w=Math.min(KY.w,.28); KY.x=.62; KY.y=Math.max(0,.86-caoKy()); datViTri(); if(!dau) toast('Đã đặt chữ ký góc dưới bên phải — kéo tới đúng chỗ ký'); return; }
+  const r=trangRect(), toiDaW=o.w*.92, toiDaH=o.h*.92*r.height/r.width/KY.tl;   // vừa khung theo cả rộng lẫn cao
+  KY.w=Math.min(toiDaW,toiDaH); const h=caoKy(); KY.x=o.x+(o.w-KY.w)/2; KY.y=o.y+(o.h-h)/2; datViTri(); }
+function coKy(k){ const h=caoKy(), cx=KY.x+KY.w/2, cy=KY.y+h/2; KY.w*=k; KY.w=Math.max(.05,Math.min(.7,KY.w)); KY.x=cx-KY.w/2; KY.y=cy-caoKy()/2; datViTri(); }
+function ganKeoKy(){ const k=$('#ky-kt'), goc=$('#ky-goc'); let bd=null;
+  const xuong=(e,loai)=>{ e.preventDefault(); e.stopPropagation(); try{ k.setPointerCapture(e.pointerId); }catch(_){} bd={loai,cx:e.clientX,cy:e.clientY,x:KY.x,y:KY.y,w:KY.w,r:trangRect()}; k.classList.add('dang'); };
+  goc.onpointerdown=e=>xuong(e,'co'); k.onpointerdown=e=>{ if(e.target!==goc) xuong(e,'keo'); };
+  k.onpointermove=e=>{ if(!bd) return; const dx=(e.clientX-bd.cx)/bd.r.width, dy=(e.clientY-bd.cy)/bd.r.height;
+    if(bd.loai==='keo'){ KY.x=bd.x+dx; KY.y=bd.y+dy; } else KY.w=Math.max(.05,bd.w+dx); datViTri(); };
+  k.onpointerup=k.onpointercancel=()=>{ if(!bd) return; bd=null; k.classList.remove('dang');
+    const o=oKyRect(); if(o&&!KY.vao){ const h=caoKy(), cx=KY.x+KY.w/2, cy=KY.y+h/2, g=.06;   // thả gần ô ký thì hút vào
+      if(cx>o.x-g&&cx<o.x+o.w+g&&cy>o.y-g&&cy<o.y+o.h+g){ KY.x=Math.max(o.x,Math.min(o.x+o.w-KY.w,KY.x)); KY.y=Math.max(o.y,Math.min(o.y+o.h-h,KY.y)); datViTri(); } } }; }
+
+/* ---------- PDF ---------- */
+async function docPdfKy(f){ if(!f) return; if(!/pdf$/i.test(f.type)&&!/\.pdf$/i.test(f.name)){ toast('Chọn tệp PDF'); return; }
+  try{ toast('Đang mở PDF…'); const lib=await napPdfJs(), buf=await f.arrayBuffer(); const doc=await lib.getDocument({data:buf.slice(0)}).promise;
+    PDF_TAM[KY.id]=f; Object.assign(KY,{pdf:{doc,buf,ten:f.name},so:doc.numPages,trang:doc.numPages-1,x:null,vao:false}); veManKy(); }
+  catch(e){ toast('Không mở được PDF: '+e.message); } }
+async function veTrangPdf(){ const p=await KY.pdf.doc.getPage(KY.trang+1), cv=$('#ky-canvas'); if(!cv) return; const t=$('#ky-trang');
+  const vp1=p.getViewport({scale:1}), rong=t.clientWidth||600, sc=rong/vp1.width*Math.min(2,(window.devicePixelRatio||1)*1.5), vp=p.getViewport({scale:sc});
+  cv.width=vp.width; cv.height=vp.height; t.style.aspectRatio=vp1.width+'/'+vp1.height; await p.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
+  if(KY.x==null) datVaoO(true); else datViTri(); }
+function doiTrangKy(d){ KY.trang=Math.max(0,Math.min(KY.so-1,KY.trang+d)); veManKy(); }
+async function dongDauPdf(){ const L=await napThuVien('pdf-lib/1.17.1/pdf-lib.min.js','PDFLib'); const doc=await L.PDFDocument.load(KY.pdf.buf.slice(0));
+  const tr=doc.getPages()[KY.trang], b=tr.getCropBox(), png=await doc.embedPng(KY.anh), w=KY.w*b.width, h=w*KY.tl;
+  tr.drawImage(png,{x:b.x+KY.x*b.width, y:b.y+b.height-KY.y*b.height-h, width:w, height:h});
+  const byt=await doc.save(); const ten=KY.pdf.ten.replace(/\.pdf$/i,'')+'_daky.pdf'; return {url:URL.createObjectURL(new Blob([byt],{type:'application/pdf'})), ten, byt}; }
+
+async function xacNhanKy(){ const c=CVv(KY.id);
+  const lam=async()=>{ const dat={u:S.me,at:bayGio(),anh:KY.anh,trang:KY.trang,x:+KY.x.toFixed(4),y:+KY.y.toFixed(4),w:+KY.w.toFixed(4),tl:KY.tl,pdf:KY.pdf?KY.pdf.ten:null};
+    if(KY.pdf){ try{ toast('Đang đóng chữ ký vào PDF…'); const r=await dongDauPdf(); PDF_DA_KY[KY.id]=r; dat.pdfKy=r.ten; c.files=(c.files||[]).filter(f=>f.ten!==r.ten).concat([{ten:r.ten,co:r.byt.length,loai:'application/pdf',url:null}]); }
+      catch(e){ toast('Lỗi đóng chữ ký vào PDF: '+e.message); return; } }
+    c.chuKyDat=dat; const id=KY.id; dongKy(); kyCV(id); };
+  if(!KY.pdf&&!KY.vao) hoi('Chữ ký chưa nằm trong ô “Khu vực ký”. Vẫn ký ở vị trí này?',lam); else lam(); }
+
+/* ---------- xem bản đã ký ---------- */
+function dongDaKy(c){ const k=c.chuKyDat; if(!k) return ''; const r=PDF_DA_KY[c.id];
+  return `<div class="cv-daky"><img src="${k.anh}" alt=""><div style="flex:1;min-width:0"><b>Đã ký: ${esc(U(k.u).name)}</b><div>${gioVN(k.at)}${k.pdf?' · trên tệp '+esc(k.pdf):' · trên văn bản mẫu'}</div></div>
+    <div class="hang"><button class="nut" onclick="xemDaKy('${c.id}')">👁 Xem bản đã ký</button>${r?`<a class="nut" href="${r.url}" download="${esc(r.ten)}">⬇ Tải PDF</a>`:''}</div></div>`; }
+async function xemDaKy(id){ const c=CVv(id), k=c.chuKyDat, r=PDF_DA_KY[id]; $('#ky-man')?.remove(); const m=document.createElement('div'); m.id='ky-man'; m.className='ky-man';
+  m.innerHTML=`<div class="ky-dau"><div style="flex:1;min-width:0"><b>Bản đã ký${c.so?' – '+esc(c.so):''}</b><div class="mot-dong">${esc(c.trich)}</div></div>${r?`<a class="nut" href="${r.url}" download="${esc(r.ten)}">⬇ Tải PDF</a>`:''}<button class="nut" onclick="dongKy()">✕</button></div>
+    <div class="ky-cuon" id="ky-cuon"></div>`; document.body.appendChild(m); const cuon=$('#ky-cuon');
+  if(r){ try{ const lib=await napPdfJs(), doc=await lib.getDocument({data:await fetch(r.url).then(x=>x.arrayBuffer())}).promise;   // đọc lại chính tệp đã đóng dấu
+      for(let i=1;i<=doc.numPages;i++){ const p=await doc.getPage(i), vp1=p.getViewport({scale:1}); const d=document.createElement('div'); d.className='ky-trang pdf'; d.style.aspectRatio=vp1.width+'/'+vp1.height; const cv=document.createElement('canvas'); d.appendChild(cv); cuon.appendChild(d);
+        const vp=p.getViewport({scale:(d.clientWidth||600)/vp1.width*1.5}); cv.width=vp.width; cv.height=vp.height; await p.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise; } }
+    catch(e){ cuon.innerHTML=`<div class="the">Không hiển thị được PDF: ${esc(e.message)}</div>`; } return; }
+  if(k.pdf){ cuon.innerHTML=`<div class="the" style="max-width:640px;margin:0 auto">Tệp <b>${esc(k.pdfKy||k.pdf)}</b> đã ký ở trang ${k.trang+1}. Bản mẫu chỉ giữ tệp PDF trong phiên đã ký; bản thật lưu tệp đã ký trên máy chủ.</div>`; return; }
+  cuon.innerHTML=`<div class="ky-trang mau" id="ky-trang">${trangMau(c)}<div class="ky-kt vao co-dinh" style="left:${k.x*100}%;top:${k.y*100}%;width:${k.w*100}%"><img src="${k.anh}" alt="Chữ ký"></div></div>`;
+  const o=$('#o-ky'); if(o){ o.classList.add('vao','da'); o.querySelector('span').textContent=''; } }
+
+window.addEventListener('resize',()=>{ if(KY&&KY.anh&&$('#ky-kt')&&!KY.pdf){ KY.vao?datVaoO(true):datViTri(); } });

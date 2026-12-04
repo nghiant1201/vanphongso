@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f2b3d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Văn phòng số">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Văn phòng số</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="khung">
+  <nav class="thanhben" id="thanhben">
+    <div class="logo"><i>VP</i>Văn phòng số</div>
+    <div class="menu" id="menu"></div>
+    <div class="chan-ben">Bản mẫu 0.1 · dữ liệu giả<br>Công ty CP Phú Tài</div>
+  </nav>
+  <div class="keo-ben an-dt" id="keo-ben" title="Kéo để đổi độ rộng · bấm đúp để ẩn"></div>
+  <div class="cot-chinh">
+    <header class="thanhtren">
+      <button class="nut-ben an-dt" onclick="anHienBen()" title="Ẩn / hiện thanh menu">☰</button>
+      <span class="tieude" id="tieude"></span>
+      <span class="nhan-banmau an-dt">Bản mẫu – dữ liệu giả</span>
+      <div class="phai">
+        <button class="nut-tb" id="nut-tb" onclick="moHopTB()" title="Thông báo">🔔</button>
+        <div class="co-chu an-dt" title="Cỡ chữ"><button onclick="coChu(-1)">A−</button><button onclick="coChu(1)">A+</button></div>
+        <label for="vaitro" class="an-dt"><b>Xem với vai:</b></label>
+        <select id="vaitro" class="vaitro an-dt" onchange="doiVaiTro(this.value)"></select>
+        <button class="nut-vai chi-dt" id="nut-vai" onclick="moThem()"></button>
+      </div>
+    </header>
+    <main class="noidung" id="noidung"></main>
+  </div>
+</div>
+<nav class="thanh-duoi" id="thanh-duoi"></nav>
+<script>
+const CO=[1,1.1,1.2,1.32];
+function coChu(d){ let i=0; try{ i=+(localStorage.getItem('vps_co2')??0); }catch(e){} i=Math.max(0,Math.min(CO.length-1,i+d)); try{ localStorage.setItem('vps_co2',i); }catch(e){} document.body.style.zoom=CO[i]; }
+document.addEventListener('DOMContentLoaded',()=>{ coChu(0); datBen(); keoBen(); });
+/* thanh menu trái: ẩn / hiện + kéo đổi độ rộng (nhớ trên máy) */
+function layBen(){ try{ return JSON.parse(localStorage.getItem('vps_ben'))||{}; }catch(e){ return {}; } }
+function luuBen(b){ try{ localStorage.setItem('vps_ben',JSON.stringify(b)); }catch(e){} }
+function datBen(){ const b=layBen(); document.documentElement.style.setProperty('--rong-ben',(b.rong||232)+'px'); document.body.classList.toggle('an-ben',!!b.an); }
+function anHienBen(){ const b=layBen(); b.an=!b.an; luuBen(b); datBen(); }
+function keoBen(){ const k=document.getElementById('keo-ben'); if(!k) return;
+  k.addEventListener('dblclick',anHienBen);
+  k.addEventListener('pointerdown',e=>{ e.preventDefault(); k.setPointerCapture(e.pointerId); document.body.classList.add('dang-keo');
+    const z=parseFloat(document.body.style.zoom)||1;
+    const di=ev=>{ const w=Math.round(ev.clientX/z); if(w<120){ document.body.classList.add('an-ben'); return; } document.body.classList.remove('an-ben'); document.documentElement.style.setProperty('--rong-ben',Math.min(420,Math.max(170,w))+'px'); };
+    const tha=()=>{ k.removeEventListener('pointermove',di); k.removeEventListener('pointerup',tha); document.body.classList.remove('dang-keo');
+      luuBen({rong:parseInt(getComputedStyle(document.documentElement).getPropertyValue('--rong-ben'))||232, an:document.body.classList.contains('an-ben')}); };
+    k.addEventListener('pointermove',di); k.addEventListener('pointerup',tha); }); }
+try{ if('serviceWorker' in navigator && location.protocol!=='file:') navigator.serviceWorker.register('sw.js').catch(()=>{}); }catch(e){}
+</script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script src="kpi.js"></script>
+<script src="chat.js"></script>
+<script src="congvan.js"></script>
+<script src="thongbao.js"></script>
+<script src="kyso.js"></script>
+</body>
+</html>
