@@ -3,7 +3,7 @@ const KEY = 'vanphongso_banmau';
 /* PB_APP = số phiên bản app (khớp tên bộ nhớ đệm trong sw.js: vps-banmau-<PB_APP>). Cập nhật app KHÔNG xoá dữ liệu đang thử:
    chỉ tạo dữ liệu mẫu khi máy CHƯA có dữ liệu; phần mới thêm bằng các bước bổ sung trong taiDuLieu();
    trước mỗi lần lên bản mới, giữ 1 bản dữ liệu cũ ở KEY+'_truoc_capnhat' để khôi phục nếu cần. */
-const PB_APP = 31, PB_DL = 8;
+const PB_APP = 32, PB_DL = 8;
 let S;
 const UI = {viecTab:'cuatoi', viecLoc:'tatca', viecXem:'ds', viecTim:'', moXong:false, chonNhan:[], kpiNode:'PT', kpiKy:'2027', chamCard:null, chatKenh:null, chatTraLoi:null, chatTim:'', chatMo:{}, keo:null};
 
@@ -72,7 +72,9 @@ function anh(u,size=26){ const mau='#0b6e99';
 let _xnOk=null;
 function hoi(msg, chay){ if(_xnOk===msg){ _xnOk=null; return true; }
   hopNho(`<div class="hoi-noi">${esc(msg)}</div><div class="hang phai-hang"><button class="nut to" onclick="dongHopNho()">Huỷ</button><button class="nut to chinh" id="hoi-ok">Đồng ý</button></div>`);
-  $('#hoi-ok').onclick=()=>{ dongHopNho(); _xnOk=msg; chay(); }; return false; }
+  /* _xnOk chỉ sống trong lúc chạy chay(): kiểu gọi lại hàm (if(!hoi(…,()=>f())) return;) dùng nó để qua bước hỏi;
+     kiểu truyền thẳng việc cần làm (hoi(…,()=>{…})) thì xoá ngay sau – không để lần sau bỏ qua bước hỏi */
+  $('#hoi-ok').onclick=()=>{ dongHopNho(); _xnOk=msg; try{ chay(); } finally{ _xnOk=null; } }; return false; }
 function hoiLyDo(tieuDe, xong){ hopNho(`<div class="hoi-noi"><b>${esc(tieuDe)}</b></div><textarea id="hoi-ly" class="o-lon" rows="3" style="width:100%"></textarea>
   <div class="hang phai-hang"><button class="nut to" onclick="dongHopNho()">Huỷ</button><button class="nut to chinh" id="hoi-ok">Gửi</button></div>`);
   setTimeout(()=>$('#hoi-ly')?.focus(),30);
