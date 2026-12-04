@@ -117,7 +117,7 @@ function veMenu(t){
    + `<div class="nhom">Quản trị</div>`
    + a('taikhoan','Tài khoản & phân quyền','🔐') + a('thamso','Tham số KPI','⚙️') + a('quantri','Quản trị hệ thống','🛠️');
 }
-function doiVaiTro(id){ if(U(id).trangThai==='khoa'){ toast('Tài khoản '+U(id).name+' đã bị khoá – không đăng nhập được'); ve(); return; } S.me=id; UI.chatKenh=null; UI.chamCard=null; luu(); ve(); toast('Đang xem với vai: '+U(id).name); }
+function doiVaiTro(id){ if(U(id).trangThai==='khoa'){ toast('Tài khoản '+U(id).name+' đã bị khoá – không đăng nhập được'); ve(); return; } S.me=id; UI.chatKenh=null; UI.chamCard=null; luu(); if(location.hash!=='#homnay') history.replaceState(null,'',location.pathname+location.search+'#homnay'); ve(); toast('Đang xem với vai: '+U(id).name); }
 
 /* ---------- việc: tiện ích ---------- */
 const TT = {chua:'Chưa làm', dang:'Đang làm', duyet:'Chờ duyệt', xong:'Xong', huy:'Hủy'};
@@ -413,7 +413,8 @@ function nhapJson(inp){ const f=inp.files[0]; if(!f) return; f.text().then(t=>{ 
 /* ---------- khởi động ---------- */
 window.addEventListener('hashchange', ()=>{ dongNgan(); ve(); });
 document.addEventListener('keydown', e=>{ if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='k'){ e.preventDefault(); moNhanToi(); } if(e.key==='Escape'){ dongHop(); dongNgan(); } });
-window.addEventListener('DOMContentLoaded', ()=>{ taiDuLieu(); ve(); });
+/* mở app / tải lại trang / đăng nhập → luôn về trang Hôm nay */
+window.addEventListener('DOMContentLoaded', ()=>{ taiDuLieu(); if(location.hash!=='#homnay') history.replaceState(null,'',location.pathname+location.search+'#homnay'); ve(); });
 
 /* tệp của việc: người giao đính kèm, người nhận nộp kết quả; nội dung nằm trong kho tệp (kho.js) */
 function themTepViec(id, files){ const t=S.tasks.find(x=>x.id===id); const ds=[...files].map(f=>({...ganTep(f), u:S.me, at:new Date().toISOString()}));
