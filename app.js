@@ -100,7 +100,7 @@ function moThem(){ const l=(h,ic,ten)=>`<a href="${h}" onclick="dongHop()"><span
   <div class="the" style="margin-bottom:12px"><b>Đang dùng với vai (bản mẫu):</b><select class="vaitro" style="width:100%;max-width:none;margin-top:6px;font-size:16px;padding:8px" onchange="dongHop();doiVaiTro(this.value)">${S.users.map(u=>`<option value="${u.id}" ${u.id===S.me?'selected':''}>${esc(u.name)} — ${esc(u.title)}${u.trangThai==='khoa'?' (đã khoá)':''}</option>`).join('')}</select></div>
   <div class="them-ds">${l('#kpi-cham','📝','KPI – Chấm điểm kỳ')}${l('#chidao','📌','Theo dõi chỉ đạo')}${l('#kpi-the','🎯','KPI – Thẻ & rã chỉ tiêu')}${l('#kpi-phu','🧩','KPI – Ma trận phủ mục tiêu')}${l('#kpi-tudien','📖','KPI – Từ điển')}${l('#chuky','✍️','Chữ ký của tôi')}${l('#nhansu','👥','Danh bạ & tổ chức')}${l('#taikhoan','🔐','Tài khoản & phân quyền')}${l('#thamso','⚙️','Tham số KPI')}${l('#quantri','🛠️','Quản trị hệ thống')}</div>
   <div class="hang" style="margin-top:14px"><b>Cỡ chữ:</b><button class="nut to" onclick="coChu(-1)">A−</button><button class="nut to" onclick="coChu(1)">A+</button></div>
-  <div class="ghi-chu" style="margin-top:14px"><b>Cài lên màn hình điện thoại:</b> mở bằng Chrome (Android) → ⋮ → <b>Thêm vào màn hình chính</b>; iPhone mở bằng Safari → nút Chia sẻ → <b>Thêm vào MH chính</b>. Biểu tượng “VP” hiện như một app.</div></div>`); }
+  <div class="ghi-chu" style="margin-top:14px"><b>Cài lên màn hình điện thoại:</b> mở bằng Chrome (Android) → ⋮ → <b>Thêm vào màn hình chính</b>; iPhone mở bằng Safari → nút Chia sẻ → <b>Thêm vào MH chính</b>. Biểu tượng logo Phú Tài hiện như một app.</div></div>`); }
 function veMenu(t){
   const qh = S.tasks.filter(x=>x.assignee===S.me && quaHan(x)).length;
   const cd = soChuaDocTong();

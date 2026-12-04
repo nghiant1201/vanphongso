@@ -556,3 +556,4 @@ img,canvas,video{max-width:100%}
   table.bang-the td.o-phu{flex:1 1 100%;font-size:14.5px}
   table.bang-the.co-ma td:first-child{align-self:flex-start;padding-top:2px!important}
 }
+.logo img{height:36px;width:auto;flex:0 0 auto}
