@@ -88,14 +88,20 @@ const TRANG = {
   taikhoan:{ten:'Tài khoản & phân quyền', fn:()=>trangTaiKhoan()},
   quantri:{ten:'Quản trị hệ thống', fn:()=>trangQuanTri()},
 };
+/* KPI: 1 mục trên menu, bên trong chọn tab (nhớ tab dùng gần nhất) */
+const KPI_TAB = [['kpi-the','🎯','Thẻ & rã chỉ tiêu'],['kpi-cham','📝','Chấm điểm kỳ'],['kpi-phu','🧩','Ma trận phủ mục tiêu'],['kpi-tudien','📖','Từ điển KPI']];
+const laKpi = t => KPI_TAB.some(x=>x[0]===t);
+const tabKpi = t => `<div class="tab tab-kpi">${KPI_TAB.map(([k,ic,ten])=>`<a href="#${k}" class="${t===k?'on':''}">${ic} ${ten}</a>`).join('')}</div>`;
 const trangHienTai = () => (location.hash.replace(/^#\/?/,'')||'homnay').split('?')[0];
 function ve(){
   const t = TRANG[trangHienTai()] ? trangHienTai() : 'homnay';
   if(typeof nhoViTriDS==='function') nhoViTriDS();
   $('#menu').innerHTML = veMenu(t);
-  $('#tieude').textContent = TRANG[t].ten;
+  if(laKpi(t)) UI.kpiTab=t;
+  $('#tieude').textContent = laKpi(t)?'KPI':TRANG[t].ten;
   $('#vaitro').innerHTML = S.users.map(u=>`<option value="${u.id}" ${u.id===S.me?'selected':''}>${esc(u.name)} — ${esc(u.title)}${u.trangThai==='khoa'?' (đã khoá)':''}</option>`).join('');
-  $('#noidung').innerHTML = TRANG[t].fn() + (['homnay','viec'].includes(t)?`<button class="nut-noi chi-dt" onclick="moGiaoViec('')">＋ Giao việc</button>`:'');
+  $('#noidung').innerHTML = (laKpi(t)?tabKpi(t):'') + TRANG[t].fn() + (['homnay','viec'].includes(t)?`<button class="nut-noi chi-dt" onclick="moGiaoViec('')">＋ Giao việc</button>`:'');
+  if(laKpi(t)){ const sk=$('.tab-kpi'), ak=sk&&sk.querySelector('a.on'); if(ak) sk.scrollLeft=ak.offsetLeft-sk.offsetLeft-(sk.clientWidth-ak.offsetWidth)/2; }
   $('#thanh-duoi').innerHTML = veThanhDuoi(t);
   $('#nut-vai').innerHTML = `${anh(toi(),28)} ${esc(toi().name.split(' ').slice(-1)[0])} ▾`;
   if(t==='chat'){ traViTriDS(); sauKhiVeChat(); }
@@ -111,7 +117,7 @@ function veThanhDuoi(t){ const qh=S.tasks.filter(x=>laNguoiLam(x)&&quaHan(x)).le
 function moThem(){ const l=(h,ic,ten)=>`<a href="${h}" onclick="dongHop()"><span>${ic}</span><span>${ten}</span></a>`;
   moHop(`<div class="dau"><h2 style="margin:0">Thêm</h2><button class="nut" style="margin-left:auto" onclick="dongHop()">Đóng</button></div><div class="than">
   <div class="the" style="margin-bottom:12px"><b>Đang dùng với vai (bản mẫu):</b><select class="vaitro" style="width:100%;max-width:none;margin-top:6px;font-size:16px;padding:8px" onchange="dongHop();doiVaiTro(this.value)">${S.users.map(u=>`<option value="${u.id}" ${u.id===S.me?'selected':''}>${esc(u.name)} — ${esc(u.title)}${u.trangThai==='khoa'?' (đã khoá)':''}</option>`).join('')}</select></div>
-  <div class="them-ds">${l('#lich','📅','Lịch của tôi'+(soLichConLai()?' ('+soLichConLai()+' hôm nay)':''))}${l('#bangtin','📰','Bảng tin nội bộ'+(tinChuaXem()?' ('+tinChuaXem()+' mới)':''))}${l('#kpi-cham','📝','KPI – Chấm điểm kỳ')}${l('#chidao','📌','Theo dõi chỉ đạo')}${l('#kpi-the','🎯','KPI – Thẻ & rã chỉ tiêu')}${l('#kpi-phu','🧩','KPI – Ma trận phủ mục tiêu')}${l('#kpi-tudien','📖','KPI – Từ điển')}${l('#chuky','✍️','Chữ ký của tôi')}${l('#nhansu','👥','Danh bạ & tổ chức')}${l('#taikhoan','🔐','Tài khoản & phân quyền')}${l('#thamso','⚙️','Tham số KPI')}${l('#quantri','🛠️','Quản trị hệ thống')}</div>
+  <div class="them-ds">${l('#lich','📅','Lịch của tôi'+(soLichConLai()?' ('+soLichConLai()+' hôm nay)':''))}${l('#bangtin','📰','Bảng tin nội bộ'+(tinChuaXem()?' ('+tinChuaXem()+' mới)':''))}${l('#nhansu','👥','Danh bạ & tổ chức')}${l('#chuky','✍️','Chữ ký của tôi')}${l('#chidao','📌','Theo dõi chỉ đạo')}${l('#'+(UI.kpiTab||'kpi-cham'),'🎯','KPI')}${l('#taikhoan','🔐','Tài khoản & phân quyền')}${l('#thamso','⚙️','Tham số KPI')}${l('#quantri','🛠️','Quản trị hệ thống')}</div>
   <div class="hang" style="margin-top:14px"><b>Cỡ chữ:</b><button class="nut to" onclick="coChu(-1)">A−</button><button class="nut to" onclick="coChu(1)">A+</button></div>
   <div class="ghi-chu" style="margin-top:14px"><b>Cài lên màn hình điện thoại:</b> mở bằng Chrome (Android) → ⋮ → <b>Thêm vào màn hình chính</b>; iPhone mở bằng Safari → nút Chia sẻ → <b>Thêm vào MH chính</b>. Biểu tượng logo Phú Tài hiện như một app.</div></div>`); }
 function veMenu(t){
@@ -123,10 +129,10 @@ function veMenu(t){
    + a('viec','Giao việc','✅', qh?`<span class="sap" style="background:#c62828">${qh}</span>`:'')
    + a('congvan','Công văn','📄', (typeof viecCV==='function'&&viecCV().length)?`<span class="sap" style="background:#c62828">${viecCV().length}</span>`:'')
    + a('chidao','Theo dõi chỉ đạo','📌')
-   + `<div class="nhom">KPI</div>`
-   + a('kpi-the','Thẻ & rã chỉ tiêu','🎯') + a('kpi-cham','Chấm điểm kỳ','📝') + a('kpi-phu','Ma trận phủ mục tiêu','🧩') + a('kpi-tudien','Từ điển KPI','📖')
    + `<div class="nhom">Văn phòng</div>`
    + a('bangtin','Bảng tin nội bộ','📰', (typeof tinChuaXem==='function'&&tinChuaXem())?`<span class="sap" style="background:#c62828">${tinChuaXem()}</span>`:'') + a('lich','Lịch của tôi','📅', (typeof mucNgay==='function'&&soLichConLai())?`<span class="sap" style="background:#0b6e99">${soLichConLai()}</span>`:'') + a('nhansu','Danh bạ & tổ chức','👥') + a('chuky','Chữ ký của tôi','✍️')
+   + `<div class="nhom">KPI</div>`
+   + `<a href="#${UI.kpiTab||'kpi-cham'}" class="${laKpi(t)?'on':''}"><span>🎯</span>KPI${(()=>{ const n=typeof nguoiXuLyBuoc==='function'?S.cards.filter(c=>c.ky==='2026-Q4'&&nguoiXuLyBuoc(c).includes(S.me)).length:0; return n?`<span class="sap" style="background:#c62828" title="Thẻ KPI chờ tôi xử lý">${n}</span>`:''; })()}</a>`
    + `<div class="nhom">Quản trị</div>`
    + a('taikhoan','Tài khoản & phân quyền','🔐') + a('thamso','Tham số KPI','⚙️') + a('quantri','Quản trị hệ thống','🛠️');
 }
