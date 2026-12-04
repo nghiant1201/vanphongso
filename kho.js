@@ -14,13 +14,23 @@ const laPdf = f => /pdf$/i.test(f.loai||'')||/\.pdf$/i.test(f.ten||'');
 const laAnh = f => /^image\//.test(f.loai||'');
 function nhanTep(f){ return f.kho?`moTep('${f.kho}')`:(f.url?`xemTep('${f.url}')`:`toast('Tệp mẫu (giả) không có nội dung – gửi thử một tệp thật để xem và tải về')`); }
 
-async function moTep(id){ const m=document.createElement('div'); $('#ky-man')?.remove(); m.id='ky-man'; m.className='ky-man';
+/* Bấm tệp → mở ở TAB MỚI (xem.html đọc tệp từ kho cùng máy), tab app giữ nguyên nội dung đang làm.
+   Trình duyệt chặn mở tab (VD trong khung claude.ai) → xem ngay trên màn hiện tại như cũ. */
+const laAppCai = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone===true;
+function moTep(id){ const f=timMucTep(id)||{ten:'Tệp',loai:''};
+  /* app đã cài ra màn hình chính (iPhone) mở tab mới sẽ sang Safari – không đọc được kho của app → xem tại chỗ */
+  let w=null; if(!laAppCai()) try{ w=window.open('xem.html#'+new URLSearchParams({id, ten:f.ten||'Tệp', loai:f.loai||''}),'_blank'); }catch(e){}
+  if(!w) moTepTai(id); }
+/* xem tại chỗ: nút Quay lại của điện thoại chỉ đóng màn xem, không rời app */
+function dongTep(){ if(history.state&&history.state.xemTep) history.back(); else $('#ky-man')?.remove(); }
+addEventListener('popstate',()=>{ const m=$('#ky-man'); if(m&&m.dataset.tep) m.remove(); });
+async function moTepTai(id){ const m=document.createElement('div'); $('#ky-man')?.remove(); m.id='ky-man'; m.className='ky-man'; m.dataset.tep='1';
   const f=timMucTep(id)||{ten:'Tệp',loai:''}; const blob=await layTep(id);
   if(!blob){ toast('Tệp chỉ có trên máy đã gửi (bản mẫu lưu trong trình duyệt). Bản thật tải từ máy chủ.'); return; }
   const url=URL.createObjectURL(blob);
   m.innerHTML=`<div class="ky-dau"><div style="flex:1;min-width:0"><b class="mot-dong">${esc(f.ten)}</b><div>${coTep(blob.size)}</div></div>
-      <a class="nut chinh" href="${url}" download="${esc(f.ten)}">⬇ Tải về</a><button class="nut" onclick="dongKy()">✕</button></div><div class="ky-cuon" id="ky-cuon"></div>`;
-  document.body.appendChild(m); const cuon=$('#ky-cuon');
+      <a class="nut chinh" href="${url}" download="${esc(f.ten)}" target="_blank" rel="noopener">⬇ Tải về</a><button class="nut" onclick="dongTep()">✕</button></div><div class="ky-cuon" id="ky-cuon"></div>`;
+  document.body.appendChild(m); if(!(history.state&&history.state.xemTep)) history.pushState({xemTep:1},''); const cuon=$('#ky-cuon');
   if(laAnh(f)) cuon.innerHTML=`<img src="${url}" alt="" style="display:block;max-width:100%;margin:0 auto;box-shadow:0 2px 10px rgba(0,0,0,.15)">`;
   else if(laPdf(f)){ try{ const lib=await napPdfJs(), doc=await lib.getDocument({data:await blob.arrayBuffer()}).promise;
       for(let i=1;i<=doc.numPages&&i<=60;i++){ const p=await doc.getPage(i), vp1=p.getViewport({scale:1}); const d=document.createElement('div'); d.className='ky-trang pdf'; d.style.aspectRatio=vp1.width+'/'+vp1.height;
