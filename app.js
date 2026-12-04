@@ -6,7 +6,13 @@ const UI = {viecTab:'cuatoi', viecLoc:'tatca', viecXem:'ds', viecTim:'', moXong:
 function taiDuLieu(){ try{ S = JSON.parse(localStorage.getItem(KEY)); }catch(e){ S=null; } if(!S || S.phienban!==8) S = DU_LIEU_MAU(); if(!S.cv){ S.cv=[]; S.soCV={di:0,den:0}; } S.nhom=S.nhom||[]; S.tb=S.tb||[];
   /* bổ sung văn bản lưu trữ + hiệu lực cho dữ liệu đã có (không xoá dữ liệu anh đang thử) */
   if(!S.cvHL && window.CV_LUU_TRU){ CV_LUU_TRU().forEach(c=>{ if(!S.cv.some(x=>x.id===c.id)) S.cv.push(c); });
-    const c1=S.cv.find(c=>c.id==='cv1'), c2=S.cv.find(c=>c.id==='cv2'); if(c1&&c1.hieuLuc===undefined) c1.hieuLuc={tu:null,den:'2026-12-31',bai:null}; if(c2&&c2.hieuLuc===undefined) c2.hieuLuc={tu:'2027-01-01',den:null,bai:null}; S.cvHL=1; } }
+    const c1=S.cv.find(c=>c.id==='cv1'), c2=S.cv.find(c=>c.id==='cv2'); if(c1&&c1.hieuLuc===undefined) c1.hieuLuc={tu:null,den:'2026-12-31',bai:null}; if(c2&&c2.hieuLuc===undefined) c2.hieuLuc={tu:'2027-01-01',den:null,bai:null}; S.cvHL=1; }
+  /* bảng tin nội bộ: thêm tin mẫu + quyền đăng toàn công ty cho BGĐ, Quản trị hệ thống */
+  if(!S.btV && window.TIN_MAU){ S.tin=(S.tin||[]).concat(TIN_MAU().filter(p=>!(S.tin||[]).some(x=>x.id===p.id)));
+    (S.vaiTro||[]).forEach(v=>{ if(['bgd','qtht'].includes(v.id)&&!v.quyen.includes('bangTin')) v.quyen.push('bangTin'); });
+    /* vai trò cấp đơn vị: chỉ người được gán mới đăng tin cho đơn vị mình */
+    if(!S.vaiTro.some(v=>v.id==='btdv')) S.vaiTro.push({id:'btdv',ten:'Đăng bảng tin đơn vị',quyen:['bangTinDV'],he:true,dv:true});
+    ['u7','u12','u14'].forEach(id=>{ const u=S.users.find(x=>x.id===id); if(u){ u.vai=u.vai||[]; if(!u.vai.includes('btdv')) u.vai.push('btdv'); } }); S.btV=1; } }
 function luu(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); return true; }catch(e){ S.msgs.pop(); toast('Bộ nhớ bản mẫu đầy – tệp quá lớn. Bản thật lưu tệp trên máy chủ.'); return false; } }
 
 /* ---------- tiện ích ---------- */
@@ -76,19 +82,21 @@ const TRANG = {
   congvan:{ten:'Công văn', fn:()=>trangCongVan()},
   thamso:{ten:'Tham số KPI', fn:()=>giaiThich('thamso')+trangThamSo()},
   chuky:{ten:'Chữ ký của tôi', fn:()=>trangChuKy()},
+  bangtin:{ten:'Bảng tin nội bộ', fn:()=>trangBangTin()},
   taikhoan:{ten:'Tài khoản & phân quyền', fn:()=>trangTaiKhoan()},
   quantri:{ten:'Quản trị hệ thống', fn:()=>trangQuanTri()},
 };
 const trangHienTai = () => (location.hash.replace(/^#\/?/,'')||'homnay').split('?')[0];
 function ve(){
   const t = TRANG[trangHienTai()] ? trangHienTai() : 'homnay';
+  if(typeof nhoViTriDS==='function') nhoViTriDS();
   $('#menu').innerHTML = veMenu(t);
   $('#tieude').textContent = TRANG[t].ten;
   $('#vaitro').innerHTML = S.users.map(u=>`<option value="${u.id}" ${u.id===S.me?'selected':''}>${esc(u.name)} — ${esc(u.title)}${u.trangThai==='khoa'?' (đã khoá)':''}</option>`).join('');
   $('#noidung').innerHTML = TRANG[t].fn() + (['homnay','viec'].includes(t)?`<button class="nut-noi chi-dt" onclick="moGiaoViec('')">＋ Giao việc</button>`:'');
   $('#thanh-duoi').innerHTML = veThanhDuoi(t);
   $('#nut-vai').innerHTML = `${anh(toi(),28)} ${esc(toi().name.split(' ').slice(-1)[0])} ▾`;
-  if(t==='chat') sauKhiVeChat();
+  if(t==='chat'){ traViTriDS(); sauKhiVeChat(); }
   const n=soTB(); $('#nut-tb').innerHTML='🔔'+(n?`<span class="so-tb">${n}</span>`:''); setTimeout(baoHeThong,400);
 }
 /* thanh 5 nút dưới cùng cho điện thoại */
@@ -97,11 +105,11 @@ function veThanhDuoi(t){ const qh=S.tasks.filter(x=>laNguoiLam(x)&&quaHan(x)).le
   const on=k=>nhom[k]&&nhom[k].includes(t)?'on':'';
   const a=(k,href,ic,ten,so,extra='')=>`<a href="${href}" class="${on(k)}" ${extra}><span class="ic">${ic}</span>${ten}${so?`<span class="so-hieu">${so}</span>`:''}</a>`;
   return a('homnay','#homnay','🏠','Hôm nay')+a('chat','#chat','💬','Chat',cd,`onclick="UI.chatXem='ds'"`)+a('viec','#viec','✅','Việc',qh)+a('congvan','#congvan','📄','Công văn',viecCV().length)
-    +`<a onclick="moThem()" class="${['nhansu','quantri','chidao','kpi-cham','kpi-the','kpi-phu','kpi-tudien','thamso','chuky','taikhoan'].includes(t)?'on':''}"><span class="ic">☰</span>Thêm</a>`; }
+    +`<a onclick="moThem()" class="${['nhansu','quantri','chidao','kpi-cham','kpi-the','kpi-phu','kpi-tudien','thamso','chuky','taikhoan','bangtin'].includes(t)?'on':''}"><span class="ic">☰</span>Thêm</a>`; }
 function moThem(){ const l=(h,ic,ten)=>`<a href="${h}" onclick="dongHop()"><span>${ic}</span><span>${ten}</span></a>`;
   moHop(`<div class="dau"><h2 style="margin:0">Thêm</h2><button class="nut" style="margin-left:auto" onclick="dongHop()">Đóng</button></div><div class="than">
   <div class="the" style="margin-bottom:12px"><b>Đang dùng với vai (bản mẫu):</b><select class="vaitro" style="width:100%;max-width:none;margin-top:6px;font-size:16px;padding:8px" onchange="dongHop();doiVaiTro(this.value)">${S.users.map(u=>`<option value="${u.id}" ${u.id===S.me?'selected':''}>${esc(u.name)} — ${esc(u.title)}${u.trangThai==='khoa'?' (đã khoá)':''}</option>`).join('')}</select></div>
-  <div class="them-ds">${l('#kpi-cham','📝','KPI – Chấm điểm kỳ')}${l('#chidao','📌','Theo dõi chỉ đạo')}${l('#kpi-the','🎯','KPI – Thẻ & rã chỉ tiêu')}${l('#kpi-phu','🧩','KPI – Ma trận phủ mục tiêu')}${l('#kpi-tudien','📖','KPI – Từ điển')}${l('#chuky','✍️','Chữ ký của tôi')}${l('#nhansu','👥','Danh bạ & tổ chức')}${l('#taikhoan','🔐','Tài khoản & phân quyền')}${l('#thamso','⚙️','Tham số KPI')}${l('#quantri','🛠️','Quản trị hệ thống')}</div>
+  <div class="them-ds">${l('#bangtin','📰','Bảng tin nội bộ'+(tinChuaXem()?' ('+tinChuaXem()+' mới)':''))}${l('#kpi-cham','📝','KPI – Chấm điểm kỳ')}${l('#chidao','📌','Theo dõi chỉ đạo')}${l('#kpi-the','🎯','KPI – Thẻ & rã chỉ tiêu')}${l('#kpi-phu','🧩','KPI – Ma trận phủ mục tiêu')}${l('#kpi-tudien','📖','KPI – Từ điển')}${l('#chuky','✍️','Chữ ký của tôi')}${l('#nhansu','👥','Danh bạ & tổ chức')}${l('#taikhoan','🔐','Tài khoản & phân quyền')}${l('#thamso','⚙️','Tham số KPI')}${l('#quantri','🛠️','Quản trị hệ thống')}</div>
   <div class="hang" style="margin-top:14px"><b>Cỡ chữ:</b><button class="nut to" onclick="coChu(-1)">A−</button><button class="nut to" onclick="coChu(1)">A+</button></div>
   <div class="ghi-chu" style="margin-top:14px"><b>Cài lên màn hình điện thoại:</b> mở bằng Chrome (Android) → ⋮ → <b>Thêm vào màn hình chính</b>; iPhone mở bằng Safari → nút Chia sẻ → <b>Thêm vào MH chính</b>. Biểu tượng logo Phú Tài hiện như một app.</div></div>`); }
 function veMenu(t){
@@ -116,7 +124,7 @@ function veMenu(t){
    + `<div class="nhom">KPI</div>`
    + a('kpi-the','Thẻ & rã chỉ tiêu','🎯') + a('kpi-cham','Chấm điểm kỳ','📝') + a('kpi-phu','Ma trận phủ mục tiêu','🧩') + a('kpi-tudien','Từ điển KPI','📖')
    + `<div class="nhom">Văn phòng</div>`
-   + a('nhansu','Danh bạ & tổ chức','👥') + a('chuky','Chữ ký của tôi','✍️')
+   + a('bangtin','Bảng tin nội bộ','📰', (typeof tinChuaXem==='function'&&tinChuaXem())?`<span class="sap" style="background:#c62828">${tinChuaXem()}</span>`:'') + a('nhansu','Danh bạ & tổ chức','👥') + a('chuky','Chữ ký của tôi','✍️')
    + `<div class="nhom">Quản trị</div>`
    + a('taikhoan','Tài khoản & phân quyền','🔐') + a('thamso','Tham số KPI','⚙️') + a('quantri','Quản trị hệ thống','🛠️');
 }
@@ -231,6 +239,7 @@ function trangHomNay(){
       ${choXuLy?'':'<div>Không có gì chờ xử lý.</div>'}</div>
     ${dv.length?trangThaiPhamVi():''}
   </div><div class="luoi">
+    ${theBangTinHomNay()}
     <div class="the"><div class="dau-the"><h2>Chat – tin chưa đọc</h2><div class="phai"><a href="#chat">Mở chat →</a></div></div>${tomTatChat()}</div>
     <div class="the an-dt"><div class="dau-the"><h2>Hạn KPI sắp tới</h2></div>
       ${S.lich.filter(l=>l.ngay>=hn).slice(0,6).map(l=>{const n=soNgay(hn,l.ngay); return `<div class="hang" style="padding:6px 0;border-bottom:1px solid #eef1f4"><span class="nhan ${n<=7?'cam':'trang'}" style="min-width:86px;text-align:center">${ngayVN(l.ngay)}</span><div style="flex:1"><b>${esc(l.ten)}</b><div class="mo-ta">${esc(l.ai)} · còn ${n} ngày</div></div></div>`;}).join('')}</div>

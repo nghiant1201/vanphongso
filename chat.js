@@ -106,6 +106,11 @@ function theChiDao(m){ const ts=m.chidao.tasks.map(id=>S.tasks.find(t=>t.id===id
   const ten=t=> t.assignee?`${anh(U(t.assignee),22)}<span class="t">${esc(U(t.assignee).name)}${(t.phoiHop||[]).length?` <small>+${t.phoiHop.length} phối hợp</small>`:''}</span>`:`🏢 <span class="t">${esc(tenNgan(O(t.assigneeOrg)))} <small>(việc chung – ${O(t.assigneeOrg).head?esc(U(O(t.assigneeOrg).head).name.split(' ').slice(-1)[0])+' nhận':'trưởng đơn vị nhận'})</small></span>`;
   return `<div class="the-chidao ${qh?'qh':''}"><div class="cd-dau"><b>📌 Chỉ đạo</b><span>Đã nhận ${nhan}/${ts.length} · Xong ${xong}/${ts.length}${m.chidao.nhieuNoi?' · gửi nhiều nơi':''}</span>${qh?`<span class="nhan do">${qh} quá hạn</span>`:''}</div>
     ${ts.map(t=>`<div class="cd-dong"><div class="cd-ten" title="${esc(t.assignee?U(t.assignee).name:'')}">${ten(t)}</div><span class="cd-han">${t.due?'Hạn '+ngayVN(t.due).slice(0,5):''}</span>${trangThai(t)}<a onclick="moViec('${t.id}')">Mở</a></div>`).join('')}</div>`; }
+/* giữ vị trí cuộn của danh sách kênh khi chọn nhóm / quay lại danh sách (không nhảy về đầu) */
+function nhoViTriDS(){ const b=$('.chat-ben'); if(!b||!b.offsetParent) return; const n=$('#noidung');
+  UI.dsTop={ben:b.scrollTop, trang:(document.scrollingElement||document.documentElement).scrollTop, than:document.body.scrollTop, nd:n?n.scrollTop:0}; }
+function traViTriDS(){ const b=$('.chat-ben'); if(!b||!b.offsetParent||!UI.dsTop) return; const v=UI.dsTop, n=$('#noidung');
+  b.scrollTop=v.ben; (document.scrollingElement||document.documentElement).scrollTop=v.trang; document.body.scrollTop=v.than||0; if(n) n.scrollTop=v.nd; }
 function sauKhiVeChat(){ const ch=UI.chatKenh; if(innerWidth<=900 && UI.chatXem!=='tin') return; docTBTheo(x=>x.k==='chat'&&x.ch===ch); (S.daDoc[S.me]=S.daDoc[S.me]||{})[ch]=new Date().toISOString();
   S.msgs.forEach(m=>{ if(m.ch===ch&&m.u!==S.me&&thayTin(m)&&!m.seen.includes(S.me)) m.seen.push(S.me); }); luu();
   $('#menu').innerHTML=veMenu('chat');

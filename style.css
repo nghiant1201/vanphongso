@@ -566,3 +566,62 @@ img,canvas,video{max-width:100%}
 .loc-cv{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 8px}
 .loc-cv select{border:1px solid var(--vien);border-radius:6px;padding:6px 8px;background:#fff;color:var(--chu);font:inherit;font-size:14px;min-width:0}
 @media (max-width:700px){ .loc-cv{display:grid;grid-template-columns:1fr 1fr} .loc-cv select:nth-child(3){grid-column:1/-1} .loc-cv .nut{grid-column:1/-1} }
+/* ===== Bảng tin nội bộ – kiểu mạng xã hội nội bộ ===== */
+.fb{display:grid;grid-template-columns:minmax(0,640px) 300px;gap:18px;justify-content:center;align-items:start}
+.fb-giua>.the{margin-bottom:12px}
+.fb-phai{position:sticky;top:12px;display:flex;flex-direction:column;gap:12px}
+.fb-phai h3{margin:0 0 6px;font-size:15px}
+.fb-muc{display:block;padding:7px 8px;border-radius:6px;color:var(--chu)}
+.fb-muc:hover,.fb-muc.on{background:var(--chinh-nhat)} .fb-muc.on{font-weight:700}
+.fb-tim{width:100%;border:1px solid var(--vien);border-radius:20px;padding:8px 14px;background:#f0f2f5;font:inherit;font-size:15px}
+.fb-soan{padding:12px 14px 6px}
+.fb-soan-dau{display:flex;gap:10px;align-items:center}
+.fb-o{flex:1;min-width:0;text-align:left;border:none;background:#f0f2f5;border-radius:22px;padding:10px 16px;font-size:16px;color:var(--chu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fb-o:hover{background:#e4e6e9}
+.fb-soan-nut{display:flex;margin-top:10px;border-top:1px solid #e4e6e9;padding-top:4px}
+.fb-soan-nut button{flex:1;border:none;background:none;padding:8px 4px;border-radius:6px;font-weight:600;font-size:14.5px}
+.fb-soan-nut button:hover{background:#f0f2f5}
+.fb-loc{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;padding-bottom:2px}
+.fb-loc button{flex:0 0 auto;border:1px solid var(--vien);background:#fff;border-radius:18px;padding:6px 12px;font-size:14px;font-weight:600}
+.fb-loc button.on{background:var(--chinh);border-color:var(--chinh);color:#fff}
+.fb-tin{padding:12px 0 4px}
+.fb-tin>*{margin-left:16px;margin-right:16px}
+.fb-tin>.fb-anh{margin-left:0;margin-right:0}
+.fb-ghim{font-size:13px;font-weight:600;margin-bottom:6px}
+.fb-dau{display:flex;gap:10px;align-items:center}
+.fb-dau .ten{flex:1;min-width:0} .fb-dau .phu{font-size:13px}
+.fb-ba{border:none;background:none;font-size:22px;line-height:1;padding:4px 8px;border-radius:50%}
+.fb-ba:hover{background:#f0f2f5}
+.fb-tieude{font-weight:700;font-size:17px;margin-top:10px}
+.fb-noi{white-space:pre-wrap;margin-top:6px}
+.fb-anh{display:grid;gap:3px;margin-top:10px;background:#f0f2f5}
+.fb-anh.n1{grid-template-columns:1fr} .fb-anh.n2{grid-template-columns:1fr 1fr} .fb-anh.n3{grid-template-columns:1fr 1fr} .fb-anh.n3 .o-anh:first-child{grid-column:1/-1}
+.fb-anh.n4{grid-template-columns:1fr 1fr}
+.fb-anh .o-anh{position:relative;cursor:pointer;min-height:120px;display:grid;place-items:center;overflow:hidden}
+.fb-anh.n1 .o-anh{max-height:520px}
+.fb-anh img{width:100%;height:100%;object-fit:cover;display:block}
+.fb-anh .o-anh b{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.45);color:#fff;font-size:28px}
+.fb-tep{margin-top:8px}
+.fb-dem{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-top:10px;padding-bottom:8px;border-bottom:1px solid #e4e6e9}
+.fb-dem a{color:var(--chu)}
+.fb-like{font-style:normal;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--chinh);font-size:11px}
+.fb-nut{display:flex;padding:3px 0;border-bottom:1px solid #e4e6e9}
+.fb-nut button{flex:1;border:none;background:none;padding:8px 4px;border-radius:6px;font-weight:600;font-size:15px}
+.fb-nut button:hover{background:#f0f2f5}
+.fb-nut button.on{color:var(--chinh)}
+.fb-xembl{display:block;margin-top:8px;font-weight:600;font-size:14px;color:var(--chu)}
+.fb-bl{display:flex;gap:8px;margin-top:8px;align-items:flex-start}
+.fb-bl .bong{background:#f0f2f5;border-radius:16px;padding:7px 12px;display:inline-block;max-width:100%}
+.fb-bl .bong b{font-size:14px} .fb-bl .phu{font-size:12.5px;margin:2px 0 0 12px}
+.fb-viet{display:flex;gap:8px;align-items:center;margin-top:8px;margin-bottom:8px}
+.fb-viet input{flex:1;min-width:0;border:none;background:#f0f2f5;border-radius:18px;padding:8px 14px;font:inherit;font-size:15px}
+.fb-viet button{border:none;background:none;color:var(--chinh);font-size:18px;padding:4px 8px}
+.fb-ghichu{font-size:14px}
+.dong-tin{padding:7px 0;border-bottom:1px solid #eef1f4;cursor:pointer} .dong-tin:last-child{border-bottom:0}
+.dong-tin .phu{font-size:13px}
+.fb-tim-giua{display:none;margin-bottom:10px}
+@media (max-width:1100px){ .fb{grid-template-columns:minmax(0,640px)} .fb-phai{display:none} .fb-tim-giua{display:block} }
+@media (max-width:700px){ .fb-giua>.the{margin-left:-12px;margin-right:-12px;border-radius:0;border-left:0;border-right:0} .fb-loc{margin-left:-4px} .fb-o{font-size:15px} }
+
+.fb-loc{scrollbar-width:none} .fb-loc::-webkit-scrollbar{display:none}
+.fb-soan-nut button{white-space:nowrap}

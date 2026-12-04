@@ -10,6 +10,8 @@ const QUYEN = [
   ['kpiBan','Ban KPI – rà soát','Giữ bước “Ban KS KPI rà soát” khi chấm KPI kỳ'],
   ['kpiChuDL','Chủ dữ liệu KPI','Giữ bước “Chủ dữ liệu xác nhận” số liệu thực hiện'],
   ['kpiPheDuyet','Phê duyệt KPI','Giữ bước “Ban TGĐ phê duyệt & công bố”'],
+  ['bangTin','Đăng bảng tin Tổng công ty','Đăng tin cho TẤT CẢ hoặc chọn từng đơn vị; ghim, gỡ mọi tin trên Bảng tin nội bộ'],
+  ['bangTinDV','Đăng bảng tin đơn vị mình','Đăng tin chỉ người trong đơn vị mình thấy (gán ở cấp đơn vị)'],
   ['nhomTatCa','Mời mọi người vào nhóm chat','Thêm người ở mọi đơn vị vào nhóm chat (ngoài quyền theo vị trí)'],
 ];
 const CAP = {tgd:'Tổng Giám đốc', gd:'Giám đốc / Phó TGĐ', tp:'Trưởng phòng / quản lý', nv:'Nhân viên'};

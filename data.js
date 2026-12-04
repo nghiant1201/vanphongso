@@ -313,6 +313,26 @@ window.CV_LUU_TRU = () => { const dd=['XNTL','NS','DBD']; const doc=(ngay)=>Obje
   {id:'cvl10',kind:'di',status:'phathanh',so:'402/PT-TCKT',loai:'CV',ngay:'2025-09-22',khan:'thuong',tuOrg:'CQ-TCKT',nguoiSoan:'u15',nguoiKy:'u1',
    trich:'V/v đề nghị gia hạn hạn mức tín dụng năm 2025',noiNhan:'Ngân hàng TMCP Ngoại thương – CN Quy Nhơn',guiLuc:'2025-09-22T15:00:00.000Z',guiCach:'Email',files:[tep('402_PT-TCKT.pdf',120000)],log:[lg('u1','Ký & phát hành số 402/PT-TCKT','2025-09-22')]},
   ]; };
+/* Bảng tin nội bộ – tin mẫu */
+/* ảnh minh hoạ (SVG) cho tin mẫu – bản thật là ảnh chụp người đăng tải lên */
+const anhMau=(ten,bieu,dong,nen)=>({ten,co:0,loai:'image/svg+xml',url:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520"><rect width="800" height="520" fill="${nen}"/><text x="400" y="250" font-size="170" text-anchor="middle">${bieu}</text><text x="400" y="380" font-size="44" font-family="Arial" font-weight="700" fill="#111" text-anchor="middle">${dong}</text></svg>`)});
+window.TIN_MAU = () => [
+  {id:'tin1',u:'u1',tu:'PT',at:luc(-1,'08:00'),loai:'tb',pham:'PT',ghim:true,tieuDe:'Lịch nghỉ Tết Dương lịch 2027',
+   noi:'Toàn Công ty nghỉ Tết Dương lịch từ thứ Năm 01/01/2027 đến hết Chủ nhật 04/01/2027.\nCác đơn vị sản xuất bố trí trực bảo vệ, phòng cháy chữa cháy; báo lịch trực về Văn phòng Công ty trước ngày 26/12/2026.\nChúc toàn thể CBCNV và gia đình năm mới an khang, thịnh vượng!',
+   anh:[],files:[tep('TB_NghiTetDuongLich_2027.pdf',180000)],thich:['u2','u3','u6','u11','u13','u15'],bl:[{u:'u6',t:'XN Thắng Lợi đã nhận, sẽ gửi lịch trực trước 26/12.',at:luc(-1,'09:10')},{u:'u13',t:'Nhà máy Đá đã nhận ạ.',at:luc(-1,'10:02')}],xem:['u1','u2','u3','u6','u11','u13','u15','u17']},
+  {id:'tin2',u:'u3',tu:'PT',at:luc(-2,'15:30'),loai:'hd',pham:'PT',ghim:false,tieuDe:'Ra mắt bản thử Văn phòng số – mời mọi người góp ý',
+   noi:'Phòng CNTT mời anh chị dùng thử Văn phòng số: chat công việc, giao việc, công văn, KPI và bảng tin nội bộ ngay trên điện thoại.\nGóp ý gửi trong kênh Phòng CNTT hoặc bình luận ngay dưới tin này. Cảm ơn mọi người!',
+   anh:[anhMau('van-phong-so.svg','📱','Văn phòng số – bản thử','#e3f2f9')],files:[],thich:['u1','u2','u7','u9'],bl:[{u:'u7',t:'Giao diện trên điện thoại dễ dùng, mong sớm chạy chính thức.',at:luc(-2,'16:05')},{u:'u9',t:'Thêm phần nhắc hạn công văn nữa thì hay.',at:luc(-1,'08:20')},{u:'u3',t:'Đã ghi nhận, cảm ơn chị Yến!',at:luc(-1,'08:45')}],xem:['u1','u2','u3','u7','u9']},
+  {id:'tin3',u:'u7',tu:'XNTL',at:luc(-3,'10:00'),loai:'cm',pham:['XNTL'],ghim:false,tieuDe:'Chúc mừng XN Thắng Lợi vượt kế hoạch xuất khẩu tháng 11',
+   noi:'Tháng 11/2026 Xí nghiệp xuất 186 container, đạt 112% kế hoạch. Cảm ơn toàn thể anh chị em các phân xưởng và phòng ban đã nỗ lực!',
+   anh:[anhMau('xuat-khau-t11.svg','🚢','186 container – 112% kế hoạch','#e3f2f9'),anhMau('tap-the-xntl.svg','🎉','Cảm ơn toàn thể anh chị em!','#e6f4ea')],files:[],thich:['u6','u8','u9'],bl:[{u:'u6',t:'Cảm ơn anh em, tháng 12 giữ vững phong độ nhé!',at:luc(-3,'11:00')}],xem:['u6','u7','u8','u9']},
+  {id:'tin4',u:'u1',tu:'PT',at:luc(-4,'09:00'),loai:'td',pham:['CQ-CNTT','XNTL','DBD'],ghim:false,tieuDe:'Tuyển dụng nội bộ: 02 chuyên viên hỗ trợ SAP',
+   noi:'Phòng CNTT cần 02 chuyên viên hỗ trợ người dùng SAP (ưu tiên đã dùng phân hệ kho, sản xuất). Anh chị quan tâm đăng ký với trưởng đơn vị trước 15/12/2026.',
+   anh:[],files:[tep('MoTaCongViec_ChuyenVienSAP.docx',42000)],thich:[],bl:[],xem:['u1']},
+  {id:'tin5',u:'u14',tu:'DBD',at:luc(-5,'14:00'),loai:'hd',pham:['DBD'],ghim:false,tieuDe:'Hội thao công nhân Nhà máy Đá Bình Định 2026',
+   noi:'Hội thao gồm kéo co, bóng đá mini, chạy tiếp sức – tổ chức sáng Chủ nhật 13/12/2026 tại sân nhà máy. Các tổ đăng ký với Phòng Kế toán trước 10/12.',
+   anh:[anhMau('keo-co.svg','🪢','Kéo co','#e3f2f9'),anhMau('bong-da.svg','⚽','Bóng đá mini','#e6f4ea'),anhMau('chay-tiep-suc.svg','🏃','Chạy tiếp sức','#f1f3f5')],files:[],thich:['u13'],bl:[],xem:['u13','u14']},
+];
 window.DU_LIEU_MAU = () => JSON.parse(JSON.stringify({
   phienban:8, me:'u1', org, users, vaiTro, nkQT, kpi, cards, tasks, msgs, lich, thamso, cv, soCV:{di:533, den:412},
   nhom:[{id:'g1',ten:'Đóng kỳ T12 – Ngành Gỗ',tao:'u17',qt:['u17'],tv:['u17','u6','u11','u9','u15','u3','u1'],at:luc(-2,'08:00')},
