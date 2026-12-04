@@ -562,3 +562,7 @@ img,canvas,video{max-width:100%}
 .cach-giao .nut{flex:1 1 160px}
 .viec-con-moi{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px}
 .viec-con-moi input{flex:1 1 220px;min-width:0;border:1px solid var(--vien);border-radius:6px;padding:6px 8px}
+/* công văn: lọc năm / tháng / hiệu lực */
+.loc-cv{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 8px}
+.loc-cv select{border:1px solid var(--vien);border-radius:6px;padding:6px 8px;background:#fff;color:var(--chu);font:inherit;font-size:14px;min-width:0}
+@media (max-width:700px){ .loc-cv{display:grid;grid-template-columns:1fr 1fr} .loc-cv select:nth-child(3){grid-column:1/-1} .loc-cv .nut{grid-column:1/-1} }

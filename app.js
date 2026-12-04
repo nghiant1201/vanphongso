@@ -3,7 +3,10 @@ const KEY = 'vanphongso_banmau';
 let S;
 const UI = {viecTab:'cuatoi', viecLoc:'tatca', viecXem:'ds', viecTim:'', moXong:false, chonNhan:[], kpiNode:'PT', kpiKy:'2027', chamCard:null, chatKenh:null, chatTraLoi:null, chatTim:'', chatMo:{}, keo:null};
 
-function taiDuLieu(){ try{ S = JSON.parse(localStorage.getItem(KEY)); }catch(e){ S=null; } if(!S || S.phienban!==8) S = DU_LIEU_MAU(); if(!S.cv){ S.cv=[]; S.soCV={di:0,den:0}; } S.nhom=S.nhom||[]; S.tb=S.tb||[]; }
+function taiDuLieu(){ try{ S = JSON.parse(localStorage.getItem(KEY)); }catch(e){ S=null; } if(!S || S.phienban!==8) S = DU_LIEU_MAU(); if(!S.cv){ S.cv=[]; S.soCV={di:0,den:0}; } S.nhom=S.nhom||[]; S.tb=S.tb||[];
+  /* bổ sung văn bản lưu trữ + hiệu lực cho dữ liệu đã có (không xoá dữ liệu anh đang thử) */
+  if(!S.cvHL && window.CV_LUU_TRU){ CV_LUU_TRU().forEach(c=>{ if(!S.cv.some(x=>x.id===c.id)) S.cv.push(c); });
+    const c1=S.cv.find(c=>c.id==='cv1'), c2=S.cv.find(c=>c.id==='cv2'); if(c1&&c1.hieuLuc===undefined) c1.hieuLuc={tu:null,den:'2026-12-31',bai:null}; if(c2&&c2.hieuLuc===undefined) c2.hieuLuc={tu:'2027-01-01',den:null,bai:null}; S.cvHL=1; } }
 function luu(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); return true; }catch(e){ S.msgs.pop(); toast('Bộ nhớ bản mẫu đầy – tệp quá lớn. Bản thật lưu tệp trên máy chủ.'); return false; } }
 
 /* ---------- tiện ích ---------- */

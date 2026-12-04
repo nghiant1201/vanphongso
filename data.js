@@ -291,6 +291,28 @@ const cv = [
    files:[tep('533_PT-KH_HoiCho.pdf',98000)], log:[L('u2','Soạn dự thảo',-1,'14:00'),L('u1','Ký & phát hành số 533/PT-KH',0,'07:40')]},
 ];
 
+/* Văn bản lưu trữ (nhiều năm / tháng, có hiệu lực) – thêm vào dữ liệu mẫu, kể cả máy đã có dữ liệu cũ */
+window.CV_LUU_TRU = () => { const dd=['XNTL','NS','DBD']; const doc=(ngay)=>Object.fromEntries(dd.map(o=>[o,{buoc:'dadoc',doc:{u:o==='XNTL'?'u6':o==='NS'?'u11':'u13',at:ngay+'T09:00:00.000Z'}}]));
+  const lg=(u,t,d)=>({u,t,at:d+'T08:00:00.000Z'});
+  const nb=(id,so,loai,ngay,tuOrg,soan,trich,hl,them={})=>Object.assign({id,kind:'noibo',status:'phathanh',so,loai,ngay,khan:'thuong',tuOrg,nguoiSoan:soan,nguoiKy:'u1',trich,nhan:dd.slice(),canPH:false,chuTri:soan,
+    files:[tep(so.replace(/\//g,'_')+'.pdf',300000)],xl:doc(ngay),hieuLuc:hl,log:[lg(soan,'Soạn dự thảo',ngay),lg('u1','Ký & phát hành số '+so,ngay)]},them);
+  return [
+  nb('cvl1','12/QĐ-PT','QĐ','2025-01-15','CQ-TCKT','u15','Quyết định ban hành Quy chế chi tiêu nội bộ năm 2025',{tu:'2025-02-01',den:null,bai:null},{thayBoi:'cvl2'}),
+  nb('cvl2','08/QĐ-PT','QĐ','2026-01-10','CQ-TCKT','u15','Quyết định ban hành Quy chế chi tiêu nội bộ năm 2026 (thay thế QĐ 12/QĐ-PT)',{tu:'2026-01-15',den:null,bai:null},{thayThe:['cvl1']}),
+  nb('cvl3','45/TB-PT','TB','2026-01-20','CQ-TCKT','u15','Thông báo lịch nghỉ Tết Nguyên đán Bính Ngọ 2026',{tu:'2026-02-14',den:'2026-02-22',bai:null}),
+  nb('cvl4','66/QĐ-PT','QĐ','2026-03-02','CQ-KH','u2','Quyết định ban hành định mức tiêu hao gỗ nguyên liệu năm 2026',{tu:'2026-03-02',den:ngay(20),bai:null}),
+  nb('cvl5','210/KH-PT','KH','2026-06-05','CQ-TCKT','u15','Kế hoạch kiểm kê tài sản, hàng tồn kho giữa năm 2026',{tu:'2026-06-10',den:'2026-07-15',bai:null}),
+  nb('cvl6','305/QĐ-PT','QĐ','2025-08-18','CQ-CNTT','u3','Quyết định ban hành Quy định sử dụng hệ thống SAP',{tu:'2025-09-01',den:null,bai:{u:'u1',at:'2026-10-01T08:00:00.000Z',ly:'Thay bằng quy trình mới trên Văn phòng số'}}),
+  nb('cvl7','388/PT-CNTT','CV','2026-09-14','CQ-CNTT','u3','V/v cập nhật thông tin nhân sự trên hệ thống SAP',null),
+  {id:'cvl8',kind:'den',status:'xong',soDen:120,ngayDen:'2025-03-12',noiGui:'Sở Tài chính tỉnh Bình Định',soGoc:'560/STC-QLG',ngayGoc:'2025-03-08',khan:'thuong',
+   trich:'Thông báo bảng giá tính lệ phí trước bạ năm 2025',lanhDao:'u1',nguoiSoan:'u20',chuTri:'u15',files:[tep('CV_den_560_STC.pdf',210000)],hieuLuc:{tu:'2025-03-08',den:'2025-12-31',bai:null},
+   ketQua:{noi:'Đã phổ biến cho P.TCKT áp dụng.',u:'u15',at:'2025-03-15T08:00:00.000Z'},log:[lg('u20','Vào sổ đến số 120','2025-03-12')]},
+  {id:'cvl9',kind:'den',status:'xong',soDen:15,ngayDen:'2026-01-08',noiGui:'UBND tỉnh Bình Định',soGoc:'03/2026/QĐ-UBND',ngayGoc:'2026-01-05',khan:'thuong',
+   trich:'Quyết định ban hành bảng giá đất giai đoạn 2026–2030 trên địa bàn tỉnh',lanhDao:'u1',nguoiSoan:'u20',chuTri:'u15',files:[tep('QD_03_2026_UBND.pdf',880000)],hieuLuc:{tu:'2026-01-15',den:'2030-12-31',bai:null},
+   ketQua:{noi:'Đã lưu hồ sơ, áp dụng khi lập kế hoạch thuê đất.',u:'u15',at:'2026-01-12T08:00:00.000Z'},log:[lg('u20','Vào sổ đến số 15','2026-01-08')]},
+  {id:'cvl10',kind:'di',status:'phathanh',so:'402/PT-TCKT',loai:'CV',ngay:'2025-09-22',khan:'thuong',tuOrg:'CQ-TCKT',nguoiSoan:'u15',nguoiKy:'u1',
+   trich:'V/v đề nghị gia hạn hạn mức tín dụng năm 2025',noiNhan:'Ngân hàng TMCP Ngoại thương – CN Quy Nhơn',guiLuc:'2025-09-22T15:00:00.000Z',guiCach:'Email',files:[tep('402_PT-TCKT.pdf',120000)],log:[lg('u1','Ký & phát hành số 402/PT-TCKT','2025-09-22')]},
+  ]; };
 window.DU_LIEU_MAU = () => JSON.parse(JSON.stringify({
   phienban:8, me:'u1', org, users, vaiTro, nkQT, kpi, cards, tasks, msgs, lich, thamso, cv, soCV:{di:533, den:412},
   nhom:[{id:'g1',ten:'Đóng kỳ T12 – Ngành Gỗ',tao:'u17',qt:['u17'],tv:['u17','u6','u11','u9','u15','u3','u1'],at:luc(-2,'08:00')},
