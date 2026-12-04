@@ -3,7 +3,7 @@ const KEY = 'vanphongso_banmau';
 /* PB_APP = số phiên bản app (khớp tên bộ nhớ đệm trong sw.js: vps-banmau-<PB_APP>). Cập nhật app KHÔNG xoá dữ liệu đang thử:
    chỉ tạo dữ liệu mẫu khi máy CHƯA có dữ liệu; phần mới thêm bằng các bước bổ sung trong taiDuLieu();
    trước mỗi lần lên bản mới, giữ 1 bản dữ liệu cũ ở KEY+'_truoc_capnhat' để khôi phục nếu cần. */
-const PB_APP = 28, PB_DL = 8;
+const PB_APP = 30, PB_DL = 8;
 let S;
 const UI = {viecTab:'cuatoi', viecLoc:'tatca', viecXem:'ds', viecTim:'', moXong:false, chonNhan:[], kpiNode:'PT', kpiKy:'2027', chamCard:null, chatKenh:null, chatTraLoi:null, chatTim:'', chatMo:{}, keo:null};
 
@@ -15,7 +15,12 @@ function taiDuLieu(){ let goc=null; try{ goc=localStorage.getItem(KEY); S = JSON
   if(!S.cvHL && window.CV_LUU_TRU){ CV_LUU_TRU().forEach(c=>{ if(!S.cv.some(x=>x.id===c.id)) S.cv.push(c); });
     const c1=S.cv.find(c=>c.id==='cv1'), c2=S.cv.find(c=>c.id==='cv2'); if(c1&&c1.hieuLuc===undefined) c1.hieuLuc={tu:null,den:'2026-12-31',bai:null}; if(c2&&c2.hieuLuc===undefined) c2.hieuLuc={tu:'2027-01-01',den:null,bai:null}; S.cvHL=1; }
   /* bảng tin nội bộ: thêm tin mẫu + quyền đăng toàn công ty cho BGĐ, Quản trị hệ thống */
+  /* kho lưu trữ chat: thêm tin có tệp / ảnh / liên kết mẫu (chỉ thêm tin chưa có) */
+  if(!S.khoV && window.KHO_MAU){ KHO_MAU().forEach(m=>{ if(!S.msgs.some(x=>x.id===m.id)) S.msgs.push(m); }); S.khoV=1; }
   if(!S.lhV && window.LICH_MAU){ S.lichHen=(S.lichHen||[]).concat(LICH_MAU()); S.lhV=1; }
+  if(!S.tbV && window.TB_MAU){ TB_MAU().forEach(x=>{ if(!S.tb.some(y=>y.id===x.id)) S.tb.push(x); }); S.tbV=1; }
+  /* lịch mẫu họp khách Úc chuyển sang trực tuyến – chỉ sửa lịch mẫu lh8 nếu chưa ai chỉnh hình thức */
+  if(!S.lhHT){ const e=(S.lichHen||[]).find(x=>x.id==='lh8'); if(e&&!e.hinhThuc){ e.loai='hop'; e.hinhThuc='on'; e.link='https://teams.microsoft.com/l/meetup-join/vps-mau-khach-uc'; } S.lhHT=1; }
   if(!S.btV && window.TIN_MAU){ S.tin=(S.tin||[]).concat(TIN_MAU().filter(p=>!(S.tin||[]).some(x=>x.id===p.id)));
     (S.vaiTro||[]).forEach(v=>{ if(['bgd','qtht'].includes(v.id)&&!v.quyen.includes('bangTin')) v.quyen.push('bangTin'); });
     /* vai trò cấp đơn vị: chỉ người được gán mới đăng tin cho đơn vị mình */
@@ -246,7 +251,7 @@ function trangHomNay(){
     <div class="the o-so do" onclick="UI.viecTab='cuatoi';UI.viecLoc='quahan';location.hash='#viec'"><span class="ten">Việc quá hạn của tôi</span><span class="so-lon">${qh.length}</span><span class="mo-ta">Bấm để xem</span></div>
     <div class="the o-so cam" onclick="UI.viecTab='cuatoi';UI.viecLoc='homnay';location.hash='#viec'"><span class="ten">Việc hạn hôm nay</span><span class="so-lon">${homnay.length}</span><span class="mo-ta">${viecToi.length} việc đang mở</span></div>
     <div class="the o-so tim" onclick="document.getElementById('cho-xu-ly').scrollIntoView({behavior:'smooth'})"><span class="ten">Chờ tôi xử lý</span><span class="so-lon">${choXuLy}</span><span class="mo-ta">Công văn · duyệt việc · chỉ đạo · KPI</span></div>
-    <div class="the o-so xanh" onclick="UI.chamCard='u:${S.me}:2026-Q4';location.hash='#kpi-cham'"><span class="ten">KPI Quý IV/2026 (dự kiến)</span><span class="so-lon">${kq?so(kq.tong,1)+'%':'—'}</span><span class="mo-ta">${kq?`<b>${kq.xepLoai}</b>`:'Chưa có thẻ KPI cá nhân'}</span></div>
+    <div class="the o-so xanh" onclick="UI.chamCard='u:${S.me}:2026-Q4';location.hash='#kpi-cham'"><span class="ten">KPI Quý IV (dự kiến)</span><span class="so-lon">${kq?so(kq.tong,1)+'%':'—'}</span><span class="mo-ta">${kq?`<b>${kq.xepLoai}</b>`:'Chưa có thẻ KPI cá nhân'}</span></div>
   </div><div class="cach"></div>
   <div class="luoi luoi-2"><div class="luoi" id="cot-trai">
     ${theLichHomNay()}
@@ -429,9 +434,9 @@ function trangNhanSu(){ const sel=UI.nsNode||'PT'; const o=O(sel);
     <div class="ghi-chu" style="margin-top:10px"><b>Quyền xem tự suy ra từ sơ đồ:</b> người đứng đầu thấy việc, chat và KPI của toàn bộ nhánh dưới mình; nhân viên chỉ thấy phần của mình. Điều chuyển nhân sự sang đơn vị khác thì quyền và kênh chat tự đổi theo.</div></div></div>`; }
 function cayHtml(id, onClickFn, sel, hienNguoi, dem){ const o=O(id); const cs=con(id);
   const mo = UI['cay_'+id]!==false;
-  let h=`<div class="nut-cay ${sel===id?'on':''}" onclick="${onClickFn(id)}"><span class="mui" onclick="event.stopPropagation();UI['cay_${id}']=${!mo};ve()">${cs.length||hienNguoi?(mo?'▾':'▸'):'·'}</span>${esc(o.name)} ${dem?dem(id):''}</div>`;
+  let h=`<div class="nut-cay ${sel===id?'on':''}" onclick="${onClickFn(id)}"><span class="mui" onclick="event.stopPropagation();UI['cay_${id}']=${!mo};ve()">${cs.length||hienNguoi?(mo?'▾':'▸'):'·'}</span><span class="ten-cay">${esc(o.name)}</span>${dem?dem(id):''}</div>`;
   if(mo && (cs.length||hienNguoi)){ h+=`<div class="con">`+cs.map(c=>cayHtml(c.id,onClickFn,sel,hienNguoi,dem)).join('');
-    if(hienNguoi) h+=thanhVien(id).map(u=>`<div class="nut-cay nguoi ${sel==='u:'+u.id?'on':''}" onclick="${onClickFn('u:'+u.id)}"><span class="mui">👤</span>${esc(u.name)} ${dem?dem('u:'+u.id):''}</div>`).join('');
+    if(hienNguoi) h+=thanhVien(id).map(u=>`<div class="nut-cay nguoi ${sel==='u:'+u.id?'on':''}" onclick="${onClickFn('u:'+u.id)}"><span class="mui">👤</span><span class="ten-cay">${esc(u.name)}</span>${dem?dem('u:'+u.id):''}</div>`).join('');
     h+='</div>'; }
   return h; }
 

@@ -113,7 +113,7 @@ function trangKpiThe(){
       h+=`<tr><td class="o-ma">${r.code}</td><td><b>${esc(k.name)}</b> <span class="nhan trang">${LOAI[k.kind]}</span>${k.cong?' <span class="nhan do">Cổng điều kiện</span>':''}${laTuDong(r)?' <span class="nhan tim">Tự động</span>':''}
         ${cha?`<div class="lien-ket">← Nhận từ <a onclick="UI.kpiNode='${cha.ot==='u'?'u:':''}${cha.oid}';ve()">${esc(tenChuThe(cha))}</a> ${dongCha&&dongCha.code!==r.code?`(${dongCha.code} ${esc(K(dongCha.code).name)})`:''} · <span class="nhan lam">${CACH[r.cach]}</span> ${r.vaitro?`· ${r.vaitro}`:''}</div>`:'<div class="lien-ket">KPI đặc thù của đơn vị (không nhận từ cấp trên)</div>'}
         ${r.tu!=null?`<div class="lien-ket">Tử ${so(r.tu,2)} / mẫu ${so(r.mau,2)}</div>`:''}${r.quy?`<div class="lien-ket">Theo quý: ${r.quy.map((v,i)=>`Q${i+1} ${so(v,2)}`).join(' · ')}</div>`:''}</td>
-        <td>${esc(k.unit)}</td>
+        <td class="dvt">${esc(k.unit)}</td>
         <td class="so">${k.cong?'—':`<input class="o" style="width:60px" value="${so(r.w,1)}" ${sua&&!card.khoa?'':'disabled'} onchange="suaDong('${card.id}','${r.id}','w',this.value)">%`}</td>
         <td class="so"><input class="o" value="${so(r.kh,2)}" ${sua&&!card.khoa?'':'disabled'} onchange="suaDong('${card.id}','${r.id}','kh',this.value)"></td>
         <td>${kr.tt==='chua'?'<span class="nhan trang">Chưa rã</span>':`<span class="nhan ${kr.tt==='ok'?'xanh':'do'}">${kr.tt==='ok'?'✓ Cân':'✗ Chưa cân'}</span><div class="lien-ket">${esc(kr.txt)}</div>`}</td>

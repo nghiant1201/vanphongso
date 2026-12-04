@@ -333,6 +333,17 @@ window.TIN_MAU = () => [
    noi:'Hội thao gồm kéo co, bóng đá mini, chạy tiếp sức – tổ chức sáng Chủ nhật 13/12/2026 tại sân nhà máy. Các tổ đăng ký với Phòng Kế toán trước 10/12.',
    anh:[anhMau('keo-co.svg','🪢','Kéo co','#e3f2f9'),anhMau('bong-da.svg','⚽','Bóng đá mini','#e6f4ea'),anhMau('chay-tiep-suc.svg','🏃','Chạy tiếp sức','#f1f3f5')],files:[],thich:['u13'],bl:[],xem:['u13','u14']},
 ];
+/* Kho lưu trữ chat – tệp, ảnh, liên kết mẫu đã gửi trong kênh XN Thắng Lợi (tin cũ, đã xem) */
+window.KHO_MAU = () => { const all=users.map(u=>u.id); const X=(id,u,t,at,files)=>M(id,'k:XNTL',u,t,at,{seen:all,files:files||[]});
+  const f=(ten,co,loai)=>({ten,co,loai:loai||(ten.endsWith('.pdf')?'application/pdf':''),url:null});
+  return [
+  X('mk1','u8','Biên bản giao ban tuần 48 em gửi mọi người.',luc(-5,'16:20'),[f('Bien_ban_giao_ban_Tuan_48.docx',420000)]),
+  X('mk2','u9','Bảng đối chiếu TK 152 tháng 11 bản chốt.',luc(-4,'10:05'),[f('Bang_doi_chieu_TK_152_Thang_11.xlsx',850000)]),
+  X('mk3','u10','Ảnh kho thành phẩm sau khi sắp xếp lại.',luc(-3,'14:40'),[anhMau('kho-thanh-pham-1.svg','📦','Kho thành phẩm – dãy A','#e3f2f9'),anhMau('kho-thanh-pham-2.svg','🪵','Kho phôi – dãy C','#e6f4ea')]),
+  X('mk4','u7','Kế hoạch giao hàng tháng 12, chi tiết từng container: https://phutai.com.vn/vi',luc(-2,'08:00'),[f('Ke_hoach_giao_hang_T12_XN_Thang_Loi.pdf',1800000)]),
+  X('mk5','u6','Chỉ đạo làm việc khẩn sáng nay, anh chị đọc kỹ.',luc(-2,'07:10'),[f('Chi_dao_lam_viec_khan_021226.pdf',1200000)]),
+  X('mk6','u9','Mẫu biểu kiểm kê cuối năm của Công ty: https://phutai.com.vn/vi/quan-he-co-dong',luc(-1,'11:30')),
+  ]; };
 /* Lịch của tôi – lịch mẫu (giờ tính theo lúc mở app để có 1 lịch sắp tới được nhắc ngay) */
 window.LICH_MAU = () => { const hn=ngay(0), mai=ngay(1); const t=new Date(Date.now()+20*60000); t.setMinutes(Math.ceil(t.getMinutes()/5)*5,0,0);
   const hm=d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); const t2=new Date(t.getTime()+3600000);
@@ -346,8 +357,25 @@ window.LICH_MAU = () => { const hn=ngay(0), mai=ngay(1); const t=new Date(Date.n
   L('lh5','u1','Làm việc tại Nhà máy Đá Bình Định',mai,'08:00','11:00',{noi:'NM Đá Bình Định',nhac:1440,moi:['u13','u18'],ghiChu:'Xem dây chuyền mới và kế hoạch hội thao 13/12.'}),
   L('lh6','u1','Tiếp đoàn kiểm toán năm 2026',ngay(3),'09:00','11:30',{noi:'Phòng khách tầng 2',nhac:60,moi:['u15']}),
   L('lh7','u3','Kiểm tra sao lưu SAP và máy chủ',hn,'10:00','10:30',{nhac:5,lap:'ngayLV',noi:'Phòng máy chủ'}),
-  L('lh8','u7','Họp khách hàng Úc – bàn ghế ngoài trời',mai,'14:00','15:30',{noi:'Văn phòng XN Thắng Lợi',nhac:60,moi:['u8','u6']}),
+  L('lh8','u7','Họp khách hàng Úc – bàn ghế ngoài trời',mai,'14:00','15:30',{noi:'Văn phòng XN Thắng Lợi',nhac:60,moi:['u8','u6'],loai:'hop',hinhThuc:'on',link:'https://teams.microsoft.com/l/meetup-join/vps-mau-khach-uc'}),
   L('lh9','u9','Nộp tờ khai thuế GTGT tháng 11',ngay(2),'','',{nhac:2880,quanTrong:true}),
+  ]; };
+/* thông báo cũ ĐÃ ĐỌC – để xem tab Lịch sử trong hộp thông báo (thêm 1 lần bằng cờ S.tbV, không đụng thông báo đang có) */
+window.TB_MAU = () => { const T=(id,u,loai,t,di,off,hm)=>({id,u,loai,t,di,at:luc(off,hm),doc:true,bao:true});
+  return [
+  T('tbh1','u1','chat','Phạm Thu Hà nhắc bạn trong nhóm “Triển khai KPI 2027”',{k:'chat',ch:'n:g2'},-1,'15:20'),
+  T('tbh2','u1','viec','Hồ Văn Nam báo xong việc: Báo cáo nguyên nhân chậm đóng kỳ T11',{k:'viec',id:'w28'},-2,'17:05'),
+  T('tbh3','u1','tin','Bảng tin: Ban KPI đăng “Lịch chấm điểm KPI Quý IV/2026”',{k:'tin',id:'tin1'},-2,'10:40'),
+  T('tbh4','u1','cv','Văn thư đã phát hành 118/QĐ-PT: Quyết định ban hành quy chế KPI 2027',{k:'cv',id:'cv2'},-3,'16:30'),
+  T('tbh5','u1','chat','Võ Đức Thành gửi tin riêng: “Dạ, em đang làm bản mẫu, sẽ gửi anh xem trước.”',{k:'chat',ch:'r:u1:u3'},-3,'17:42'),
+  T('tbh6','u1','lich','⏰ Giao ban Ban Tổng giám đốc · 07:30 · Phòng họp tầng 3',{k:'lich',ngay:luc(-4,'07:00').slice(0,10)},-4,'07:15'),
+  T('tbh7','u1','viec','Mai Ngọc Trâm xin gia hạn: Phản hồi CV 531/PT-CNTT – đăng ký đào tạo SAP',{k:'viec',id:'w40'},-5,'14:10'),
+  T('tbh8','u1','cv','Công văn đến số 401 – Cục Thuế tỉnh Bình Định đã xử lý xong',{k:'cv',id:'cv8'},-6,'09:00'),
+  T('tbh9','u1','cv','Công văn mới 531/PT-CNTT: đăng ký đào tạo SAP cho kế toán đơn vị',{k:'cv',id:'cv3'},-8,'08:20'),
+  T('tbh10','u1','chat','3 tin mới trong nhóm “Đóng kỳ T12 – Ngành Gỗ”',{k:'chat',ch:'n:g1'},-9,'11:00'),
+  T('tbh11','u3','chat','Lê Quang Huy nhắn: Đề án Văn phòng số trình anh trước ngày 15',{k:'chat',ch:'r:u1:u3'},-3,'17:31'),
+  T('tbh12','u3','cv','Công văn mới 531/PT-CNTT: đăng ký đào tạo SAP cho kế toán đơn vị',{k:'cv',id:'cv3'},-4,'08:00'),
+  T('tbh13','u6','cv','Công văn mới 530/TB-PT (Khẩn): Thông báo lịch đóng kỳ kế toán tháng 12/2026',{k:'cv',id:'cv1'},-3,'08:00'),
   ]; };
 window.DU_LIEU_MAU = () => JSON.parse(JSON.stringify({
   phienban:8, me:'u1', org, users, vaiTro, nkQT, kpi, cards, tasks, msgs, lich, thamso, cv, soCV:{di:533, den:412},

@@ -19,19 +19,44 @@ function diToi(d){ if(!d) return;
   else if(d.k==='viec') moViec(d.id); else if(d.k==='chat') moKenh(d.ch);
   else if(d.k==='lich'){ UI.lichNgay=d.ngay; UI.lichThang=d.ngay.slice(0,7); if(location.hash!=='#lich') location.hash='#lich'; else ve(); }
   else if(d.k==='tin'){ const cuon=()=>document.getElementById('tin-'+d.id)?.scrollIntoView({block:'start'}); if(location.hash!=='#bangtin'){ location.hash='#bangtin'; setTimeout(cuon,120); } else { ve(); cuon(); } } }
-function moHopTB(){ const ds=tbCuaToi().slice().sort((a,b)=>b.at.localeCompare(a.at)), cd=caiDatTB(), n=soTB();
-  moHop(`<div class="dau"><h2 style="margin:0">🔔 Thông báo${n?` (${n} mới)`:''}</h2>${n?'<button class="nut nho" style="margin-left:auto" onclick="docHetTB()">Đã đọc hết</button>':''}<button class="nut" style="${n?'':'margin-left:auto'}" onclick="dongHop()">Đóng</button></div><div class="than">
-    ${ds.slice(0,40).map(x=>`<div class="dong-viec ${x.doc?'':'tb-moi'}" onclick="moTB('${x.id}')"><span>${LOAI_TB[x.loai][0]}</span><div class="ten"><div class="t">${esc(x.t)}</div><div class="phu">${LOAI_TB[x.loai][1]} · ${gioVN(x.at)}</div></div>${x.doc?'':'<span class="cham-moi" title="Chưa đọc"></span>'}</div>`).join('')||'<div>Chưa có thông báo.</div>'}
-    <h3 style="margin-top:16px">Nhận thông báo về</h3>
-    <div class="hang">${Object.entries(LOAI_TB).map(([k,[ic,t]])=>`<button class="nut ${cd[k]?'chinh':''}" onclick="caiDatTB()['${k}']=!caiDatTB()['${k}'];luu();ve();moHopTB()">${cd[k]?'✓':'✕'} ${ic} ${t}</button>`).join('')}</div>
+/* hộp thông báo: Chưa đọc · Lịch sử (tất cả, theo ngày, lọc loại, tìm) · Cài đặt */
+function moHopTB(tab){ UI.tbTab=tab||(soTB()?'moi':'tat'); UI.tbLoai=''; UI.tbTim=''; UI.tbSo=30; veHopTB(); }
+const ngayKhoa = iso => { const d=new Date(iso), p=n=>String(n).padStart(2,'0'); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`; };
+function tenNgayTB(k){ const hn=homNay(), q=new Date(hn+'T12:00:00'); q.setDate(q.getDate()-1); const hq=q.toISOString().slice(0,10);
+  if(k===hn) return 'Hôm nay'; if(k===hq) return 'Hôm qua'; const d=new Date(k+'T12:00:00');
+  return `${['Chủ nhật','Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7'][d.getDay()]}, ${k.slice(8,10)}/${k.slice(5,7)}${k.slice(0,4)!==hn.slice(0,4)?'/'+k.slice(0,4):''}`; }
+function dsTBLoc(){ let ds=tbCuaToi().slice().sort((a,b)=>b.at.localeCompare(a.at));
+  if(UI.tbTab==='moi') ds=ds.filter(x=>!x.doc);
+  if(UI.tbLoai) ds=ds.filter(x=>x.loai===UI.tbLoai);
+  if(UI.tbTim) ds=ds.filter(x=>khopTim(x.t,UI.tbTim));
+  return ds; }
+function veDsTB(){ const ds=dsTBLoc(), xem=ds.slice(0,UI.tbSo); let ngay='', h='';
+  xem.forEach(x=>{ const k=ngayKhoa(x.at); if(k!==ngay){ ngay=k; h+=`<div class="tb-ngay">${tenNgayTB(k)}</div>`; }
+    h+=`<div class="dong-viec ${x.doc?'':'tb-moi'}" onclick="moTB('${x.id}')"><span>${LOAI_TB[x.loai][0]}</span><div class="ten"><div class="t">${UI.tbTim&&window.toDam?toDam(x.t,UI.tbTim):esc(x.t)}</div><div class="phu">${LOAI_TB[x.loai][1]} · ${gioVN(x.at)}</div></div>${x.doc?'':'<span class="cham-moi" title="Chưa đọc"></span>'}</div>`; });
+  if(!ds.length) h=`<div class="tb-trong">${UI.tbTab==='moi'&&!UI.tbLoai&&!UI.tbTim?'✅ Không còn thông báo chưa đọc. Xem lại các thông báo cũ ở tab <a onclick="UI.tbTab=\'tat\';veHopTB()"><b>Lịch sử</b></a>.':'Không có thông báo nào khớp.'}</div>`;
+  if(ds.length>xem.length) h+=`<button class="nut" style="width:100%;margin-top:8px" onclick="UI.tbSo+=30;capNhatTB()">Xem thêm ${Math.min(30,ds.length-xem.length)} thông báo cũ hơn${ds.length-xem.length>30?` (còn ${ds.length-xem.length})`:''}</button>`;
+  else if(ds.length>5) h+=`<div class="tb-trong">Đã hiện hết ${ds.length} thông báo.</div>`;
+  return h; }
+function capNhatTB(){ const b=$('#tb-ds'); if(b) b.innerHTML=veDsTB(); }
+function veHopTB(){ const cd=caiDatTB(), n=soTB(), tat=tbCuaToi().length, t=UI.tbTab;
+  const dem=k=>tbCuaToi().filter(x=>x.loai===k&&(t!=='moi'||!x.doc)).length;
+  moHop(`<div class="dau"><h2 style="margin:0">🔔 Thông báo</h2><button class="nut" style="margin-left:auto" onclick="dongHop()">Đóng</button></div><div class="than">
+    <div class="tab tab-tb"><a class="${t==='moi'?'on':''}" onclick="UI.tbTab='moi';UI.tbSo=30;veHopTB()">Chưa đọc${n?` <span class="so-tab">${n}</span>`:''}</a><a class="${t==='tat'?'on':''}" onclick="UI.tbTab='tat';UI.tbSo=30;veHopTB()">🕘 Lịch sử <span class="so-tab xam">${tat}</span></a><a class="${t==='cai'?'on':''}" onclick="UI.tbTab='cai';veHopTB()">⚙️ Cài đặt</a></div>
+    ${t==='cai'?`<h3 style="margin-top:4px">Nhận thông báo về</h3>
+    <div class="hang">${Object.entries(LOAI_TB).map(([k,[ic,tt]])=>`<button class="nut ${cd[k]?'chinh':''}" onclick="caiDatTB()['${k}']=!caiDatTB()['${k}'];luu();ve();veHopTB()">${cd[k]?'✓':'✕'} ${ic} ${tt}</button>`).join('')}</div>
     <div style="margin-top:12px">${quyenTB()}</div>
-    <div class="ghi-chu" style="margin-top:10px">Chat chỉ báo khi có <b>tin riêng, tin trong nhóm, hoặc có người @nhắc tên bạn</b>. Tin chung của kênh phòng / đơn vị chỉ hiện số chưa đọc, để đỡ phiền.</div></div>`,'min(560px,96vw)'); }
-function docHetTB(){ tbCuaToi().forEach(x=>x.doc=true); luu(); ve(); moHopTB(); }
+    <div class="ghi-chu" style="margin-top:10px">Chat chỉ báo khi có <b>tin riêng, tin trong nhóm, hoặc có người @nhắc tên bạn</b>. Tin chung của kênh phòng / đơn vị chỉ hiện số chưa đọc, để đỡ phiền.</div>
+    <div class="ghi-chu" style="margin-top:6px">Tắt một loại thì thông báo loại đó cũng ẩn khỏi Lịch sử; bật lại là thấy lại.</div>`
+    :`<div class="hang tb-loc"><input id="tb-tim" class="o-nhap" placeholder="🔍 Tìm trong thông báo…" value="${esc(UI.tbTim||'')}" oninput="UI.tbTim=this.value.trim();UI.tbSo=30;capNhatTB()">
+      ${t==='moi'&&n?'<button class="nut nho" onclick="docHetTB()">✓ Đã đọc hết</button>':''}</div>
+    <div class="tb-chip"><a class="${!UI.tbLoai?'on':''}" onclick="UI.tbLoai='';UI.tbSo=30;veHopTB()">Tất cả</a>${Object.entries(LOAI_TB).filter(([k])=>cd[k]!==false&&dem(k)).map(([k,[ic,tt]])=>`<a class="${UI.tbLoai===k?'on':''}" onclick="UI.tbLoai='${k}';UI.tbSo=30;veHopTB()">${ic} ${tt} <b>${dem(k)}</b></a>`).join('')}</div>
+    <div id="tb-ds">${veDsTB()}</div>`}</div>`,'min(560px,96vw)'); }
+function docHetTB(){ tbCuaToi().forEach(x=>x.doc=true); luu(); ve(); veHopTB(); toast('Đã đánh dấu đọc hết – xem lại ở tab Lịch sử'); }
 function quyenTB(){ if(!('Notification' in window)) return '<div class="ghi-chu">Trình duyệt này chưa cho hiện thông báo ra màn hình. Bản thật: cài app lên màn hình chính điện thoại để nhận.</div>';
   if(Notification.permission==='granted') return '✅ <b>Đã bật thông báo ra màn hình trên máy này.</b>';
   if(Notification.permission==='denied') return '<b>Máy này đang chặn thông báo.</b> Vào cài đặt trình duyệt → Thông báo → cho phép trang này.';
   return '<button class="nut chinh to" onclick="xinQuyenTB()">🔔 Bật thông báo ra màn hình trên máy này</button>'; }
-function xinQuyenTB(){ try{ Promise.resolve(Notification.requestPermission()).then(()=>moHopTB()).catch(()=>toast('Không bật được thông báo ở đây')); }catch(e){ toast('Không bật được thông báo ở đây'); } }
+function xinQuyenTB(){ try{ Promise.resolve(Notification.requestPermission()).then(()=>moHopTB('cai')).catch(()=>toast('Không bật được thông báo ở đây')); }catch(e){ toast('Không bật được thông báo ở đây'); } }
 /* thông báo mới (chưa báo) → hiện khung nổi trong app + thông báo hệ thống */
 function baoHeThong(){ if(document.getElementById("ky-man")) return; const moi=tbCuaToi().filter(x=>!x.doc&&!x.bao); if(!moi.length) return; moi.forEach(x=>x.bao=true); luu(); hienPopTB(moi);
   try{ if('Notification' in window && Notification.permission==='granted'){

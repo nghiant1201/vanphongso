@@ -37,7 +37,7 @@ function trangChat(){
   const phuDe=ch.startsWith('k:')?[`${thanh} người · kênh tự có theo sơ đồ tổ chức`,thanh+' người']:ch.startsWith('n:')?[`${thanh} người · nhóm do ${U(NH(ch.slice(2)).tao).name} lập`,thanh+' người']:['Chat riêng','Chat riêng'];
   return `<div class="chat-khung ${UI.chatXem==='tin'?'xem-tin':'xem-ds'}">
   <div class="chat-ben the">
-    <button class="nut chinh to" style="width:100%" onclick="moNhanToi()">🔍 Tìm đơn vị / người để nhắn</button>
+    <button class="nut chinh to" style="width:100%" onclick="moNhanToi()">🔍 Tìm người, đơn vị để nhắn</button>
     ${ghim.length?`<div class="chat-nhom">⭐ Hay vào</div>${ghim.map(c=>muc(c,icKenh(c),tenKenh(c))).join('')}`:''}
     <div class="chat-nhom">🏢 Đơn vị & phòng ban</div><div class="cay">${cay('PT')}</div>
     <div class="chat-nhom hang">👥 Nhóm<button class="nut nho" style="margin-left:auto" onclick="moNhom()">＋ Tạo nhóm</button></div>${nhoms.map(c=>muc(c,'👥',tenKenh(c))).join('')||'<div class="ghi-chu">Chưa có nhóm. Tạo nhóm để mời người ở nhiều đơn vị.</div>'}
@@ -46,7 +46,9 @@ function trangChat(){
   <div class="chat-giua the">
     <div class="chat-dau"><button class="nut-lui chi-dt" onclick="UI.chatXem='ds';ve()">‹</button><div style="min-width:0"><div class="chat-ten">${icKenh(ch)} ${esc(tenKenh(ch))}</div><div class="an-dt">${phuDe[0]}</div><div class="chi-dt">${phuDe[1]}</div></div>
       <div class="phai">${ch.startsWith('n:')?`<button class="nut" onclick="moNhom('${ch.slice(2)}')">👥<span class="an-dt"> Thành viên</span></button>`:''}<button class="nut" onclick="ghimKenh('${ch}')" title="Ghim lên đầu danh sách">${(S.ghim[S.me]||[]).includes(ch)?'★':'☆'}<span class="an-dt"> ${(S.ghim[S.me]||[]).includes(ch)?'Bỏ ghim':'Ghim kênh'}</span></button>
-      ${ch.startsWith('k:')?`<button class="nut an-dt" onclick="location.hash='#chidao'">📌 Theo dõi chỉ đạo</button>`:''}</div></div>
+      <button class="nut ${UI.chatKho==='tim'?'chinh':''}" onclick="moKhoChat('tim')" title="Tìm tin nhắn trong hội thoại">🔍<span class="an-dt"> Tìm tin</span></button><button class="nut ${UI.chatKho&&UI.chatKho!=='tim'?'chinh':''}" onclick="moKhoChat(UI.chatKho&&UI.chatKho!=='tim'?null:'file')" title="Ảnh, tệp, liên kết đã gửi">🗂️<span class="an-dt"> Kho lưu trữ</span></button>
+      ${ch.startsWith('k:')?`<button class="nut an-rong" onclick="location.hash='#chidao'">📌 Theo dõi chỉ đạo</button>`:''}</div></div>
+    <div class="chat-than"><div class="chat-chinh">
     ${ghimTin.length?`<div class="chat-ghim">📍 <b>Tin đã ghim:</b> ${ghimTin.map(m=>`<a onclick="nhayTin('${m.id}')">${esc(m.t.slice(0,70))}${m.t.length>70?'…':''}</a>`).join(' · ')}</div>`:''}
     <div class="chat-tin" id="chat-tin">${ds.length?ds.map((m,i)=>tinHtml(m,ds[i-1])).join(''):'<div class="ghi-chu" style="padding:20px">Chưa có tin nhắn. Hãy gửi tin đầu tiên.</div>'}</div>
     <div class="chat-soan">
@@ -59,7 +61,7 @@ function trangChat(){
         <button class="nut-tron gui" onclick="guiTin()" title="Gửi">➤</button>
       </div>
       <div class="hang" style="margin-top:8px"><button class="nut cam-nut" onclick="moChiDao()">📌 Gửi thành chỉ đạo</button><span class="ghi-chu an-dt">Chỉ đạo = có người nhận + hạn, tự thành việc, người nhận phải bấm “Đã nhận”.</span></div>
-    </div>
+    </div></div>${UI.chatKho?veKho(ch):''}</div>
   </div></div>`; }
 function tinHtml(m, truoc){ if(m.he) return `<div class="tin-he">${esc(m.t)} · ${gioVN(m.at)}</div>`; const u=U(m.u), laToi=m.u===S.me; const lienTiep=truoc&&truoc.u===m.u&&!m.chidao&&(new Date(m.at)-new Date(truoc.at))<5*60000;
   const goc=m.reply?S.msgs.find(x=>x.id===m.reply):null;
@@ -71,7 +73,7 @@ function tinHtml(m, truoc){ if(m.he) return `<div class="tin-he">${esc(m.t)} · 
     ${m.chidao?theChiDao(m):''}
     <div class="tin-nut"><a onclick="UI.chatTraLoi='${m.id}';ve();setTimeout(()=>$('#chat-o').focus(),30)">↪ Trả lời</a><a onclick="ghimTin('${m.id}')">${m.pin?'Bỏ ghim':'📍 Ghim'}</a>${m.chidao?'':`<a onclick="moChiDao('${m.id}')">📌 Chỉ đạo</a>`}</div>
   </div></div>`; }
-function noiDungTin(m){ let h=esc(m.t); (m.tag||[]).forEach(id=>{ const n=U(id)?.name; if(n) h=h.split('@'+esc(n)).join(`<b class="nhac ${id===S.me?'toi':''}">@${esc(n)}</b>`); }); return h; }
+function noiDungTin(m){ let h=esc(m.t).replace(/https?:\/\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${u}</a>`); (m.tag||[]).forEach(id=>{ const n=U(id)?.name; if(n) h=h.split('@'+esc(n)).join(`<b class="nhac ${id===S.me?'toi':''}">@${esc(n)}</b>`); }); return h; }
 const coTep = n => n<1024 ? n+' B' : n<1048576 ? Math.round(n/1024)+' KB' : (n/1048576).toFixed(1).replace('.',',')+' MB';
 function bieuTuongTep(f){ const e=(f.ten.split('.').pop()||'').toLowerCase(); if(f.loai&&f.loai.startsWith('image/')) return '🖼️'; return {pdf:'📕',xlsx:'📊',xls:'📊',csv:'📊',docx:'📝',doc:'📝',pptx:'📽️',zip:'🗜️',rar:'🗜️'}[e]||'📄'; }
 function tepHtml(f){ if(f.loai&&f.loai.startsWith('image/')&&f.url) return `<img class="anh-tin" src="${f.url}" alt="${esc(f.ten)}" onclick="${f.kho?`moTep('${f.kho}')`:'xemTep(this.src)'}">`;
@@ -230,3 +232,35 @@ function luuNhom(){ NM.ten=$('#nm-ten').value.trim(); if(!NM.ten){ toast('Đặt
   const laMoi=!NM.id; dongHop(); luu(); moKenh('n:'+g.id); toast(laMoi?'Đã tạo nhóm':'Đã cập nhật nhóm'); }
 function roiNhom(){ hoi('Rời khỏi nhóm này?',()=>{ const g=NH(NM.id); g.tv=g.tv.filter(u=>u!==S.me); S.msgs.push({id:uid('m'),ch:'n:'+g.id,u:S.me,t:`${U(S.me).name} đã rời nhóm`,at:new Date().toISOString(),he:true,seen:[]}); UI.chatKenh=null; dongHop(); luu(); ve(); }); }
 function giaiTanNhom(){ hoi('Giải tán nhóm? Tin nhắn của nhóm sẽ được lưu trữ, không ai nhắn tiếp được.',()=>{ S.nhom=S.nhom.filter(g=>g.id!==NM.id); UI.chatKenh=null; dongHop(); luu(); ve(); toast('Đã giải tán nhóm'); }); }
+
+/* ---------- KHO LƯU TRỮ + TÌM TIN của 1 hội thoại (khung bên phải; điện thoại / iPad phủ lên khung tin) ----------
+   Lấy từ chính tin nhắn mình được xem (thayTin): ảnh, tệp đính kèm, liên kết trong nội dung. Bản thật: máy chủ lập chỉ mục. */
+const KHO_TAB = {tim:'🔍 Tìm tin', anh:'🖼️ Ảnh', file:'📄 File', link:'🔗 Link'};
+function moKhoChat(tab){ UI.chatKho=tab; if(!tab){ UI.khoTim=''; } ve(); if(tab) setTimeout(()=>$('#kho-tim')?.focus(),40); }
+function duLieuKho(ch){ const ds=tinKenh(ch), anh=[], file=[], link=[];
+  ds.forEach(m=>{ (m.files||[]).forEach(f=>{ const x={f,m}; if(f.loai&&f.loai.startsWith('image/')) anh.push(x); else file.push(x); });
+    (m.t||'').replace(/https?:\/\/[^\s<]+/g,u=>{ link.push({u,m}); return u; }); });
+  const moi=a=>a.sort((x,y)=>y.m.at.localeCompare(x.m.at)); return {ds,anh:moi(anh),file:moi(file),link:moi(link)}; }
+function veKho(ch){ const d=duLieuKho(ch), t=UI.chatKho, so={tim:'',anh:d.anh.length,file:d.file.length,link:d.link.length};
+  const ten=ch.startsWith('n:')?'nhóm':ch.startsWith('r:')?'cuộc trò chuyện':'kênh';
+  return `<aside class="chat-kho"><div class="kho-dau"><b>${t==='tim'?'TÌM TRONG '+ten.toUpperCase():'KHO LƯU TRỮ CỦA '+ten.toUpperCase()}</b><button class="nut nho" onclick="moKhoChat(null)" title="Đóng">✕</button></div>
+    <div class="kho-o-tim"><input id="kho-tim" placeholder="${t==='tim'?'Gõ từ cần tìm trong tin nhắn…':t==='link'?'Tìm liên kết…':'Tìm kiếm file…'}" value="${esc(UI.khoTim||'')}" oninput="UI.khoTim=this.value;capNhatKho()">
+      ${t==='tim'?`<select id="kho-ai" onchange="UI.khoAi=this.value;capNhatKho()"><option value="">Mọi người</option>${[...new Set(d.ds.map(m=>m.u))].map(u=>`<option value="${u}" ${UI.khoAi===u?'selected':''}>${esc(U(u).name)}</option>`).join('')}</select>`:''}</div>
+    <div class="kho-tab">${Object.entries(KHO_TAB).map(([k,v])=>`<a class="${t===k?'on':''}" onclick="UI.chatKho='${k}';ve();setTimeout(()=>$('#kho-tim')?.focus(),40)">${v}${so[k]!==''?` <span>${so[k]}</span>`:''}</a>`).join('')}</div>
+    <div class="kho-than" id="kho-than">${thanKho(ch,d)}</div></aside>`; }
+function capNhatKho(){ const b=$('#kho-than'); if(b) b.innerHTML=thanKho(UI.chatKenh,duLieuKho(UI.chatKenh)); }
+/* tô vàng từ khớp – không phân biệt dấu (mỗi ký tự gốc ứng 1 ký tự bỏ dấu nên vị trí khớp nhau). Nhận chữ THÔ, trả HTML đã thoát */
+const boDauKy = c => c.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase().charAt(0)||c;
+function toDam(raw,q){ raw=String(raw||''); q=(q||'').trim(); if(!q) return esc(raw); const nq=[...q].map(boDauKy).join(''), nr=[...raw].map(boDauKy).join(''); const ch=[...raw];
+  const i=nr.indexOf(nq); if(i<0) return esc(raw); return esc(ch.slice(0,i).join(''))+'<mark>'+esc(ch.slice(i,i+nq.length).join(''))+'</mark>'+esc(ch.slice(i+nq.length).join('')); }
+function denTin(id){ if(innerWidth<=1100) UI.chatKho=null; nhayTin(id); }
+function thanKho(ch,d){ const q=(UI.khoTim||'').trim(), t=UI.chatKho, nguoi=m=>`${esc(U(m.u).name)}`, ngay=m=>ngayVN(m.at.slice(0,10));
+  if(t==='tim'){ if(!q&&!UI.khoAi) return '<div class="kho-trong">Gõ từ khoá để tìm trong toàn bộ tin nhắn của hội thoại này (không cần gõ dấu). Có thể lọc theo người gửi.</div>';
+    const kq=d.ds.filter(m=>!m.he&&(!UI.khoAi||m.u===UI.khoAi)&&khopTim((m.t||'')+' '+(m.files||[]).map(f=>f.ten).join(' '),q)).reverse();
+    return `<div class="kho-dem">${kq.length} tin khớp</div>`+(kq.map(m=>`<div class="kho-tin" onclick="denTin('${m.id}')">${anh(U(m.u),28)}<div class="ten"><div class="phu"><b>${nguoi(m)}</b> · ${gioVN(m.at)}</div><div>${m.t?toDam(m.t.slice(0,160),q):(m.files||[]).map(f=>'📎 '+toDam(f.ten,q)).join(' ')}</div></div></div>`).join('')||'<div class="kho-trong">Không tìm thấy tin nào.</div>'); }
+  if(t==='anh'){ const ds=d.anh.filter(x=>khopTim(x.f.ten,q)); if(!ds.length) return '<div class="kho-trong">Chưa có ảnh nào trong hội thoại này.</div>';
+    return `<div class="kho-luoi">${ds.map(x=>`<div class="kho-anh" title="${esc(x.f.ten)} – ${nguoi(x.m)}, ${ngay(x.m)}" onclick="${nhanTep(x.f)}">${x.f.url?`<img src="${x.f.url}" alt="">`:'<span>🖼️</span>'}</div>`).join('')}</div>`; }
+  if(t==='link'){ const ds=d.link.filter(x=>khopTim(x.u+' '+(x.m.t||''),q)); if(!ds.length) return '<div class="kho-trong">Chưa có liên kết nào.</div>';
+    return ds.map(x=>{ let mien=''; try{ mien=new URL(x.u).hostname; }catch(e){} return `<a class="kho-link" href="${esc(x.u)}" target="_blank" rel="noopener"><span class="ic-tep">🔗</span><div class="ten"><b>${esc(mien)}</b><div class="mot-dong">${esc(x.u)}</div><div class="phu">gửi bởi ${nguoi(x.m)} · ${ngay(x.m)}</div></div></a>`; }).join(''); }
+  const ds=d.file.filter(x=>khopTim(x.f.ten+' '+U(x.m.u).name,q)); if(!ds.length) return '<div class="kho-trong">'+(q?'Không có tệp khớp.':'Chưa có tệp nào trong hội thoại này.')+'</div>';
+  return ds.map(x=>`<div class="kho-tep" onclick="${nhanTep(x.f)}"><span class="ic-tep">${bieuTuongTep(x.f)}</span><div class="ten"><b>${toDam(x.f.ten,q)}</b><div class="phu">${coTep(x.f.co||0)}</div><div class="phu">gửi bởi ${nguoi(x.m)} · ${ngay(x.m)}</div></div><a class="den-tin" title="Xem tin đã gửi" onclick="event.stopPropagation();denTin('${x.m.id}')">↗</a></div>`).join(''); }
