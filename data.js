@@ -382,6 +382,18 @@ window.KETNOI_MAU = () => ({ lienHe:{u9:['u14'],u14:['u9'],u8:['u12'],u12:['u8']
   loiMoi:[{id:'km1',tu:'u12',den:'u9',at:luc(-1,'10:15'),loiNhan:'Chị ở KD Cty Nhôm sắt, cần đối chiếu công nợ bán hàng nội bộ với XN Thắng Lợi',tt:'cho'},
           {id:'km2',tu:'u19',den:'u10',at:luc(-1,'14:40'),loiNhan:'Trao đổi cách bố trí chuyền và định mức nhân công',tt:'cho'},
           {id:'km0',tu:'u14',den:'u9',at:luc(-6,'08:30'),loiNhan:'Mến KT NM Đá, hay cần hỏi về khấu hao trên SAP',tt:'dongy'}] });
+/* thông báo cũ hơn 1 năm (đã đọc) – để thử tìm theo tháng / năm ở trang Thông báo; thêm 1 lần bằng cờ S.tbV2 */
+window.TB_MAU2 = () => { const ra=[], mau=[
+    ['cv','Công văn mới {so}/TB-PT: Thông báo lịch đóng kỳ kế toán tháng {t}',{k:'cv',id:'cv1'}],
+    ['viec','Hồ Văn Nam báo xong việc: Báo cáo SXKD tháng {t} – XN Thắng Lợi',null],
+    ['chat','Phạm Thu Hà nhắc bạn trong nhóm “Triển khai KPI 2027”: rà soát chỉ tiêu tháng {t}',{k:'chat',ch:'n:g2'}],
+    ['lich','⏰ Giao ban Ban Tổng giám đốc · 07:30 · Phòng họp tầng 3',null],
+    ['tin','Bảng tin: Công đoàn đăng “Hoạt động chào mừng tháng {t}”',null],
+    ['cv','Công văn đến – Cục Thuế tỉnh Bình Định: quyết toán thuế tháng {t}',{k:'cv',id:'cv8'}]];
+  ['u1','u3','u9'].forEach(u=>{ for(let m=1;m<=14;m++) for(let j=0;j<3;j++){ const off=-(m*30+j*9+2), d=new Date(); d.setDate(d.getDate()+off);
+      const [loai,t,di]=mau[(m*3+j)%mau.length], th=`${d.getMonth()+1}/${d.getFullYear()}`;
+      ra.push({id:`tbo-${u}-${m}-${j}`,u,loai,t:t.replace('{t}',th).replace('{so}',400-m*7-j),di,at:luc(off,['08:15','10:40','15:20'][j]),doc:true,bao:true}); } });
+  return ra; };
 window.DU_LIEU_MAU = () => JSON.parse(JSON.stringify({
   phienban:8, me:'u1', org, users, vaiTro, nkQT, kpi, cards, tasks, msgs, lich, thamso, cv, soCV:{di:533, den:412},
   nhom:[{id:'g1',ten:'Đóng kỳ T12 – Ngành Gỗ',tao:'u17',qt:['u17'],tv:['u17','u6','u11','u9','u15','u3','u1'],at:luc(-2,'08:00')},

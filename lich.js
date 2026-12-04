@@ -79,6 +79,21 @@ function theLichHomNay(){ const hn=homNay(), ms=mucNgay(hn), hen=ms.filter(m=>m.
     ${nViec?`<div class="dong-lich" onclick="UI.viecTab='cuatoi';UI.viecLoc='homnay';location.hash='#viec'"><span class="ic-l">✅</span><div class="ten"><div class="t">${nViec} việc hạn hôm nay</div></div><span class="mui-phai">›</span></div>`:''}
     <div class="hang" style="margin-top:8px"><button class="nut" onclick="moLich(null,'${hn}')">＋ Đặt lịch</button><button class="nut" onclick="UI.lichNgay='${hn}';UI.lichThang='${hn.slice(0,7)}';location.hash='#lich'">📅 Xem lịch tháng</button></div></div>`; }
 
+/* Hôm nay: khung Lịch tuần này (dưới Lịch hôm nay) – dải T2…CN có số mục, bên dưới liệt kê ngày còn lại / ngày đang chọn; thay khung "Việc cần làm" bị trùng các ô số */
+const dauTuan = d => congNgay(d,-((dNgay(d).getDay()+6)%7));
+function theLichTuan(){ const hn=homNay(), lech=UI.tuanLech||0, dau=congNgay(dauTuan(hn),7*lech), ngay=[...Array(7)].map((_,i)=>congNgay(dau,i));
+  const chon=ngay.includes(UI.tuanChon)?UI.tuanChon:null;
+  const ten=lech===0?'Lịch tuần này':lech===1?'Lịch tuần sau':lech===-1?'Lịch tuần trước':(lech>0?`Lịch ${lech} tuần tới`:`Lịch ${-lech} tuần trước`);
+  const dai=ngay.map((d,i)=>{ const n=mucNgay(d).length; return `<a class="tuan-o ${d===hn?'hn':''} ${d<hn?'qua':''} ${chon===d?'on':''}" onclick="UI.tuanChon=UI.tuanChon==='${d}'?null:'${d}';ve()" title="${thuCua(d)}, ${ngayVN(d)}"><span class="thu">${['T2','T3','T4','T5','T6','T7','CN'][i]}</span><b>${+d.slice(8,10)}</b><span class="dem ${n?'':'trong'}">${n||'·'}</span></a>`; }).join('');
+  const hien=chon?[chon]:ngay.filter(d=>lech!==0||d>hn);
+  const ds=hien.map(d=>({d,ms:mucNgay(d)})).filter(x=>x.ms.length||chon);
+  const than=ds.length?ds.map(x=>`<div class="nhom-viec">${thuCua(x.d)}, ${ngayVN(x.d)}${x.d===hn?' · hôm nay':''}</div>${x.ms.map(m=>dongMuc(m,true)).join('')||'<div class="lich-trong">Ngày này chưa có lịch.</div>'}`).join('')
+    :`<div class="lich-trong">${lech===0&&!hien.length?'Hôm nay là ngày cuối tuần – bấm <b>›</b> để xem tuần sau.':lech===0?'Những ngày còn lại trong tuần chưa có lịch.':'Tuần này chưa có lịch.'}</div>`;
+  return `<div class="the the-tuan"><div class="dau-the"><h2>📆 ${ten} <span class="phu-h">${ngayVN(dau).slice(0,5)} – ${ngayVN(ngay[6])}</span></h2><div class="phai"><button class="nut nho" title="Tuần trước" onclick="UI.tuanLech=(UI.tuanLech||0)-1;UI.tuanChon=null;ve()">‹</button>${lech?`<button class="nut nho" onclick="UI.tuanLech=0;UI.tuanChon=null;ve()">Tuần này</button>`:''}<button class="nut nho" title="Tuần sau" onclick="UI.tuanLech=(UI.tuanLech||0)+1;UI.tuanChon=null;ve()">›</button></div></div>
+    <div class="tuan-dai">${dai}</div>
+    ${chon?`<div class="hang" style="margin-bottom:4px"><span>Đang xem <b>${thuCua(chon)}, ${ngayVN(chon)}</b></span><a onclick="UI.tuanChon=null;ve()">✕ Xem cả tuần</a><a style="margin-left:auto" onclick="UI.lichNgay='${chon}';UI.lichThang='${chon.slice(0,7)}';location.hash='#lich'">Mở trang lịch →</a></div>`:''}
+    ${than}</div>`; }
+
 /* ---------- đặt / sửa lịch ---------- */
 let LD=null;
 function moLich(id, ngay){ const e=id?LH(id):null;
