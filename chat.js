@@ -5,10 +5,12 @@ const icKenh = ch => ch.startsWith('k:')?'🏢':ch.startsWith('n:')?'👥':'👤
 function tenKenh(ch){ if(ch.startsWith('n:')) return (NH(ch.slice(2))||{}).ten||'Nhóm'; if(ch.startsWith('k:')) return tenNgan(O(ch.slice(2))); const [,a,b]=ch.split(':'); const kia=a===S.me?b:a; return U(kia)?U(kia).name:ch; }
 function thayKenh(ch, uidv){ uidv=uidv||S.me; if(ch.startsWith('n:')){ const g=NH(ch.slice(2)); return !!g&&g.tv.includes(uidv); } if(ch.startsWith('r:')) return ch.split(':').includes(uidv);
   const id=ch.slice(2); return phamVi(uidv).includes(id) || cayDuoi(id).includes(U(uidv).org); }
-const tinKenh = ch => S.msgs.filter(m=>m.ch===ch).sort((a,b)=>a.at.localeCompare(b.at));
+/* tin chỉ đạo trong NHÓM chat: chỉ người giao + người được giao thấy (m.chiThay) */
+const thayTin = m => !m.chiThay || m.chiThay.includes(S.me);
+const tinKenh = ch => S.msgs.filter(m=>m.ch===ch&&thayTin(m)).sort((a,b)=>a.at.localeCompare(b.at));
 function docLuc(ch){ return ((S.daDoc[S.me]||{})[ch]) || '1970'; }
-function soChuaDoc(ch){ const t=docLuc(ch); return S.msgs.filter(m=>m.ch===ch&&m.u!==S.me&&m.at>t&&!m.seen.includes(S.me)).length; }
-function chiDaoQuaHan(ch){ return S.msgs.filter(m=>m.ch===ch&&m.chidao).reduce((s,m)=>s+m.chidao.tasks.map(id=>S.tasks.find(t=>t.id===id)).filter(t=>t&&quaHan(t)).length,0); }
+function soChuaDoc(ch){ const t=docLuc(ch); return S.msgs.filter(m=>m.ch===ch&&m.u!==S.me&&m.at>t&&!m.seen.includes(S.me)&&thayTin(m)).length; }
+function chiDaoQuaHan(ch){ return S.msgs.filter(m=>m.ch===ch&&m.chidao&&thayTin(m)).reduce((s,m)=>s+m.chidao.tasks.map(id=>S.tasks.find(t=>t.id===id)).filter(t=>t&&quaHan(t)).length,0); }
 function kenhCuaToi(){ const ks=S.org.map(o=>'k:'+o.id).filter(ch=>thayKenh(ch)); const rs=[...new Set(S.msgs.filter(m=>m.ch.startsWith('r:')&&m.ch.split(':').includes(S.me)).map(m=>m.ch))]; const ns=(S.nhom||[]).filter(g=>g.tv.includes(S.me)).map(g=>'n:'+g.id); return ks.concat(ns,rs); }
 function soChuaDocTong(){ return kenhCuaToi().reduce((s,ch)=>s+soChuaDoc(ch),0); }
 function tomTatChat(){ const ds=kenhCuaToi().map(ch=>({ch,n:soChuaDoc(ch),q:chiDaoQuaHan(ch)})).filter(x=>x.n||x.q).sort((a,b)=>b.q-a.q||b.n-a.n).slice(0,6);
@@ -105,7 +107,7 @@ function theChiDao(m){ const ts=m.chidao.tasks.map(id=>S.tasks.find(t=>t.id===id
   return `<div class="the-chidao ${qh?'qh':''}"><div class="cd-dau"><b>📌 Chỉ đạo</b><span>Đã nhận ${nhan}/${ts.length} · Xong ${xong}/${ts.length}${m.chidao.nhieuNoi?' · gửi nhiều nơi':''}</span>${qh?`<span class="nhan do">${qh} quá hạn</span>`:''}</div>
     ${ts.map(t=>`<div class="cd-dong"><div class="cd-ten" title="${esc(t.assignee?U(t.assignee).name:'')}">${ten(t)}</div><span class="cd-han">${t.due?'Hạn '+ngayVN(t.due).slice(0,5):''}</span>${trangThai(t)}<a onclick="moViec('${t.id}')">Mở</a></div>`).join('')}</div>`; }
 function sauKhiVeChat(){ const ch=UI.chatKenh; if(innerWidth<=900 && UI.chatXem!=='tin') return; docTBTheo(x=>x.k==='chat'&&x.ch===ch); (S.daDoc[S.me]=S.daDoc[S.me]||{})[ch]=new Date().toISOString();
-  S.msgs.forEach(m=>{ if(m.ch===ch&&m.u!==S.me&&!m.seen.includes(S.me)) m.seen.push(S.me); }); luu();
+  S.msgs.forEach(m=>{ if(m.ch===ch&&m.u!==S.me&&thayTin(m)&&!m.seen.includes(S.me)) m.seen.push(S.me); }); luu();
   $('#menu').innerHTML=veMenu('chat');
   const box=$('#chat-tin'); if(!box) return;
   if(UI.chatNhay){ const el=$('#tin-'+UI.chatNhay); if(el){ el.scrollIntoView({block:'center'}); setTimeout(()=>{ UI.chatNhay=null; el.classList.remove('nhay'); },2500); return; } }
@@ -131,6 +133,9 @@ function veChiDao(){ moHop(`<div class="dau"><h2 style="margin:0">📌 Gửi ch�
     <label class="nhan-o">2. Giao cho</label><div class="hang"><button class="nut to ${CD.ds.length?'':'chinh'}" onclick="chonNguoiNhan(CD.ds,ds=>{CD.ds=ds;veChiDao()},'Chỉ đạo cho ai?')">👤 ${CD.ds.length?esc(tenDsNhan(CD.ds))+' — bấm để đổi':'Chưa chọn — bấm để chọn người nhận'}</button>
       ${CD.ds.length>1?`<span class="nhan tim">Mỗi nơi nhận một việc riêng, theo dõi được từng nơi</span>`:''}</div>
     ${htmlCachGiao('CD')}
+    ${UI.chatKenh.startsWith('n:')?'<div class="ghi-chu">👥 Đây là nhóm chat: <b>chỉ người giao và người được giao</b> thấy chỉ đạo này, người khác trong nhóm không thấy.</div>'
+      :UI.chatKenh.startsWith('k:')?(()=>{ const nn=CD.ds.flatMap(n=>n.t==='u'?[n.id]:[O(n.id).head]); const td=truongPho(UI.chatKenh.slice(2)).filter(u=>u!==S.me&&!nn.includes(u));
+        return `<div class="ghi-chu">Cả kênh thấy tin chỉ đạo này, nhưng việc và thông báo chỉ gửi người được giao.${td.length?` Gán <b>theo dõi</b>: ${td.map(u=>esc(U(u).name)).join(', ')} (trưởng / phó ${esc(tenNgan(O(UI.chatKenh.slice(2))))}).`:''}</div>`; })():''}
     ${CD.ds.some(n=>n.t==='o')?'<div class="ghi-chu">🏢 Chọn cả phòng / đơn vị = <b>việc chung</b>: trưởng phòng / đơn vị đó nhận rồi phân công lại cho người trong phòng.</div>':''}
     ${loiNoiNhan(CD.ds)?`<div class="ghi-chu"><b>⚠ ${esc(loiNoiNhan(CD.ds))}</b></div>`:nhacTrung(CD.ds)?`<div class="ghi-chu"><b>⚠ ${esc(nhacTrung(CD.ds))}</b></div>`:''}
     <label class="nhan-o">3. Hạn hoàn thành</label><div class="hang">${[[0,'Hôm nay'],[1,'Ngày mai'],[3,'3 ngày'],[7,'1 tuần']].map(([n,l])=>{ const d=new Date(); d.setDate(d.getDate()+n); const v=d.toISOString().slice(0,10); return `<button class="nut to ${CD.han===v?'chinh':''}" onclick="CD.han='${v}';veChiDao()">${l}</button>`; }).join('')}
@@ -141,10 +146,13 @@ function veChiDao(){ moHop(`<div class="dau"><h2 style="margin:0">📌 Gửi ch�
   </div><div class="chan"><button class="nut to" onclick="dongHop()">Huỷ</button><button class="nut chinh to" onclick="guiChiDao()">📌 Gửi chỉ đạo</button></div>`,'min(720px,96vw)'); }
 function guiChiDao(){ const noi=(CD.noi||'').trim(); if(!noi){ toast('Nhập nội dung chỉ đạo'); return; } if(!CD.ds.length){ toast('Chọn người hoặc đơn vị nhận'); return; } const loi=loiNoiNhan(CD.ds); if(loi){ toast(loi); return; }
   const ch=UI.chatKenh, now=new Date().toISOString(); let goc=CD.tuTin?S.msgs.find(m=>m.id===CD.tuTin):null;
-  if(!goc || goc.u!==S.me || goc.chidao){ goc={id:uid('m'),ch,u:S.me,t:noi,at:now,reply:CD.tuTin&&goc?goc.id:null,pin:false,chidao:null,seen:[],files:CD.tuTin?[]:CD.files.map(f=>({...f}))}; S.msgs.push(goc); }
-  const ids=taoViec(noi.length>90?noi.slice(0,88)+'…':noi, CD.ds, CD.han, CD.gap?'cao':'tb', {desc:noi, tuChat:goc.id, files:CD.files, chung:CD.chung});
+  const nhom=ch.startsWith('n:'), nguoiNhan=[...new Set(CD.ds.flatMap(n=>n.t==='u'?[n.id]:[O(n.id).head]).filter(Boolean))];
+  const theoDoi=ch.startsWith('k:')?truongPho(ch.slice(2)).filter(u=>u!==S.me&&!nguoiNhan.includes(u)):[];
+  if(nhom || !goc || goc.u!==S.me || goc.chidao){ goc={id:uid('m'),ch,u:S.me,t:noi,at:now,reply:CD.tuTin&&goc?goc.id:null,pin:false,chidao:null,seen:[],files:CD.tuTin?[]:CD.files.map(f=>({...f}))}; if(nhom) goc.chiThay=[S.me,...nguoiNhan]; S.msgs.push(goc); }
+  const ids=taoViec(noi.length>90?noi.slice(0,88)+'…':noi, CD.ds, CD.han, CD.gap?'cao':'tb', {desc:noi, tuChat:goc.id, files:CD.files, chung:CD.chung, theoDoi});
   goc.chidao={tasks:ids, canNhan:CD.canNhan, nhieuNoi:ids.length>1};
-  if(ids.length>1){ CD.ds.forEach((n,i)=>{ const kenhNoi = n.t==='o' ? 'k:'+n.id : 'k:'+U(n.id).org; if(kenhNoi===ch) return;
+  /* giao cả phòng / đơn vị khác: báo vào kênh của đơn vị đó. Giao từng người: KHÔNG gửi cho cả phòng của họ */
+  if(ids.length>1){ CD.ds.forEach((n,i)=>{ if(n.t!=='o') return; const kenhNoi='k:'+n.id; if(kenhNoi===ch) return;
       S.msgs.push({id:uid('m'),ch:kenhNoi,u:S.me,t:noi,at:now,reply:null,pin:false,chidao:{tasks:[ids[i]],canNhan:CD.canNhan,nhieuNoi:true},seen:[]}); }); }
   const cb=$('#chat-o'); if(cb) cb.value=''; if(CD.tuSoan) UI.chatTep=[]; luu(); dongHop(); toast(ids.length>1?`Đã gửi chỉ đạo tới ${ids.length} nơi`:CD.ds.length>1?`Đã giao 1 việc chung cho ${CD.ds.length} người`:'Đã gửi chỉ đạo'); ve(); }
 
@@ -159,7 +167,7 @@ function veNhanToi(){ const q=$('#nt-o').value; const kq=[];
 
 /* ---------- Theo dõi chỉ đạo ---------- */
 function trangChiDao(){ const loc=UI.cdLoc||'toigiao'; const pv=phamVi(S.me);
-  let ds=S.msgs.filter(m=>m.chidao && !(m.chidao.nhieuNoi && S.msgs.some(g=>g!==m&&g.chidao&&g.t===m.t&&g.u===m.u&&g.at===m.at&&g.chidao.tasks.length>m.chidao.tasks.length)));
+  let ds=S.msgs.filter(m=>m.chidao && thayTin(m) && !(m.chidao.nhieuNoi && S.msgs.some(g=>g!==m&&g.chidao&&g.t===m.t&&g.u===m.u&&g.at===m.at&&g.chidao.tasks.length>m.chidao.tasks.length)));
   const tasksOf=m=>m.chidao.tasks.map(id=>S.tasks.find(t=>t.id===id)).filter(Boolean);
   if(loc==='toigiao') ds=ds.filter(m=>m.u===S.me);
   else if(loc==='toinhan') ds=ds.filter(m=>tasksOf(m).some(t=>laNguoiLam(t)||(t.assigneeOrg&&O(t.assigneeOrg).head===S.me)));
