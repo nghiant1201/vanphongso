@@ -111,7 +111,7 @@ function nhoViTriDS(){ const b=$('.chat-ben'); if(!b||!b.offsetParent) return; c
   UI.dsTop={ben:b.scrollTop, trang:(document.scrollingElement||document.documentElement).scrollTop, than:document.body.scrollTop, nd:n?n.scrollTop:0}; }
 function traViTriDS(){ const b=$('.chat-ben'); if(!b||!b.offsetParent||!UI.dsTop) return; const v=UI.dsTop, n=$('#noidung');
   b.scrollTop=v.ben; (document.scrollingElement||document.documentElement).scrollTop=v.trang; document.body.scrollTop=v.than||0; if(n) n.scrollTop=v.nd; }
-function sauKhiVeChat(){ const ch=UI.chatKenh; if(innerWidth<=900 && UI.chatXem!=='tin') return; docTBTheo(x=>x.k==='chat'&&x.ch===ch); (S.daDoc[S.me]=S.daDoc[S.me]||{})[ch]=new Date().toISOString();
+function sauKhiVeChat(){ const ch=UI.chatKenh; if(innerWidth<=700 && UI.chatXem!=='tin') return; docTBTheo(x=>x.k==='chat'&&x.ch===ch); (S.daDoc[S.me]=S.daDoc[S.me]||{})[ch]=new Date().toISOString();
   S.msgs.forEach(m=>{ if(m.ch===ch&&m.u!==S.me&&thayTin(m)&&!m.seen.includes(S.me)) m.seen.push(S.me); }); luu();
   $('#menu').innerHTML=veMenu('chat');
   const box=$('#chat-tin'); if(!box) return;

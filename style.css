@@ -685,3 +685,26 @@ img,canvas,video{max-width:100%}
 .tab.tab-kpi{margin-top:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
 .tab.tab-kpi::-webkit-scrollbar{display:none}
 .tab.tab-kpi a{white-space:nowrap;flex:0 0 auto}
+/* iPad dọc (701–900px): chat 2 khung song song – danh sách kênh + tin nhắn */
+@media (min-width:701px) and (max-width:900px){
+  .chat-khung,.chat-khung.xem-tin,.chat-khung.xem-ds{grid-template-columns:250px minmax(0,1fr);gap:10px}
+  .chat-khung.xem-tin .chat-ben,.chat-khung.xem-ds .chat-ben{display:block}
+  .chat-khung.xem-ds .chat-giua{display:flex}
+  .chat-ben{height:calc(100vh - 150px);overflow:auto;background:#fff;border:1px solid var(--vien);border-radius:10px;padding:8px}
+  .chat-ben .nut-cay{padding:9px 6px;font-size:15.5px;background:transparent;margin-bottom:0}
+  .chat-dau .nut-lui{display:none!important}
+  .chat-ben>.nut.chinh{font-size:14.5px;padding:9px 6px;white-space:normal}
+}
+/* thanh trên không gãy chữ: tiêu đề 1 dòng; iPad ngang / máy nhỏ (≤1200px) bỏ nhãn "Bản mẫu", chữ "Xem với vai", ô chọn vai hẹp lại */
+.thanhtren .tieude{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.thanhtren .phai{flex:none}
+.nhan-banmau,label[for=vaitro]{white-space:nowrap}
+@media (min-width:901px) and (max-width:1200px){
+  .nhan-banmau,label[for=vaitro]{display:none!important}
+  .vaitro{max-width:230px}
+  .thanhtren{gap:8px;padding:10px 14px}
+}
+@media (min-width:901px) and (max-width:1100px){
+  .luoi-2:has(#cot-trai){grid-template-columns:minmax(0,1fr)}
+  .luoi-4{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
