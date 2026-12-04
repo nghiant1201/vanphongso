@@ -518,3 +518,41 @@ img,canvas,video{max-width:100%}
 }
 @media (max-width:700px){ .tab-lon{flex-wrap:wrap} .tab-lon button{flex:1 1 40%;padding:8px 6px;font-size:14px} }
 .tep-viec{margin-bottom:6px}
+/* Người tôi quản lý – dạng danh sách gọn */
+.ds-nguoi{display:flex;flex-direction:column}
+.dong-nguoi{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #eef1f4}
+.dong-nguoi:last-child{border-bottom:0}
+.dong-nguoi .ten{flex:1;min-width:0}
+.dong-nguoi .phu{font-size:13px}
+.dong-nguoi .so-ng{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.dong-nguoi .nut-chu{font-size:20px;padding:4px 6px}
+/* Điện thoại: bảng → thẻ */
+@media (max-width:700px){
+  body{font-size:16px}
+  table.bang-the,table.bang-the>tbody{display:block;overflow:visible!important}
+  table.bang-the tr.dau-bang{display:none}
+  table.bang-the tr{display:flex;flex-wrap:wrap;align-items:center;gap:3px 14px;padding:10px 2px;border-bottom:1px solid #e3e7eb}
+  table.bang-the tr:last-child{border-bottom:0}
+  table.bang-the td{display:block;border:0!important;padding:0!important;text-align:left!important;background:transparent!important}
+  table.bang-the td:first-child{flex:1 1 100%;font-weight:700}
+  table.bang-the td[data-l]::before{content:attr(data-l) ": ";font-weight:400}
+  table.bang-the td.o-nut{margin-left:auto}
+  table.bang-the td:empty{display:none}
+  table.bang-the tr.tong td:first-child,table.bang-the tr.nhom-bsc td:first-child{flex-basis:auto}
+  table.bang-the tr.nhom-bsc{background:#eaf4f8;border-radius:6px;padding:6px 8px}
+}
+@media (max-width:700px){
+  .o-so{padding:9px 11px!important}
+  .o-so .ten{font-size:13.5px;line-height:1.25}
+  .o-so .so-lon{font-size:24px;line-height:1.15}
+  .o-so .mo-ta{display:none}
+}
+@media (max-width:700px){
+  table.bang-the.co-ma td:first-child{flex:0 0 auto;font-weight:400}
+  table.bang-the.co-ma td:nth-child(2){flex:1 1 60%;font-weight:700}
+  table.bang-the.co-ma td:nth-child(2)::before{content:none}
+}
+@media (max-width:700px){
+  table.bang-the td.o-phu{flex:1 1 100%;font-size:14.5px}
+  table.bang-the.co-ma td:first-child{align-self:flex-start;padding-top:2px!important}
+}

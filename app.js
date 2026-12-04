@@ -223,8 +223,9 @@ function trangThaiPhamVi(){ const pv=phamVi(S.me); const ds=S.users.filter(u=>pv
   const rows=ds.map(u=>{ const v=S.tasks.filter(t=>t.assignee===u.id); const mo=v.filter(t=>!['xong','huy'].includes(t.status)); const qh=v.filter(quaHan);
     const c=S.cards.find(c=>c.id===`u:${u.id}:2026-Q4`); const kq=c?ketQuaCaNhan(c):null;
     return {u,mo:mo.length,qh:qh.length,kq}; }).sort((a,b)=>b.qh-a.qh||b.mo-a.mo).slice(0,12);
-  return `<div class="the"><div class="dau-the"><h2>Người tôi quản lý</h2></div><div class="cuon"><table class="bang"><tr><th>Người</th><th>Đơn vị</th><th class="so">Đang mở</th><th class="so">Quá hạn</th><th class="so">KPI Q4 dự kiến</th><th></th></tr>
-   ${rows.map(r=>`<tr><td>${anh(r.u,20)} ${esc(r.u.name)}</td><td>${esc(tenNgan(O(r.u.org)))}</td><td class="so">${r.mo}</td><td class="so">${r.qh?`<span class="nhan do">${r.qh}</span>`:'0'}</td><td class="so">${r.kq?so(r.kq.tong,1)+'%':'—'}</td><td><button class="nut-chu" onclick="moChatRieng('${r.u.id}')">💬 Nhắn</button></td></tr>`).join('')}</table></div></div>`; }
+  return `<div class="the"><div class="dau-the"><h2>Người tôi quản lý</h2><div class="phai"><span class="nhan trang">${ds.length} người</span></div></div><div class="ds-nguoi">
+   ${rows.map(r=>`<div class="dong-nguoi">${anh(r.u,30)}<div class="ten"><b class="mot-dong">${esc(r.u.name)}</b><div class="phu mot-dong">${esc(tenNgan(O(r.u.org)))}${r.kq?` · KPI ${so(r.kq.tong,1)}%`:''}</div></div>
+     <div class="so-ng">${r.qh?`<span class="nhan do">${r.qh} quá hạn</span>`:''}<span class="nhan trang">${r.mo} việc</span></div><button class="nut-chu" title="Nhắn tin" onclick="moChatRieng('${r.u.id}')">💬</button></div>`).join('')}</div></div>`; }
 
 function dongViec(t){ const nCon=S.tasks.filter(x=>x.parent===t.id); const xong=t.status==='xong';
   return `<div class="dong-viec ${xong?'xong':''}" onclick="moViec('${t.id}')" draggable="${UI.viecXem==='bang'}" ondragstart="UI.keo='${t.id}'">
@@ -379,3 +380,12 @@ function themTepViec(id, files){ const t=S.tasks.find(x=>x.id===id); const ds=[.
   t.files=(t.files||[]).concat(ds); ghiNhatKy(t,'Thêm tệp: '+ds.map(f=>f.ten).join(', '));
   const bao=[t.creator,t.assignee].filter(x=>x&&x!==S.me); if(bao.length) baoTin(bao,'viec',`${U(S.me).name} thêm tệp vào việc: ${t.title}`,{k:'viec',id});
   luu(); ve(); moViec(id); toast('Đã thêm '+ds.length+' tệp'); }
+
+/* Điện thoại: bảng có dòng tiêu đề tự đổi thành từng thẻ (mỗi dòng 1 thẻ, ô ghi kèm tên cột) – khỏi kéo ngang.
+   Bảng ma trận (.ma-tran, .ma-quyen) giữ nguyên dạng bảng, kéo ngang. */
+function theHoaBang(goc){ (goc||document).querySelectorAll('table.bang:not([data-the])').forEach(t=>{ t.dataset.the='1';
+    if(t.matches('.ma-tran,.ma-quyen')) return;
+    const dau=[...t.rows].find(r=>r.querySelector('th')); if(!dau||dau.cells.length<3) return;
+    const ten=[...dau.cells].map(c=>c.textContent.trim()); dau.classList.add('dau-bang'); t.classList.add('bang-the'); if(/^Mã/.test(ten[0])) t.classList.add('co-ma');
+    [...t.rows].forEach(r=>{ if(r===dau) return; let i=0; [...r.cells].forEach(c=>{ const l=ten[i]||''; if(l&&i>0){ if(/^(Chức danh|Đơn vị)$/.test(l)) c.classList.add('o-phu'); else c.dataset.l=l; } else if(!l) c.classList.add('o-nut'); i+=c.colSpan||1; }); }); }); }
+new MutationObserver(()=>theHoaBang()).observe(document.documentElement,{childList:true,subtree:true});
