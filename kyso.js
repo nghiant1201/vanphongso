@@ -92,7 +92,7 @@ function veManKy(){ const c=KY.cfg?KY.cfg.vb:CVv(KY.id); $('#ky-man')?.remove();
       <div class="hang">${nhieu?`<button class="nut" onclick="doiTrangKy(-1)">‹</button><b>Trang ${KY.trang+1}/${KY.so}</b><button class="nut" onclick="doiTrangKy(1)">›</button>`:''}
         ${KY.cfg&&KY.cfg.thanh?KY.cfg.thanh():''}<span class="nhom-co"><button class="nut" onclick="coKy(1/1.15)" title="Nhỏ lại">−</button><b>Cỡ</b><button class="nut" onclick="coKy(1.15)" title="To lên">＋</button></span>
         <button class="nut" onclick="datVaoO()">${KY.cfg&&KY.cfg.nutDat?KY.cfg.nutDat:'🎯 Đặt vào ô ký'}</button>
-        <button class="nut chinh to" onclick="xacNhanKy()">✅ ${KY.cfg?esc(KY.cfg.nut||'Ký'):'Ký duyệt – chuyển văn thư'}</button></div></div>`;
+        <button class="nut ${KY.cfg&&KY.cfg.nutPhu?'':'chinh'} to" onclick="xacNhanKy()">${KY.cfg&&KY.cfg.nutPhu?'':'✅ '}${KY.cfg?esc(KY.cfg.nut||'Ký'):'Ký duyệt – chuyển văn thư'}</button></div></div>`;
   document.body.appendChild(m); ganKeoKy();
   const im=$('#ky-kt img'); const xong=()=>{ KY.tl=im.naturalHeight/im.naturalWidth||.4; if(KY.pdf) veTrangPdf(); else { if(KY.x==null||vaoTruoc) datVaoO(true); else datViTri(); } };
   im.complete?xong():im.onload=xong; }
@@ -123,7 +123,9 @@ function ganKeoKy(){ const k=$('#ky-kt'), goc=$('#ky-goc'); let bd=null;
 /* ---------- PDF ---------- */
 async function docPdfKy(f){ if(!f) return; if(!/pdf$/i.test(f.type)&&!/\.pdf$/i.test(f.name)){ toast('Chọn tệp PDF'); return; }
   try{ toast('Đang mở PDF…'); const lib=await napPdfJs(), buf=await f.arrayBuffer(); const doc=await lib.getDocument({isEvalSupported:false, data:buf.slice(0)}).promise;
-    PDF_TAM[KY.id]=f; Object.assign(KY,{pdf:{doc,buf,ten:f.name},so:doc.numPages,trang:KY.cfg&&KY.cfg.trangDau?0:doc.numPages-1,x:null,vao:false}); veManKy(); }
+    PDF_TAM[KY.id]=f; Object.assign(KY,{pdf:{doc,buf,ten:f.name},so:doc.numPages,trang:KY.cfg&&KY.cfg.trangDau?0:doc.numPages-1,x:null,vao:false});
+    const k0=KY; if(KY.cfg&&KY.cfg.doPdf){ try{ await KY.cfg.doPdf(doc); }catch(e){ console.warn('doPdf',e); } if(KY!==k0) return; }   /* bản 47: đọc PDF trước khi vẽ (dò ngày có sẵn…) */
+    veManKy(); }
   catch(e){ toast('Không mở được PDF: '+e.message); } }
 async function veTrangPdf(){ const p=await KY.pdf.doc.getPage(KY.trang+1), cv=$('#ky-canvas'); if(!cv) return; const t=$('#ky-trang');
   const vp1=p.getViewport({scale:1}), rong=t.clientWidth||600, sc=rong/vp1.width*Math.min(2,(window.devicePixelRatio||1)*1.5), vp=p.getViewport({scale:sc});

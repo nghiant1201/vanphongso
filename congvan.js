@@ -273,12 +273,40 @@ function moDongSo(id,n,f){ const c=CVv(id); UI.dsKieu=UI.dsKieu||'du'; const chu
     xong:dat=>moDongNgay(id,n,dat)}, anhChu(chu()))); }
 /* bản 42: bước 2 – ghi "<địa danh>, ngày … tháng … năm …" (chữ nghiêng, NĐ30: ngày < 10 và tháng 1, 2 thêm số 0) */
 function chuNgayBH(d=new Date()){ const ng=d.getDate(), th=d.getMonth()+1; return `${S.diaDanh||'Bình Định'}, ngày ${ng<10?'0'+ng:ng} tháng ${th<3?'0'+th:th} năm ${d.getFullYear()}`; }
-function moDongNgay(id,n,datSo){ const c=CVv(id); UI.dnKieu=UI.dnKieu||'du'; UI.dsCho={id,n,datSo}; const chu=()=>UI.dnKieu==='ngay'?chuNgayBH().replace(/^.*?, /,''):chuNgayBH();
-  moKyChung(Object.assign({key:'ngay-'+id, vb:{trich:c.trich}, tieuDe:'Bước 2/2 – Ghi ngày ban hành', chu, nghieng:true, trangDau:true, mau:()=>'<div class="the" style="margin:24px;text-align:center">Đang mở tệp PDF…</div>',
-    goi:'Kéo dòng ngày tới chỗ <b>“…, ngày … tháng … năm …”</b> (góc trên bên phải, dưới quốc hiệu). Chữ nghiêng theo Nghị định 30, ghi bằng <b>chữ thật</b>.',
-    thanh:()=>`<select class="o-nhap" style="width:auto;max-width:100%" onchange="doiKieuSo(this.value,'dnKieu')"><option value="du" ${UI.dnKieu==='du'?'selected':''}>Ghi: ${esc(chuNgayBH())}</option><option value="ngay" ${UI.dnKieu==='ngay'?'selected':''}>Chỉ ghi "ngày … tháng … năm …" (đã in sẵn địa danh)</option></select><button class="nut" onclick="boQuaNgay()">Bỏ qua – văn bản đã có ngày</button>`,
-    nutDat:'↗ Về chỗ ngày', viTri:{x:.5,y:.105}, nut:'Cấp số '+maSo(c,n)+' & '+(c.kind==='noibo'?'phát hành':'chờ gửi'), duoi:'_coso', pdfKho:datSo.tep.kho, pdfTen:datSo.tep.ten,
-    xong:dat=>{ dat.coNgay=true; phatHanhCV(id,n,dat); }}, anhChu(chu(),13,true))); }
+/* bản 47: dò dòng ngày trong trang 1 của PDF (chữ thật, pdf.js) —
+   đã có "ngày dd tháng mm năm yyyy" ⇒ đề nghị giữ ngày có sẵn; có dòng ngày còn trống ⇒ đặt vào đó;
+   chưa có ⇒ tự đặt dưới "Độc lập – Tự do – Hạnh phúc". PDF quét (ảnh) không đọc được ⇒ để người dùng tự xem. */
+async function timNgayPdf(doc){ try{ const p=await doc.getPage(1), vp=p.getViewport({scale:1}), W=vp.width, H=vp.height, tc=await p.getTextContent();
+  const it=tc.items.filter(i=>i.str&&i.str.trim()).map(i=>{ const [a,b,c,d,e,f]=i.transform; return {s:i.str,x:e,y:f,w:i.width||0,h:Math.hypot(c,d)||10}; }).filter(i=>H-i.y<H*.45);
+  if(!it.length) return {doc:false};
+  it.sort((a,b)=>b.y-a.y||a.x-b.x); const dong=[];
+  it.forEach(i=>{ const l=dong.find(l=>Math.abs(l.y-i.y)<3&&i.x-Math.max(...l.it.map(j=>j.x+j.w))<30); if(l) l.it.push(i); else dong.push({y:i.y,it:[i]}); });   /* cách xa > 30pt = cột khác ("Số: …" cùng hàng quốc hiệu) */
+  dong.forEach(l=>{ l.it.sort((a,b)=>a.x-b.x); l.chu=l.it.map(i=>i.s).join(' ').normalize('NFC').replace(/\s+/g,' ').trim();
+    l.lien=l.chu.toLowerCase().replace(/\s+/g,''); l.x0=Math.min(...l.it.map(i=>i.x)); l.x1=Math.max(...l.it.map(i=>i.x+i.w)); l.h=Math.max(...l.it.map(i=>i.h)); });
+  const co=dong.find(l=>/ngày\d{1,2}tháng\d{1,2}năm\d{4}/.test(l.lien)||/ngày\d{1,2}\/\d{1,2}\/\d{4}/.test(l.lien));
+  if(co) return {doc:true,co:true,chu:co.chu};
+  const trong=dong.find(l=>/ngày[\.…_]*tháng[\.…_]*năm/.test(l.lien));
+  if(trong) return {doc:true,trong:true,chu:trong.chu,x:trong.x0/W,y:Math.max(0,(H-trong.y-trong.h)/H)};
+  const dl=dong.find(l=>/độclập/.test(l.lien)&&/hạnhphúc/.test(l.lien));
+  if(dl) return {doc:true,cx:(dl.x0+dl.x1)/2/W,y:(H-dl.y)/H+.012};
+  return {doc:true}; }catch(e){ console.warn('timNgayPdf',e); return {doc:false}; } }
+function chuNgayDong(){ return UI.dnKieu==='tu'?(UI.dnTu||chuNgayBH()):UI.dnKieu==='ngay'?chuNgayBH().replace(/^.*?, /,''):chuNgayBH(); }
+function moDongNgay(id,n,datSo){ const c=CVv(id); if(!['du','ngay','tu'].includes(UI.dnKieu)||UI.dnKieu==='tu') UI.dnKieu='du'; UI.dnTu=null; UI.dnDo=null; UI.dsCho={id,n,datSo};
+  const nutGhi='Cấp số '+maSo(c,n)+' & '+(c.kind==='noibo'?'phát hành':'chờ gửi');
+  moKyChung(Object.assign({key:'ngay-'+id, vb:{trich:c.trich}, tieuDe:'Bước 2/2 – Ghi ngày ban hành', chu:chuNgayDong, nghieng:true, trangDau:true, mau:()=>'<div class="the" style="margin:24px;text-align:center">Đang mở tệp PDF…</div>',
+    goi:'Đang đọc văn bản để xem đã có ngày chưa…',
+    doPdf:async doc=>{ const k=await timNgayPdf(doc); UI.dnDo=k; const cf=KY.cfg;
+      if(k.co){ cf.goi=`✅ <b>Văn bản đã có ngày:</b> “${esc(k.chu)}”. Bấm <b>Giữ ngày có sẵn</b> để cấp số & phát hành, không ghi thêm. Muốn ghi ngày khác thì kéo dòng ngày rồi bấm “Vẫn ghi ngày mới”.`; cf.nut='Vẫn ghi ngày mới & cấp số'; cf.nutPhu=true; }
+      else if(k.trong){ cf.viTri={x:k.x,y:k.y}; cf.goi=`📝 Văn bản có dòng ngày <b>còn trống</b>: “${esc(k.chu)}” — dòng ngày đã đặt vào đó, kéo chỉnh nếu lệch. Đã in sẵn địa danh thì chọn “Chỉ ghi ngày … tháng … năm …”, hoặc <b>Tự nhập</b>.`; }
+      else if(k.cx!=null){ cf.viTri={x:Math.max(.02,Math.min(.98-KY.w,k.cx-KY.w/2)),y:k.y}; cf.goi=`📝 Văn bản <b>chưa có ngày</b> — đã tự đặt dòng ngày dưới “Độc lập – Tự do – Hạnh phúc”. Bấm <b>${esc(nutGhi)}</b> là ghi luôn (chữ thật, nghiêng theo NĐ30); kéo nếu cần chỉnh.`; }
+      else cf.goi=k.doc?'Không thấy dòng ngày trên trang 1. Kéo dòng ngày tới chỗ <b>“…, ngày … tháng … năm …”</b> (góc trên bên phải, dưới quốc hiệu).'
+        :'⚠️ Không đọc được chữ trong PDF (bản quét). <b>Xem văn bản đã có ngày chưa:</b> có rồi thì bấm “Bỏ qua”, chưa có thì kéo dòng ngày tới chỗ ghi ngày.'; },
+    thanh:()=>{ const d=UI.dnDo||{};
+      return `<select class="o-nhap" style="width:auto;max-width:100%" onchange="doiKieuSo(this.value,'dnKieu')"><option value="du" ${UI.dnKieu==='du'?'selected':''}>Ghi: ${esc(chuNgayBH())}</option><option value="ngay" ${UI.dnKieu==='ngay'?'selected':''}>Chỉ ghi "ngày … tháng … năm …" (đã in sẵn địa danh)</option><option value="tu" ${UI.dnKieu==='tu'?'selected':''}>✏️ Tự nhập dòng ngày…</option></select>`
+      +(UI.dnKieu==='tu'?`<input id="dn-tu" class="o-nhap" style="width:auto;min-width:min(300px,100%);max-width:100%;font-style:italic" value="${esc(UI.dnTu||chuNgayBH())}" title="Gõ xong bấm Enter" onchange="UI.dnTu=this.value.trim()||null;doiKieuSo('tu','dnKieu')" onkeydown="if(event.key==='Enter')this.blur()">`:'')
+      +(d.co?`<button class="nut chinh to" onclick="boQuaNgay()">✅ Giữ ngày có sẵn – cấp số & phát hành</button>`:`<button class="nut" onclick="boQuaNgay()">Bỏ qua – văn bản đã có ngày</button>`); },
+    nutDat:'↗ Về chỗ ngày', viTri:{x:.5,y:.105}, nut:nutGhi, duoi:'_coso', pdfKho:datSo.tep.kho, pdfTen:datSo.tep.ten,
+    xong:dat=>{ dat.coNgay=true; dat.chuNgay=chuNgayDong(); phatHanhCV(id,n,dat); }}, anhChu(chuNgayDong(),13,true))); }
 function boQuaNgay(){ const x=UI.dsCho; if(!x) return; dongKy(); phatHanhCV(x.id,x.n,x.datSo); }
 function doiKieuSo(k,khoa='dsKieu'){ if(!KY||!KY.cfg||!KY.cfg.chu) return; UI[khoa]=k; const a=anhChu(KY.cfg.chu(),13,KY.cfg.nghieng); KY.anh=a.anh; KY.w=a.w; veManKy(); }
 function phatHanhCV(id,n,dat){ const c=CVv(id); if(!c||c.status!=='chocapso') return; const so=soCua(c.tuOrg);
