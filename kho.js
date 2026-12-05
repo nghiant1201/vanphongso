@@ -12,7 +12,7 @@ async function layTep(id){ if(KHO_MEM.has(id)) return KHO_MEM.get(id);
 function ganTep(f){ const id=uid('f'); catTep(id,f); return {ten:f.name, co:f.size, loai:f.type||'', url:null, kho:id}; }
 const laPdf = f => /pdf$/i.test(f.loai||'')||/\.pdf$/i.test(f.ten||'');
 const laAnh = f => /^image\//.test(f.loai||'');
-function nhanTep(f){ return f.kho?`moTep('${f.kho}')`:(f.url?`xemTep('${f.url}')`:`toast('Tệp mẫu (giả) không có nội dung – gửi thử một tệp thật để xem và tải về')`); }
+function nhanTep(f){ return f.kho?`moTep('${f.kho}')`:(urlAnToan(f.url)?`xemTep('${urlAnToan(f.url)}')`:`toast('Tệp mẫu (giả) không có nội dung – gửi thử một tệp thật để xem và tải về')`); }
 
 /* Bấm tệp → mở ở TAB MỚI (xem.html đọc tệp từ kho cùng máy), tab app giữ nguyên nội dung đang làm.
    Trình duyệt chặn mở tab (VD trong khung claude.ai) → xem ngay trên màn hiện tại như cũ. */
@@ -32,7 +32,7 @@ async function moTepTai(id){ const m=document.createElement('div'); $('#ky-man')
       <a class="nut chinh" href="${url}" download="${esc(f.ten)}" target="_blank" rel="noopener">⬇ Tải về</a><button class="nut" onclick="dongTep()">✕</button></div><div class="ky-cuon" id="ky-cuon"></div>`;
   document.body.appendChild(m); if(!(history.state&&history.state.xemTep)) history.pushState({xemTep:1},''); const cuon=$('#ky-cuon');
   if(laAnh(f)) cuon.innerHTML=`<img src="${url}" alt="" style="display:block;max-width:100%;margin:0 auto;box-shadow:0 2px 10px rgba(0,0,0,.15)">`;
-  else if(laPdf(f)){ try{ const lib=await napPdfJs(), doc=await lib.getDocument({data:await blob.arrayBuffer()}).promise;
+  else if(laPdf(f)){ try{ const lib=await napPdfJs(), doc=await lib.getDocument({isEvalSupported:false, data:await blob.arrayBuffer()}).promise;
       for(let i=1;i<=doc.numPages&&i<=60;i++){ const p=await doc.getPage(i), vp1=p.getViewport({scale:1}); const d=document.createElement('div'); d.className='ky-trang pdf'; d.style.aspectRatio=vp1.width+'/'+vp1.height;
         const cv=document.createElement('canvas'); d.appendChild(cv); cuon.appendChild(d); const vp=p.getViewport({scale:(d.clientWidth||600)/vp1.width*1.5}); cv.width=vp.width; cv.height=vp.height; await p.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise; } }
     catch(e){ cuon.innerHTML=`<div class="the">Không hiển thị được PDF (${esc(e.message)}). Bấm <b>⬇ Tải về</b> để mở bằng phần mềm trên máy.</div>`; } }

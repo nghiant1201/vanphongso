@@ -832,3 +832,31 @@ label.nut{display:inline-flex;align-items:center;gap:4px;cursor:pointer;vertical
 .cv-so{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:0 0 6px}
 .cv-so select{width:auto;max-width:100%;font-weight:700}
 .cv-so-ghi{font-size:14px}
+
+/* ---------- Đăng nhập (bản 35) ---------- */
+body.chua-dn{overflow:hidden}
+#man-dn{position:fixed;inset:0;z-index:100;background:var(--nen);overflow-y:auto;display:flex;align-items:flex-start;justify-content:center;padding:6vh 14px 24px}
+.dn-the{width:100%;max-width:400px;background:#fff;border:1px solid var(--vien);border-radius:12px;padding:22px 20px;box-shadow:0 6px 24px rgba(15,43,61,.12);display:flex;flex-direction:column;gap:10px;color:var(--chu)}
+.dn-dau{text-align:center;margin-bottom:4px}
+.dn-logo{height:54px;width:auto;display:block;margin:0 auto 6px}
+.dn-dau h1{margin:2px 0 0;font-size:22px}
+.dn-dau p{margin:2px 0 0;font-weight:600}
+.dn-the label,.dn-hop label{font-weight:700;margin-top:2px}
+.dn-the input[type=text],.dn-the input[type=password],.dn-hop input[type=text],.dn-hop input[type=password]{width:100%;min-width:0;flex:1;font-size:17px;border:1px solid #9aa7b2;border-radius:8px;padding:11px 12px;background:#fff}
+.dn-the input:focus,.dn-hop input:focus{outline:2px solid var(--chinh);outline-offset:1px;border-color:var(--chinh)}
+.dn-mk{display:flex;gap:6px;align-items:stretch}
+.dn-mk .nut{flex:none}
+.dn-the label.dn-nho{display:flex;align-items:center;gap:8px;font-weight:400}
+.dn-nho input{width:20px;height:20px;flex:none}
+.dn-loi{color:#c62828;font-weight:700}
+.dn-loi:empty{display:none}
+.dn-ok{color:#1b7f3b;font-weight:700}
+.dn-nut{width:100%;justify-content:center;margin-top:4px}
+.dn-link{color:var(--chinh);font-weight:700;text-align:center;cursor:pointer;text-decoration:underline;padding:4px}
+.dn-ghi{font-size:14px;border-top:1px solid var(--vien);padding-top:10px}
+.dn-thu{border:1px dashed var(--chinh);border-radius:8px;padding:10px 12px;background:#f3f8fb}
+.dn-ma{font-size:22px;letter-spacing:3px;font-weight:800;white-space:nowrap}
+.dn-hop{display:flex;flex-direction:column;gap:8px;min-width:min(380px,82vw)}
+body:not(.doi-vai) #vaitro,body:not(.doi-vai) label[for=vaitro]{display:none!important}
+.chan-ben .tk-toi{margin-bottom:8px;font-size:13px;line-height:1.5}
+.chan-ben .tk-toi a{color:#fff;text-decoration:underline;cursor:pointer;font-weight:600}

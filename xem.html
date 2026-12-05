@@ -27,7 +27,7 @@
 <script>
 /* Trang xem tệp mở ở TAB MỚI – app ở tab cũ giữ nguyên nội dung đang làm.
    Bản mẫu: đọc nội dung tệp từ kho IndexedDB của trình duyệt (cùng máy). Bản thật: tải từ máy chủ theo quyền. */
-const CDN='https://cdnjs.cloudflare.com/ajax/libs/';
+const CDN='thuvien/';
 const q=new URLSearchParams(location.hash.slice(1)), id=q.get('id'), ten=q.get('ten')||'Tệp', loai=q.get('loai')||'';
 const $=s=>document.querySelector(s), esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const coTep=n=>n>=1048576?(n/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(n/1024))+' KB';
@@ -49,7 +49,7 @@ function napPdfJs(){ if(window.pdfjsLib) return Promise.resolve(pdfjsLib);
   $('#tai').innerHTML=`<a class="nut chinh" href="${url}" download="${esc(ten)}">⬇ Tải về</a>`;
   const laAnh=/^image\//.test(loai||blob.type), laPdf=/pdf$/i.test(loai||blob.type)||/\.pdf$/i.test(ten);
   if(laAnh){ cuon.innerHTML=`<img class="anh" src="${url}" alt="">`; return; }
-  if(laPdf){ try{ const lib=await napPdfJs(), doc=await lib.getDocument({data:await blob.arrayBuffer()}).promise;
+  if(laPdf){ try{ const lib=await napPdfJs(), doc=await lib.getDocument({isEvalSupported:false, data:await blob.arrayBuffer()}).promise;
       for(let i=1;i<=doc.numPages;i++){ const p=await doc.getPage(i), vp1=p.getViewport({scale:1});
         const d=document.createElement('div'); d.className='trang'; d.style.aspectRatio=vp1.width+'/'+vp1.height; const cv=document.createElement('canvas'); d.appendChild(cv); cuon.appendChild(d);
         const vp=p.getViewport({scale:Math.min(3,(d.clientWidth||600)/vp1.width*(window.devicePixelRatio||1))}); cv.width=vp.width; cv.height=vp.height;

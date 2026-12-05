@@ -125,7 +125,7 @@ function luuTK(){ docTK(); const me=toi(), pv=phamViQT(me), x=TK.id?U(TK.id):nul
   ghiNK(`Tạo tài khoản ${u.name} (${u.tk}) – ${u.title}, ${tenNgan(O(u.org))}${u.vai.length?', vai trò '+u.vai.map(v=>VT(v).ten).join(', '):''}${ghi.length?'; '+ghi.join('; '):''}`);
   dongHop(); luu(); ve(); hienMK(u,'Đã tạo tài khoản'); }
 function mkTam(){ const c='ABCDEFGHJKMNPQRSTUVWXYZ23456789abcdefghjkmnpqrstuvwxyz', a=new Uint32Array(8); crypto.getRandomValues(a); return [...a].map(x=>c[x%c.length]).join(''); }
-function hienMK(u,tieuDe){ const mk=mkTam(); u.doiMK=true; u.mkLuc=new Date().toISOString(); luu();   // bản mẫu không lưu mật khẩu, chỉ hiện 1 lần
+function hienMK(u,tieuDe){ const mk=mkTam(); u.doiMK=true; u.mkLuc=new Date().toISOString(); delete u.mkMacDinh; luu(); datMK(u,mk,true).then(luu);   // lưu dạng băm, mật khẩu tạm chỉ hiện 1 lần, bắt đổi khi đăng nhập lần đầu
   hopNho(`<div class="hoi-noi"><b>${tieuDe}: ${esc(u.name)}</b><div style="margin-top:8px">Tên đăng nhập: <b>${esc(u.tk)}</b><br>Mật khẩu tạm: <b class="mk-tam">${mk}</b></div>
     <div class="ghi-chu" style="margin-top:8px">Mật khẩu chỉ hiện <b>một lần</b>. Bản thật: hệ thống tự gửi qua SMS / Zalo ${u.dt?'tới số '+esc(u.dt):''}, hết hạn sau 24 giờ, bắt đổi mật khẩu khi đăng nhập lần đầu.</div></div>
     <div class="hang phai-hang"><button class="nut to chinh" onclick="dongHopNho()">Đã ghi lại</button></div>`); }

@@ -13,7 +13,7 @@ const nhacNgan = n => n==null?'':n===0?'đúng giờ':n<60?n+' phút':n<1440?(n/
 /* loại lịch: họp (mời người, trực tiếp / trực tuyến) hay cá nhân. Lịch cũ chưa có loại: có mời người = họp */
 const loaiLich = e => e.loai || ((e.moi||[]).length?'hop':'canhan');
 const nhanLoai = e => loaiLich(e)==='hop' ? `<span class="nhan lam">👥 Họp · ${e.hinhThuc==='on'?'💻 trực tuyến':'🏢 trực tiếp'}</span>` : '<span class="nhan trang">🧑 Cá nhân</span>';
-const nutVaoHop = e => loaiLich(e)==='hop'&&e.hinhThuc==='on'&&e.link ? `<a class="nut nho chinh" href="${esc(e.link)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">💻 Vào họp</a>` : '';
+const nutVaoHop = e => loaiLich(e)==='hop'&&e.hinhThuc==='on'&&e.link ? `<a class="nut nho chinh" href="${esc(linkAnToan(e.link))}" target="_blank" rel="noopener" onclick="event.stopPropagation()">💻 Vào họp</a>` : '';
 const LH = id => (S.lichHen||[]).find(e=>e.id===id);
 const cuaToiLich = (e,u=S.me) => e.u===u || (e.moi||[]).includes(u);
 function coNgay(e,d){ if(d<e.ngay) return false; const a=dNgay(e.ngay), b=dNgay(d);
@@ -157,7 +157,7 @@ function ghiNhanh(d){ const i=$('#ghi-nhanh'), t=(i?.value||'').trim(); if(!t){ 
   luu(); ve(); toast('Đã thêm ghi chú'); setTimeout(()=>$('#ghi-nhanh')?.focus(),50); }
 function xemLich(e,d){ moHop(`<div class="dau"><h2 style="margin:0">📅 ${esc(e.ten)}</h2><button class="nut" style="margin-left:auto" onclick="dongHop()">Đóng</button></div><div class="than">
     <p><b>${thuCua(d||e.ngay)}, ${ngayVN(d||e.ngay)}</b> · ${gioLich(e)}${e.lap?' · 🔁 '+LAP_LICH[e.lap].toLowerCase():''}</p>
-    <p>${nhanLoai(e)} ${nutVaoHop(e)}</p>${e.link?`<p class="mot-dong">💻 <a href="${esc(e.link)}" target="_blank" rel="noopener">${esc(e.link)}</a></p>`:''}
+    <p>${nhanLoai(e)} ${nutVaoHop(e)}</p>${e.link?`<p class="mot-dong">💻 <a href="${esc(linkAnToan(e.link))}" target="_blank" rel="noopener">${esc(e.link)}</a></p>`:''}
     ${e.noi?`<p>📍 ${esc(e.noi)}</p>`:''}${e.ghiChu?`<p>📝 ${esc(e.ghiChu)}</p>`:''}
     <p>Người mời: <b>${esc(U(e.u).name)}</b><br>Cùng dự: ${(e.moi||[]).map(u=>esc(U(u).name)).join(', ')}</p>
     <p>⏰ ${e.nhac==null?'Không nhắc':tenNhac(e.nhac)}</p></div>

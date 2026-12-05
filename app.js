@@ -3,7 +3,7 @@ const KEY = 'vanphongso_banmau';
 /* PB_APP = số phiên bản app (khớp tên bộ nhớ đệm trong sw.js: vps-banmau-<PB_APP>). Cập nhật app KHÔNG xoá dữ liệu đang thử:
    chỉ tạo dữ liệu mẫu khi máy CHƯA có dữ liệu; phần mới thêm bằng các bước bổ sung trong taiDuLieu();
    trước mỗi lần lên bản mới, giữ 1 bản dữ liệu cũ ở KEY+'_truoc_capnhat' để khôi phục nếu cần. */
-const PB_APP = 34, PB_DL = 8;
+const PB_APP = 35, PB_DL = 8;
 let S;
 const UI = {viecTab:'cuatoi', viecLoc:'tatca', viecXem:'ds', viecTim:'', moXong:false, chonNhan:[], kpiNode:'PT', kpiKy:'2027', chamCard:null, chatKenh:null, chatTraLoi:null, chatTim:'', chatMo:{}, keo:null};
 
@@ -30,6 +30,11 @@ function taiDuLieu(){ let goc=null; try{ goc=localStorage.getItem(KEY); S = JSON
     /* vai trò cấp đơn vị: chỉ người được gán mới đăng tin cho đơn vị mình */
     if(!S.vaiTro.some(v=>v.id==='btdv')) S.vaiTro.push({id:'btdv',ten:'Đăng bảng tin đơn vị',quyen:['bangTinDV'],he:true,dv:true});
     ['u7','u12','u14'].forEach(id=>{ const u=S.users.find(x=>x.id===id); if(u){ u.vai=u.vai||[]; if(!u.vai.includes('btdv')) u.vai.push('btdv'); } }); S.btV=1; }
+  /* đăng nhập (bản 35): tài khoản admin thử nghiệm, mật khẩu mặc định 123456 cho tài khoản thử, email mẫu để thử Quên mật khẩu */
+  if(!S.dnV){ S.cheDoThu=true;
+    if(!S.users.some(u=>u.tk==='admin')) S.users.push({id:'uadmin', name:'Quản trị hệ thống', title:'Tài khoản quản trị (thử nghiệm)', org:'CQ-CNTT', role:'nv', ma:'PT0000', tk:'admin', dt:'', email:'', trangThai:'hoatdong', vai:['qtht'], taoLuc:new Date().toISOString()});
+    S.users.forEach(u=>{ if(!u.mk && !u.mkMacDinh) u.mkMacDinh=true; if(!u.email && u.tk) u.email=u.tk+'@mau.vanphongso.test'; });
+    S.dnV=1; }
   if(S.banApp!==PB_APP){ S.banApp=PB_APP; luu(); } }
 /* khôi phục dữ liệu như trước lần cập nhật gần nhất */
 function khoiPhucTruocCapNhat(){ const t=localStorage.getItem(KEY+'_truoc_capnhat'); if(!t){ toast('Chưa có bản dữ liệu trước cập nhật'); return; }
@@ -39,6 +44,16 @@ function luu(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); return true; 
 /* ---------- tiện ích ---------- */
 const $ = (s,el=document) => el.querySelector(s);
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* chỉ nhận đường dẫn ảnh / tệp dạng an toàn (ảnh nhúng base64, ảnh SVG mẫu, blob: của chính trình duyệt) – chặn chèn mã qua dữ liệu nhập */
+const urlAnToan = u => { u=String(u||''); return (/^data:image\/[a-z0-9.+-]+;base64,[A-Za-z0-9+\/=]+$/i.test(u) || /^data:image\/svg\+xml;charset=utf-8,[A-Za-z0-9%\-_.!~*()]+$/i.test(u) || /^blob:https?:\/\/[A-Za-z0-9.:\[\]-]+\/[A-Za-z0-9-]+$/.test(u)) ? u : ''; };
+/* liên kết ngoài chỉ nhận http(s) – chặn javascript: */
+const linkAnToan = u => /^https?:\/\/[^\s"'<>`]+$/i.test(String(u||'').trim()) ? String(u).trim() : '#';
+/* làm sạch dữ liệu nhập từ tệp .json: chuỗi không khoảng trắng (mã, id) bỏ ký tự có thể phá mã; url / link phải an toàn */
+function lamSachNhap(o, k){ if(Array.isArray(o)) return o.map(x=>lamSachNhap(x,k));
+  if(o && typeof o==='object'){ const r={}; for(const [kk,v] of Object.entries(o)){ const k2=String(kk).replace(/['"<>\\`]/g,''); r[k2]=lamSachNhap(v,k2); } return r; }
+  if(typeof o==='string'){ if(k==='url') return urlAnToan(o)||null; if(k==='link') return linkAnToan(o)==='#'?'':o.trim();
+    if(!/\s/.test(o) && o.length<=80) return o.replace(/['"<>\\`]/g,''); }
+  return o; }
 const U = id => S.users.find(u=>u.id===id);
 const O = id => S.org.find(o=>o.id===id);
 const toi = () => U(S.me);
@@ -121,6 +136,9 @@ const tabQT = t => `<div class="tab tab-kpi tab-qt">${QT_TAB.map(([k,ic,ten])=>`
 const tabKpi = t => `<div class="tab tab-kpi">${KPI_TAB.map(([k,ic,ten])=>`<a href="#${k}" class="${t===k?'on':''}">${ic} ${ten}</a>`).join('')}</div>`;
 const trangHienTai = () => (location.hash.replace(/^#\/?/,'')||'homnay').split('?')[0];
 function ve(){
+  if(typeof nguoiDN==='function' && !nguoiDN()) return;
+  document.body.classList.toggle('doi-vai', duocDoiVai());
+  { const cb=$('.chan-ben'), dn=nguoiDN(); if(cb) cb.innerHTML=`<div class="tk-toi">👤 <b>${esc(dn.name)}</b>${S.me!==dn.id?` · đang xem với vai <b>${esc(toi().name)}</b>`:''}<br><a onclick="moDoiMK()">🔑 Đổi mật khẩu</a> · <a onclick="dangXuat()">🚪 Đăng xuất</a></div>Phiên bản ${PB_APP} · bản mẫu – dữ liệu giả<br>Công ty CP Phú Tài`; }
   const t = TRANG[trangHienTai()] ? trangHienTai() : 'homnay';
   if(typeof nhoViTriDS==='function') nhoViTriDS();
   $('#menu').innerHTML = veMenu(t);
@@ -143,7 +161,8 @@ function veThanhDuoi(t){ const qh=S.tasks.filter(x=>laNguoiLam(x)&&quaHan(x)).le
     +`<a onclick="moThem()" class="${['nhansu','quantri','chidao','kpi-cham','kpi-the','kpi-phu','kpi-tudien','thamso','chuky','taikhoan','bangtin','lich','thongbao'].includes(t)?'on':''}"><span class="ic">☰</span>Thêm</a>`; }
 function moThem(){ const l=(h,ic,ten)=>`<a href="${h}" onclick="dongHop()"><span>${ic}</span><span>${ten}</span></a>`;
   moHop(`<div class="dau"><h2 style="margin:0">Thêm</h2><button class="nut" style="margin-left:auto" onclick="dongHop()">Đóng</button></div><div class="than">
-  <div class="the" style="margin-bottom:12px"><b>Đang dùng với vai (bản mẫu):</b><select class="vaitro" style="width:100%;max-width:none;margin-top:6px;font-size:16px;padding:8px" onchange="dongHop();doiVaiTro(this.value)">${S.users.map(u=>`<option value="${u.id}" ${u.id===S.me?'selected':''}>${esc(u.name)} — ${esc(u.title)}${u.trangThai==='khoa'?' (đã khoá)':''}</option>`).join('')}</select></div>
+  <div class="the" style="margin-bottom:12px"><div>👤 Đăng nhập: <b>${esc(nguoiDN().name)}</b></div>${duocDoiVai()?`<b style="display:block;margin-top:8px">Xem với vai (chế độ kiểm thử):</b><select class="vaitro" style="width:100%;max-width:none;margin-top:6px;font-size:16px;padding:8px" onchange="dongHop();doiVaiTro(this.value)">${S.users.map(u=>`<option value="${u.id}" ${u.id===S.me?'selected':''}>${esc(u.name)} — ${esc(u.title)}${u.trangThai==='khoa'?' (đã khoá)':''}</option>`).join('')}</select>`:''}
+    <div class="hang" style="margin-top:10px"><button class="nut to" onclick="moDoiMK()">🔑 Đổi mật khẩu</button><button class="nut to" onclick="dangXuat()">🚪 Đăng xuất</button></div></div>
   <div class="them-ds">${l('#thongbao','🔔','Thông báo'+(soTB()?' ('+soTB()+' chưa đọc)':''))}${l('#lich','📅','Lịch của tôi'+(soLichConLai()?' ('+soLichConLai()+' hôm nay)':''))}${l('#bangtin','📰','Bảng tin nội bộ'+(tinChuaXem()?' ('+tinChuaXem()+' mới)':''))}${l('#nhansu','👥','Danh bạ & tổ chức')}${l('#chuky','✍️','Chữ ký của tôi')}${l('#chidao','📌','Theo dõi chỉ đạo')}${l('#'+(UI.kpiTab||'kpi-cham'),'🎯','KPI')}${l('#'+(UI.qtTab||'quantri'),'🛠️','Quản trị hệ thống')}</div>
   <div class="hang" style="margin-top:14px"><b>Cỡ chữ:</b><button class="nut to" onclick="coChu(-1)">A−</button><button class="nut to" onclick="coChu(1)">A+</button></div>
   <div class="ghi-chu" style="margin-top:14px"><b>Cài lên màn hình điện thoại:</b> mở bằng Chrome (Android) → ⋮ → <b>Thêm vào màn hình chính</b>; iPhone mở bằng Safari → nút Chia sẻ → <b>Thêm vào MH chính</b>. Biểu tượng logo Phú Tài hiện như một app.</div><div style="margin-top:10px;font-size:14px">Phiên bản <b>${PB_APP}</b> · cập nhật không xoá dữ liệu đang thử</div></div>`); }
@@ -164,7 +183,7 @@ function veMenu(t){
    + `<div class="nhom">Quản trị</div>`
    + `<a href="#${UI.qtTab||'quantri'}" class="${laQT(t)?'on':''}"><span>🛠️</span>Quản trị hệ thống</a>`;
 }
-function doiVaiTro(id){ if(U(id).trangThai==='khoa'){ toast('Tài khoản '+U(id).name+' đã bị khoá – không đăng nhập được'); ve(); return; } S.me=id; UI.chatKenh=null; UI.chamCard=null; luu(); if(location.hash!=='#homnay') history.replaceState(null,'',location.pathname+location.search+'#homnay'); ve(); toast('Đang xem với vai: '+U(id).name); }
+function doiVaiTro(id){ if(!duocDoiVai()){ toast('Chỉ Quản trị hệ thống (bật chế độ kiểm thử) mới xem với vai người khác'); ve(); return; } if(U(id).trangThai==='khoa'){ toast('Tài khoản '+U(id).name+' đã bị khoá – không đăng nhập được'); ve(); return; } S.me=id; UI.chatKenh=null; UI.chamCard=null; luu(); if(location.hash!=='#homnay') history.replaceState(null,'',location.pathname+location.search+'#homnay'); ve(); toast('Đang xem với vai: '+U(id).name); }
 
 /* số lịch hẹn hôm nay còn lại (chưa qua, chưa xong) */
 const soLichConLai = () => typeof mucNgay==='function' ? mucNgay(homNay()).filter(m=>m.k==='hen'&&!xongNgay(m.e,m.d)&&ketThuc(m.e,m.d)>new Date()).length : 0;
@@ -452,7 +471,7 @@ function cayHtml(id, onClickFn, sel, hienNguoi, dem){ const o=O(id); const cs=co
 
 /* ---------- TRANG: Công văn (sắp có) ---------- */
 function trangQuanTri(){ const qt=coQuyen(toi(),'saoLuu');
-  return `<div class="luoi luoi-2"><div class="luoi">
+  return theDangNhap() + `<div class="luoi luoi-2"><div class="luoi">
   <div class="the"><div class="dau-the"><h2>Sao lưu & khôi phục</h2><div class="phai"><button class="nut chinh" ${qt?'':'disabled'} onclick="saoLuuNgay()">Sao lưu ngay</button></div></div>
     <div class="ghi-chu" style="margin-bottom:8px">Tự sao lưu <b>23:00 mỗi đêm</b>, giữ <b>30 bản</b> gần nhất, có bản sao đẩy lên OneDrive / Google Drive của công ty.</div>
     <table class="bang"><tr><th>Bản sao lưu</th><th>Dung lượng</th><th></th></tr>${S.saoluu.map(b=>`<tr><td>${esc(b.ten)}</td><td>${b.co}</td><td><button class="nut nho" ${qt?'':'disabled'} onclick="hoi('Khôi phục về ${esc(b.ten)}? Dữ liệu hiện tại sẽ được sao lưu trước.',()=>toast('Bản thật: tự sao lưu hiện trạng rồi khôi phục'))">Khôi phục</button></td></tr>`).join('')}</table></div>
@@ -467,13 +486,13 @@ function trangQuanTri(){ const qt=coQuyen(toi(),'saoLuu');
   </div></div>`; }
 function saoLuuNgay(){ const d=new Date(); const p=n=>String(n).padStart(2,'0'); S.saoluu.unshift({ten:`vanphongso_${homNay()}_${p(d.getHours())}${p(d.getMinutes())}.bak`,co:'18 MB'}); luu(); ve(); toast('Đã sao lưu'); }
 function xuatJson(){ const t=JSON.stringify(S,null,1); try{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([t],{type:'application/json'})); a.download='vanphongso_banmau_'+homNay()+'.json'; a.click(); }catch(e){} navigator.clipboard?.writeText(t).then(()=>toast('Đã chép dữ liệu vào bộ nhớ tạm'),()=>{}); }
-function nhapJson(inp){ const f=inp.files[0]; if(!f) return; f.text().then(t=>{ try{ const d=JSON.parse(t); if(!d||!Array.isArray(d.users)) throw 0; S=d; luu(); ve(); toast('Đã nhập dữ liệu'); }catch(e){ toast('Tệp không đúng định dạng bản mẫu.'); } }); }
+function nhapJson(inp){ const f=inp.files[0]; if(!f) return; f.text().then(t=>{ try{ const d=JSON.parse(t); if(!d||!Array.isArray(d.users)) throw 0; S=lamSachNhap(d); luu(); taiDuLieu(); if(!batDauPhien()) return; ve(); toast('Đã nhập dữ liệu (đã lọc nội dung không an toàn)'); }catch(e){ toast('Tệp không đúng định dạng bản mẫu.'); } }); }
 
 /* ---------- khởi động ---------- */
 window.addEventListener('hashchange', ()=>{ dongNgan(); ve(); });
 document.addEventListener('keydown', e=>{ if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='k'){ e.preventDefault(); moNhanToi(); } if(e.key==='Escape'){ dongHop(); dongNgan(); } });
 /* mở app / tải lại trang / đăng nhập → luôn về trang Hôm nay */
-window.addEventListener('DOMContentLoaded', ()=>{ taiDuLieu(); const cb=$('.chan-ben'); if(cb) cb.innerHTML=`Phiên bản ${PB_APP} · bản mẫu – dữ liệu giả<br>Công ty CP Phú Tài`; if(location.hash!=='#homnay') history.replaceState(null,'',location.pathname+location.search+'#homnay'); ve(); setTimeout(kiemNhacLich,1500); });
+window.addEventListener('DOMContentLoaded', ()=>{ taiDuLieu(); const cb=$('.chan-ben'); if(cb) cb.innerHTML=`Phiên bản ${PB_APP} · bản mẫu – dữ liệu giả<br>Công ty CP Phú Tài`; if(!batDauPhien()) return; if(location.hash!=='#homnay') history.replaceState(null,'',location.pathname+location.search+'#homnay'); ve(); setTimeout(kiemNhacLich,1500); });
 
 /* tệp của việc: người giao đính kèm, người nhận nộp kết quả; nội dung nằm trong kho tệp (kho.js) */
 function themTepViec(id, files){ const t=S.tasks.find(x=>x.id===id); const ds=[...files].map(f=>({...ganTep(f), u:S.me, at:new Date().toISOString()}));

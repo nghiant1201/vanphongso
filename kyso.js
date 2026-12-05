@@ -5,7 +5,7 @@ const PDF_DA_KY = {};    // id công văn → {url, ten} PDF đã ký (chỉ tro
 let SO_PDF = null;       // PDF vừa chọn trong hộp soạn, gắn vào công văn khi lưu
 function PDF_TAM_CHO(lay){ const f=SO_PDF; if(lay) SO_PDF=null; return f; }
 let KY = null;           // trạng thái màn ký đang mở
-const CDN = 'https://cdnjs.cloudflare.com/ajax/libs/';
+const CDN = 'thuvien/';   // thư viện PDF tự phục vụ (đã đối chiếu SRI với cdnjs) – không phụ thuộc máy chủ ngoài
 const chuKyCua = u => (S.chuKy||{})[u];
 
 function nhanTepSoan(f){ if(/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name)) SO_PDF=f; return ganTep(f); }
@@ -115,7 +115,7 @@ function ganKeoKy(){ const k=$('#ky-kt'), goc=$('#ky-goc'); let bd=null;
 
 /* ---------- PDF ---------- */
 async function docPdfKy(f){ if(!f) return; if(!/pdf$/i.test(f.type)&&!/\.pdf$/i.test(f.name)){ toast('Chọn tệp PDF'); return; }
-  try{ toast('Đang mở PDF…'); const lib=await napPdfJs(), buf=await f.arrayBuffer(); const doc=await lib.getDocument({data:buf.slice(0)}).promise;
+  try{ toast('Đang mở PDF…'); const lib=await napPdfJs(), buf=await f.arrayBuffer(); const doc=await lib.getDocument({isEvalSupported:false, data:buf.slice(0)}).promise;
     PDF_TAM[KY.id]=f; Object.assign(KY,{pdf:{doc,buf,ten:f.name},so:doc.numPages,trang:doc.numPages-1,x:null,vao:false}); veManKy(); }
   catch(e){ toast('Không mở được PDF: '+e.message); } }
 async function veTrangPdf(){ const p=await KY.pdf.doc.getPage(KY.trang+1), cv=$('#ky-canvas'); if(!cv) return; const t=$('#ky-trang');
@@ -138,11 +138,11 @@ async function xacNhanKy(){ const c=CVv(KY.id); if(KY.x==null||!$('#ky-kt')){ to
 /* ---------- xem bản đã ký ---------- */
 function dongDaKy(c){ const k=c.chuKyDat; if(!k) return ''; const r=PDF_DA_KY[c.id];
   return `<div class="cv-daky"><img src="${k.anh}" alt=""><div style="flex:1;min-width:0"><b>Đã ký: ${esc(U(k.u).name)}</b><div>${gioVN(k.at)}${k.pdf?' · trên tệp '+esc(k.pdf):' · trên văn bản mẫu'}</div></div>
-    <div class="hang"><button class="nut" onclick="xemDaKy('${c.id}')">👁 Xem bản đã ký</button>${r?`<a class="nut" href="${r.url}" download="${esc(r.ten)}">⬇ Tải PDF</a>`:''}</div></div>`; }
+    <div class="hang"><button class="nut" onclick="xemDaKy('${c.id}')">👁 Xem bản đã ký</button>${r?`<a class="nut" href="${urlAnToan(r.url)}" download="${esc(r.ten)}">⬇ Tải PDF</a>`:''}</div></div>`; }
 async function xemDaKy(id){ const c=CVv(id), k=c.chuKyDat, r=PDF_DA_KY[id]; const fk=k.pdfKy&&(c.files||[]).find(f=>f.ten===k.pdfKy&&f.kho); if(fk&&!r){ moTep(fk.kho); return; } $('#ky-man')?.remove(); const m=document.createElement('div'); m.id='ky-man'; m.className='ky-man';
-  m.innerHTML=`<div class="ky-dau"><div style="flex:1;min-width:0"><b>Bản đã ký${c.so?' – '+esc(c.so):''}</b><div class="mot-dong">${esc(c.trich)}</div></div>${r?`<a class="nut" href="${r.url}" download="${esc(r.ten)}">⬇ Tải PDF</a>`:''}<button class="nut" onclick="dongKy()">✕</button></div>
+  m.innerHTML=`<div class="ky-dau"><div style="flex:1;min-width:0"><b>Bản đã ký${c.so?' – '+esc(c.so):''}</b><div class="mot-dong">${esc(c.trich)}</div></div>${r?`<a class="nut" href="${urlAnToan(r.url)}" download="${esc(r.ten)}">⬇ Tải PDF</a>`:''}<button class="nut" onclick="dongKy()">✕</button></div>
     <div class="ky-cuon" id="ky-cuon"></div>`; document.body.appendChild(m); const cuon=$('#ky-cuon');
-  if(r){ try{ const lib=await napPdfJs(), doc=await lib.getDocument({data:await fetch(r.url).then(x=>x.arrayBuffer())}).promise;   // đọc lại chính tệp đã đóng dấu
+  if(r){ try{ const lib=await napPdfJs(), doc=await lib.getDocument({isEvalSupported:false, data:await fetch(r.url).then(x=>x.arrayBuffer())}).promise;   // đọc lại chính tệp đã đóng dấu
       for(let i=1;i<=doc.numPages;i++){ const p=await doc.getPage(i), vp1=p.getViewport({scale:1}); const d=document.createElement('div'); d.className='ky-trang pdf'; d.style.aspectRatio=vp1.width+'/'+vp1.height; const cv=document.createElement('canvas'); d.appendChild(cv); cuon.appendChild(d);
         const vp=p.getViewport({scale:(d.clientWidth||600)/vp1.width*1.5}); cv.width=vp.width; cv.height=vp.height; await p.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise; } }
     catch(e){ cuon.innerHTML=`<div class="the">Không hiển thị được PDF: ${esc(e.message)}</div>`; } return; }

@@ -244,7 +244,7 @@ function trangKpiCham(){ const ky='2026-Q4'; const pv=phamVi(S.me);
     ${kq.phanKpi.thieu&&kq.phanKpi.thieu.length?`<div class="kiem cam">Thiếu kết quả: ${kq.phanKpi.thieu.join(', ')} — tính 0 điểm, không mặc nhiên 100% (Điều 22.3).</div>`:''}
     ${c.ot==='u'&&c.hanhvi==null?'<div class="kiem cam">Chưa có điểm thái độ – hành vi (quản lý chấm ở bước Quản lý đánh giá).</div>':''}
   </div><div class="the" style="text-align:center"><div>Xếp loại quý (dự kiến)</div><div class="xeploai"><span class="nhan ${mauXL(kq.xepLoai)}" style="font-size:22px;padding:6px 16px">${kq.xepLoai}</span></div>
-    <div class="ghi-chu" style="margin-top:8px">${S.thamso.xlQuy.map(x=>`${x.ten}: ${x.tu?'≥ '+x.tu+'%':'dưới '+S.thamso.xlQuy[2].tu+'%'}`).join(' · ')}<br>Từ 80% trở lên được xét thưởng KPI quý (Điều 25).</div></div></div>
+    <div class="ghi-chu" style="margin-top:8px">${S.thamso.xlQuy.map(x=>`${esc(x.ten)}: ${x.tu?'≥ '+x.tu+'%':'dưới '+S.thamso.xlQuy[2].tu+'%'}`).join(' · ')}<br>Từ 80% trở lên được xét thưởng KPI quý (Điều 25).</div></div></div>
   <h3 style="margin-top:14px">Nhật ký</h3>${(c.log||[]).slice().reverse().map(l=>`<div class="nhat-ky">${gioVN(l.at)} · <b>${esc(U(l.u).name)}</b>: ${esc(l.t)}</div>`).join('')||'<div class="nhat-ky">—</div>'}</div>`;
   return h; }
 function nhapThucHien(cid,rid,v){ const c=C(cid), r=c.rows.find(x=>x.id===rid); const cu=r.th; r.th=docSo(v); if(c.stage==='xacnhan') (c.log=c.log||[]).push({u:S.me,t:`Chủ dữ liệu sửa ${r.code}: ${so(cu,2)} → ${so(r.th,2)}`,at:new Date().toISOString()}); luu(); ve(); }
@@ -292,14 +292,14 @@ function trangThamSo(){ const t=S.thamso, sua=laQuanTri(toi());
    <tr><td>Mức độ phù hợp văn hoá</td><td class="so">${o('nam.tp.vanHoa',t.nam.tp.vanHoa)}%</td><td class="so">${o('nam.nv.vanHoa',t.nam.nv.vanHoa)}%</td></tr></table>
   <div class="ghi-chu" style="margin-top:8px">Theo Điều 22, PTB.A6.05. Chủ tịch HĐQT / TGĐ điều chỉnh hằng năm — sửa ở đây, không cần sửa phần mềm.</div></div>
   <div class="luoi"><div class="the"><h2>Thang xếp loại</h2><table class="bang"><tr><th>Xếp loại</th><th class="so">Quý từ</th><th class="so">Năm từ</th></tr>
-   ${t.xlQuy.map((x,i)=>`<tr><td><span class="nhan ${mauXL(x.ten)}">${x.ten}</span></td><td class="so">${i<3?o('xlQuy.'+i+'.tu',x.tu)+'%':'còn lại'}</td><td class="so">${i<3?o('xlNam.'+i+'.tu',t.xlNam[i].tu)+'%':'còn lại'}</td></tr>`).join('')}</table></div>
+   ${t.xlQuy.map((x,i)=>`<tr><td><span class="nhan ${mauXL(x.ten)}">${esc(x.ten)}</span></td><td class="so">${i<3?o('xlQuy.'+i+'.tu',x.tu)+'%':'còn lại'}</td><td class="so">${i<3?o('xlNam.'+i+'.tu',t.xlNam[i].tu)+'%':'còn lại'}</td></tr>`).join('')}</table></div>
   <div class="the"><h2>Quy tắc chấm</h2><table class="bang"><tr><td>Điểm tối đa (cap)</td><td class="so">${o('cap',t.cap)}%</td></tr><tr><td>Trọng số tối thiểu mỗi KPI</td><td class="so">${o('wMin',t.wMin)}%</td></tr><tr><td>Trọng số tối đa mỗi KPI</td><td class="so">${o('wMax',t.wMax)}%</td></tr></table>
    <div class="ghi-chu" style="margin-top:8px">KPI thuận = TH/KH; nghịch = KH/TH (không phát sinh = 100%); đạt/không = 0/50/100%; theo mốc = tỷ trọng mốc đạt nghiệm thu (Điều 17–19).<br>Chủ dữ liệu (vai trò “Chủ dữ liệu KPI”, gán ở Tài khoản & phân quyền): ${S.users.filter(u=>coQuyen(u,'kpiChuDL')).map(x=>esc(x.name)).join(', ')}.</div></div></div></div>`; }
 function datThamSo(path,v){ const n=docSo(v); if(n==null){ toast('Số không hợp lệ'); ve(); return; } const p=path.split('.'); let o=S.thamso; for(let i=0;i<p.length-1;i++) o=o[p[i]]; o[p[p.length-1]]=n; luu(); ve(); toast('Đã lưu tham số – điểm tính lại ngay'); }
 
 /* ---------- giải thích KPI bằng lời thường (hộp gập/mở đầu mỗi trang KPI) ---------- */
-function giaiThich(k){ const t=S.thamso, q=t.quy, xl=t.xlQuy.map(x=>x.tu?`≥ ${x.tu}: <b>${x.ten}</b>`:`dưới ${t.xlQuy[t.xlQuy.length-2].tu}: <b>${x.ten}</b>`).join(' · ');
-  const xlN=t.xlNam.map(x=>x.tu?`≥ ${x.tu}: <b>${x.ten}</b>`:`dưới ${t.xlNam[t.xlNam.length-2].tu}: <b>${x.ten}</b>`).join(' · ');
+function giaiThich(k){ const t=S.thamso, q=t.quy, xl=t.xlQuy.map(x=>x.tu?`≥ ${x.tu}: <b>${esc(x.ten)}</b>`:`dưới ${t.xlQuy[t.xlQuy.length-2].tu}: <b>${esc(x.ten)}</b>`).join(' · ');
+  const xlN=t.xlNam.map(x=>x.tu?`≥ ${x.tu}: <b>${esc(x.ten)}</b>`:`dưới ${t.xlNam[t.xlNam.length-2].tu}: <b>${esc(x.ten)}</b>`).join(' · ');
   const H={
   the:['Thẻ KPI & rã chỉ tiêu là gì?',`
    <p><b>Thẻ KPI</b> = bảng mục tiêu của một cấp trong một kỳ: mỗi dòng là 1 chỉ tiêu, có <b>kế hoạch</b> (con số phải đạt) và <b>tỷ trọng</b> (chỉ tiêu đó chiếm bao nhiêu % điểm). Tổng tỷ trọng của thẻ phải đúng <b>100%</b>; mỗi dòng từ <b>${t.wMin}%</b> đến <b>${t.wMax}%</b> để không dồn hết điểm vào 1 chỉ tiêu.</p>
