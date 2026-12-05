@@ -138,9 +138,9 @@ function khoaTK(id){ const u=U(id);
     toast(dau.length?`Đã khoá. ${u.name} vẫn đang là trưởng ${dau.map(o=>tenNgan(o)).join(', ')} – nên chọn trưởng mới.`:'Đã khoá '+u.name); }); }
 function moKhoaTK(id){ const u=U(id); hoi(`Mở khoá tài khoản ${u.name}?`,()=>{ u.trangThai='hoatdong'; delete u.khoaLyDo; ghiNK('Mở khoá tài khoản '+u.name); dongHop(); luu(); ve(); toast('Đã mở khoá '+u.name); }); }
 
-/* nhập từ Excel (SheetJS nạp từ cdnjs khi cần) */
+/* nhập từ Excel (SheetJS 0.20.3 tự phục vụ trong thuvien/ – bản 0.18.5 cũ có lỗ hổng CVE-2023-30533, CVE-2024-22363) */
 const COT_TK = [['ma','Mã NV'],['name','Họ và tên'],['title','Chức danh'],['org','Đơn vị / phòng'],['role','Cấp'],['truong','Trưởng đơn vị (x)'],['dt','Điện thoại'],['email','Email'],['vai','Vai trò'],['tk','Tên đăng nhập']];
-const napXlsx = () => napThuVien('xlsx/0.18.5/xlsx.full.min.js','XLSX');
+const napXlsx = () => napThuVien('xlsx/0.20.3/xlsx.full.min.js','XLSX');
 async function taiFileMau(){ try{ const X=await napXlsx(), pv=phamViQT();
     const dv=S.org.filter(o=>pv.includes(o.id));
     const a=[COT_TK.map(c=>c[1]), ['PT2001','Nguyễn Văn A','Nhân viên kế toán',dv.find(o=>o.loai==='Phòng')?.id||dv[0].id,'Nhân viên','','0905 123 456','','',''],

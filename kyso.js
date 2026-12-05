@@ -1,5 +1,5 @@
 /* Chữ ký cá nhân + ký văn bản: kéo chữ ký vào ô ký, kéo góc / bấm − + để chỉnh cỡ.
-   PDF thật: xem bằng pdf.js, đóng dấu chữ ký vào tệp bằng pdf-lib (tải từ cdnjs khi cần). */
+   PDF thật: xem bằng pdf.js, đóng dấu chữ ký vào tệp bằng pdf-lib (tự phục vụ trong thuvien/). */
 const PDF_TAM = {};      // id công văn → File PDF dự thảo (chỉ trong phiên này)
 const PDF_DA_KY = {};    // id công văn → {url, ten} PDF đã ký (chỉ trong phiên này)
 let SO_PDF = null;       // PDF vừa chọn trong hộp soạn, gắn vào công văn khi lưu
