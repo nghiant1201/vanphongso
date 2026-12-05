@@ -860,3 +860,34 @@ body.chua-dn{overflow:hidden}
 body:not(.doi-vai) #vaitro,body:not(.doi-vai) label[for=vaitro]{display:none!important}
 .chan-ben .tk-toi{margin-bottom:8px;font-size:13px;line-height:1.5}
 .chan-ben .tk-toi a{color:#fff;text-decoration:underline;cursor:pointer;font-weight:600}
+
+/* ---------- đề nghị thanh toán · tờ trình (bản 37) ---------- */
+.tt-tien{font-weight:700;white-space:nowrap;text-align:right}
+.tt-tien.lon{font-size:20px;color:var(--chinh);text-align:left;margin-top:4px}
+.dong-viec .tt-tien{flex:none}
+@media (max-width:700px){ .dong-viec .tt-tien{font-size:14px} }
+.chu-do{color:#c62828;font-weight:600}
+.bang-cuon{overflow-x:auto}
+.hd-bang td{vertical-align:top}
+.kiem-tt{background:#fff;border:1px solid var(--vien);border-radius:7px;padding:6px 10px;margin:8px 0;font-size:14px}
+.luong-ky{display:grid;gap:6px}
+.lk{display:flex;align-items:center;gap:10px;border:1px solid var(--vien);border-radius:8px;padding:7px 10px;background:#fff}
+.lk.xong{border-color:#a6d8b4;background:var(--xanh-nhat)}
+.lk.dang{border-color:var(--chinh);border-width:1.5px}
+.lk-ic{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;border:1.5px solid var(--vien);background:#fff}
+.lk.xong .lk-ic{border-color:#1b7f3b;color:#1b7f3b}
+.lk.dang .lk-ic{border-color:var(--chinh)}
+.lk img{height:34px;max-width:90px;object-fit:contain;flex:none}
+.tr-nd{white-space:pre-line;background:#fff;border:1px solid var(--vien);border-radius:7px;padding:8px 10px}
+.tr-yk{border:1px solid var(--vien);border-radius:8px;padding:8px 10px;margin-bottom:6px;background:#fff}
+.tr-yk.cho{border-style:dashed}
+.vb-tt{margin:0 0 3cqw;display:grid;gap:1.2cqw}
+.vb-ky-luoi{display:grid;grid-template-columns:repeat(3,1fr);gap:2cqw 1.5cqw;margin-top:4cqw}
+.vb-ky-luoi.hai{grid-template-columns:1fr 1fr}
+.vb-o{text-align:center;font-size:1.8cqw;min-width:0}
+.vb-o .o-ky{height:11cqw;margin:1cqw 0}
+.vb-o .o-ky.cho{border-color:var(--vien);background:none}
+.vb-o .o-ky img{max-width:90%;max-height:10cqw;object-fit:contain}
+.vb-da{font-family:system-ui,sans-serif;font-weight:700;color:#1b7f3b;font-size:1.7cqw}
+.vb-yk{font-style:italic}
+@media print{ .ky-man .ky-dau{display:none} .ky-man{position:static;background:#fff} }

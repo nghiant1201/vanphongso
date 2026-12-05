@@ -3,7 +3,7 @@ const KEY = 'vanphongso_banmau';
 /* PB_APP = số phiên bản app (khớp tên bộ nhớ đệm trong sw.js: vps-banmau-<PB_APP>). Cập nhật app KHÔNG xoá dữ liệu đang thử:
    chỉ tạo dữ liệu mẫu khi máy CHƯA có dữ liệu; phần mới thêm bằng các bước bổ sung trong taiDuLieu();
    trước mỗi lần lên bản mới, giữ 1 bản dữ liệu cũ ở KEY+'_truoc_capnhat' để khôi phục nếu cần. */
-const PB_APP = 36, PB_DL = 8;
+const PB_APP = 37, PB_DL = 8;
 let S;
 const UI = {viecTab:'cuatoi', viecLoc:'tatca', viecXem:'ds', viecTim:'', moXong:false, chonNhan:[], kpiNode:'PT', kpiKy:'2027', chamCard:null, chatKenh:null, chatTraLoi:null, chatTim:'', chatMo:{}, keo:null};
 
@@ -35,6 +35,8 @@ function taiDuLieu(){ let goc=null; try{ goc=localStorage.getItem(KEY); S = JSON
     if(!S.users.some(u=>u.tk==='admin')) S.users.push({id:'uadmin', name:'Quản trị hệ thống', title:'Tài khoản quản trị (thử nghiệm)', org:'CQ-CNTT', role:'nv', ma:'PT0000', tk:'admin', dt:'', email:'', trangThai:'hoatdong', vai:['qtht'], taoLuc:new Date().toISOString()});
     S.users.forEach(u=>{ if(!u.mk && !u.mkMacDinh) u.mkMacDinh=true; if(!u.email && u.tk) u.email=u.tk+'@mau.vanphongso.test'; });
     S.dnV=1; }
+  /* bản 37: Đề nghị thanh toán + Tờ trình (vai Kế toán thanh toán, dữ liệu mẫu) */
+  if(!S.ttV && typeof diTruTT==='function'){ try{ diTruTT(); }catch(e){ console.warn('diTruTT',e); } S.ttV=1; }
   if(S.banApp!==PB_APP){ S.banApp=PB_APP; luu(); } }
 /* khôi phục dữ liệu như trước lần cập nhật gần nhất */
 function khoiPhucTruocCapNhat(){ const t=localStorage.getItem(KEY+'_truoc_capnhat'); if(!t){ toast('Chưa có bản dữ liệu trước cập nhật'); return; }
@@ -118,6 +120,8 @@ const TRANG = {
   'kpi-tudien':{ten:'KPI – Từ điển', fn:()=>giaiThich('tudien')+trangKpiTuDien()},
   nhansu:{ten:'Danh bạ & tổ chức', fn:()=>trangNhanSu()},
   congvan:{ten:'Công văn', fn:()=>trangCongVan()},
+  thanhtoan:{ten:'Đề nghị thanh toán', fn:()=>trangThanhToan()},
+  totrinh:{ten:'Tờ trình', fn:()=>trangToTrinh()},
   thamso:{ten:'Tham số KPI', fn:()=>giaiThich('thamso')+trangThamSo()},
   chuky:{ten:'Chữ ký của tôi', fn:()=>trangChuKy()},
   bangtin:{ten:'Bảng tin nội bộ', fn:()=>trangBangTin()},
@@ -158,12 +162,13 @@ function veThanhDuoi(t){ const qh=S.tasks.filter(x=>laNguoiLam(x)&&quaHan(x)).le
   const on=k=>nhom[k]&&nhom[k].includes(t)?'on':'';
   const a=(k,href,ic,ten,so,extra='')=>`<a href="${href}" class="${on(k)}" ${extra}><span class="ic">${ic}</span>${ten}${so?`<span class="so-hieu">${so}</span>`:''}</a>`;
   return a('homnay','#homnay','🏠','Hôm nay')+a('chat','#chat','💬','Chat',cd,`onclick="UI.chatXem='ds'"`)+a('viec','#viec','✅','Việc',qh)+a('congvan','#congvan','📄','Công văn',viecCV().length)
-    +`<a onclick="moThem()" class="${['nhansu','quantri','chidao','kpi-cham','kpi-the','kpi-phu','kpi-tudien','thamso','chuky','taikhoan','bangtin','lich','thongbao'].includes(t)?'on':''}"><span class="ic">☰</span>Thêm</a>`; }
+    +`<a onclick="moThem()" class="${['nhansu','quantri','chidao','kpi-cham','kpi-the','kpi-phu','kpi-tudien','thamso','chuky','taikhoan','bangtin','lich','thongbao','thanhtoan','totrinh'].includes(t)?'on':''}"><span class="ic">☰</span>Thêm${soTTTr()?`<span class="so-hieu">${soTTTr()}</span>`:''}</a>`; }
+const soTTTr = () => (typeof viecTT==='function'?viecTT().length:0)+(typeof viecTTr==='function'?viecTTr().length:0);
 function moThem(){ const l=(h,ic,ten)=>`<a href="${h}" onclick="dongHop()"><span>${ic}</span><span>${ten}</span></a>`;
   moHop(`<div class="dau"><h2 style="margin:0">Thêm</h2><button class="nut" style="margin-left:auto" onclick="dongHop()">Đóng</button></div><div class="than">
   <div class="the" style="margin-bottom:12px"><div>👤 Đăng nhập: <b>${esc(nguoiDN().name)}</b></div>${duocDoiVai()?`<b style="display:block;margin-top:8px">Xem với vai (chế độ kiểm thử):</b><select class="vaitro" style="width:100%;max-width:none;margin-top:6px;font-size:16px;padding:8px" onchange="dongHop();doiVaiTro(this.value)">${S.users.map(u=>`<option value="${u.id}" ${u.id===S.me?'selected':''}>${esc(u.name)} — ${esc(u.title)}${u.trangThai==='khoa'?' (đã khoá)':''}</option>`).join('')}</select>`:''}
     <div class="hang" style="margin-top:10px"><button class="nut to" onclick="moDoiMK()">🔑 Đổi mật khẩu</button><button class="nut to" onclick="dangXuat()">🚪 Đăng xuất</button></div></div>
-  <div class="them-ds">${l('#thongbao','🔔','Thông báo'+(soTB()?' ('+soTB()+' chưa đọc)':''))}${l('#lich','📅','Lịch của tôi'+(soLichConLai()?' ('+soLichConLai()+' hôm nay)':''))}${l('#bangtin','📰','Bảng tin nội bộ'+(tinChuaXem()?' ('+tinChuaXem()+' mới)':''))}${l('#nhansu','👥','Danh bạ & tổ chức')}${l('#chuky','✍️','Chữ ký của tôi')}${l('#chidao','📌','Theo dõi chỉ đạo')}${l('#'+(UI.kpiTab||'kpi-cham'),'🎯','KPI')}${l('#'+(UI.qtTab||'quantri'),'🛠️','Quản trị hệ thống')}</div>
+  <div class="them-ds">${l('#thanhtoan','💰','Đề nghị thanh toán'+(viecTT().length?' ('+viecTT().length+' chờ tôi)':''))}${l('#totrinh','📑','Tờ trình'+(viecTTr().length?' ('+viecTTr().length+' chờ tôi)':''))}${l('#thongbao','🔔','Thông báo'+(soTB()?' ('+soTB()+' chưa đọc)':''))}${l('#lich','📅','Lịch của tôi'+(soLichConLai()?' ('+soLichConLai()+' hôm nay)':''))}${l('#bangtin','📰','Bảng tin nội bộ'+(tinChuaXem()?' ('+tinChuaXem()+' mới)':''))}${l('#nhansu','👥','Danh bạ & tổ chức')}${l('#chuky','✍️','Chữ ký của tôi')}${l('#chidao','📌','Theo dõi chỉ đạo')}${l('#'+(UI.kpiTab||'kpi-cham'),'🎯','KPI')}${l('#'+(UI.qtTab||'quantri'),'🛠️','Quản trị hệ thống')}</div>
   <div class="hang" style="margin-top:14px"><b>Cỡ chữ:</b><button class="nut to" onclick="coChu(-1)">A−</button><button class="nut to" onclick="coChu(1)">A+</button></div>
   <div class="ghi-chu" style="margin-top:14px"><b>Cài lên màn hình điện thoại:</b> mở bằng Chrome (Android) → ⋮ → <b>Thêm vào màn hình chính</b>; iPhone mở bằng Safari → nút Chia sẻ → <b>Thêm vào MH chính</b>. Biểu tượng logo Phú Tài hiện như một app.</div><div style="margin-top:10px;font-size:14px">Phiên bản <b>${PB_APP}</b> · cập nhật không xoá dữ liệu đang thử</div></div>`); }
 function veMenu(t){
@@ -174,6 +179,8 @@ function veMenu(t){
    + a('chat','Chat công việc','💬', cd?`<span class="sap" style="background:#c62828">${cd}</span>`:'')
    + a('viec','Giao việc','✅', qh?`<span class="sap" style="background:#c62828">${qh}</span>`:'')
    + a('congvan','Công văn','📄', (typeof viecCV==='function'&&viecCV().length)?`<span class="sap" style="background:#c62828">${viecCV().length}</span>`:'')
+   + a('thanhtoan','Đề nghị thanh toán','💰', (typeof viecTT==='function'&&viecTT().length)?`<span class="sap" style="background:#c62828">${viecTT().length}</span>`:'')
+   + a('totrinh','Tờ trình','📑', (typeof viecTTr==='function'&&viecTTr().length)?`<span class="sap" style="background:#c62828">${viecTTr().length}</span>`:'')
    + a('chidao','Theo dõi chỉ đạo','📌')
    + `<div class="nhom">Văn phòng</div>`
    + a('thongbao','Thông báo','🔔', soTB()?`<span class="sap" style="background:#c62828">${soTB()}</span>`:'')
@@ -270,8 +277,8 @@ function trangHomNay(){
   const choPhan=S.tasks.filter(t=>!t.assignee&&t.assigneeOrg&&O(t.assigneeOrg).head===S.me&&t.status!=='xong');
   const chuaNhan=S.tasks.filter(t=>t.tuChat&&laNguoiLam(t)&&!t.nhan&&t.status!=='xong');
   const kpiCho=S.cards.filter(c=>c.ky==='2026-Q4'&&nguoiXuLyBuoc(c).includes(S.me));
-  const cvCho=viecCV();
-  const choXuLy=choDuyet.length+choPhan.length+chuaNhan.length+kpiCho.length+cvCho.length;
+  const cvCho=viecCV(), ttCho=viecTT(), trCho=viecTTr();
+  const choXuLy=choDuyet.length+choPhan.length+chuaNhan.length+kpiCho.length+cvCho.length+ttCho.length+trCho.length;
   const cardToi=S.cards.find(c=>c.id===`u:${S.me}:2026-Q4`);
   const kq=cardToi?ketQuaCaNhan(cardToi):null;
   const dv=donViDungDau(S.me);
@@ -280,7 +287,7 @@ function trangHomNay(){
   <div class="luoi luoi-4">
     <div class="the o-so do" onclick="UI.viecTab='cuatoi';UI.viecLoc='quahan';location.hash='#viec'"><span class="ten">Việc quá hạn của tôi</span><span class="so-lon">${qh.length}</span><span class="mo-ta">Bấm để xem</span></div>
     <div class="the o-so cam" onclick="UI.viecTab='cuatoi';UI.viecLoc='homnay';location.hash='#viec'"><span class="ten">Việc hạn hôm nay</span><span class="so-lon">${homnay.length}</span><span class="mo-ta">${viecToi.length} việc đang mở</span></div>
-    <div class="the o-so tim" onclick="document.getElementById('cho-xu-ly').scrollIntoView({behavior:'smooth'})"><span class="ten">Chờ tôi xử lý</span><span class="so-lon">${choXuLy}</span><span class="mo-ta">Công văn · duyệt việc · chỉ đạo · KPI</span></div>
+    <div class="the o-so tim" onclick="document.getElementById('cho-xu-ly').scrollIntoView({behavior:'smooth'})"><span class="ten">Chờ tôi xử lý</span><span class="so-lon">${choXuLy}</span><span class="mo-ta">Công văn · thanh toán · tờ trình · việc · KPI</span></div>
     <div class="the o-so xanh" onclick="UI.chamCard='u:${S.me}:2026-Q4';location.hash='#kpi-cham'"><span class="ten">KPI Quý IV (dự kiến)</span><span class="so-lon">${kq?so(kq.tong,1)+'%':'—'}</span><span class="mo-ta">${kq?`<b>${kq.xepLoai}</b>`:'Chưa có thẻ KPI cá nhân'}</span></div>
   </div><div class="cach"></div>
   <div class="luoi luoi-2"><div class="luoi" id="cot-trai">
@@ -288,6 +295,8 @@ function trangHomNay(){
     ${theLichTuan()}
     <div class="the" id="cho-xu-ly"><div class="dau-the"><h2>Chờ tôi xử lý</h2></div>
       ${cvCho.map(x=>`<div class="dong-viec" onclick="moCV('${x.c.id}')"><span>${x.c.kind==='den'?'📥':x.c.kind==='di'?'📤':'📄'}</span><div class="ten"><div class="t">${x.ten}: ${esc(x.c.trich)}</div><div class="phu">${x.c.khan!=='thuong'?`<span class="nhan do">${KHAN[x.c.khan]}</span>`:''}<b>${soCV(x.c)}</b>${x.o?' · '+esc(tenNgan(O(x.o))):''}${x.c.canPH&&x.o?' · hạn phản hồi '+ngayVN(x.c.hanPH):''}</div></div><button class="nut nho">Mở</button></div>`).join('')}
+      ${ttCho.map(x=>`<div class="dong-viec" onclick="location.hash='#thanhtoan';setTimeout(()=>moTT('${x.d.id}'),60)"><span>💰</span><div class="ten"><div class="t">${esc(x.ten)}: ${esc(x.d.noiDung)}</div><div class="phu"><b>${esc(x.d.so||'')}</b> · ${tien(x.d.soTien)} · ${esc(U(x.d.nguoiTao).name)}</div></div><button class="nut nho">Mở</button></div>`).join('')}
+      ${trCho.map(x=>`<div class="dong-viec" onclick="location.hash='#totrinh';setTimeout(()=>moTTr('${x.d.id}'),60)"><span>📑</span><div class="ten"><div class="t">${esc(x.ten)}: ${esc(x.d.trich)}</div><div class="phu"><b>${esc(x.d.so||'')}</b> · ${esc(O(x.d.dv).name)}</div></div><button class="nut nho">Mở</button></div>`).join('')}
       ${chuaNhan.map(t=>`<div class="dong-viec" onclick="moViec('${t.id}')"><span>📌</span><div class="ten"><div class="t">Chỉ đạo chưa bấm nhận: ${esc(t.title)}</div><div class="phu">Từ ${esc(U(t.creator).name)} · ${hanHtml(t)}</div></div><button class="nut chinh nho" onclick="event.stopPropagation();nhanChiDao('${t.id}')">Đã nhận</button></div>`).join('')}
       ${choDuyet.map(t=>`<div class="dong-viec" onclick="moViec('${t.id}')"><span>✔️</span><div class="ten"><div class="t">Duyệt hoàn thành: ${esc(t.title)}</div><div class="phu">${nguoiNhanHtml(t)}</div></div><button class="nut xanh nho" onclick="event.stopPropagation();datTrangThai('${t.id}','xong')">Duyệt</button></div>`).join('')}
       ${choPhan.map(t=>`<div class="dong-viec" onclick="moViec('${t.id}')"><span>🏢</span><div class="ten"><div class="t">Phân công: ${esc(t.title)}</div><div class="phu">Giao cho ${esc(tenNgan(O(t.assigneeOrg)))} · từ ${esc(U(t.creator).name)} · ${hanHtml(t)}</div></div><button class="nut nho" onclick="event.stopPropagation();moViec('${t.id}')">Phân cho…</button></div>`).join('')}
