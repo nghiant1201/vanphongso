@@ -133,7 +133,8 @@ function doiTrangKy(d){ KY.trang=Math.max(0,Math.min(KY.so-1,KY.trang+d)); veMan
 async function dongDauPdf(){ const L=await napThuVien('pdf-lib/1.17.1/pdf-lib.min.js','PDFLib'); const doc=await L.PDFDocument.load(KY.pdf.buf.slice(0));
   const tr=doc.getPages()[KY.trang], b=tr.getCropBox(), w=KY.w*b.width, h=w*KY.tl, x=b.x+KY.x*b.width, yTren=b.y+b.height-KY.y*b.height, cfg=KY.cfg||{};
   if(cfg.chu){ /* bản 41: đóng SỐ văn bản bằng CHỮ THẬT (bôi đen / tìm được), không phải ảnh */
-    const f=await doc.embedFont(L.StandardFonts.TimesRoman), co=h/1.35; tr.drawText(chuWinAnsi(cfg.chu()),{x:x+co/13, y:yTren-co*1.05, size:co, font:f, color:L.rgb(0,0,0)}); }
+    const {f,uni}=await phongPdf(doc,L), co=h/1.35, t=cfg.chu();
+    tr.drawText(uni?t:chuWinAnsi(t),Object.assign({x:x+co/13, y:yTren-co*1.05, size:co, font:f, color:L.rgb(0,0,0)}, cfg.nghieng?{ySkew:L.degrees(12)}:{})); }
   else { const png=await doc.embedPng(KY.anh); tr.drawImage(png,{x, y:yTren-h, width:w, height:h}); }
   const byt=await doc.save(); const ten=KY.pdf.ten.replace(/(_daky)?(_coso)?\.pdf$/i,'')+(cfg.duoi||'_daky')+'.pdf'; return {url:URL.createObjectURL(new Blob([byt],{type:'application/pdf'})), ten, byt}; }
 
@@ -166,8 +167,15 @@ window.addEventListener('resize',()=>{ if(KY&&KY.anh&&$('#ky-kt')&&!KY.pdf){ KY.
 
 /* ---------- bản 41: đóng số văn bản ---------- */
 /* ảnh xem trước để kéo (chỉ trên màn hình); PDF nhận chữ thật qua cfg.chu. Khung = 1,35 em, chân chữ ở 1,05 em, lề trái em/13 */
-function anhChu(t, pt=13){ const k=4, em=pt*k, c=document.createElement('canvas'), g=c.getContext('2d'), f=`${em}px "Times New Roman", Tinos, Times, serif`; g.font=f;
-  const w=Math.ceil(g.measureText(t).width+em*2/13); c.width=w; c.height=Math.ceil(em*1.35); g.font=f; g.fillStyle='#000'; g.textBaseline='alphabetic'; g.fillText(t,em/13,em*1.05);
+function anhChu(t, pt=13, nghieng){ const k=4, em=pt*k, c=document.createElement('canvas'), g=c.getContext('2d'), f=`${nghieng?'italic ':''}${em}px "Times New Roman", Tinos, Times, serif`; g.font=f;
+  const w=Math.ceil(g.measureText(t).width+em*(nghieng?.4:2/13)); c.width=w; c.height=Math.ceil(em*1.35); g.font=f; g.fillStyle='#000'; g.textBaseline='alphabetic'; g.fillText(t,em/13,em*1.05);
   return {anh:c.toDataURL('image/png'), w:(w/k)/595}; }
 /* phông Times chuẩn của PDF chỉ có bảng mã WinAnsi: Đ → Ð (cùng hình chữ), bỏ dấu phần còn lại */
 const chuWinAnsi = t => String(t).replace(/Đ/g,'\u00D0').replace(/đ/g,'d').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+
+/* bản 42: phông Unicode Tinos (dáng Times New Roman, SIL OFL – thuvien/phong) để ghi chữ CÓ DẤU vào PDF qua fontkit; lỗi thì lui về Times chuẩn bỏ dấu */
+let PHONG_TINOS = null;
+async function phongPdf(doc, L){ try{ const fk=await napThuVien('fontkit/1.1.1/fontkit.umd.min.js','fontkit'); doc.registerFontkit(fk);
+    if(!PHONG_TINOS) PHONG_TINOS=await fetch(CDN+'phong/Tinos-Regular.ttf').then(r=>{ if(!r.ok) throw new Error('không tải được phông'); return r.arrayBuffer(); });
+    return {f:await doc.embedFont(PHONG_TINOS,{subset:true}), uni:true}; }
+  catch(e){ console.warn('phông Unicode',e); return {f:await doc.embedFont(L.StandardFonts.TimesRoman), uni:false}; } }
