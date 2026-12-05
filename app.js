@@ -3,7 +3,7 @@ const KEY = 'vanphongso_banmau';
 /* PB_APP = số phiên bản app (khớp tên bộ nhớ đệm trong sw.js: vps-banmau-<PB_APP>). Cập nhật app KHÔNG xoá dữ liệu đang thử:
    chỉ tạo dữ liệu mẫu khi máy CHƯA có dữ liệu; phần mới thêm bằng các bước bổ sung trong taiDuLieu();
    trước mỗi lần lên bản mới, giữ 1 bản dữ liệu cũ ở KEY+'_truoc_capnhat' để khôi phục nếu cần. */
-const PB_APP = 39, PB_DL = 8;
+const PB_APP = 40, PB_DL = 8;
 let S;
 const UI = {viecTab:'cuatoi', viecLoc:'tatca', viecXem:'ds', viecTim:'', moXong:false, chonNhan:[], kpiNode:'PT', kpiKy:'2027', chamCard:null, chatKenh:null, chatTraLoi:null, chatTim:'', chatMo:{}, keo:null};
 
@@ -100,14 +100,23 @@ function hoiLyDo(tieuDe, xong){ hopNho(`<div class="hoi-noi"><b>${esc(tieuDe)}</
   <div class="hang phai-hang"><button class="nut to" onclick="dongHopNho()">Huỷ</button><button class="nut to chinh" id="hoi-ok">Gửi</button></div>`);
   setTimeout(()=>$('#hoi-ly')?.focus(),30);
   $('#hoi-ok').onclick=()=>{ const v=$('#hoi-ly').value.trim(); if(!v){ toast('Cần ghi lý do'); return; } dongHopNho(); xong(v); }; }
-function hopNho(html){ dongHopNho(); const m=document.createElement('div'); m.className='man'; m.id='man-nho'; m.style.zIndex=40; m.onclick=dongHopNho;
-  const h=document.createElement('div'); h.className='hopthoai hop-nho'; h.id='hop-nho'; h.innerHTML=html; document.body.append(m,h); }
+/* bản 40: vẽ lại hộp / ngăn / trang mà vẫn là cái đó (cùng tiêu đề) thì giữ nguyên chỗ đang cuộn — bấm nút không nhảy về đầu */
+const khoaCuon = (e,goc) => e===goc?'@':(e.id?'#'+e.id:e.tagName+'.'+(e.getAttribute('class')||''));
+const tieuDeCuon = goc => ((goc.querySelector('h2,h3')||{}).textContent||'').trim();
+function chupCuon(goc){ if(!goc) return null; const dem={}, r=[];
+  [goc,...goc.querySelectorAll('*')].forEach(e=>{ const k=khoaCuon(e,goc), i=dem[k]=(dem[k]||0)+1; if(e.scrollTop||e.scrollLeft) r.push([k,i,e.scrollTop,e.scrollLeft]); });
+  return r.length?{td:tieuDeCuon(goc), r}:null; }
+function traCuon(goc,c){ if(!goc||!c||tieuDeCuon(goc)!==c.td) return; const dem={}, map={};
+  [goc,...goc.querySelectorAll('*')].forEach(e=>{ const k=khoaCuon(e,goc), i=dem[k]=(dem[k]||0)+1; map[k+'|'+i]=e; });
+  c.r.forEach(([k,i,t,l])=>{ const e=map[k+'|'+i]; if(e){ e.scrollTop=t; e.scrollLeft=l; } }); }
+function hopNho(html){ const cu=chupCuon($('#hop-nho')); dongHopNho(); const m=document.createElement('div'); m.className='man'; m.id='man-nho'; m.style.zIndex=40; m.onclick=dongHopNho;
+  const h=document.createElement('div'); h.className='hopthoai hop-nho'; h.id='hop-nho'; h.innerHTML=html; document.body.append(m,h); traCuon(h,cu); }
 function dongHopNho(){ $('#man-nho')?.remove(); $('#hop-nho')?.remove(); }
-function moHop(html, rong){ dongHop(); const m=document.createElement('div'); m.className='man tren'; m.id='man-hop'; m.onclick=dongHop;
-  const h=document.createElement('div'); h.className='hopthoai'; h.id='hop'; if(rong) h.style.width=rong; h.innerHTML=html; document.body.append(m,h); }
+function moHop(html, rong){ const cu=chupCuon($('#hop')); dongHop(); const m=document.createElement('div'); m.className='man tren'; m.id='man-hop'; m.onclick=dongHop;
+  const h=document.createElement('div'); h.className='hopthoai'; h.id='hop'; if(rong) h.style.width=rong; h.innerHTML=html; document.body.append(m,h); traCuon(h,cu); }
 function dongHop(){ $('#man-hop')?.remove(); $('#hop')?.remove(); }
-function moNgan(html){ dongNgan(); const m=document.createElement('div'); m.className='man'; m.id='man-ngan'; m.onclick=dongNgan;
-  const n=document.createElement('div'); n.className='ngan'; n.id='ngan'; n.innerHTML=html; document.body.append(m,n); }
+function moNgan(html){ const cu=chupCuon($('#ngan')); dongNgan(); const m=document.createElement('div'); m.className='man'; m.id='man-ngan'; m.onclick=dongNgan;
+  const n=document.createElement('div'); n.className='ngan'; n.id='ngan'; n.innerHTML=html; document.body.append(m,n); traCuon(n,cu); }
 function dongNgan(){ $('#man-ngan')?.remove(); $('#ngan')?.remove(); }
 
 /* ---------- định tuyến ---------- */
@@ -147,11 +156,13 @@ function ve(){
   { const cb=$('.chan-ben'), dn=nguoiDN(); if(cb) cb.innerHTML=`<div class="tk-toi">👤 <b>${esc(dn.name)}</b>${S.me!==dn.id?` · đang xem với vai <b>${esc(toi().name)}</b>`:''}<br><a onclick="moDoiMK()">🔑 Đổi mật khẩu</a> · <a onclick="dangXuat()">🚪 Đăng xuất</a></div>Phiên bản ${PB_APP} · bản mẫu – dữ liệu giả<br>Công ty CP Phú Tài`; }
   const t = TRANG[trangHienTai()] ? trangHienTai() : 'homnay';
   if(typeof nhoViTriDS==='function') nhoViTriDS();
+  const cuonCu = t!=='chat' && UI.veTrang===t ? chupCuon($('#noidung')) : null; UI.veTrang=t;
   $('#menu').innerHTML = veMenu(t);
   if(laKpi(t)) UI.kpiTab=t; if(laQT(t)) UI.qtTab=t;
   $('#tieude').textContent = laKpi(t)?'KPI':laQT(t)?'Quản trị hệ thống':TRANG[t].ten;
   $('#vaitro').innerHTML = S.users.map(u=>`<option value="${u.id}" ${u.id===S.me?'selected':''}>${esc(u.name)} — ${esc(u.title)}${u.trangThai==='khoa'?' (đã khoá)':''}</option>`).join('');
   $('#noidung').innerHTML = (laKpi(t)?tabKpi(t):laQT(t)?tabQT(t):'') + TRANG[t].fn() + (['homnay','viec'].includes(t)?`<button class="nut-noi chi-dt" onclick="moGiaoViec('')">＋ Giao việc</button>`:'');
+  traCuon($('#noidung'),cuonCu);
   if(laKpi(t)||laQT(t)){ const sk=$('.tab-kpi'), ak=sk&&sk.querySelector('a.on'); if(ak) sk.scrollLeft=ak.offsetLeft-sk.offsetLeft-(sk.clientWidth-ak.offsetWidth)/2; }
   $('#thanh-duoi').innerHTML = veThanhDuoi(t);
   $('#nut-vai').innerHTML = `${anh(toi(),28)} ${esc(toi().name.split(' ').slice(-1)[0])} ▾`;
