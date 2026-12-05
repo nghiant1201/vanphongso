@@ -3,7 +3,7 @@ const KEY = 'vanphongso_banmau';
 /* PB_APP = số phiên bản app (khớp tên bộ nhớ đệm trong sw.js: vps-banmau-<PB_APP>). Cập nhật app KHÔNG xoá dữ liệu đang thử:
    chỉ tạo dữ liệu mẫu khi máy CHƯA có dữ liệu; phần mới thêm bằng các bước bổ sung trong taiDuLieu();
    trước mỗi lần lên bản mới, giữ 1 bản dữ liệu cũ ở KEY+'_truoc_capnhat' để khôi phục nếu cần. */
-const PB_APP = 38, PB_DL = 8;
+const PB_APP = 39, PB_DL = 8;
 let S;
 const UI = {viecTab:'cuatoi', viecLoc:'tatca', viecXem:'ds', viecTim:'', moXong:false, chonNhan:[], kpiNode:'PT', kpiKy:'2027', chamCard:null, chatKenh:null, chatTraLoi:null, chatTim:'', chatMo:{}, keo:null};
 
@@ -37,6 +37,8 @@ function taiDuLieu(){ let goc=null; try{ goc=localStorage.getItem(KEY); S = JSON
     S.dnV=1; }
   /* bản 37: Đề nghị thanh toán + Tờ trình (vai Kế toán thanh toán, dữ liệu mẫu) */
   if(!S.ttV && typeof diTruTT==='function'){ try{ diTruTT(); }catch(e){ console.warn('diTruTT',e); } S.ttV=1; }
+  /* bản 39: tờ trình 2 loại (TGĐ / Chủ tịch), phòng tham mưu chủ trì, văn thư cấp số ban hành; thêm phòng HC-NS, ĐT-PT, Chủ tịch HĐQT */
+  if(!S.ttV2 && typeof diTruTTr2==='function'){ try{ diTruTTr2(); }catch(e){ console.warn('diTruTTr2',e); } S.ttV2=1; }
   if(S.banApp!==PB_APP){ S.banApp=PB_APP; luu(); } }
 /* khôi phục dữ liệu như trước lần cập nhật gần nhất */
 function khoiPhucTruocCapNhat(){ const t=localStorage.getItem(KEY+'_truoc_capnhat'); if(!t){ toast('Chưa có bản dữ liệu trước cập nhật'); return; }
@@ -296,7 +298,7 @@ function trangHomNay(){
     <div class="the" id="cho-xu-ly"><div class="dau-the"><h2>Chờ tôi xử lý</h2></div>
       ${cvCho.map(x=>`<div class="dong-viec" onclick="moCV('${x.c.id}')"><span>${x.c.kind==='den'?'📥':x.c.kind==='di'?'📤':'📄'}</span><div class="ten"><div class="t">${x.ten}: ${esc(x.c.trich)}</div><div class="phu">${x.c.khan!=='thuong'?`<span class="nhan do">${KHAN[x.c.khan]}</span>`:''}<b>${soCV(x.c)}</b>${x.o?' · '+esc(tenNgan(O(x.o))):''}${x.c.canPH&&x.o?' · hạn phản hồi '+ngayVN(x.c.hanPH):''}</div></div><button class="nut nho">Mở</button></div>`).join('')}
       ${ttCho.map(x=>`<div class="dong-viec" onclick="location.hash='#thanhtoan';setTimeout(()=>moTT('${x.d.id}'),60)"><span>💰</span><div class="ten"><div class="t">${esc(x.ten)}: ${esc(x.d.noiDung)}</div><div class="phu"><b>${esc(x.d.so||'')}</b> · ${tien(x.d.soTien)} · ${esc(U(x.d.nguoiTao).name)}</div></div><button class="nut nho">Mở</button></div>`).join('')}
-      ${trCho.map(x=>`<div class="dong-viec" onclick="location.hash='#totrinh';setTimeout(()=>moTTr('${x.d.id}'),60)"><span>📑</span><div class="ten"><div class="t">${esc(x.ten)}: ${esc(x.d.trich)}</div><div class="phu"><b>${esc(x.d.so||'')}</b> · ${esc(O(x.d.dv).name)}</div></div><button class="nut nho">Mở</button></div>`).join('')}
+      ${trCho.map(x=>`<div class="dong-viec" onclick="location.hash='#totrinh';setTimeout(()=>moTTr('${x.d.id}'),60)"><span>📑</span><div class="ten"><div class="t">${esc(x.ten)}: ${esc(x.d.trich)}</div><div class="phu"><b>${esc(x.d.so||'')}</b> · ${esc(tenTr(x.d))}</div></div><button class="nut nho">Mở</button></div>`).join('')}
       ${chuaNhan.map(t=>`<div class="dong-viec" onclick="moViec('${t.id}')"><span>📌</span><div class="ten"><div class="t">Chỉ đạo chưa bấm nhận: ${esc(t.title)}</div><div class="phu">Từ ${esc(U(t.creator).name)} · ${hanHtml(t)}</div></div><button class="nut chinh nho" onclick="event.stopPropagation();nhanChiDao('${t.id}')">Đã nhận</button></div>`).join('')}
       ${choDuyet.map(t=>`<div class="dong-viec" onclick="moViec('${t.id}')"><span>✔️</span><div class="ten"><div class="t">Duyệt hoàn thành: ${esc(t.title)}</div><div class="phu">${nguoiNhanHtml(t)}</div></div><button class="nut xanh nho" onclick="event.stopPropagation();datTrangThai('${t.id}','xong')">Duyệt</button></div>`).join('')}
       ${choPhan.map(t=>`<div class="dong-viec" onclick="moViec('${t.id}')"><span>🏢</span><div class="ten"><div class="t">Phân công: ${esc(t.title)}</div><div class="phu">Giao cho ${esc(tenNgan(O(t.assigneeOrg)))} · từ ${esc(U(t.creator).name)} · ${hanHtml(t)}</div></div><button class="nut nho" onclick="event.stopPropagation();moViec('${t.id}')">Phân cho…</button></div>`).join('')}
