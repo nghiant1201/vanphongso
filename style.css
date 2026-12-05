@@ -928,3 +928,9 @@ body:not(.doi-vai) #vaitro,body:not(.doi-vai) label[for=vaitro]{display:none!imp
 .chat-dau>div:nth-child(2){flex:1 1 170px;min-width:0}
 .chat-dau .chat-ten{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chat-dau .phai{flex-wrap:wrap;justify-content:flex-end}
+/* bản 45: ô tìm việc hiện cả trên điện thoại + hàng lọc việc đã xong theo năm / tháng / ngày */
+.o-tim-viec{border:1px solid var(--vien);border-radius:6px;padding:6px 8px;margin-left:auto;min-width:0;flex:1 1 200px;max-width:340px;font-size:inherit}
+.loc-xong{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+.loc-xong select.o-nhap,.loc-xong input.o-nhap{width:auto;margin:0;padding:6px 8px}
+.loc-xong label{display:flex;align-items:center;gap:6px;font-weight:600}
+@media (max-width:700px){ .o-tim-viec{flex:1 1 100%;max-width:none;margin-left:0} .loc-xong label{flex:1 1 100%} .loc-xong label input.o-nhap{flex:1} }
