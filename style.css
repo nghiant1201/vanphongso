@@ -923,3 +923,8 @@ body:not(.doi-vai) #vaitro,body:not(.doi-vai) label[for=vaitro]{display:none!imp
 }
 .bang-qts td,.bang-qts th{padding:6px 8px;vertical-align:middle}
 .bang-qts input.o-nhap{margin:0}
+/* bản 44: đầu kênh chat — tên kênh không bị bóp dọc; thiếu chỗ thì hàng nút xuống dòng dưới */
+.chat-dau{flex-wrap:wrap;row-gap:8px}
+.chat-dau>div:nth-child(2){flex:1 1 170px;min-width:0}
+.chat-dau .chat-ten{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat-dau .phai{flex-wrap:wrap;justify-content:flex-end}

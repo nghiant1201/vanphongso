@@ -99,11 +99,16 @@ const soDangXem = () => UI.cvSo||soToi();
 function soCV(c,so=soDangXem()){ if(c.kind==='den') return `Đến số ${c.soDen} · ${esc(c.soGoc)}`;
   const den=c.kind==='noibo'&&c.soDen&&c.soDen[so]; return (c.so?esc(c.so):'Chưa có số')+(den&&soCua(c.tuOrg)!==so?` · Đến số ${den}`:''); }
 function dongCV(c){ const khan=c.khan!=='thuong'?`<span class="nhan do">${KHAN[c.khan]}</span> `:'';
-  const so=soDangXem(), denNB=c.kind==='noibo'&&laDenCua(c,so)&&!(laDiCua(c,so)&&UI.cvChieu!=='den');
+  const so=soDangXem(), denNB=c.kind==='noibo'&&laDenCua(c,so)&&!(laDiCua(c,so)&&(UI.cvTimCa||UI.cvChieu!=='den'));
   const ben=c.kind==='den'?esc(c.noiGui):c.kind==='di'?'Gửi '+esc(c.noiNhan||''):denNB?`Từ ${esc(tenNgan(O(c.tuOrg)))}${O(c.tuOrg).loai==='Phòng'?' – '+esc(donViPhatHanh(c.tuOrg).name):''}`:`${esc(tenNgan(O(c.tuOrg)))} → ${c.nhan.length===1?esc(tenNgan(O(c.nhan[0]))):c.nhan.length+' nơi'}`;
   const ng=c.kind==='den'?ngayVN(c.ngayDen):(c.ngay?ngayVN(c.ngay):'');
   return `<div class="dong-viec dong-cv ${laMoi(c)?'moi':''}" onclick="moCV('${c.id}')"><span class="cv-ic">${c.kind==='den'||denNB?'📥':c.kind==='di'||c.kind==='noibo'?'📤':'📄'}</span>
-    <div class="ten"><div class="t">${khan}${esc(c.trich)}</div><div class="phu"><b>${soCV(c)}</b>${ng?' · '+ng:''} · ${ben} ${nhanCV(c)} ${nhanHL(c)}</div>${thanhGD(gdCV(c,so))}</div></div>`; }
+    <div class="ten"><div class="t">${khan}${esc(c.trich)}</div><div class="phu">${UI.cvTimCa?`<span class="nhan">📒 ${mucCV(c,so)}</span> `:''}<b>${soCV(c)}</b>${ng?' · '+ng:''} · ${ben} ${nhanCV(c)} ${nhanHL(c)}${UI.cvTimCa&&(c.luu||{})[so]&&c.luu[so].noi?` · 📦 ${esc(c.luu[so].noi)}`:''}</div>${thanhGD(gdCV(c,so))}</div></div>`; }
+/* bản 44: công văn thuộc mục nào của sổ + chuỗi để tìm (tên/trích yếu, số, nơi gửi/nhận, người soạn/ký, tên tệp, nơi lưu) */
+function mucCV(c,so=soDangXem()){ const nb=c.kind==='noibo', den=c.kind==='den'||(nb&&laDenCua(c,so)&&!laDiCua(c,so)); return (nb?'Nội bộ':'Bên ngoài')+' – '+(den?'đến':'đi'); }
+function chuTimCV(c,so){ const t=u=>(U(u)||{}).name||'', o=id=>id&&O(id)?O(id).name+' '+tenNgan(O(id)):'';
+  return [c.trich,c.so,c.soGoc,c.kind==='den'&&c.soDen?'số đến '+c.soDen:'',c.soDen&&typeof c.soDen==='object'?Object.values(c.soDen).join(' '):'',c.noiGui,c.noiNhan,o(c.tuOrg),(c.nhan||[]).map(o).join(' '),
+    t(c.nguoiSoan),t(c.nguoiKy),t(c.lanhDao),LOAI_CV[c.loai]||'',(c.files||[]).map(f=>f.ten).join(' '),Object.values(c.luu||{}).map(x=>x.noi).join(' ')].filter(Boolean).join(' '); }
 /* bản 41: công văn đang ở giai đoạn nào (thanh trên từng dòng + lọc theo bước) */
 function gdCV(c, so=soDangXem()){ const ten=u=>(U(u)||{}).name||'';
   if(c.kind==='den'){ const B=['Văn thư vào sổ','Lãnh đạo bút phê','Chủ trì xử lý','Trả lời / xong'];
@@ -139,7 +144,10 @@ function trangCongVan(){
   const nhapToi=ds.filter(c=>c.status==='nhap').length;
   const loc={cho:c=>choIds.has(c.id), tatca:c=>c.status!=='nhap', nhap:c=>c.status==='nhap'};
   const kGD=UI.cvTab+UI.cvChieu+so; if(UI.cvGDk!==kGD){ UI.cvGDk=kGD; UI.cvGD=null; }
-  const goc=ds; ds=(UI.cvGD?ds.filter(c=>khoaGD(gdCV(c,so))===UI.cvGD):ds.filter(loc[UI.cvLoc]||loc.tatca)).filter(quaLocCV).filter(c=>khopTim([c.trich,c.so,c.soGoc,c.noiGui,c.noiNhan,tenNgan(O(c.tuOrg)||{})].join(' '),UI.cvTim||''));
+  const goc=ds, tim=(UI.cvTim||'').trim(); UI.cvTimCa=!!tim;
+  /* bản 44: gõ tìm = tìm trong CẢ SỔ (nội bộ + bên ngoài, đến + đi), bỏ qua tab / bộ lọc; mỗi dòng ghi thuộc mục nào */
+  ds = tim ? vs.filter(c=>laDiCua(c,so)||laDenCua(c,so)).filter(c=>khopTim(chuTimCV(c,so),tim))
+           : (UI.cvGD?ds.filter(c=>khoaGD(gdCV(c,so))===UI.cvGD):ds.filter(loc[UI.cvLoc]||loc.tatca)).filter(quaLocCV);
   const khoa=c=>['trinh','nhap','chocapso'].includes(c.status)?'9999':(c.ngayDen||c.ngay||''); ds.sort((a,b)=>khoa(b).localeCompare(khoa(a)));
   const vaoSo=laVTSo(S.me,so)||laQuanTri(toi());
   const tab=(k,ic,ten)=>{ const n=demCho(k); return `<button class="${UI.cvTab===k?'on':''}" onclick="UI.cvTab='${k}';UI.cvLoc=null;ve()">${ic} ${ten}${n?`<span class="dem">${n}</span>`:''}</button>`; };
@@ -152,11 +160,11 @@ function trangCongVan(){
   <div class="cv-so">${coChon?`<select class="o-nhap" onchange="UI.cvSo=this.value;UI.cvLoc=null;ve()">${dsSo().map(o=>`<option value="${o.id}" ${o.id===so?'selected':''}>📒 Sổ công văn của ${esc(o.name)}</option>`).join('')}</select>`:`<span>📒 Sổ công văn của <b>${esc(tenSo)}</b></span>`}
     <span class="cv-so-ghi">${nb?(den?'Công văn các đơn vị trong hệ thống gửi tới '+esc(tenSo):'Công văn '+esc(tenSo)+' gửi các đơn vị trong hệ thống'):(den?'Công văn cơ quan, tổ chức bên ngoài gửi tới':'Công văn gửi cơ quan, tổ chức bên ngoài')}</span></div>
   <div class="tab">${[['den','📥 Công văn đến'],['di','📤 Công văn đi']].map(([k,t])=>{ const n=demCho(UI.cvTab,k); return `<a class="${UI.cvChieu===k?'on':''}" onclick="UI.cvChieu='${k}';UI.cvLoc=null;ve()">${t}${n?`<span class="dem do">${n}</span>`:''}</a>`; }).join('')}</div>
-  ${locGD(demGD(goc,c=>khoaGD(gdCV(c,so))),[...luong.map((t,i)=>[String(i),t]),['xong','Hoàn tất']],'cvGD')}
+  ${tim?'':locGD(demGD(goc,c=>khoaGD(gdCV(c,so))),[...luong.map((t,i)=>[String(i),t]),['xong','Hoàn tất']],'cvGD')}
   <div class="hang hang-loc" style="margin:10px 0 6px">${[['cho',`Cần tôi xử lý (${goc.filter(c=>choIds.has(c.id)).length})`],['tatca','Tất cả']].concat(nhapToi?[['nhap',`Nháp của tôi (${nhapToi})`]]:[]).map(([k,t])=>`<button class="nut nho ${UI.cvLoc===k&&!UI.cvGD?'chinh':''}" onclick="UI.cvLoc='${k}';UI.cvGD=null;ve()">${t}</button>`).join('')}
-    <input placeholder="Tìm số, trích yếu, nơi gửi…" value="${esc(UI.cvTim||'')}" data-tim oninput="UI.cvTim=this.value;clearTimeout(window._t);window._t=setTimeout(()=>{ve();const i=$('[data-tim]');i.focus();i.setSelectionRange(99,99)},250)" style="border:1px solid var(--vien);border-radius:6px;padding:6px 8px;margin-left:auto;min-width:0;flex:1 1 180px;max-width:320px"></div>
-  ${locCV(goc.filter(c=>c.status!=='nhap'))}
-  <div>${dsTheoThang(ds)||`<div class="the">${(UI.cvNam||UI.cvThang||UI.cvHL)?'Không có công văn khớp bộ lọc năm / tháng / hiệu lực.':UI.cvLoc==='cho'?'Không có công văn nào chờ bạn xử lý. <a onclick="UI.cvLoc=\'tatca\';ve()">Xem tất cả →</a>':'Sổ này chưa có công văn '+(den?'đến':'đi')+'.'}</div>`}</div>`; }
+    <input type="search" placeholder="🔍 Tìm cả sổ: tên / trích yếu, số, nơi gửi, tệp…" value="${esc(UI.cvTim||'')}" data-tim oninput="UI.cvTim=this.value;clearTimeout(window._t);window._t=setTimeout(()=>{ve();const i=$('[data-tim]');i.focus();i.setSelectionRange(99,99)},250)" style="border:1px solid var(--vien);border-radius:6px;padding:6px 8px;margin-left:auto;min-width:0;flex:1 1 220px;max-width:380px"></div>
+  ${tim?`<div class="kiem" style="margin:4px 0 8px">🔍 Tìm “<b>${esc(tim)}</b>” trong <b>cả sổ ${esc(tenSo)}</b> (nội bộ + bên ngoài, đến + đi): <b>${ds.length}</b> công văn · <a onclick="UI.cvTim='';ve()">✕ Xoá tìm</a></div>`:locCV(goc.filter(c=>c.status!=='nhap'))}
+  <div>${dsTheoThang(ds)||`<div class="the">${tim?'Không tìm thấy công văn nào khớp “'+esc(tim)+'” trong sổ này.':(UI.cvNam||UI.cvThang||UI.cvHL)?'Không có công văn khớp bộ lọc năm / tháng / hiệu lực.':UI.cvLoc==='cho'?'Không có công văn nào chờ bạn xử lý. <a onclick="UI.cvLoc=\'tatca\';ve()">Xem tất cả →</a>':'Sổ này chưa có công văn '+(den?'đến':'đi')+'.'}</div>`}</div>`; }
 
 /* ---------- XEM CHI TIẾT ---------- */
 function moCV(id){ const c=CVv(id); if(!c) return; docTBTheo(x=>x.k==='cv'&&x.id===id);
@@ -167,7 +175,25 @@ function moCV(id){ const c=CVv(id); if(!c) return; docTBTheo(x=>x.k==='cv'&&x.id
     <div class="than">${hanhDongCV(c)}${dongDaKy(c)}${thongTinCV(c)}${c.kind==='den'?xuLyDen(c):''}${c.kind==='noibo'&&c.status==='phathanh'?bangDonVi(c)+traLoiNB(c):''}
       <h3 style="margin-top:14px">Tệp đính kèm</h3>${(c.files||[]).map(tepHtml).join('')||'<div>Không có tệp.</div>'}
       <h3 style="margin-top:14px">Luồng xử lý</h3><div class="nhat-ky-cv">${c.log.map(l=>`<div>${gioVN(l.at)} · <b>${esc(U(l.u).name)}</b>: ${esc(l.t)}</div>`).join('')}</div></div>`); }
-function thongTinCV(c){ return thongTinCV0(c).replace(/<\/div>$/, `<div>Hiệu lực</div><div>${moTaHL(c)}${suaDuocHL(c)?` <a onclick="moHL('${c.id}')">⚙️ Cập nhật</a>`:''}</div></div>`); }
+function thongTinCV(c){ return thongTinCV0(c).replace(/<\/div>$/, `<div>Hiệu lực</div><div>${moTaHL(c)}${suaDuocHL(c)?` <a onclick="moHL('${c.id}')">⚙️ Cập nhật</a>`:''}</div>${dongLuuTru(c)}</div>`); }
+/* bản 44: LƯU TRỮ BẢN GỐC (giấy) — mỗi sổ ghi nơi để bản gốc của mình (kho · tủ · kệ · hộp / cặp) + thời hạn bảo quản.
+   c.luu = {<sổ>:{noi,han,u,at}}. Văn thư của sổ / quản trị ghi lúc vào sổ hoặc cập nhật sau; tìm công văn tìm được theo nơi lưu. */
+const HAN_LUU = ['Vĩnh viễn','70 năm','50 năm','20 năm','10 năm','5 năm','2 năm'];
+const optHanLuu = v => `<option value="">— Chưa xác định —</option>${HAN_LUU.map(h=>`<option ${v===h?'selected':''}>${h}</option>`).join('')}`;
+function noiLuuDaDung(so){ return [...new Set(S.cv.slice().reverse().map(c=>((c.luu||{})[so]||{}).noi).filter(Boolean))].slice(0,30); }
+const dlLuu = (id,so) => `<datalist id="${id}">${noiLuuDaDung(so).map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`;
+function soLuuCV(c){ const so=soDangXem(); return (c.kind==='den'?c.soDV===so:(laDiCua(c,so)||laDenCua(c,so))) ? so : null; }
+function dongLuuTru(c){ const so=soLuuCV(c); if(!so||c.status==='nhap') return ''; const x=(c.luu||{})[so], sua=laVTSo(S.me,so)||laQuanTri(toi());
+  return `<div>Lưu bản gốc</div><div>${x?`<b>📦 ${esc(x.noi||'—')}</b>${x.han?' · bảo quản <b>'+esc(x.han)+'</b>':''}`:'Chưa ghi nơi lưu'}${sua?` <a onclick="moLuuTru('${c.id}')">📦 ${x?'Cập nhật':'Ghi nơi lưu'}</a>`:''}</div>`; }
+function moLuuTru(id){ const c=CVv(id), so=soLuuCV(c); if(!so) return; const x=(c.luu||{})[so]||{};
+  hopNho(`<div class="hoi-noi"><b>📦 Lưu bản gốc – sổ ${esc(O(so).name)}</b><div style="margin-top:4px">${esc(c.trich)}</div></div>
+    <label class="nhan-o">Nơi lưu (kho · tủ · kệ · hộp / cặp hồ sơ)</label><input id="lt-noi" class="o-nhap" list="dl-luu2" value="${esc(x.noi||'')}" placeholder="Ví dụ: Kho VP · Tủ 2 · Kệ 3 · Hộp 05/2026">${dlLuu('dl-luu2',so)}
+    <label class="nhan-o">Thời hạn bảo quản</label><select id="lt-han" class="o-nhap">${optHanLuu(x.han)}</select>
+    <div class="hang phai-hang" style="margin-top:10px"><button class="nut to" onclick="dongHopNho()">Huỷ</button><button class="nut to chinh" onclick="luuLuuTru('${id}')">💾 Lưu</button></div>`);
+  setTimeout(()=>$('#lt-noi')?.focus(),30); }
+function luuLuuTru(id){ const c=CVv(id), so=soLuuCV(c), noi=$('#lt-noi').value.trim(), han=$('#lt-han').value; c.luu=c.luu||{};
+  if(noi||han) c.luu[so]={noi,han,u:S.me,at:bayGio()}; else delete c.luu[so];
+  ghiCV(c,`Lưu bản gốc (${tenNgan(O(so))}): ${noi||'—'}${han?' · bảo quản '+han:''}`); dongHopNho(); luu(); lamMoiCV(id); toast('Đã ghi nơi lưu bản gốc'); }
 function thongTinCV0(c){ const r=(k,v)=>v?`<div>${k}</div><div><b>${v}</b></div>`:'';
   if(c.kind==='den') return `<div class="cv-tt">${r('Nơi gửi',esc(c.noiGui))}${r('Số, ký hiệu',esc(c.soGoc))}${r('Ngày văn bản',ngayVN(c.ngayGoc))}${r('Vào sổ',`Số đến ${c.soDen} – ${ngayVN(c.ngayDen)}`)}${r('Hạn trả lời',c.hanTL?ngayVN(c.hanTL):'')}${r('Trình',esc(U(c.lanhDao).name))}</div>`;
   return `<div class="cv-tt">${r('Loại',LOAI_CV[c.loai])}${r('Ngày ký',c.ngay?ngayVN(c.ngay):'')}${r('Đơn vị soạn',esc(tenNgan(O(c.tuOrg))))}${r('Người soạn',esc(U(c.nguoiSoan).name))}${r('Người ký',esc(U(c.nguoiKy).name))}${c.ttrId&&typeof TR==='function'&&TR(c.ttrId)?r('Theo tờ trình',`<a onclick="dongNgan();location.hash='#totrinh';setTimeout(()=>moTTr('${c.ttrId}'),80)">${esc(TR(c.ttrId).so||'')}</a>`):''}
@@ -336,8 +362,8 @@ function traLoiDen(id){ const c=CVv(id); dongNgan(); moSoanCV('di',null,{traLoi:
 
 /* văn thư vào sổ công văn đến */
 let VS={};
-function moVaoSo(){ const so=soDangXem(); VS={so,noiGui:'',soGoc:'',ngayGoc:homNay(),trich:'',khan:'thuong',hanTL:'',lanhDao:(lanhDaoSo(so)[0]||{}).id||'u1',files:[],hlTu:'',hlDen:''}; veVaoSo(); }
-function docVaoSo(){ ['noiGui','soGoc','ngayGoc','trich','hanTL','lanhDao','hlTu','hlDen'].forEach(k=>{ const e=$('#vs-'+k); if(e) VS[k]=e.value.trim(); }); }
+function moVaoSo(){ const so=soDangXem(); VS={so,noiGui:'',soGoc:'',ngayGoc:homNay(),trich:'',khan:'thuong',hanTL:'',lanhDao:(lanhDaoSo(so)[0]||{}).id||'u1',files:[],hlTu:'',hlDen:'',noiLuu:'',hanLuu:''}; veVaoSo(); }
+function docVaoSo(){ ['noiGui','soGoc','ngayGoc','trich','hanTL','lanhDao','hlTu','hlDen','noiLuu','hanLuu'].forEach(k=>{ const e=$('#vs-'+k); if(e) VS[k]=e.value.trim(); }); }
 function veVaoSo(){ const o=(k,l,type='text',ph='')=>`<label class="nhan-o">${l}</label><input id="vs-${k}" type="${type}" class="o-nhap" value="${esc(VS[k])}" placeholder="${ph}">`;
   moHop(`<div class="dau"><h2 style="margin:0">📥 Vào sổ công văn đến – ${esc(O(VS.so).name)}</h2><button class="nut" style="margin-left:auto" onclick="dongHop()">Đóng</button></div><div class="than">
     ${o('noiGui','Nơi gửi','text','Ví dụ: Sở Tài chính tỉnh Bình Định')}<div class="luoi luoi-2" style="gap:10px"><div>${o('soGoc','Số, ký hiệu','text','Ví dụ: 1234/STC-QLG')}</div><div>${o('ngayGoc','Ngày văn bản','date')}</div></div>
@@ -345,12 +371,14 @@ function veVaoSo(){ const o=(k,l,type='text',ph='')=>`<label class="nhan-o">${l}
     <label class="nhan-o">Độ khẩn</label><div class="hang">${Object.entries(KHAN).map(([k,t])=>`<button class="nut ${VS.khan===k?'chinh':''}" onclick="docVaoSo();VS.khan='${k}';veVaoSo()">${t}</button>`).join('')}</div>
     <div class="luoi luoi-2" style="gap:10px"><div>${o('hanTL','Hạn trả lời (nếu có)','date')}</div><div><label class="nhan-o">Trình lãnh đạo</label><select id="vs-lanhDao" class="o-nhap">${lanhDaoSo(VS.so).map(u=>`<option value="${u.id}" ${VS.lanhDao===u.id?'selected':''}>${esc(u.name)} – ${esc(u.title)}</option>`).join('')}</select></div></div>
     <div class="luoi luoi-2" style="gap:10px"><div>${o('hlTu','Hiệu lực từ (nếu có)','date')}</div><div>${o('hlDen','Hiệu lực đến (nếu có)','date')}</div></div>
+    <div class="luoi luoi-2" style="gap:10px"><div><label class="nhan-o">📦 Nơi lưu bản gốc (giấy)</label><input id="vs-noiLuu" class="o-nhap" list="dl-luu" value="${esc(VS.noiLuu)}" placeholder="Ví dụ: Kho VP · Tủ 2 · Kệ 3 · Hộp 05/2026">${dlLuu('dl-luu',VS.so)}</div>
+      <div><label class="nhan-o">Thời hạn bảo quản</label><select id="vs-hanLuu" class="o-nhap">${optHanLuu(VS.hanLuu)}</select></div></div>
     <label class="nhan-o">Bản quét (PDF, ảnh)</label><div class="hang">${VS.files.map(f=>`<span class="nhan den">📎 ${esc(f.ten)}</span>`).join('')}<label class="nut">📎 Chọn tệp<input type="file" multiple class="an" onchange="docVaoSo();VS.files=VS.files.concat([...this.files].map(ganTep));veVaoSo()"></label></div>
     <div class="ghi-chu" style="margin-top:8px">Số đến tự cấp trong sổ ${esc(O(VS.so).name)}: <b>${soKe(VS.so,'den')}</b>. Bản thật: quét xong tải lên, hệ thống tự đọc số – ngày – nơi gửi.</div></div>
     <div class="chan"><button class="nut to" onclick="dongHop()">Huỷ</button><button class="nut chinh to" onclick="luuVaoSo()">📥 Vào sổ & trình</button></div>`); }
 function luuVaoSo(){ docVaoSo(); if(!VS.noiGui||!VS.trich){ toast('Nhập nơi gửi và trích yếu'); return; }
-  const c={id:uid('cv'),kind:'den',status:'trinh',soDV:VS.so,soDen:soMoi(VS.so,'den'),ngayDen:homNay(),noiGui:VS.noiGui,soGoc:VS.soGoc||'—',ngayGoc:VS.ngayGoc,khan:VS.khan,trich:VS.trich,hanTL:VS.hanTL||null,lanhDao:VS.lanhDao,nguoiSoan:S.me,files:VS.files,log:[],hieuLuc:(VS.hlTu||VS.hlDen)?{tu:VS.hlTu||VS.ngayGoc||null,den:VS.hlDen||null,bai:null}:null};
-  ghiCV(c,`Vào sổ đến số ${c.soDen}, trình ${U(c.lanhDao).name}`); S.cv.push(c); baoTin([c.lanhDao],'cv',`Công văn đến số ${c.soDen} – ${c.noiGui}: ${c.trich}`,{k:'cv',id:c.id}); dongHop(); UI.cvTab='ngoai'; UI.cvChieu='den'; UI.cvLoc='tatca'; luu(); ve(); moCV(c.id); toast('Đã vào sổ số '+c.soDen); }
+  const c={id:uid('cv'),kind:'den',status:'trinh',soDV:VS.so,soDen:soMoi(VS.so,'den'),ngayDen:homNay(),noiGui:VS.noiGui,soGoc:VS.soGoc||'—',ngayGoc:VS.ngayGoc,khan:VS.khan,trich:VS.trich,hanTL:VS.hanTL||null,lanhDao:VS.lanhDao,nguoiSoan:S.me,files:VS.files,log:[],hieuLuc:(VS.hlTu||VS.hlDen)?{tu:VS.hlTu||VS.ngayGoc||null,den:VS.hlDen||null,bai:null}:null,luu:(VS.noiLuu||VS.hanLuu)?{[VS.so]:{noi:VS.noiLuu,han:VS.hanLuu,u:S.me,at:bayGio()}}:{}};
+  ghiCV(c,`Vào sổ đến số ${c.soDen}, trình ${U(c.lanhDao).name}${VS.noiLuu?' · lưu bản gốc: '+VS.noiLuu:''}`); S.cv.push(c); baoTin([c.lanhDao],'cv',`Công văn đến số ${c.soDen} – ${c.noiGui}: ${c.trich}`,{k:'cv',id:c.id}); dongHop(); UI.cvTab='ngoai'; UI.cvChieu='den'; UI.cvLoc='tatca'; luu(); ve(); moCV(c.id); toast('Đã vào sổ số '+c.soDen); }
 
 /* soạn công văn (nội bộ hoặc đi) */
 let SO={};
