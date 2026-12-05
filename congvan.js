@@ -264,9 +264,12 @@ function phatHanhCV(id,n,dat){ const c=CVv(id); if(!c||c.status!=='chocapso') re
   if(c.kind==='noibo'){ c.xl={}; c.nhan.forEach(o=>c.xl[o]={buoc:'chuadoc'}); baoTin(c.nhan.map(o=>O(o).head),'cv',`Công văn mới ${c.so}${c.khan!=='thuong'?' ('+KHAN[c.khan]+')':''}: ${c.trich}`,{k:'cv',id});
     c.soDen={}; soNhanCV(c).filter(s=>s!==so).forEach(s=>{ c.soDen[s]=soMoi(s,'den'); ghiCV(c,`Tự vào sổ đến ${O(s).name}: số ${c.soDen[s]}`); });
     noiTraLoi(c); }
+  if(c.ttrId&&typeof xongQDTTr==='function') xongQDTTr(c);
   const bao=[...new Set([c.nguoiSoan,c.nguoiKy])].filter(u=>u&&u!==S.me); if(bao.length) baoTin(bao,'cv',`Văn thư đã cấp số ${c.so}${c.kind==='noibo'?' và phát hành':''}: ${c.trich}`,{k:'cv',id});
   lamMoiCV(id); toast('Đã cấp số '+c.so+(c.kind==='noibo'?' – đã phát hành tới nơi nhận':' – chờ gửi đi')); }
-function traLaiVT(id){ hoiLyDo('Lý do trả lại (sai thể thức, thiếu nội dung…)? Văn bản về nháp, phải ký lại.', ly=>{ const c=CVv(id); c.status='nhap'; c.chuKyDat=null; c.ngayKy=null;
+function traLaiVT(id){ const c0=CVv(id); hoiLyDo(c0&&c0.ttrId?'Lý do trả lại? Quyết định về lại người ký duyệt của tờ trình để ký lại.':'Lý do trả lại (sai thể thức, thiếu nội dung…)? Văn bản về nháp, phải ký lại.', ly=>{ const c=CVv(id);
+  if(c.ttrId&&typeof traQDTTr==='function'){ traQDTTr(c,ly); luu(); dongNgan(); ve(); toast('Đã trả lại người ký duyệt tờ trình'); return; }
+  c.status='nhap'; c.chuKyDat=null; c.ngayKy=null;
   baoTin([...new Set([c.nguoiSoan,c.nguoiKy])],'cv',`Văn thư trả lại: ${c.trich} – ${ly}`,{k:'cv',id}); ghiCV(c,'Văn thư trả lại – phải ký lại: '+ly); luu(); dongNgan(); ve(); toast('Đã trả lại người soạn'); }); }
 /* CV trả lời chính thức đã ký → ghi vào CV gốc; nếu CV gốc cần phản hồi thì tính là đơn vị đã phản hồi (đã có người ký duyệt) */
 function noiTraLoi(c){ const g=c.traLoi&&CVv(c.traLoi); if(!g||g.kind!=='noibo') return; const dv=soCua(c.tuOrg);

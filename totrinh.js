@@ -148,7 +148,7 @@ function hanhDongTTr(d){ const h=[], me=S.me, b=buocTr(d), laTao=d.nguoiTao===me
       h.push(`${tl}<div>${cuoi?`Ký duyệt <b>quyết định</b>${d.qd&&d.qd.trich?': '+esc(d.qd.trich):''}. Ký xong chuyển văn thư Công ty cấp số, ban hành.`:'Duyệt tờ trình, chuyển <b>Chủ tịch HĐQT</b> ký duyệt quyết định.'}</div>
         <textarea id="tr-yk" class="o-lon" rows="2" placeholder="Ý kiến (không bắt buộc)"></textarea>
         <div class="hang"><button class="nut chinh to" onclick="kyLanhDaoTTr('${d.id}')">✍️ ${cuoi?'Ký duyệt quyết định':'Duyệt & chuyển Chủ tịch'}</button>${nutTL}</div>`); }
-    if(b.vai==='vt') h.push(`${tl}<div>Quyết định đã được <b>${esc(U(d.qd&&d.qd.ky?d.qd.ky.u:O('PT').head).name)}</b> ký duyệt. Cấp số và ban hành về <b>${esc(tenTr(d))}</b>.</div><div class="hang"><button class="nut chinh to" onclick="banHanhTTr('${d.id}')">🔢 Cấp số & ban hành</button>${nutTL}</div>`); }
+    if(b.vai==='vt') h.push(`${tl}<div>Quyết định đã được <b>${esc(U(d.qd&&d.qd.ky?d.qd.ky.u:O('PT').head).name)}</b> ký duyệt. Cấp số (theo quy tắc ký hiệu Quyết định, ghi số + ngày vào PDF như công văn nội bộ) và ban hành về <b>${esc(tenTr(d))}</b>.${qdCua(d)?` Quyết định đang chờ cấp số trong <a onclick="dongNgan();location.hash='#congvan';setTimeout(()=>moCV('${d.qdId}'),80)">sổ công văn đi</a>.`:''}</div><div class="hang"><button class="nut chinh to" onclick="banHanhTTr('${d.id}')">🔢 Cấp số & ban hành</button>${nutTL}</div>`); }
   if(b&&b.vai==='tm'){ const y=(d.yKien||[]).find(x=>!x.y&&O(x.org).head===me); if(y) h.push(`<div><b>${esc(O(y.org).name)}</b> được mời cho ý kiến phối hợp${d.hanYK?`, hạn <b>${ngayVN(d.hanYK)}</b>`:''}.</div><button class="nut chinh to" onclick="moYKien('${d.id}','${y.org}')">💬 Cho ý kiến</button>`); }
   if(b&&!laNguoiBuoc(b)&&(laTao||d.nguoiKy===me)) h.push(`<div>Đang chờ <b>${esc(tenBuocDai(b))}</b> (${esc(BUOC_TR[b.vai])}).</div><div class="hang"><button class="nut to" onclick="nhacTTr('${d.id}')">🔔 Nhắc</button><label class="nut to">📎 Bổ sung tài liệu<input type="file" multiple class="an" onchange="themTepTTr('${d.id}',this.files)"></label></div>`);
   return h.length?`<div class="cv-viec"><h3>Việc của bạn</h3>${h.join('<div class="cach"></div>')}</div>`:''; }
@@ -213,18 +213,26 @@ function kyLanhDaoTTr(id){ const d=TR(id), b=buocTr(d); if(!b||b.u!==S.me){ toas
     const ky=Object.assign({},dat,{u:S.me}); delete ky.tep; d.qd.ky=ky; if(dat.tep) d.qd.tepKy=dat.tep;
     tienTTr(d,{at:dat.at,anh:dat.anh,yk}); ghiTTr(d,`Ký duyệt quyết định “${d.qd.trich}”`+(yk?': '+yk:'')+' – chuyển văn thư cấp số');
     baoTin([...new Set([d.nguoiTao,d.nguoiKy,d.qd.u].filter(Boolean))],'tr',`${U(S.me).name} đã ký duyệt quyết định theo tờ trình ${d.so} – chờ văn thư cấp số, ban hành`,{k:'tr',id});
-    sauKy(id,'Đã ký – chuyển văn thư cấp số'); }}); }
-/* văn thư Công ty cấp số, ban hành: QĐ thành công văn nội bộ đã phát hành, tự vào sổ đến đơn vị */
+    qdChoCapSo(d); sauKy(id,'Đã ký – chuyển văn thư cấp số'); }}); }
+/* bản 43: văn thư cấp số QĐ theo tờ trình = ĐÚNG luồng văn thư công văn nội bộ (anh: "có văn thư lấy số thì link với văn thư nội bộ").
+   Cấp cuối ký QĐ ⇒ QĐ vào sổ công văn đi PT, trạng thái chocapso (qdChoCapSo) ⇒ văn thư capSoCV: nhập số theo quy tắc QĐ, ghi số + ngày vào PDF
+   ⇒ phatHanhCV phát hành về đơn vị và gọi xongQDTTr để tờ trình sang "Đã ban hành". */
+function qdChoCapSo(d){ const cu=qdCua(d); if(cu) return cu.id; if(!d.qd||!d.qd.ky) return null;
+  const c=cvQD(d); if(d.qd.tepKy) c.files.push(d.qd.tepKy); c.chuKyDat=Object.assign({},d.qd.ky,d.qd.tepKy?{pdf:d.qd.tepKy.ten,pdfKy:d.qd.tepKy.ten}:{});
+  c.nguoiKy=d.qd.ky.u; c.status='chocapso'; c.ngayKy=String(d.qd.ky.at||bayGio()).slice(0,10);
+  c.log.push({u:d.qd.ky.u,t:`Ký duyệt quyết định theo tờ trình ${d.so} – chuyển văn thư cấp số`,at:d.qd.ky.at||bayGio()});
+  S.cv.push(c); d.qdId=c.id; return c.id; }
 function banHanhTTr(id){ const d=TR(id), b=buocTr(d); if(!b||b.vai!=='vt'||!laVTCty()){ toast('Chỉ văn thư Công ty cấp số'); return; } if(!d.qd||!d.qd.ky){ toast('Quyết định chưa được ký duyệt'); return; }
-  hoi(`Cấp số và ban hành quyết định “${d.qd.trich}” về ${tenTr(d)}?`,()=>{
-    const c=cvQD(d); if(d.qd.tepKy) c.files.push(d.qd.tepKy); c.chuKyDat=Object.assign({},d.qd.ky,d.qd.tepKy?{pdfKy:d.qd.tepKy.ten}:{});
-    c.so=capSo(c); c.ngay=homNay(); c.status='phathanh'; c.vt=S.me; c.nhan.forEach(o=>c.xl[o]={buoc:'chuadoc'}); S.cv.push(c);
-    ghiCV(c,`Theo tờ trình ${d.so}: ${U(c.nguoiKy).name} ký duyệt; văn thư cấp số ${c.so} và ban hành`);
-    c.soDen={}; soNhanCV(c).filter(s=>s!==soCua(c.tuOrg)).forEach(s=>{ c.soDen[s]=soMoi(s,'den'); ghiCV(c,`Tự vào sổ đến ${O(s).name}: số ${c.soDen[s]}`); });
-    baoTin(c.nhan.map(o=>O(o).head),'cv',`Quyết định mới ${c.so}: ${c.trich}`,{k:'cv',id:c.id});
-    d.qdId=c.id; tienTTr(d,{at:bayGio(),anh:null,yk:'QĐ số '+c.so}); ghiTTr(d,`Văn thư cấp số ${c.so}, ban hành về ${tenTr(d)}`);
-    baoTin([...new Set([d.nguoiTao,d.nguoiKy,d.qd.u,d.qd.ky.u].filter(Boolean))],'tr',`Đã ban hành quyết định ${c.so} theo tờ trình ${d.so}: ${c.trich}`,{k:'tr',id});
-    sauKy(id,'Đã ban hành QĐ số '+c.so); }); }
+  const cid=qdChoCapSo(d); luu(); capSoCV(cid); }
+/* gọi từ phatHanhCV khi QĐ có ttrId đã được văn thư cấp số */
+function xongQDTTr(c){ const d=TR(c.ttrId); if(!d) return; d.qdId=c.id; const b=buocTr(d); if(!b||b.vai!=='vt') return;
+  tienTTr(d,{at:bayGio(),anh:null,yk:'QĐ số '+c.so,u:S.me}); ghiTTr(d,`Văn thư cấp số ${c.so}, ban hành về ${tenTr(d)}`);
+  baoTin([...new Set([d.nguoiTao,d.nguoiKy,d.qd&&d.qd.u,d.qd&&d.qd.ky&&d.qd.ky.u].filter(u=>u&&u!==S.me))],'tr',`Đã ban hành quyết định ${c.so} theo tờ trình ${d.so}: ${c.trich}`,{k:'tr',id:d.id}); }
+/* văn thư trả lại QĐ (ở sổ công văn) ⇒ tờ trình về cấp ký cuối, ký lại */
+function traQDTTr(c,ly){ const d=TR(c.ttrId); if(!d) return; const j=d.luong.findIndex(x=>x.vai===capCuoi(d)); S.cv=S.cv.filter(x=>x.id!==c.id); d.qdId=null; if(j<0) return;
+  for(let k=j;k<d.luong.length;k++) d.luong[k].ky=null; if(d.qd){ d.qd.ky=null; d.qd.tepKy=null; }
+  d.traLai={u:S.me,ly,at:bayGio(),den:j}; d.buoc=j; d.status='trinh'; ghiTTr(d,`Văn thư trả lại quyết định – ${tenBuocDai(d.luong[j])} ký lại: ${ly}`);
+  baoTin([d.luong[j].u].filter(Boolean),'tr',`Văn thư trả lại quyết định theo tờ trình ${d.so||''}: ${ly}`,{k:'tr',id:d.id}); }
 
 /* trả lại: mặc định cấp ngay trước, chọn được cấp xa hơn; về người soạn = sửa và trình lại */
 function moTraLaiTTr(id){ const d=TR(id), i=d.buoc;
@@ -235,7 +243,7 @@ function moTraLaiTTr(id){ const d=TR(id), i=d.buoc;
 function xongTraLaiTTr(id){ const ly=$('#tl-ly').value.trim().slice(0,500), j=+$('#tl-den').value; if(!ly){ toast('Ghi lý do trả lại'); return; } dongHopNho();
   const d=TR(id), b=d.luong[j], iTM=d.luong.findIndex(x=>x.vai==='tm'), iCuoi=d.luong.findIndex(x=>x.vai===capCuoi(d));
   for(let k=j;k<=d.buoc&&k<d.luong.length;k++) d.luong[k].ky=null;
-  if(d.qd&&j<=iCuoi){ d.qd.ky=null; d.qd.tepKy=null; } if(iTM>=0&&j<iTM) d.yKien=[];
+  if(d.qd&&j<=iCuoi){ d.qd.ky=null; d.qd.tepKy=null; const q=qdCua(d); if(q&&q.status==='chocapso'){ S.cv=S.cv.filter(x=>x.id!==q.id); d.qdId=null; } } if(iTM>=0&&j<iTM) d.yKien=[];
   d.traLai={u:S.me,ly,at:bayGio(),den:j}; d.buoc=j; const ve0=j===0;
   if(ve0){ d.status='tralai'; d.tepKy=null; }
   const ai=ve0?[d.nguoiTao,d.nguoiKy]:[b.vai==='tm'?O(b.org).head:b.u];
