@@ -3,7 +3,7 @@ const KEY = 'vanphongso_banmau';
 /* PB_APP = số phiên bản app (khớp tên bộ nhớ đệm trong sw.js: vps-banmau-<PB_APP>). Cập nhật app KHÔNG xoá dữ liệu đang thử:
    chỉ tạo dữ liệu mẫu khi máy CHƯA có dữ liệu; phần mới thêm bằng các bước bổ sung trong taiDuLieu();
    trước mỗi lần lên bản mới, giữ 1 bản dữ liệu cũ ở KEY+'_truoc_capnhat' để khôi phục nếu cần. */
-const PB_APP = 40, PB_DL = 8;
+const PB_APP = 41, PB_DL = 8;
 let S;
 const UI = {viecTab:'cuatoi', viecLoc:'tatca', viecXem:'ds', viecTim:'', moXong:false, chonNhan:[], kpiNode:'PT', kpiKy:'2027', chamCard:null, chatKenh:null, chatTraLoi:null, chatTim:'', chatMo:{}, keo:null};
 
@@ -39,6 +39,8 @@ function taiDuLieu(){ let goc=null; try{ goc=localStorage.getItem(KEY); S = JSON
   if(!S.ttV && typeof diTruTT==='function'){ try{ diTruTT(); }catch(e){ console.warn('diTruTT',e); } S.ttV=1; }
   /* bản 39: tờ trình 2 loại (TGĐ / Chủ tịch), phòng tham mưu chủ trì, văn thư cấp số ban hành; thêm phòng HC-NS, ĐT-PT, Chủ tịch HĐQT */
   if(!S.ttV2 && typeof diTruTTr2==='function'){ try{ diTruTTr2(); }catch(e){ console.warn('diTruTTr2',e); } S.ttV2=1; }
+  /* bản 41: công văn đi qua văn thư cấp số ⇒ mỗi đơn vị cần 1 văn thư mẫu */
+  if(!S.cvVT && typeof themVTMau==='function'){ try{ themVTMau(); }catch(e){ console.warn('themVTMau',e); } S.cvVT=1; }
   if(S.banApp!==PB_APP){ S.banApp=PB_APP; luu(); } }
 /* khôi phục dữ liệu như trước lần cập nhật gần nhất */
 function khoiPhucTruocCapNhat(){ const t=localStorage.getItem(KEY+'_truoc_capnhat'); if(!t){ toast('Chưa có bản dữ liệu trước cập nhật'); return; }
@@ -100,6 +102,15 @@ function hoiLyDo(tieuDe, xong){ hopNho(`<div class="hoi-noi"><b>${esc(tieuDe)}</
   <div class="hang phai-hang"><button class="nut to" onclick="dongHopNho()">Huỷ</button><button class="nut to chinh" id="hoi-ok">Gửi</button></div>`);
   setTimeout(()=>$('#hoi-ly')?.focus(),30);
   $('#hoi-ok').onclick=()=>{ const v=$('#hoi-ly').value.trim(); if(!v){ toast('Cần ghi lý do'); return; } dongHopNho(); xong(v); }; }
+/* bản 41: thanh giai đoạn — nhìn danh sách biết văn bản đang ở bước nào.
+   g = {buoc:[nhãn…], i: bước đang ở (≥ số bước = xong hết), do: quá hạn / bị trả lại, ghi: đang chờ ai} */
+function thanhGD(g){ if(!g||!g.buoc||!g.buoc.length) return ''; const n=g.buoc.length, xong=g.i>=n;
+  return `<div class="gd">${g.buoc.map((b,k)=>`<span class="gd-b ${k<g.i?'qua':k===g.i?(g.do?'do':'nay'):'sau'}">${k<g.i?'✓ ':''}${esc(b)}</span>`).join('')}<span class="gd-ghi">${xong?'<b>✓ Hoàn tất</b>':g.ghi?esc(g.ghi):''}</span></div>`; }
+const khoaGD = g => g ? (g.i>=g.buoc.length?'xong':String(g.i)) : null;
+const demGD = (ds,f) => ds.reduce((m,x)=>{ const k=f(x); if(k!=null) m[k]=(m[k]||0)+1; return m; },{});
+/* hàng lọc theo bước: bấm 1 bước = chỉ xem văn bản đang ở bước đó, bấm lại = bỏ lọc */
+function locGD(dem, buoc, khoa){ const v=UI[khoa];
+  return `<div class="loc-gd"><span class="loc-gd-t">Đang ở bước:</span>${buoc.map(([k,t])=>{ const n=dem[k]||0; return `<button class="${v===k?'on':''}" ${n||v===k?'':'disabled'} onclick="UI.${khoa}=UI.${khoa}==='${k}'?null:'${k}';ve()">${esc(t)} <b>${n}</b></button>`; }).join('<i>›</i>')}${v?`<a onclick="UI.${khoa}=null;ve()">✕ Bỏ lọc</a>`:''}</div>`; }
 /* bản 40: vẽ lại hộp / ngăn / trang mà vẫn là cái đó (cùng tiêu đề) thì giữ nguyên chỗ đang cuộn — bấm nút không nhảy về đầu */
 const khoaCuon = (e,goc) => e===goc?'@':(e.id?'#'+e.id:e.tagName+'.'+(e.getAttribute('class')||''));
 const tieuDeCuon = goc => ((goc.querySelector('h2,h3')||{}).textContent||'').trim();

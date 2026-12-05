@@ -891,3 +891,35 @@ body:not(.doi-vai) #vaitro,body:not(.doi-vai) label[for=vaitro]{display:none!imp
 .vb-da{font-family:system-ui,sans-serif;font-weight:700;color:#1b7f3b;font-size:1.7cqw}
 .vb-yk{font-style:italic}
 @media print{ .ky-man .ky-dau{display:none} .ky-man{position:static;background:#fff} }
+
+/* bản 41: thanh giai đoạn trên từng dòng + hàng lọc theo bước */
+.gd{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin-top:6px;font-size:12.5px;line-height:1.35}
+.gd-b{display:inline-flex;align-items:center;padding:1px 8px;border:1px solid var(--vien);border-radius:11px;background:#fff;color:#000;white-space:nowrap;position:relative}
+.gd-b+.gd-b{margin-left:12px}
+.gd-b+.gd-b::before{content:'';position:absolute;left:-13px;top:50%;width:12px;border-top:1px solid var(--vien)}
+.gd-b.qua{border-color:#1b7f3b;color:#1b7f3b}
+.gd-b.qua+.gd-b::before{border-top-color:#1b7f3b}
+.gd-b.nay{background:#0b6e99;border-color:#0b6e99;color:#fff;font-weight:700}
+.gd-b.do{background:#c62828;border-color:#c62828;color:#fff;font-weight:700}
+.gd-ghi{margin-left:10px;color:#000}
+.loc-gd{display:flex;flex-wrap:wrap;align-items:center;gap:6px 4px;font-size:13px;margin:8px 0 2px}
+.loc-gd-t{font-weight:700;margin-right:4px}
+.loc-gd button{font:inherit;color:#000;background:#fff;border:1px solid var(--vien);border-radius:14px;padding:3px 10px;white-space:nowrap;cursor:pointer}
+.loc-gd button b{color:#0b6e99;margin-left:2px}
+.loc-gd button:hover:not(:disabled){border-color:#0b6e99}
+.loc-gd button.on{background:#0b6e99;border-color:#0b6e99;color:#fff}
+.loc-gd button.on b{color:#fff}
+.loc-gd button:disabled{cursor:default}
+.loc-gd button:disabled b{color:#000;font-weight:400}
+.loc-gd>i{font-style:normal}
+.loc-gd>a{margin-left:6px;cursor:pointer;color:#c62828;font-weight:700;white-space:nowrap}
+@media (max-width:700px){
+  .gd-b.qua,.gd-b.sau{font-size:0;padding:0;width:18px;height:8px;border-radius:4px}
+  .gd-b.qua{background:#1b7f3b}
+  .gd-b+.gd-b{margin-left:4px} .gd-b+.gd-b::before{display:none}
+  .gd-ghi{flex-basis:100%;margin:3px 0 0}
+  .loc-gd{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch}
+  .loc-gd-t{display:none}
+}
+.bang-qts td,.bang-qts th{padding:6px 8px;vertical-align:middle}
+.bang-qts input.o-nhap{margin:0}

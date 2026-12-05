@@ -99,7 +99,7 @@ function nhanTT(d){ const b=buocHT(d);
   if(choHU(d)) return quaHanHU(d)?`<span class="nhan do">Quá hạn hoàn ứng ${soNgay(d.hanHU,homNay())} ngày</span>`:`<span class="nhan lam">Chờ hoàn ứng – hạn ${ngayVN(d.hanHU)}</span>`;
   return `<span class="nhan xanh">${d.loai==='hu'?'Đã quyết toán':d.loai==='tu'?'Đã hoàn ứng':'Đã chi'}</span>`; }
 function dongTT(d){ return `<div class="dong-viec" onclick="moTT('${d.id}')"><span class="cv-ic">${LOAI_TT[d.loai][0]}</span>
-  <div class="ten"><div class="t">${esc(d.noiDung)}</div><div class="phu"><b>${d.so?esc(d.so):'Chưa có số'}</b> · ${LOAI_TT[d.loai][1]} · ${esc(U(d.nguoiTao).name)} · ${esc(tenNgan(O(d.org)))} ${nhanTT(d)}</div></div>
+  <div class="ten"><div class="t">${esc(d.noiDung)}</div><div class="phu"><b>${d.so?esc(d.so):'Chưa có số'}</b> · ${LOAI_TT[d.loai][1]} · ${esc(U(d.nguoiTao).name)} · ${esc(tenNgan(O(d.org)))} ${nhanTT(d)}</div>${thanhGD(gdTT(d))}</div>
   <div class="tt-tien">${tien(d.soTien)}</div></div>`; }
 
 /* ---------- TRANG ---------- */
@@ -110,7 +110,8 @@ function trangThanhToan(){
   if(!UI.ttLoc) UI.ttLoc=vc.some(x=>x.d.dv===so)?'cho':'tatca';
   const LOC={cho:['Cần tôi xử lý',d=>cho.has(d.id)], dangtrinh:['Đang trình ký',d=>d.status==='trinh'], chochi:['Chờ chi',d=>d.status==='duyet'], dachi:['Đã chi',d=>d.status==='dachi'],
     tamung:['Tạm ứng chưa hoàn',choHU], tralai:['Bị trả lại',d=>d.status==='tralai'], nhap:['Nháp của tôi',d=>d.status==='nhap'], tatca:['Tất cả',d=>d.status!=='nhap']};
-  const ds=tat.filter(LOC[UI.ttLoc][1]).filter(d=>khopTim([d.noiDung,d.so,d.ncc,U(d.nguoiTao).name,tenNgan(O(d.org))].join(' '),UI.ttTim||''))
+  if(UI.ttGDk!==so){ UI.ttGDk=so; UI.ttGD=null; }
+  const ds=(UI.ttGD?tat.filter(d=>khoaTT(d)===UI.ttGD):tat.filter(LOC[UI.ttLoc][1])).filter(d=>khopTim([d.noiDung,d.so,d.ncc,U(d.nguoiTao).name,tenNgan(O(d.org))].join(' '),UI.ttTim||''))
     .sort((a,b)=>(b.capNhat||'').localeCompare(a.capNhat||''));
   const dt=tat.filter(d=>d.status==='trinh'), cc=tat.filter(d=>d.status==='duyet'), hu=tat.filter(choHU), qh=hu.filter(quaHanHU);
   const tong=a=>tien(a.reduce((s,d)=>s+(+d.soTien||0),0));
@@ -123,9 +124,9 @@ function trangThanhToan(){
       <div class="the o-so xanh" onclick="UI.ttLoc='dangtrinh';ve()"><span class="ten">Đang trình ký</span><span class="so-lon">${dt.length}</span><span class="mo-ta">${tong(dt)}</span></div>
       <div class="the o-so cam" onclick="UI.ttLoc='chochi';ve()"><span class="ten">Duyệt xong – chờ chi</span><span class="so-lon">${cc.length}</span><span class="mo-ta">${tong(cc)}</span></div>
       <div class="the o-so ${qh.length?'do':'cam'}" onclick="UI.ttLoc='tamung';ve()"><span class="ten">Tạm ứng chưa hoàn ứng</span><span class="so-lon">${hu.length}</span><span class="mo-ta">${qh.length?`<b>${qh.length} quá hạn</b> · `:''}${tong(hu)}</span></div></div>
-    <div class="luong-cv">${['Người đề nghị ký','Trưởng phòng','Kế toán kiểm tra','Kế toán trưởng','Giám đốc đơn vị',`Ban TGĐ (từ ${tien(hanMucTT())})`,'Kế toán chi'].map(t=>`<span>${t}</span>`).join('<b>›</b>')}</div>
+    ${locGD(demGD(tat,khoaTT),[['lap','Lập / trả lại'],['tp','Trưởng phòng'],['kt','Kế toán kiểm tra'],['ktt','Kế toán trưởng'],['gd','Giám đốc'],['tct',`Ban TGĐ (từ ${tien(hanMucTT())})`],['chi','Chờ chi'],['hu','Chờ hoàn ứng'],['xong','Hoàn tất']],'ttGD')}
     <div class="ghi-chu" style="margin-top:6px">Đơn vị thành viên: đề nghị <b>từ ${tien(hanMucTT())}</b> trình tiếp Phó TGĐ phụ trách ngành (không có thì TGĐ). Tạm ứng phải hoàn ứng trong <b>${hanHU()} ngày</b> sau khi chi.${qt?` <a onclick="moCaiTT()">⚙️ Đổi hạn mức</a>`:''}</div>
-    <div class="hang hang-loc" style="margin:10px 0 6px">${Object.entries(LOC).filter(([k])=>k!=='nhap'||tat.some(LOC.nhap[1])).map(([k,[t,f]])=>`<button class="nut nho ${UI.ttLoc===k?'chinh':''}" onclick="UI.ttLoc='${k}';ve()">${t} (${tat.filter(f).length})</button>`).join('')}
+    <div class="hang hang-loc" style="margin:10px 0 6px">${Object.entries(LOC).filter(([k])=>k!=='nhap'||tat.some(LOC.nhap[1])).map(([k,[t,f]])=>`<button class="nut nho ${UI.ttLoc===k&&!UI.ttGD?'chinh':''}" onclick="UI.ttLoc='${k}';UI.ttGD=null;ve()">${t} (${tat.filter(f).length})</button>`).join('')}
       <input placeholder="Tìm nội dung, số, người nhận…" value="${esc(UI.ttTim||'')}" data-tim oninput="UI.ttTim=this.value;clearTimeout(window._t);window._t=setTimeout(()=>{ve();const i=$('[data-tim]');i.focus();i.setSelectionRange(99,99)},250)" style="border:1px solid var(--vien);border-radius:6px;padding:6px 8px;margin-left:auto;min-width:0;flex:1 1 180px;max-width:320px"></div>
     <div>${ds.map(dongTT).join('')||`<div class="the">${UI.ttLoc==='cho'?'Không có đề nghị nào chờ bạn. <a onclick="UI.ttLoc=\'tatca\';ve()">Xem tất cả →</a>':'Không có đề nghị nào.'}</div>`}</div>`; }
 function moCaiTT(){ hopNho(`<div class="hoi-noi"><b>Cài đặt đề nghị thanh toán</b></div>
@@ -287,3 +288,17 @@ function diTruTT(){ S.dntt=S.dntt||[]; S.ttr=S.ttr||[];
       hoaDon:[{kyHieu:'1C26TPL',so:'318',ngay:ng(-3),mst:'4100555666',ten:'Xưởng cơ khí Phước Lộc (mẫu)',tien:18200000}],log:[{u:'u19',t:'Lập đề nghị',at:at(31)},{u:'u19',t:'Ký & trình (trên phiếu trình duyệt)',at:at(30)}]},1);
   [['tt1','u7'],['tt2','u17'],['tt4','u14']].forEach(([id,u])=>{ const d=DN(id); if(d&&!S.tb.some(x=>x.id==='tb-'+id)) S.tb.push({id:'tb-'+id,u,loai:'tt',t:`${U(d.nguoiTao).name} trình bạn ký duyệt đề nghị thanh toán ${tien(d.soTien)}: ${d.noiDung}`,di:{k:'tt',id},at:d.capNhat,doc:false,bao:true}); });
   if(typeof diTruTTr==='function') diTruTTr(); }
+
+/* bản 41: đề nghị thanh toán đang ở bước nào */
+const NHAN_GD_TT = {tp:'Trưởng phòng', kt:'Kế toán kiểm tra', ktt:'Kế toán trưởng', gd:'Giám đốc', tct:'Ban TGĐ'};
+function gdTT(d){ if(d.status==='huy') return null; const L=(d.luong&&d.luong.length?d.luong:luongTT(d)).filter(b=>b.vai!=='nd');
+  const chi=d.loai==='hu'?'Quyết toán':'Chi tiền', buoc=['Lập đề nghị',...L.map(b=>NHAN_GD_TT[b.vai]||b.vai),chi].concat(d.loai==='tu'?['Hoàn ứng']:[]), iChi=1+L.length;
+  if(d.status==='nhap'||d.status==='tralai') return {buoc,i:0,ghi:d.status==='tralai'?'bị trả lại – người đề nghị sửa':'bản nháp',do:d.status==='tralai'};
+  if(d.status==='trinh'){ const b=d.luong[d.buoc]; if(!b||b.vai==='nd') return {buoc,i:0,ghi:'chờ người đề nghị ký'};
+    return {buoc,i:1+L.indexOf(b),ghi:'chờ '+((U(b.u)||{}).name||''),do:!!(d.hanTT&&d.hanTT<homNay())}; }
+  if(d.status==='duyet') return {buoc,i:iChi,ghi:'đã duyệt – chờ '+chi.toLowerCase()};
+  if(choHU(d)) return {buoc,i:iChi+1,ghi:quaHanHU(d)?`quá hạn hoàn ứng ${soNgay(d.hanHU,homNay())} ngày`:'hạn hoàn ứng '+ngayVN(d.hanHU),do:quaHanHU(d)};
+  return {buoc,i:buoc.length}; }
+function khoaTT(d){ if(d.status==='huy') return null; if(d.status==='nhap'||d.status==='tralai') return 'lap';
+  if(d.status==='trinh'){ const v=(d.luong[d.buoc]||{}).vai; return v==='nd'?'lap':v; }
+  if(d.status==='duyet') return 'chi'; return choHU(d)?'hu':'xong'; }
