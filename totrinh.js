@@ -103,7 +103,7 @@ function moTTr(id){ const d=TR(id); if(!d) return; if(!thayTTr(d)){ toast('Bạn
         ${d.chuTri&&O(d.chuTri)?r('Phòng tham mưu chủ trì',esc(O(d.chuTri).name+' – '+U(O(d.chuTri).head).name)):''}${(d.phoiHop||[]).length?r('Phòng phối hợp',d.phoiHop.map(o=>esc(O(o).name)).join(', ')):''}
         ${r('Số đến Công ty',d.soDen?d.soDen+' – '+gioVN(d.denLuc):'')}${r('Hạn ý kiến tham mưu',d.hanYK&&b&&b.vai==='tm'?ngayVN(d.hanYK):'')}${r('Mức độ',d.khan==='khan'?'<span class="chu-do">KHẨN</span>':'')}
         ${q?r('Quyết định',`<a onclick="dongNgan();location.hash='#congvan';setTimeout(()=>moCV('${q.id}'),80)">${esc(q.so)} – ${ngayVN(q.ngay)}</a>`):''}</div>
-      ${d.noiDung?`<h3 style="margin-top:12px">Tóm tắt nội dung</h3><div class="tr-nd">${esc(d.noiDung)}</div>`:''}
+      ${d.noiDung?`<h3 style="margin-top:12px">📝 Diễn giải – tóm tắt nội dung</h3><div class="tr-nd">${esc(d.noiDung)}</div>`:''}
       <h3 style="margin-top:14px">Luồng xử lý</h3>${luongTrHtml(d)}
       ${(d.yKien||[]).length?`<h3 style="margin-top:14px">Ý kiến phòng phối hợp</h3>${d.yKien.map(yKienHtml).join('')}`:''}
       ${d.qd&&d.qd.trich?`<h3 style="margin-top:14px">Dự thảo quyết định</h3><div class="tr-yk"><b>${esc(d.qd.trich)}</b>${d.qd.u?`<div style="font-size:13px">Lập: ${esc(U(d.qd.u).name)} – ${gioVN(d.qd.at)}</div>`:''}${(d.qd.files||[]).map(tepHtml).join('')}${d.qd.tepKy?tepHtml(d.qd.tepKy):''}${d.qd.ky?`<div>✓ Đã ký duyệt: <b>${esc(U(d.qd.ky.u).name)}</b> – ${gioVN(d.qd.ky.at)}</div>`:''}</div>`:''}
@@ -173,7 +173,7 @@ function trinhTTr(id){ const d=TR(id); if(!(d.files.toTrinh||[]).length){ toast(
   if(d.luong[0].vai==='nd'){ tienTTr(d,{at:bayGio(),anh:null,yk:''}); ghiTTr(d,'Trình '+U(d.nguoiKy).name+' ký'); sauKy(id,'Đã trình '+U(d.nguoiKy).name+' ký'); }
   else kyTTr(id); }
 function kyTTr(id){ const d=TR(id), b=d.luong[d.buoc]; if(!b||b.u!==S.me){ toast('Chưa tới lượt bạn'); return; } const p=d.tepKy||pdfDau(d.files.toTrinh);
-  moKyChung({key:'tr:'+id, vb:{trich:d.trich}, mau:()=>phieuTTr(d,true), nut:'Ký & gửi', pdfKho:p&&p.kho, pdfTen:p&&p.ten, xong:dat=>{
+  moKyChung({key:'tr:'+id, vb:{trich:d.trich,dienGiai:d.noiDung}, mau:()=>phieuTTr(d,true), nut:'Ký & gửi', pdfKho:p&&p.kho, pdfTen:p&&p.ten, xong:dat=>{
     if(dat.tep){ d.tepKy=dat.tep; d.files.daKy=(d.files.daKy||[]).concat([dat.tep]); }
     if(!d.so) d.so=`${soMoi(d.dv,'ttr')}/TTr-${d.dv==='PT'?String(d.org||'PT').replace(/^CQ-/,''):d.dv}`;
     tienTTr(d,{at:dat.at,anh:dat.anh,yk:''}); const sau=buocTr(d);
@@ -204,7 +204,7 @@ function cvQD(d){ const tu=d.dv==='PT'?d.org:(d.chuTri||'CQ'), qd=(d.qd&&d.qd.tr
 function kyLanhDaoTTr(id){ const d=TR(id), b=buocTr(d); if(!b||b.u!==S.me){ toast('Chưa tới lượt bạn'); return; }
   const yk=($('#tr-yk')?.value||'').trim().slice(0,300), cuoi=b.vai===capCuoi(d);
   if(!cuoi){ const p=d.tepKy||pdfDau(d.files.toTrinh);
-    moKyChung({key:'tr:'+id, vb:{trich:d.trich}, mau:()=>phieuTTr(d,true), nut:'Duyệt & chuyển Chủ tịch', pdfKho:p&&p.kho, pdfTen:p&&p.ten, xong:dat=>{
+    moKyChung({key:'tr:'+id, vb:{trich:d.trich,dienGiai:d.noiDung}, mau:()=>phieuTTr(d,true), nut:'Duyệt & chuyển Chủ tịch', pdfKho:p&&p.kho, pdfTen:p&&p.ten, xong:dat=>{
       if(dat.tep){ d.tepKy=dat.tep; d.files.daKy=(d.files.daKy||[]).concat([dat.tep]); }
       tienTTr(d,{at:dat.at,anh:dat.anh,yk}); ghiTTr(d,'TGĐ duyệt, chuyển Chủ tịch'+(yk?': '+yk:'')); sauKy(id,'Đã chuyển Chủ tịch'); }}); return; }
   if(!d.qd||!d.qd.trich) d.qd={trich:`V/v phê duyệt ${d.trich.replace(/^V\/v\s*/i,'')}`.slice(0,220), files:(d.qd&&d.qd.files)||[], u:d.nguoiTao, at:bayGio()};
@@ -285,7 +285,7 @@ function veLapTTr(){ const pt=LR.dv==='PT', l=luongTTr(LR);
     <label class="nhan-o">1. Trình lên</label><div class="hang">${Object.entries(LOAI_TR).map(([k,[ic,t]])=>`<button class="nut ${LR.loai===k?'chinh':''}" onclick="docLapTTr();LR.loai='${k}';veLapTTr()">${ic} ${t}</button>`).join('')}</div>
     <div class="ghi-chu" style="margin-top:4px">${LR.loai==='ct'?'Tổng giám đốc duyệt trước, sau đó Chủ tịch HĐQT ký duyệt quyết định.':'Tổng giám đốc ký duyệt quyết định.'} Văn thư Công ty cấp số, ban hành.</div>
     <label class="nhan-o">2. Trích yếu</label><input id="lr-trich" class="o-nhap" value="${esc(LR.trich)}" placeholder="V/v đầu tư máy CNC 5 trục cho phân xưởng tinh chế">
-    <label class="nhan-o">3. Tóm tắt nội dung trình (lý do, phương án, đề xuất)</label><textarea id="lr-nd" class="o-nhap" rows="4">${esc(LR.noiDung)}</textarea>
+    <label class="nhan-o">3. Diễn giải – tóm tắt nội dung trình (lý do, phương án, đề xuất)</label><textarea id="lr-nd" class="o-nhap" rows="4">${esc(LR.noiDung)}</textarea>
     <div class="luoi luoi-2" style="gap:10px"><div><label class="nhan-o">4. Kinh phí đề xuất (đ, nếu có)</label><input id="lr-kp" class="o-nhap" inputmode="decimal" value="${LR.kinhPhi?so(LR.kinhPhi):''}"></div>
       <div><label class="nhan-o">5. Mức độ</label><div class="hang">${[['thuong','Thường'],['khan','Khẩn']].map(([k,t])=>`<button class="nut ${LR.khan===k?'chinh':''}" onclick="docLapTTr();LR.khan='${k}';veLapTTr()">${t}</button>`).join('')}</div></div></div>
     <label class="nhan-o">6. ${pt?'Trưởng phòng ký':'Lãnh đạo đơn vị ký'}</label><select id="lr-ky" class="o-nhap" onchange="docLapTTr();veLapTTr()">${kyTTrDS(LR.dv,LR.org).map(u=>`<option value="${u.id}" ${LR.nguoiKy===u.id?'selected':''}>${esc(u.name)} – ${esc(u.title)}</option>`).join('')}</select>

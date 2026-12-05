@@ -3,7 +3,7 @@ const KEY = 'vanphongso_banmau';
 /* PB_APP = số phiên bản app (khớp tên bộ nhớ đệm trong sw.js: vps-banmau-<PB_APP>). Cập nhật app KHÔNG xoá dữ liệu đang thử:
    chỉ tạo dữ liệu mẫu khi máy CHƯA có dữ liệu; phần mới thêm bằng các bước bổ sung trong taiDuLieu();
    trước mỗi lần lên bản mới, giữ 1 bản dữ liệu cũ ở KEY+'_truoc_capnhat' để khôi phục nếu cần. */
-const PB_APP = 45, PB_DL = 8;
+const PB_APP = 46, PB_DL = 8;
 let S;
 const UI = {viecTab:'cuatoi', viecLoc:'tatca', viecXem:'ds', viecTim:'', moXong:false, chonNhan:[], kpiNode:'PT', kpiKy:'2027', chamCard:null, chatKenh:null, chatTraLoi:null, chatTim:'', chatMo:{}, keo:null};
 
@@ -102,6 +102,20 @@ function hoiLyDo(tieuDe, xong){ hopNho(`<div class="hoi-noi"><b>${esc(tieuDe)}</
   <div class="hang phai-hang"><button class="nut to" onclick="dongHopNho()">Huỷ</button><button class="nut to chinh" id="hoi-ok">Gửi</button></div>`);
   setTimeout(()=>$('#hoi-ly')?.focus(),30);
   $('#hoi-ok').onclick=()=>{ const v=$('#hoi-ly').value.trim(); if(!v){ toast('Cần ghi lý do'); return; } dongHopNho(); xong(v); }; }
+/* bản 46: DIỄN GIẢI — ghi chú giải thích cho người ký / duyệt / nhận (không in vào văn bản).
+   Dùng chung công văn (cv) và đề nghị thanh toán (tt); tờ trình dùng ô "Diễn giải – tóm tắt nội dung" sẵn có.
+   Người soạn sửa / bổ sung được tới khi văn bản phát hành / duyệt xong. */
+const DG_LOAI = { cv:{lay:id=>CVv(id), ghi:(x,t)=>ghiCV(x,t), mo:id=>lamMoiCV(id)},
+                  tt:{lay:id=>DN(id),  ghi:(x,t)=>ghiTT(x,t), mo:id=>{ ve(); moTT(id); }} };
+const suaDuocDG = x => (x.nguoiSoan||x.nguoiTao)===S.me && !['phathanh','xong','duyet','dachi','huy'].includes(x.status);
+function hopDG(x,loai){ const sua=suaDuocDG(x); if(!x.dienGiai&&!sua) return '';
+  return `<div class="dien-giai"><div class="hang"><b>📝 Diễn giải</b>${sua?`<a style="margin-left:auto" onclick="suaDG('${loai}','${x.id}')">✏️ ${x.dienGiai?'Sửa diễn giải':'Thêm diễn giải'}</a>`:''}</div>${x.dienGiai?`<div class="dg-nd">${esc(x.dienGiai)}</div>`:'<div>Chưa có diễn giải.</div>'}</div>`; }
+function suaDG(loai,id){ const x=DG_LOAI[loai].lay(id); if(!x) return;
+  hopNho(`<div class="hoi-noi"><b>📝 Diễn giải</b> (không in vào văn bản)</div><textarea id="dg-o" class="o-lon" rows="5" style="width:100%" placeholder="Lý do, căn cứ, điểm cần lưu ý, việc người nhận phải làm…">${esc(x.dienGiai||'')}</textarea>
+    <div class="hang phai-hang"><button class="nut to" onclick="dongHopNho()">Huỷ</button><button class="nut to chinh" onclick="luuDG('${loai}','${id}')">💾 Lưu</button></div>`);
+  setTimeout(()=>$('#dg-o')?.focus(),30); }
+function luuDG(loai,id){ const L=DG_LOAI[loai], x=L.lay(id), v=$('#dg-o').value.trim().slice(0,2000); dongHopNho(); if(!x||v===(x.dienGiai||'')) return;
+  x.dienGiai=v; L.ghi(x,v?'Cập nhật diễn giải':'Xoá diễn giải'); luu(); L.mo(id); toast('Đã lưu diễn giải'); }
 /* bản 41: thanh giai đoạn — nhìn danh sách biết văn bản đang ở bước nào.
    g = {buoc:[nhãn…], i: bước đang ở (≥ số bước = xong hết), do: quá hạn / bị trả lại, ghi: đang chờ ai} */
 function thanhGD(g){ if(!g||!g.buoc||!g.buoc.length) return ''; const n=g.buoc.length, xong=g.i>=n;

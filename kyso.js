@@ -84,7 +84,7 @@ function veManKy(){ const c=KY.cfg?KY.cfg.vb:CVv(KY.id); $('#ky-man')?.remove();
       <div style="margin:10px 0"><label class="nut chinh to">📷 Tải ảnh chữ ký<input type="file" accept="image/*" class="an" onchange="docAnhKy(this.files[0],()=>{KY.anh=chuKyCua(S.me);veManKy();if(KY.cfg&&KY.cfg.pdfKho&&!KY.pdf)moKyChung(KY.cfg);})"></label></div>
       <div><b>Hoặc ký trực tiếp:</b></div>${htmlVeKy()}</div></div>`; document.body.appendChild(m); setTimeout(ganBangVe,30); return; }
   const nhieu=KY.pdf&&KY.so>1, vaoTruoc=KY.vao;
-  m.innerHTML=`<div class="ky-dau"><div style="flex:1;min-width:0"><b>${KY.cfg&&KY.cfg.tieuDe?esc(KY.cfg.tieuDe):'Ký văn bản'}</b><div class="mot-dong">${esc(c.trich)}</div></div>
+  m.innerHTML=`<div class="ky-dau"><div style="flex:1;min-width:0"><b>${KY.cfg&&KY.cfg.tieuDe?esc(KY.cfg.tieuDe):'Ký văn bản'}</b><div class="mot-dong">${esc(c.trich)}</div>${c.dienGiai?`<div class="ky-dg" title="${esc(c.dienGiai)}">📝 ${esc(c.dienGiai)}</div>`:''}</div>
       <label class="nut">📄 ${KY.pdf?'Đổi PDF':'Mở PDF'}<input type="file" accept="application/pdf,.pdf" class="an" onchange="docPdfKy(this.files[0])"></label><button class="nut" onclick="dongKy()">✕</button></div>
     <div class="ky-cuon" id="ky-cuon"><div class="ky-trang ${KY.pdf?'pdf':'mau'}" id="ky-trang">${KY.pdf?'<canvas id="ky-canvas"></canvas>':KY.cfg?KY.cfg.mau():trangMau(c)}
       <div class="ky-kt" id="ky-kt"><img src="${KY.anh}" alt="Chữ ký" draggable="false"><span class="ky-goc" id="ky-goc">◢</span></div></div></div>

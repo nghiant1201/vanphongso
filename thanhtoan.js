@@ -111,7 +111,7 @@ function trangThanhToan(){
   const LOC={cho:['Cần tôi xử lý',d=>cho.has(d.id)], dangtrinh:['Đang trình ký',d=>d.status==='trinh'], chochi:['Chờ chi',d=>d.status==='duyet'], dachi:['Đã chi',d=>d.status==='dachi'],
     tamung:['Tạm ứng chưa hoàn',choHU], tralai:['Bị trả lại',d=>d.status==='tralai'], nhap:['Nháp của tôi',d=>d.status==='nhap'], tatca:['Tất cả',d=>d.status!=='nhap']};
   if(UI.ttGDk!==so){ UI.ttGDk=so; UI.ttGD=null; }
-  const ds=(UI.ttGD?tat.filter(d=>khoaTT(d)===UI.ttGD):tat.filter(LOC[UI.ttLoc][1])).filter(d=>khopTim([d.noiDung,d.so,d.ncc,U(d.nguoiTao).name,tenNgan(O(d.org))].join(' '),UI.ttTim||''))
+  const ds=(UI.ttGD?tat.filter(d=>khoaTT(d)===UI.ttGD):tat.filter(LOC[UI.ttLoc][1])).filter(d=>khopTim([d.noiDung,d.dienGiai,d.so,d.ncc,U(d.nguoiTao).name,tenNgan(O(d.org))].join(' '),UI.ttTim||''))
     .sort((a,b)=>(b.capNhat||'').localeCompare(a.capNhat||''));
   const dt=tat.filter(d=>d.status==='trinh'), cc=tat.filter(d=>d.status==='duyet'), hu=tat.filter(choHU), qh=hu.filter(quaHanHU);
   const tong=a=>tien(a.reduce((s,d)=>s+(+d.soTien||0),0));
@@ -145,7 +145,7 @@ function moTT(id){ const d=DN(id); if(!d) return; docTBTheo(x=>x.k==='tt'&&x.id=
   const r=(k,v)=>v?`<div>${k}</div><div><b>${v}</b></div>`:'';
   moNgan(`<div class="dau"><div style="flex:1;min-width:0"><div class="hang" style="gap:6px"><b>${LOAI_TT[d.loai][0]} Đề nghị ${LOAI_TT[d.loai][1].toLowerCase()} · ${d.so?esc(d.so):'chưa có số'}</b>${nhanTT(d)}</div>
       <h2 style="margin:6px 0 0;font-size:17px">${esc(d.noiDung)}</h2><div class="tt-tien lon">${tien(d.soTien)}</div></div><button class="nut" onclick="dongNgan()">✕</button></div>
-    <div class="than">${hanhDongTT(d)}
+    <div class="than">${hanhDongTT(d)}${hopDG(d,'tt')}
       <div class="cv-tt">${r('Người đề nghị',esc(U(d.nguoiTao).name)+' – '+esc(tenNgan(O(d.org))))}${r('Đơn vị',esc(O(d.dv).name))}${r('Người nhận tiền',esc(d.ncc))}${r('Cần thanh toán trước',d.hanTT?ngayVN(d.hanTT):'')}
         ${tu?r('Hoàn ứng cho',`<a onclick="moTT('${tu.id}')">Tạm ứng ${esc(tu.so)} – ${tien(tu.soTien)}</a>`):''}${hoan?r('Đã hoàn ứng bằng',`<a onclick="moTT('${hoan.id}')">${esc(hoan.so)}</a>`):''}
         ${d.chi?r(d.loai==='hu'?'Quyết toán':'Đã chi',`${ngayVN(d.chi.ngay)} – ${esc(d.chi.cach)} – ${esc(U(d.chi.u).name)}${d.chi.gc?' · '+esc(d.chi.gc):''}`):''}${choHU(d)?r('Hạn hoàn ứng',ngayVN(d.hanHU)):''}</div>
@@ -168,7 +168,7 @@ function phieuTT(d, kyO){ const dv=O(d.dv), ds=d.luong&&d.luong.length?d.luong:l
   return `<div class="vb"><div class="vb-dau"><div class="vb-trai"><div>CÔNG TY CỔ PHẦN PHÚ TÀI</div><b>${esc(dv.name)}</b><div class="vb-so">Số: ${d.so?esc(d.so):'……'}</div></div>
     <div class="vb-phai"><b>CỘNG HOÀ XÃ HỘI CHỦ NGHĨA VIỆT NAM</b><div><u>Độc lập – Tự do – Hạnh phúc</u></div><i>Bình Định, ngày ${ng.getDate()} tháng ${ng.getMonth()+1} năm ${ng.getFullYear()}</i></div></div>
     <div class="vb-ten"><b>PHIẾU TRÌNH DUYỆT ĐỀ NGHỊ ${esc(LOAI_TT[d.loai][1].toUpperCase())}</b></div>
-    <div class="vb-tt"><div>Người đề nghị: <b>${esc(U(d.nguoiTao).name)}</b> – ${esc(tenNgan(O(d.org)))}</div><div>Nội dung: <b>${esc(d.noiDung)}</b></div>
+    <div class="vb-tt"><div>Người đề nghị: <b>${esc(U(d.nguoiTao).name)}</b> – ${esc(tenNgan(O(d.org)))}</div><div>Nội dung: <b>${esc(d.noiDung)}</b></div>${d.dienGiai?`<div>Diễn giải: ${esc(d.dienGiai)}</div>`:''}
       <div>Số tiền: <b>${tien(d.soTien)}</b></div>${d.ncc?`<div>Người nhận tiền: ${esc(d.ncc)}</div>`:''}
       <div>Hồ sơ kèm: ${(f.deNghi||[]).length} file đề nghị · ${(d.hoaDon||[]).length+(f.hoaDon||[]).length} hoá đơn${(d.hoaDon||[]).length?' (tổng '+tien(tongHD(d))+')':''} · ${(f.chungTu||[]).length} chứng từ</div></div>
     <div class="vb-ky-luoi">${ds.map((b,i)=>oKyHtml(BUOC_TT[b.vai], b.u, b.ky, kyO&&d.buoc===i)).join('')}</div></div>`; }
@@ -197,7 +197,7 @@ function trinhTT(id){ const d=DN(id); if(!(d.files.deNghi||[]).length){ toast('C
   if(!d.so) d.so=`${soMoi(d.dv,'tt')}/ĐNTT-${d.dv}`; d.luong=luongTT(d); d.buoc=0; d.tepKy=null; kyTT(id); }
 function kyTT(id){ const d=DN(id), b=d.luong[d.buoc]; if(!b||b.u!==S.me){ toast('Chưa tới lượt bạn ký'); return; }
   UI.ttYK=($('#tt-yk')?.value||'').trim().slice(0,300); const p=d.tepKy||pdfDau(d.files.deNghi);
-  moKyChung({key:'tt:'+id, vb:{trich:d.noiDung}, mau:()=>phieuTT(d,true), nut:d.buoc===0?'Ký & trình':'Ký duyệt', pdfKho:p&&p.kho, pdfTen:p&&p.ten, xong:dat=>xongKyTT(id,dat)}); }
+  moKyChung({key:'tt:'+id, vb:{trich:d.noiDung,dienGiai:d.dienGiai}, mau:()=>phieuTT(d,true), nut:d.buoc===0?'Ký & trình':'Ký duyệt', pdfKho:p&&p.kho, pdfTen:p&&p.ten, xong:dat=>xongKyTT(id,dat)}); }
 function xongKyTT(id,dat){ const d=DN(id), b=d.luong[d.buoc], yk=d.buoc===0?'':UI.ttYK; UI.ttYK='';
   b.ky={at:dat.at, anh:dat.anh, yk, pdf:!!dat.tep}; if(dat.tep){ d.tepKy=dat.tep; d.files.daKy=(d.files.daKy||[]).concat([dat.tep]); }
   ghiTT(d,(d.buoc===0?'Ký & trình':'Ký duyệt – '+BUOC_TT[b.vai])+(yk?': '+yk:'')+(dat.tep?' (trên '+dat.tep.ten+')':' (trên phiếu trình duyệt)'));
@@ -231,7 +231,7 @@ let LT={};
 function moLapTT(pre,id){ const cu=id?DN(id):null, me=toi();
   LT=cu?JSON.parse(JSON.stringify(cu)):Object.assign({id:null,loai:'tt',noiDung:'',soTien:null,ncc:'',hanTT:'',tuUng:null,org:me.org,dv:soToi(),nguoiTao:S.me,files:{deNghi:[],hoaDon:[],chungTu:[]},hoaDon:[]},pre||{});
   veLapTT(); }
-function docLapTT(){ const g=k=>$('#lt-'+k); if(g('nd')) LT.noiDung=g('nd').value; if(g('tien')) LT.soTien=docSo(g('tien').value); if(g('ncc')) LT.ncc=g('ncc').value; if(g('han')) LT.hanTT=g('han').value; if(g('tu')) LT.tuUng=g('tu').value||null; }
+function docLapTT(){ const g=k=>$('#lt-'+k); if(g('nd')) LT.noiDung=g('nd').value; if(g('dg')) LT.dienGiai=g('dg').value; if(g('tien')) LT.soTien=docSo(g('tien').value); if(g('ncc')) LT.ncc=g('ncc').value; if(g('han')) LT.hanTT=g('han').value; if(g('tu')) LT.tuUng=g('tu').value||null; }
 function veLapTT(){ const tuDS=(S.dntt||[]).filter(d=>d.nguoiTao===S.me&&choHU(d)), l=luongTT(LT);
   const tep=(k,ten,accept,goi)=>`<label class="nhan-o">${ten}</label><div class="hang">${(LT.files[k]||[]).map((f,i)=>`<span class="nhan den">📎 ${esc(f.ten)} <a onclick="docLapTT();LT.files.${k}.splice(${i},1);veLapTT()">✕</a></span>`).join('')}
     <label class="nut">📎 Chọn tệp<input type="file" multiple ${accept?`accept="${accept}"`:''} class="an" onchange="docLapTT();${goi||`LT.files.${k}=LT.files.${k}.concat([...this.files].map(ganTep));veLapTT()`}"></label></div>`;
@@ -239,6 +239,7 @@ function veLapTT(){ const tuDS=(S.dntt||[]).filter(d=>d.nguoiTao===S.me&&choHU(d
     <label class="nhan-o">1. Loại</label><div class="hang">${Object.entries(LOAI_TT).map(([k,[ic,t]])=>`<button class="nut ${LT.loai===k?'chinh':''}" onclick="docLapTT();LT.loai='${k}';veLapTT()">${ic} ${t}</button>`).join('')}</div>
     ${LT.loai==='hu'?`<label class="nhan-o">Hoàn ứng cho khoản tạm ứng</label>${tuDS.length||LT.tuUng?`<select id="lt-tu" class="o-nhap"><option value="">— chọn khoản tạm ứng —</option>${[...new Set([...tuDS.map(d=>d.id),LT.tuUng].filter(Boolean))].map(DN).filter(Boolean).map(d=>`<option value="${d.id}" ${LT.tuUng===d.id?'selected':''}>${esc(d.so)} – ${esc(d.noiDung.slice(0,60))} – ${tien(d.soTien)}</option>`).join('')}</select>`:'<div class="chu-do">Bạn không có khoản tạm ứng nào chờ hoàn ứng.</div>'}`:''}
     <label class="nhan-o">2. Nội dung</label><textarea id="lt-nd" class="o-nhap" rows="2" placeholder="Ví dụ: Thanh toán phí vận chuyển container tháng 11/2026">${esc(LT.noiDung)}</textarea>
+    <label class="nhan-o">Diễn giải <span style="font-weight:400">– mục đích chi, căn cứ, ghi chú cho người duyệt</span></label><textarea id="lt-dg" class="o-nhap" rows="3" placeholder="Ví dụ: Theo hợp đồng số 12/2026/HĐVC, 4 container xuất đi Mỹ; đã trừ tạm ứng 10 triệu">${esc(LT.dienGiai||'')}</textarea>
     <div class="luoi luoi-2" style="gap:10px"><div><label class="nhan-o">3. Số tiền (đ)</label><input id="lt-tien" class="o-nhap" inputmode="decimal" value="${LT.soTien?so(LT.soTien):''}" oninput="const n=docSo(this.value);$('#lt-tien-chu').textContent=n?tien(n):''" placeholder="38.500.000"><div id="lt-tien-chu" class="tt-tien"></div></div>
       <div><label class="nhan-o">4. Cần thanh toán trước ngày</label><input id="lt-han" type="date" class="o-nhap" value="${LT.hanTT||''}"></div></div>
     <label class="nhan-o">5. Người nhận tiền / nhà cung cấp</label><input id="lt-ncc" class="o-nhap" value="${esc(LT.ncc)}" placeholder="Ví dụ: Cty TNHH Vận tải …">
@@ -252,7 +253,7 @@ function veLapTT(){ const tuDS=(S.dntt||[]).filter(d=>d.nguoiTao===S.me&&choHU(d
     <div class="chan"><button class="nut to" onclick="luuLapTT(false)">Lưu nháp</button><button class="nut chinh to" onclick="luuLapTT(true)">✍️ Ký & trình</button></div>`);
   if(LT.soTien) $('#lt-tien-chu').textContent=tien(LT.soTien); }
 function xoaHDLap(i){ docLapTT(); LT.hoaDon.splice(i,1); veLapTT(); }
-function luuLapTT(trinh){ docLapTT(); LT.noiDung=(LT.noiDung||'').trim().slice(0,300); LT.ncc=(LT.ncc||'').trim().slice(0,150);
+function luuLapTT(trinh){ docLapTT(); LT.noiDung=(LT.noiDung||'').trim().slice(0,300); LT.dienGiai=(LT.dienGiai||'').trim().slice(0,2000); LT.ncc=(LT.ncc||'').trim().slice(0,150);
   if(!LT.noiDung){ toast('Nhập nội dung'); return; }
   if(trinh){ if(!(LT.soTien>0)){ toast('Nhập số tiền'); return; } if(!LT.files.deNghi.length){ toast('Tải file đề nghị'); return; } if(LT.loai==='hu'&&!LT.tuUng){ toast('Chọn khoản tạm ứng được hoàn'); return; } }
   let d=LT.id?DN(LT.id):null;
