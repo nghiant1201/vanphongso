@@ -986,3 +986,13 @@ a.so-tv{color:inherit;text-decoration:underline dotted;text-underline-offset:3px
 .tv-nhan{flex:none;opacity:.8}
 .tv-nhom{font-weight:700;padding:10px 12px 4px;background:#f6f8fa;border-bottom:1px solid var(--vien)}
 .tv-phan{font-weight:700;padding:12px 12px 4px;border-top:2px solid var(--vien);margin-top:6px}
+/* bản 54: gom việc giao nhiều nơi */
+.dong-dot{border-left:4px solid #0b6e99}.dong-dot.mo{margin-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0}
+.mui-dot{flex:none;width:22px;text-align:center;font-size:16px}
+.dong-dot .phu .nhan{margin-left:4px}
+.dot-thanh{margin-top:6px;max-width:320px}
+.dot-ds{border:1px solid var(--vien);border-top:0;border-left:4px solid #0b6e99;border-radius:0 0 7px 7px;margin-bottom:8px;background:#fff}
+.dot-dong{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 36px;border-top:1px solid #eef1f4;cursor:pointer}
+.dot-dong:hover{background:#f2f8fb}.dot-dong .ten{flex:1;min-width:0}.dot-dong .mot-dong{display:block}
+.dot-tt{flex:none;display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+@media (max-width:700px){ .dot-dong{flex-wrap:wrap;padding-left:14px} .dot-tt{flex:1 1 100%;justify-content:flex-start} }
