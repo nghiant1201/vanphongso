@@ -27,8 +27,8 @@ const tenDat = () => laThay()?`${tenU(chuLich())} (thư ký ${tenU(S.me)})`:tenU
 function ghiNKTK(sep,t,tk=S.me){ if(!sep||sep===tk) return; S.nkThuKy=S.nkThuKy||[]; S.nkThuKy.unshift({at:new Date().toISOString(),tk,sep,t}); S.nkThuKy.length=Math.min(S.nkThuKy.length,500); }
 function quaChu(m,f){ if(!m||!m.chu) return f(); const c=UI.lichCuaMo; UI.lichCuaMo=m.chu; try{ return f(); } finally{ UI.lichCuaMo=c; } }
 function mucLich(d){ const ss=sepCua();
-  if(UI.lichCua==='*'&&ss.length) return ss.flatMap(s=>mucNgay(d,s).filter(m=>m.k==='hen').map(m=>({...m,chu:s}))).sort((a,b)=>(a.gio||'').localeCompare(b.gio||''));
-  const u=chuLich0(); return u===S.me?mucNgay(d):mucNgay(d,u).filter(m=>m.k==='hen').map(m=>({...m,chu:u})); }
+  if(UI.lichCua==='*'&&ss.length) return ss.flatMap(s=>mucNgay(d,s).filter(m=>m.k==='hen'||m.k==='nghi').map(m=>({...m,chu:s}))).sort((a,b)=>(a.gio||'').localeCompare(b.gio||''));
+  const u=chuLich0(); return u===S.me?mucNgay(d):mucNgay(d,u).filter(m=>m.k==='hen'||m.k==='nghi').map(m=>({...m,chu:u})); }
 const laAn = e => !!e.riengTu && e.u!==S.me && chuLich()!==S.me;
 const dongAn = m => `<div class="dong-lich ml-chan"><span class="ic-l">🔒</span><div class="gio-l">${gioLich(m.e)}</div><div class="ten"><div class="t">Bận</div><div class="phu">Lịch riêng tư của ${esc(tenDayDu(m.e.u))}</div></div></div>`;
 function nhanThuKy(e,m){ let h=''; if(m&&m.chu&&UI.lichCua==='*'&&trangHienTai()==='lich') h+=`<span class="nhan den">👤 ${esc(tenNganU(m.chu))}</span> `;

@@ -3,7 +3,7 @@ const KEY = 'vanphongso_banmau';
 /* PB_APP = số phiên bản app (khớp tên bộ nhớ đệm trong sw.js: vps-banmau-<PB_APP>). Cập nhật app KHÔNG xoá dữ liệu đang thử:
    chỉ tạo dữ liệu mẫu khi máy CHƯA có dữ liệu; phần mới thêm bằng các bước bổ sung trong taiDuLieu();
    trước mỗi lần lên bản mới, giữ 1 bản dữ liệu cũ ở KEY+'_truoc_capnhat' để khôi phục nếu cần. */
-const PB_APP = 70, PB_DL = 8;
+const PB_APP = 71, PB_DL = 8;
 /* bản 56: lời chào theo giới tính — u.gt (nam / nu) ghi ở Sửa tài khoản; người mẫu có sẵn bảng dưới */
 const GT_MAU = {u1:'nam',u2:'nu',u3:'nam',u4:'nam',u5:'nu',u6:'nam',u7:'nu',u8:'nam',u9:'nu',u10:'nam',u11:'nam',u12:'nu',u13:'nam',u14:'nu',u15:'nam',u16:'nu',u17:'nam',u18:'nu',u19:'nam',u20:'nu',
                  u21:'nu',u22:'nu',u23:'nam',u24:'nam',u25:'nu',u26:'nu',u27:'nu',u28:'nu'};
@@ -465,7 +465,7 @@ function theDonViHomNay(){ const dv=donViDungDau(S.me).concat(phuTrachCua(S.me))
   return `<div class="the"><div class="dau-the"><h2>👥 ${esc(ten)} hôm nay</h2><div class="phai"><a onclick="${moi}">Xem tất cả →</a></div></div>
     <div class="dv-tom"><b>${tat.length}</b> người · ${qh?`<b class="chu-do">${qh} việc quá hạn</b>`:'không ai quá hạn'}${trong?` · <b>${trong}</b> người chưa có việc`:''}</div>
     ${tat.slice(0,5).map(r=>`<div class="dong-viec" onclick="UI.viecTab='phamvi';UI.viecNguoi='${r.u.id}';location.hash='#viec'">${anh(r.u,26)}<div class="ten"><div class="t mot-dong">${esc(r.u.name)}</div><div class="phu mot-dong">${esc(r.u.title||'')}</div></div>
-      <div class="dv-so">${r.qh?`<span class="nhan do">${r.qh} quá hạn</span>`:''}${r.mo?`<span class="nhan trang">${r.mo} đang làm</span>`:'<span class="nhan trang">chưa có việc</span>'}</div></div>`).join('')}
+      <div class="dv-so">${typeof nghiNgay==='function'&&nghiNgay(homNay(),r.u.id).some(n=>n.tt==='duyet')?'<span class="nhan den">🌴 nghỉ</span>':''}${r.qh?`<span class="nhan do">${r.qh} quá hạn</span>`:''}${r.mo?`<span class="nhan trang">${r.mo} đang làm</span>`:'<span class="nhan trang">chưa có việc</span>'}</div></div>`).join('')}
     ${tat.length>5?`<div style="padding-top:6px"><a onclick="${moi}">+ ${tat.length-5} người nữa →</a></div>`:''}</div>`; }
 /* bản 68: CHỜ TÔI XỬ LÝ — gom công văn, đề nghị thanh toán, tờ trình, chỉ đạo chưa nhận, việc chờ duyệt / phân công, KPI; mở trong hộp từ ô số */
 function dsChoXuLy(){
@@ -473,8 +473,9 @@ function dsChoXuLy(){
   const choPhan=S.tasks.filter(t=>!t.assignee&&t.assigneeOrg&&O(t.assigneeOrg).head===S.me&&t.status!=='xong');
   const chuaNhan=S.tasks.filter(t=>t.tuChat&&laNguoiLam(t)&&!t.nhan&&t.status!=='xong');
   const kpiCho=S.cards.filter(c=>c.ky==='2026-Q4'&&nguoiXuLyBuoc(c).includes(S.me));
-  const cvCho=viecCV(), ttCho=viecTT(), trCho=viecTTr(), D='dongHop();';
+  const cvCho=viecCV(), ttCho=viecTT(), trCho=viecTTr(), D='dongHop();', ngCho=typeof nghiChoToi==='function'?nghiChoToi():[];
   const h=[
+    ...ngCho.map(n=>dongNghiCho(n,D)),
     ...cvCho.map(x=>`<div class="dong-viec" onclick="${D}moCV('${x.c.id}')"><span>${x.c.kind==='den'?'📥':x.c.kind==='di'?'📤':'📄'}</span><div class="ten"><div class="t">${x.ten}: ${esc(x.c.trich)}</div><div class="phu">${x.c.khan!=='thuong'?`<span class="nhan do">${KHAN[x.c.khan]}</span>`:''}<b>${soCV(x.c)}</b>${x.o?' · '+esc(tenNgan(O(x.o))):''}${x.c.canPH&&x.o?' · hạn phản hồi '+ngayVN(x.c.hanPH):''}</div></div><button class="nut nho">Mở</button></div>`),
     ...ttCho.map(x=>`<div class="dong-viec" onclick="${D}location.hash='#thanhtoan';setTimeout(()=>moTT('${x.d.id}'),60)"><span>💰</span><div class="ten"><div class="t">${esc(x.ten)}: ${esc(x.d.noiDung)}</div><div class="phu"><b>${esc(x.d.so||'')}</b> · ${tien(x.d.soTien)} · ${esc(U(x.d.nguoiTao).name)}</div></div><button class="nut nho">Mở</button></div>`),
     ...trCho.map(x=>`<div class="dong-viec" onclick="${D}location.hash='#totrinh';setTimeout(()=>moTTr('${x.d.id}'),60)"><span>📑</span><div class="ten"><div class="t">${esc(x.ten)}: ${esc(x.d.trich)}</div><div class="phu"><b>${esc(x.d.so||'')}</b> · ${esc(tenTr(x.d))}</div></div><button class="nut nho">Mở</button></div>`),

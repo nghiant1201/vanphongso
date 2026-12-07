@@ -102,6 +102,32 @@
  },
  "ban": [
   {
+   "ban": 71,
+   "ngay": "2026-12-07",
+   "tom": "Lịch của tôi: xin nghỉ ngay trên lịch (việc gia đình, cá nhân, phép năm, ốm…), có người duyệt.",
+   "muc": [
+    {
+     "l": "lich",
+     "k": "moi",
+     "t": "Nút “🌴 Xin nghỉ” ở ngày đang chọn và thẻ Nghỉ phép trong Lịch của tôi: chọn loại nghỉ, từ ngày – đến ngày (1 ngày thì chọn cả ngày / sáng / chiều), ghi lý do, bàn giao việc; người duyệt mặc định là cấp trên trực tiếp (đổi được sang trưởng / phó đơn vị). Tự đếm số ngày (không tính Chủ nhật), báo nếu trùng lịch họp hoặc trùng đơn cũ.",
+     "dl": "Thêm S.nghi (danh sách đơn nghỉ) khi có người gửi đơn; không đổi dữ liệu cũ."
+    },
+    {
+     "l": "lich",
+     "k": "moi",
+     "t": "Người duyệt nhận thông báo và dòng “Duyệt nghỉ” trong Chờ tôi xử lý → Duyệt / Từ chối (ghi lý do). Ngày nghỉ tô xám cả ô trên lịch (ghi chờ duyệt khi chưa duyệt); thư ký xem lịch sếp và thẻ Phòng tôi hôm nay cũng thấy ai đang nghỉ.",
+     "anh": {
+      "chung": "Lý do nghỉ chỉ người xin, người duyệt và quản trị xem được."
+     }
+    },
+    {
+     "l": "lich",
+     "k": "sua",
+     "t": "Đơn đã duyệt / từ chối bị khoá; người xin chỉ huỷ được khi còn chờ duyệt hoặc chưa tới ngày nghỉ (báo lại người duyệt)."
+    }
+   ]
+  },
+  {
    "ban": 70,
    "ngay": "2026-12-07",
    "tom": "Công việc chuẩn lại luồng: việc đã Xong / đã Huỷ bị khoá, chỉ người giao bấm Mở lại (ghi lý do); nút trạng thái theo đúng vai.",

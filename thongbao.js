@@ -18,6 +18,7 @@ function diToi(d){ if(!d) return;
   if(d.k==='cv'){ if(location.hash!=='#congvan'){ location.hash='#congvan'; setTimeout(()=>moCV(d.id),80); } else { ve(); moCV(d.id); } }
   else if(d.k==='tt'||d.k==='tr'){ const h=d.k==='tt'?'#thanhtoan':'#totrinh', mo=()=>d.k==='tt'?moTT(d.id):moTTr(d.id); if(location.hash!==h){ location.hash=h; setTimeout(mo,80); } else { ve(); mo(); } }
   else if(d.k==='ketnoi'){ moLienHe('den'); }
+  else if(d.k==='nghi'){ if(typeof diToiNghi==='function') diToiNghi(d.id); }
   else if(d.k==='viec') moViec(d.id); else if(d.k==='chat') moKenh(d.ch);
   else if(d.k==='lich'){ UI.lichNgay=d.ngay; UI.lichThang=d.ngay.slice(0,7); if(location.hash!=='#lich') location.hash='#lich'; else ve();
     if(d.id&&typeof LH==='function'&&LH(d.id)) setTimeout(()=>moLich(d.id,d.ngay),80); }   /* bản 58: mở thẳng lịch họp để trả lời */
