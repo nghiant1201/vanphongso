@@ -1003,3 +1003,7 @@ a.so-tv{color:inherit;text-decoration:underline dotted;text-underline-offset:3px
 .kn-them #kn-ten{flex:2 1 260px}
 /* bản 56: hộp xem nhanh bản mới */
 .cn-hop{max-height:60vh;overflow:auto}.cn-dong{padding:5px 0;border-top:1px solid var(--vien);overflow-wrap:anywhere}.cn-dong:first-of-type{border-top:0}
+/* bản 57: thông báo nén ảnh có nút Dùng ảnh gốc */
+.toast-nen{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;width:max-content;max-width:min(92vw,520px);box-sizing:border-box}
+@media (max-width:900px){ .toast-nen{bottom:calc(76px + env(safe-area-inset-bottom))} }
+.toast-nen a{color:#fff;text-decoration:underline;font-weight:700;cursor:pointer;white-space:nowrap}

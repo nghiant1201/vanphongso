@@ -110,8 +110,8 @@ function tepHtml(f){ if(f.loai&&f.loai.startsWith('image/')&&f.url) return `<img
 function xemTep(url){ hopNho(`<img src="${urlAnToan(url)}" style="display:block;max-width:100%;max-height:75vh;margin:0 auto;border-radius:8px"><div class="hang phai-hang"><button class="nut to" onclick="dongHopNho()">Đóng</button></div>`); }
 /* gửi tệp: nội dung cất vào kho tệp (kho.js); ảnh nhỏ giữ thêm bản xem nhanh */
 function chonTep(files){ UI.chatTep=UI.chatTep||[]; const giuNoiDung=$('#chat-o').value; let cho=files.length;
-  [...files].forEach(f=>{ const x=ganTep(f);
-    if(f.type.startsWith('image/') && f.size<=1500000){ const r=new FileReader(); r.onload=()=>{ x.url=r.result; xong(); }; r.readAsDataURL(f); } else xong();
+  [...files].forEach(f=>{ const x=ganTep(f); if(f.type.startsWith('image/')) x.xemNhanh=1;   /* bản 57: ảnh nén xong tự thay bản xem nhanh nhẹ hơn */
+    if(f.type.startsWith('image/') && f.size<=1500000){ const r=new FileReader(); r.onload=()=>{ if(!x.goc) x.url=r.result; xong(); }; r.readAsDataURL(f); } else xong();
     function xong(){ UI.chatTep.push(x); if(--cho===0){ ve(); $('#chat-o').value=giuNoiDung; $('#chat-o').focus(); } } }); }
 function danTep(e){ const fs=[...(e.clipboardData?.files||[])]; if(fs.length){ e.preventDefault(); chonTep(fs); } }
 /* @ nhắc tên */

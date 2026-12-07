@@ -9,7 +9,40 @@ async function catTep(id, blob){ KHO_MEM.set(id,blob);
 async function layTep(id){ if(KHO_MEM.has(id)) return KHO_MEM.get(id);
   try{ const db=await moKho(); return await new Promise((ok,loi)=>{ const q=db.transaction('tep').objectStore('tep').get(id); q.onsuccess=()=>ok(q.result||null); q.onerror=()=>loi(q.error); }); }catch(e){ return null; } }
 /* File chọn từ máy → mục tệp {ten, co, loai, kho} và cất nội dung vào kho */
-function ganTep(f){ const id=uid('f'); catTep(id,f); return {ten:f.name, co:f.size, loai:f.type||'', url:null, kho:id}; }
+function ganTep(f){ const id=uid('f'); catTep(id,f); const m={ten:f.name, co:f.size, loai:f.type||'', url:null, kho:id}; nenTepAnh(f,m); return m; }
+/* bản 57: NÉN ẢNH TRÊN MÁY NGƯỜI DÙNG trước khi lưu / gửi — mọi luồng (chat, việc, công văn, đề nghị thanh toán, tờ trình, bảng tin) đều qua ganTep.
+   Ảnh chụp điện thoại 3–5 MB ⇒ thu cạnh dài về 2048 điểm ảnh, JPEG 82% (đọc rõ chứng từ A4) ⇒ thường còn 200–500 KB.
+   Không đụng: ảnh < 300 KB và đã nhỏ, GIF (ảnh động), SVG, PDF, Word, Excel (PDF đã ký số nén sẽ hỏng chữ ký), ảnh chữ ký (kyso.js đi đường riêng).
+   Sau khi nén: thông báo "đã nén … → …" kèm nút "Dùng ảnh gốc" (giữ bản gốc cho ảnh hiện trường cần phóng to). */
+const NEN_ANH = { canh:2048, chatLuong:0.82, boQua:300*1024, toiThieu:0.9 };
+let _nenCho = 0, _nenXong = [];
+async function nenAnh(f){ if(!/^image\/(jpeg|jpg|png|webp|heic|heif|bmp)$/i.test(f.type||'')||typeof createImageBitmap!=='function') return null;
+  let bm; try{ bm=await createImageBitmap(f,{imageOrientation:'from-image'}); }catch(e){ return null; }
+  try{ const k=Math.min(1, NEN_ANH.canh/Math.max(bm.width,bm.height)); if(k===1&&f.size<NEN_ANH.boQua) return null;
+    const w=Math.max(1,Math.round(bm.width*k)), h=Math.max(1,Math.round(bm.height*k)), c=document.createElement('canvas'); c.width=w; c.height=h;
+    const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,w,h); g.imageSmoothingQuality='high'; g.drawImage(bm,0,0,w,h);
+    const b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',NEN_ANH.chatLuong)); c.width=c.height=0;
+    return b&&b.size<f.size*NEN_ANH.toiThieu ? b : null; }
+  finally{ bm.close&&bm.close(); } }
+function nenTepAnh(f,m){ if(!/^image\//i.test(f.type||'')) return; _nenCho++;
+  nenAnh(f).then(async b=>{ if(!b) return; const ten=String(f.name||'anh').replace(/\.[^.]+$/,'')+'.jpg';
+      catTep(m.kho,b); Object.assign(m,{ten, co:b.size, loai:'image/jpeg', goc:f.size});
+      if(m.xemNhanh) m.url = b.size<=1500000 ? await docDataUrl(b) : null;   /* chat: ảnh xem nhanh trong tin = bản nén */
+      _nenXong.push({m,f}); })
+    .catch(e=>console.warn('nenAnh',e))
+    .finally(()=>{ if(--_nenCho>0||!_nenXong.length) return; const ds=_nenXong; _nenXong=[]; luuNen(); baoNenAnh(ds); }); }
+/* ghi lại sau khi nén: KHÔNG dùng luu() (khi bộ nhớ đầy luu() bỏ tin chat cuối) */
+const luuNen = () => { try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} };
+const docDataUrl = b => new Promise(ok=>{ const r=new FileReader(); r.onload=()=>ok(r.result); r.onerror=()=>ok(null); r.readAsDataURL(b); });
+const coTepNen = n => n>=1048576 ? (n/1048576).toFixed(1).replace('.',',')+' MB' : Math.max(1,Math.round(n/1024))+' KB';
+function baoNenAnh(ds){ const truoc=ds.reduce((s,x)=>s+x.f.size,0), sau=ds.reduce((s,x)=>s+x.m.co,0);
+  document.querySelectorAll('.toast-nen').forEach(x=>x.remove());
+  const d=document.createElement('div'); d.className='toast toast-nen';
+  d.innerHTML=`🗜️ Đã nén ${ds.length>1?ds.length+' ảnh':'ảnh'}: <b>${coTepNen(truoc)} → ${coTepNen(sau)}</b> <a>Dùng ảnh gốc</a>`;
+  d.querySelector('a').onclick=async()=>{ d.remove(); for(const {m,f} of ds){ catTep(m.kho,f); Object.assign(m,{ten:f.name, co:f.size, loai:f.type||''}); delete m.goc;
+      if(m.xemNhanh) m.url = f.size<=1500000 ? await docDataUrl(f) : null; }
+    luuNen(); toast('Đã dùng ảnh gốc'); };
+  document.body.appendChild(d); setTimeout(()=>d.remove(),7000); }
 const laPdf = f => /pdf$/i.test(f.loai||'')||/\.pdf$/i.test(f.ten||'');
 const laAnh = f => /^image\//.test(f.loai||'');
 function nhanTep(f){ return f.kho?`moTep('${f.kho}')`:(urlAnToan(f.url)?`xemTep('${urlAnToan(f.url)}')`:`toast('Tệp mẫu (giả) không có nội dung – gửi thử một tệp thật để xem và tải về')`); }
@@ -28,7 +61,7 @@ async function moTepTai(id){ const m=document.createElement('div'); $('#ky-man')
   const f=timMucTep(id)||{ten:'Tệp',loai:''}; const blob=await layTep(id);
   if(!blob){ toast('Tệp chỉ có trên máy đã gửi (bản mẫu lưu trong trình duyệt). Bản thật tải từ máy chủ.'); return; }
   const url=URL.createObjectURL(blob);
-  m.innerHTML=`<div class="ky-dau"><div style="flex:1;min-width:0"><b class="mot-dong">${esc(f.ten)}</b><div>${coTep(blob.size)}</div></div>
+  m.innerHTML=`<div class="ky-dau"><div style="flex:1;min-width:0"><b class="mot-dong">${esc(f.ten)}</b><div>${coTepNen(blob.size)}</div></div>
       <a class="nut chinh" href="${url}" download="${esc(f.ten)}" target="_blank" rel="noopener">⬇ Tải về</a><button class="nut" onclick="dongTep()">✕</button></div><div class="ky-cuon" id="ky-cuon"></div>`;
   document.body.appendChild(m); if(!(history.state&&history.state.xemTep)) history.pushState({xemTep:1},''); const cuon=$('#ky-cuon');
   if(laAnh(f)) cuon.innerHTML=`<img src="${url}" alt="" style="display:block;max-width:100%;margin:0 auto;box-shadow:0 2px 10px rgba(0,0,0,.15)">`;

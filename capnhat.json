@@ -101,6 +101,28 @@
  },
  "ban": [
   {
+   "ban": 57,
+   "ngay": "2026-12-07",
+   "tom": "Tự nén ảnh trước khi gửi / đính kèm (ảnh điện thoại 3–5 MB còn vài trăm KB), có nút dùng ảnh gốc.",
+   "muc": [
+    {
+     "l": "chung",
+     "k": "moi",
+     "t": "Nén ảnh ngay trên máy người dùng khi đính kèm ở mọi luồng: thu cạnh dài về 2048 điểm ảnh, JPEG 82%; ảnh dưới 300 KB giữ nguyên. Thông báo “Đã nén … → …” có nút “Dùng ảnh gốc”. Không nén PDF, Word, Excel, GIF, ảnh chữ ký.",
+     "anh": {
+      "chat": "Ảnh gửi trong chat nhẹ hơn; ảnh xem nhanh trong tin dùng bản nén (cả ảnh trên 1,5 MB nay cũng có xem nhanh).",
+      "viec": "Ảnh đính kèm việc / nộp kết quả được nén.",
+      "cv": "Ảnh bản quét, tệp đính kèm công văn được nén (PDF giữ nguyên).",
+      "tt": "Ảnh hoá đơn, chứng từ được nén, vẫn đọc rõ khổ A4.",
+      "ttr": "Ảnh đính kèm tờ trình, ý kiến được nén.",
+      "bt": "Ảnh đăng bảng tin được nén."
+     },
+     "dl": "Mục tệp thêm trường goc (dung lượng gốc) khi đã nén; tệp cũ giữ nguyên.",
+     "kt": "Gửi 1 ảnh chụp điện thoại trong chat: thấy thông báo đã nén, mở ảnh vẫn rõ; bấm “Dùng ảnh gốc” thì tệp trở về dung lượng gốc."
+    }
+   ]
+  },
+  {
    "ban": 56,
    "ngay": "2026-12-07",
    "tom": "Lịch sử cập nhật chuyển sang Quản trị máy chủ; màn Kiêm nhiệm riêng; chào Ông / Bà theo giới tính.",
