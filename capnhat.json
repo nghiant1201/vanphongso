@@ -102,6 +102,28 @@
  },
  "ban": [
   {
+   "ban": 76,
+   "ngay": "2026-12-07",
+   "tom": "Đăng ký làm việc: lãnh đạo có thư ký chỉ bấm Đồng ý / Không đồng ý, thư ký xếp lịch; nút trong hộp không còn tràn.",
+   "muc": [
+    {
+     "l": "lich",
+     "k": "sua",
+     "t": "Đăng ký làm việc được thư ký trình: lãnh đạo chỉ còn 2 nút “✓ Đồng ý – thư ký xếp lịch” và “✗ Không đồng ý” (cả trong hộp và thẻ trên Hôm nay). Đồng ý xong thư ký và người đăng ký được báo; thư ký mới xếp giờ hoặc đề nghị giờ khác. Lãnh đạo không có thư ký thì vẫn tự xếp như cũ."
+    },
+    {
+     "l": "lich",
+     "k": "moi",
+     "t": "Trạng thái mới “Lãnh đạo đồng ý – chờ thư ký xếp lịch”; khi đã trình mà lãnh đạo chưa quyết, thư ký thấy dòng “⏳ chờ lãnh đạo đồng ý” và không xếp trước."
+    },
+    {
+     "l": "chung",
+     "k": "loi",
+     "t": "Hàng nút dưới đáy các hộp thoại tự xuống dòng khi nhiều nút, không còn tràn ra ngoài hộp."
+    }
+   ]
+  },
+  {
    "ban": 75,
    "ngay": "2026-12-07",
    "tom": "Lịch lãnh đạo chỉ dành cho Chủ tịch, Ban Tổng Giám đốc và thư ký của họ; người khác đăng ký làm việc ngay trong Lịch của tôi.",

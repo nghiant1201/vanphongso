@@ -123,13 +123,13 @@ function theSepHomNay(){ const hn=homNay(), me=S.me;
     ${moi.map(e=>`<div class="moi-hop-dong" onclick="moLich('${e.id}','${e.ngay}')"><div class="ten"><div class="t"><b>${esc(e.ten)}</b></div><div class="phu">${khiNao(e,e.ngay)}${e.noi?' · 📍 '+esc(e.noi):''} · ✍️ ${esc(tenU(e.datBoi))} xếp</div></div>
       <div class="ph-nhanh" onclick="event.stopPropagation()"><button class="nut nho chinh" onclick="sepDuyetLich('${e.id}',1)">✓ Đồng ý</button><button class="nut nho" onclick="sepDuyetLich('${e.id}',0)">✗ Không đồng ý</button></div></div>`).join('')}
     ${dk.map(x=>`<div class="moi-hop-dong" onclick="moDK('${x.id}')"><div class="ten"><div class="t">📥 <b>${esc(tenU(x.nguoi))}</b> xin làm việc: ${esc(x.nd)}</div><div class="phu">${x.phut} phút · mong muốn ${ngayVN(x.ngayMM)}${x.gioMM?' lúc '+x.gioMM:''}${x.tt==='trinh'?' · thư ký đã trình':''}</div></div>
-      <div class="ph-nhanh" onclick="event.stopPropagation()"><button class="nut nho chinh" onclick="moXepDK('${x.id}','xep')">✓ Đồng ý – xếp lịch</button><button class="nut nho" onclick="tuChoiDK('${x.id}')">✗ Từ chối</button></div></div>`).join('')}</div>`; }
+      <div class="ph-nhanh" onclick="event.stopPropagation()">${coThuKy(me)?`<button class="nut nho chinh" onclick="sepDongYDK('${x.id}')">✓ Đồng ý</button><button class="nut nho" onclick="tuChoiDK('${x.id}')">✗ Không đồng ý</button>`:`<button class="nut nho chinh" onclick="moXepDK('${x.id}','xep')">✓ Đồng ý – xếp lịch</button><button class="nut nho" onclick="tuChoiDK('${x.id}')">✗ Từ chối</button>`}</div></div>`).join('')}</div>`; }
 function sepDuyetLich(id,ok){ const e=LH(id); if(!e||e.u!==S.me) return;
   if(ok){ e.sepXem=true; delete e.sepKhong; baoTin([e.datBoi],'lich',`✓ ${tenU(S.me)} đồng ý lịch bạn xếp: ${e.ten} · ${khiNao(e,e.ngay)}`,{k:'lich',ngay:e.ngay,id:e.id}); luu(); ve(); toast('Đã đồng ý'); return; }
   hoiLyDo('Lý do không đồng ý – thư ký sẽ đổi giờ hoặc huỷ lịch', ly=>{ e.sepXem=true; e.sepKhong=ly.slice(0,200);
     baoTin([e.datBoi],'lich',`✗ ${tenU(S.me)} không đồng ý lịch: ${e.ten} · ${khiNao(e,e.ngay)} – ${ly}`,{k:'lich',ngay:e.ngay,id:e.id}); luu(); ve(); toast('Đã báo thư ký'); }); }
 function theThuKyHomNay(){ const ss=sepCua(); if(!ss.length) return ''; const hn=homNay(), mai=congNgay(hn,1);
-  const dong=ss.map(s=>({s, hom:mucNgay(hn,s).filter(m=>m.k==='hen').length, dk:(S.dkGap||[]).filter(x=>x.sep===s&&x.tt==='cho').length,
+  const dong=ss.map(s=>({s, hom:mucNgay(hn,s).filter(m=>m.k==='hen').length, dk:(S.dkGap||[]).filter(x=>x.sep===s&&(x.tt==='cho'||x.tt==='dongy')).length,
     cho:(S.lichHen||[]).filter(e=>choTraLoi(e,s)).length, khong:(S.lichHen||[]).filter(e=>e.u===s&&e.datBoi&&e.sepKhong).length,
     cb:quyenLich(s,'dat')?[hn,mai].flatMap(d=>mucNgay(d,s).filter(m=>m.k==='hen'&&loaiLich(m.e)==='hop'&&!xongNgay(m.e,d)&&!(d===hn&&ketThuc(m.e,d)<new Date())&&dsCB(m.e,s,d).some(x=>!x.xong))).length:0}));
   const moL=s=>`UI.lichCua='${s}';UI.lichCuaMo='';UI.lichNgay='${hn}';UI.lichThang='${hn.slice(0,7)}';location.hash='#lich'`;
@@ -144,7 +144,7 @@ function theThuKyHomNay(){ const ss=sepCua(); if(!ss.length) return ''; const hn
 /* ---------- trang LỊCH LÃNH ĐẠO (#lichld) ---------- */
 const LD_TAB = [['dk','📥','Đăng ký làm việc'],['tuan','📋','Lịch công tác tuần'],['cb','🧰','Chuẩn bị họp'],['tk','🗂️','Thư ký & uỷ quyền']];
 const xuLyDKDuoc = x => quyenLich(x.sep,'dat');
-const soDKCho = () => (S.dkGap||[]).filter(x=>(xuLyDKDuoc(x)&&x.tt==='cho'&&(x.sep!==S.me||!coThuKy(S.me)))||(x.sep===S.me&&x.tt==='trinh')||(x.nguoi===S.me&&x.tt==='doi')).length;
+const soDKCho = () => (S.dkGap||[]).filter(x=>(xuLyDKDuoc(x)&&(x.tt==='cho'||x.tt==='dongy')&&(x.sep!==S.me||!coThuKy(S.me)))||(x.sep===S.me&&x.tt==='trinh')||(x.nguoi===S.me&&x.tt==='doi')).length;
 /* bản 75 (anh chốt 07/12/2026): “LÃNH ĐẠO” trong Lịch lãnh đạo = CHỦ TỊCH HĐQT + BAN TỔNG GIÁM ĐỐC (TGĐ, Phó TGĐ) — theo hangCD 0 / 3 / 4.
    Mục menu Lịch lãnh đạo chỉ hiện cho lãnh đạo đó và thư ký được họ uỷ quyền; người khác đăng ký làm việc từ Lịch của tôi
    (vào #lichld chỉ thấy phần đăng ký của mình). */
@@ -156,11 +156,11 @@ function trangLichLD(){ if(!xemLichLD()) return tabDKCuaToi(); const tab=LD_TAB.
     +({dk:tabDK,tuan:tabLichTuan,cb:tabChuanBi,tk:()=>tabThuKy(false)}[tab])(); }
 
 /* ---------- 3. đăng ký làm việc với lãnh đạo ---------- */
-const TT_DK = {cho:['Chờ xếp lịch','cam'], trinh:['Đã trình lãnh đạo','cam'], doi:['Đề nghị giờ khác','cam'], xep:['Đã xếp lịch','xanh'], tuchoi:['Không bố trí được','do'], huy:['Đã huỷ','trang']};
+const TT_DK = {cho:['Chờ xếp lịch','cam'], dongy:['Lãnh đạo đồng ý – chờ thư ký xếp lịch','cam'], trinh:['Đã trình lãnh đạo','cam'], doi:['Đề nghị giờ khác','cam'], xep:['Đã xếp lịch','xanh'], tuchoi:['Không bố trí được','do'], huy:['Đã huỷ','trang']};
 const timDK = id => (S.dkGap||[]).find(v=>v.id===id);
 const ghiDK = (x,t) => { x.ls=x.ls||[]; x.ls.push({u:S.me,t,at:new Date().toISOString()}); };
 function tabDK(){ const ds=S.dkGap||[], xl=ds.filter(x=>xuLyDKDuoc(x)&&x.nguoi!==S.me), cua=ds.filter(x=>x.nguoi===S.me);
-  const dang=xl.filter(x=>['cho','trinh','doi'].includes(x.tt)), xong=xl.filter(x=>!['cho','trinh','doi'].includes(x.tt)).slice(-15).reverse();
+  const dang=xl.filter(x=>['cho','trinh','dongy','doi'].includes(x.tt)), xong=xl.filter(x=>!['cho','trinh','dongy','doi'].includes(x.tt)).slice(-15).reverse();
   return `<div class="kiem" style="margin-bottom:10px">📥 Muốn làm việc với lãnh đạo: bấm <b>＋ Đăng ký làm việc</b>, ghi nội dung, thời lượng, người cùng dự, tài liệu, giờ mong muốn. Thư ký (hoặc lãnh đạo) xếp giờ, đề nghị giờ khác hoặc trình lãnh đạo quyết – bạn nhận thông báo từng bước.</div>
     <div class="hang" style="margin-bottom:10px"><button class="nut chinh to" onclick="moDangKy()">＋ Đăng ký làm việc với lãnh đạo</button></div>
     ${xl.length?`<div class="the"><div class="dau-the"><h2>Chờ bạn xử lý <span class="nhan ${dang.length?'do':'trang'}">${dang.length}</span></h2></div>${dang.map(dongDK).join('')||'<div>Không có đăng ký chờ xử lý.</div>'}${xong.length?`<div class="nhom-viec">Đã xử lý gần đây</div>${xong.map(dongDK).join('')}`:''}</div>`:''}
@@ -171,21 +171,26 @@ function tabDKCuaToi(){ const cua=(S.dkGap||[]).filter(x=>x.nguoi===S.me);
     <div class="hang" style="margin-bottom:10px"><button class="nut chinh to" onclick="moDangKy()">＋ Đăng ký làm việc với lãnh đạo</button><a class="nut to" href="#lich">📅 Về Lịch của tôi</a></div>
     <div class="the"><div class="dau-the"><h2>Đăng ký của tôi</h2></div>${cua.slice().reverse().map(dongDK).join('')||'<div>Bạn chưa đăng ký làm việc với lãnh đạo nào.</div>'}</div>`; }
 /* thẻ nhỏ trong Lịch của tôi cho người không vào Lịch lãnh đạo */
-function theDKLich(){ if(xemLichLD()) return ''; const cua=(S.dkGap||[]).filter(x=>x.nguoi===S.me), dang=cua.filter(x=>['cho','trinh','doi','xep'].includes(x.tt)&&(x.tt!=='xep'||(x.ngay||'')>=homNay()));
+function theDKLich(){ if(xemLichLD()) return ''; const cua=(S.dkGap||[]).filter(x=>x.nguoi===S.me), dang=cua.filter(x=>['cho','trinh','dongy','doi','xep'].includes(x.tt)&&(x.tt!=='xep'||(x.ngay||'')>=homNay()));
   return `<div class="the"><div class="dau-the"><h2>📥 Làm việc với Ban TGĐ</h2><div class="phai"><button class="nut nho" onclick="moDangKy()">＋ Đăng ký</button></div></div>
     ${dang.length?dang.slice(-3).reverse().map(dongDK).join(''):'<div>Cần gặp Chủ tịch / Ban Tổng Giám đốc thì bấm <b>＋ Đăng ký</b>.</div>'}
     ${cua.length?`<div style="padding-top:6px"><a onclick="UI.ldTab='dk';location.hash='#lichld'">Tất cả đăng ký của tôi (${cua.length}) →</a></div>`:''}</div>`; }
 function dongDK(x){ const t=TT_DK[x.tt]||['','trang'], gio=x.tt==='xep'||x.tt==='doi'?`${x.tt==='doi'?'đề nghị ':''}${thuCua(x.ngay)} ${ngayVN(x.ngay)} ${x.gio}${x.den?'–'+x.den:''}`:`mong muốn ${ngayVN(x.ngayMM)}${x.gioMM?' '+x.gioMM:''}`;
   return `<div class="dong-lich ml-${x.tt==='xep'?'kpi':x.tt==='tuchoi'?'qt':x.tt==='huy'?'chan':'cho'}" onclick="moDK('${x.id}')"><span class="ic-l">📥</span><div class="ten"><div class="t">${esc(x.nd)}</div>
     <div class="phu"><span class="nhan ${t[1]}">${t[0]}</span> ${esc(tenU(x.nguoi))} → <b>${esc(tenDayDu(x.sep))}</b> · ${x.phut} phút · ${gio}</div></div><span class="mui-phai">›</span></div>`; }
-function moDK(id){ const x=timDK(id); if(!x) return; const t=TT_DK[x.tt], xl=xuLyDKDuoc(x), dang=['cho','trinh','doi'].includes(x.tt), nut=[];
-  if(xl&&['cho','trinh'].includes(x.tt)){ nut.push(`<button class="nut chinh to" onclick="moXepDK('${id}','xep')">📅 Xếp lịch</button>`,`<button class="nut to" onclick="moXepDK('${id}','doi')">🔁 Đề nghị giờ khác</button>`);
-    if(x.sep!==S.me&&x.tt==='cho') nut.push(`<button class="nut to" onclick="trinhDK('${id}')">📤 Trình ${esc(tenNganU(x.sep))} quyết</button>`); nut.push(`<button class="nut to" onclick="tuChoiDK('${id}')">✗ Không bố trí được</button>`); }
+function moDK(id){ const x=timDK(id); if(!x) return; const t=TT_DK[x.tt], xl=xuLyDKDuoc(x), dang=['cho','trinh','dongy','doi'].includes(x.tt), nut=[];
+  /* bản 76 (anh chốt 07/12/2026): lãnh đạo CÓ thư ký chỉ quyết Đồng ý / Không đồng ý; thư ký xếp lịch (hoặc đề nghị giờ khác).
+     Lãnh đạo không có thư ký thì tự xếp như cũ. Đang chờ lãnh đạo quyết (trinh) thì thư ký không xếp trước. */
+  const sepQuyet=x.sep===S.me&&coThuKy(x.sep);
+  if(sepQuyet&&['cho','trinh'].includes(x.tt)) nut.push(`<button class="nut chinh to" onclick="sepDongYDK('${id}')">✓ Đồng ý – thư ký xếp lịch</button>`,`<button class="nut to" onclick="tuChoiDK('${id}')">✗ Không đồng ý</button>`);
+  else if(xl&&(['cho','dongy'].includes(x.tt)||(x.tt==='trinh'&&x.sep===S.me))){ nut.push(`<button class="nut chinh to" onclick="moXepDK('${id}','xep')">📅 Xếp lịch</button>`,`<button class="nut to" onclick="moXepDK('${id}','doi')">🔁 Đề nghị giờ khác</button>`);
+    if(x.sep!==S.me&&x.tt==='cho') nut.push(`<button class="nut to" onclick="trinhDK('${id}')">📤 Trình ${esc(tenNganU(x.sep))} quyết</button>`); if(x.tt!=='dongy') nut.push(`<button class="nut to" onclick="tuChoiDK('${id}')">✗ Không bố trí được</button>`); }
+  const choSep=x.tt==='trinh'&&xl&&x.sep!==S.me?`<div class="kiem cam">⏳ Đã trình – chờ ${esc(tenDayDu(x.sep))} đồng ý rồi mới xếp lịch.</div>`:'';
   if(x.nguoi===S.me&&x.tt==='doi') nut.push(`<button class="nut chinh to" onclick="dongYDoiDK('${id}')">✓ Đồng ý giờ đề nghị</button>`);
   if(x.nguoi===S.me&&dang) nut.push(`<button class="nut to" onclick="huyDK('${id}')">Huỷ đăng ký</button>`);
   if(x.tt==='xep'&&x.lhId&&LH(x.lhId)&&cuaToiLich(LH(x.lhId))) nut.push(`<button class="nut to" onclick="dongHop();UI.lichCua='';UI.lichNgay='${x.ngay}';UI.lichThang='${x.ngay.slice(0,7)}';location.hash='#lich'">📅 Xem trên lịch</button>`);
   moHop(`<div class="dau"><h2 style="margin:0">📥 Đăng ký làm việc</h2><button class="nut" style="margin-left:auto" onclick="dongHop()">Đóng</button></div><div class="than">
-    <p><span class="nhan ${t[1]}">${t[0]}</span></p><p><b>${esc(x.nd)}</b></p>
+    <p><span class="nhan ${t[1]}">${t[0]}</span></p>${choSep}<p><b>${esc(x.nd)}</b></p>
     <p>Người đăng ký: <b>${esc(tenU(x.nguoi))}</b> · ${esc((U(x.nguoi)||{}).title||'')}<br>Làm việc với: <b>${esc(tenDayDu(x.sep))}</b><br>Thời lượng: ${x.phut} phút · Mong muốn: ${thuCua(x.ngayMM)} ${ngayVN(x.ngayMM)}${x.gioMM?' lúc '+x.gioMM:''}</p>
     ${(x.duKien||[]).length?`<p>Cùng dự: ${x.duKien.map(u=>esc(tenU(u))).join(', ')}</p>`:''}${x.taiLieu?`<p>📎 Tài liệu: ${esc(x.taiLieu)}</p>`:''}
     ${x.tt==='doi'||x.tt==='xep'?`<p>${x.tt==='doi'?'🔁 Đề nghị giờ':'📅 Đã xếp'}: <b>${thuCua(x.ngay)} ${ngayVN(x.ngay)} ${x.gio}${x.den?'–'+x.den:''}</b>${x.noi?' · 📍 '+esc(x.noi):''}</p>`:''}
@@ -250,6 +255,11 @@ function dongYDoiDK(id){ const x=timDK(id); if(!x||x.nguoi!==S.me||x.tt!=='doi')
   baoTin([x.xuLy],'lich',`✓ ${tenU(S.me)} đồng ý làm việc ${thuCua(x.ngay)} ${ngayVN(x.ngay)} lúc ${x.gio} – đã vào lịch`,{k:'lichld',tab:'dk',id:x.id}); luu(); dongHop(); ve(); toast('Đã đồng ý, lịch đã vào lịch của bạn'); }
 function huyDK(id){ const x=timDK(id); if(!x||x.nguoi!==S.me) return;
   hoi('Huỷ đăng ký làm việc này?',()=>{ x.tt='huy'; ghiDK(x,'Huỷ đăng ký'); baoTin([x.xuLy||x.sep,...thuKyCua(x.sep)],'lich',`${tenU(S.me)} đã huỷ đăng ký làm việc: ${x.nd}`,{k:'lichld',tab:'dk',id:x.id}); luu(); dongHop(); ve(); toast('Đã huỷ đăng ký'); }); }
+function sepDongYDK(id){ const x=timDK(id); if(!x||x.sep!==S.me||!['cho','trinh'].includes(x.tt)) return;
+  x.tt='dongy'; x.xuLy=S.me; ghiDK(x,'Lãnh đạo đồng ý làm việc – chờ thư ký xếp lịch');
+  baoTin(thuKyCua(x.sep),'lich',`✓ ${tenU(S.me)} đồng ý làm việc với ${tenU(x.nguoi)}: ${x.nd} · ${x.phut} phút – mời thư ký xếp lịch`,{k:'lichld',tab:'dk',id:x.id});
+  baoTin([x.nguoi],'lich',`✓ ${tenDayDu(x.sep)} đồng ý làm việc: ${x.nd} – thư ký sẽ báo giờ cụ thể`,{k:'lichld',tab:'dk',id:x.id});
+  luu(); dongHop(); ve(); toast('Đã đồng ý – thư ký sẽ xếp lịch'); }
 function trinhDK(id){ const x=timDK(id); if(!x||!xuLyDKDuoc(x)) return; x.tt='trinh'; ghiDK(x,'Trình lãnh đạo quyết');
   baoTin([x.sep],'lich',`📤 Thư ký ${tenU(S.me)} trình: ${tenU(x.nguoi)} xin làm việc – ${x.nd} · ${x.phut} phút`,{k:'lichld',tab:'dk',id:x.id}); ghiNKTK(x.sep,`Trình đăng ký làm việc của ${tenU(x.nguoi)}`); luu(); dongHop(); ve(); toast('Đã trình lãnh đạo'); }
 function tuChoiDK(id){ const x=timDK(id); if(!x||!xuLyDKDuoc(x)) return;
