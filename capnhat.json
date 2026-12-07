@@ -102,6 +102,27 @@
  },
  "ban": [
   {
+   "ban": 68,
+   "ngay": "2026-12-07",
+   "tom": "Hôm nay gọn lại: bỏ Lịch tuần, bỏ KPI (tạm), Chat tin chưa đọc lên dưới Lịch hôm nay; ô Chờ tôi xử lý bấm là mở danh sách để xử lý.",
+   "muc": [
+    {
+     "l": "chung",
+     "k": "sua",
+     "t": "Trang Hôm nay gọn lại: 3 ô số (Việc quá hạn, Việc hạn hôm nay, Chờ tôi xử lý); cột trái Lịch hôm nay + Chat – tin chưa đọc; cột phải thẻ cần trả lời (lời mời họp, thư ký) + Bảng tin. Bỏ Lịch tuần, ô KPI, Hạn KPI sắp tới, KPI của tôi (tạm thời), thẻ Công văn “sắp có”.",
+     "anh": {
+      "kpi": "KPI tạm không hiện trên Hôm nay – vào menu KPI để xem.",
+      "lich": "Lịch tuần không còn trên Hôm nay – xem ở trang Lịch."
+     }
+    },
+    {
+     "l": "chung",
+     "k": "sua",
+     "t": "Ô “Chờ tôi xử lý” bấm vào mở hộp danh sách việc cần xử lý (công văn, đề nghị thanh toán, tờ trình, chỉ đạo chưa nhận, việc chờ duyệt / phân công, KPI); bấm từng dòng đi thẳng tới chỗ xử lý, nút Đã nhận / Duyệt làm ngay trong hộp."
+    }
+   ]
+  },
+  {
    "ban": 67,
    "ngay": "2026-12-07",
    "tom": "Hôm nay xếp lại: ô số lên đầu; dưới chia 2 cột – lịch bên trái, thẻ cần trả lời (lời mời họp, thư ký) bên phải.",

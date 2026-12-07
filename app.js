@@ -3,7 +3,7 @@ const KEY = 'vanphongso_banmau';
 /* PB_APP = số phiên bản app (khớp tên bộ nhớ đệm trong sw.js: vps-banmau-<PB_APP>). Cập nhật app KHÔNG xoá dữ liệu đang thử:
    chỉ tạo dữ liệu mẫu khi máy CHƯA có dữ liệu; phần mới thêm bằng các bước bổ sung trong taiDuLieu();
    trước mỗi lần lên bản mới, giữ 1 bản dữ liệu cũ ở KEY+'_truoc_capnhat' để khôi phục nếu cần. */
-const PB_APP = 67, PB_DL = 8;
+const PB_APP = 68, PB_DL = 8;
 /* bản 56: lời chào theo giới tính — u.gt (nam / nu) ghi ở Sửa tài khoản; người mẫu có sẵn bảng dưới */
 const GT_MAU = {u1:'nam',u2:'nu',u3:'nam',u4:'nam',u5:'nu',u6:'nam',u7:'nu',u8:'nam',u9:'nu',u10:'nam',u11:'nam',u12:'nu',u13:'nam',u14:'nu',u15:'nam',u16:'nu',u17:'nam',u18:'nu',u19:'nam',u20:'nu',
                  u21:'nu',u22:'nu',u23:'nam',u24:'nam',u25:'nu',u26:'nu',u27:'nu',u28:'nu'};
@@ -345,52 +345,47 @@ function trangHomNay(){
   const u=toi(), hn=homNay();
   const viecToi=S.tasks.filter(t=>laNguoiLam(t) && !['xong','huy'].includes(t.status));
   const qh=viecToi.filter(quaHan), homnay=viecToi.filter(t=>t.due===hn);
-  const choDuyet=S.tasks.filter(t=>t.status==='duyet'&&t.creator===S.me);
-  const choPhan=S.tasks.filter(t=>!t.assignee&&t.assigneeOrg&&O(t.assigneeOrg).head===S.me&&t.status!=='xong');
-  const chuaNhan=S.tasks.filter(t=>t.tuChat&&laNguoiLam(t)&&!t.nhan&&t.status!=='xong');
-  const kpiCho=S.cards.filter(c=>c.ky==='2026-Q4'&&nguoiXuLyBuoc(c).includes(S.me));
-  const cvCho=viecCV(), ttCho=viecTT(), trCho=viecTTr();
-  const choXuLy=choDuyet.length+choPhan.length+chuaNhan.length+kpiCho.length+cvCho.length+ttCho.length+trCho.length;
-  const cardToi=S.cards.find(c=>c.id===`u:${S.me}:2026-Q4`);
-  const kq=cardToi?ketQuaCaNhan(cardToi):null;
-  const dv=donViDungDau(S.me);
-  /* bản 67: thẻ cần trả lời (lời mời họp, thư ký xếp lịch / đăng ký chờ duyệt, việc thư ký) — máy tính: đầu cột phải (thay chỗ Bảng tin, Bảng tin xuống dưới);
-     điện thoại / iPad (1 cột): ngay dưới ô số để không bị đẩy xuống cuối */
+  const cxl=dsChoXuLy();
+  /* bản 68 (anh chốt 07/12/2026): Hôm nay gọn — 3 ô số (bỏ KPI tạm thời); bỏ Lịch tuần; bỏ danh sách Chờ tôi xử lý (bấm ô số mở hộp để xử lý);
+     2 cột: TRÁI Lịch hôm nay + Chat – tin chưa đọc · PHẢI thẻ cần trả lời (lời mời họp, thư ký) + Bảng tin.
+     Điện thoại / iPad (1 cột): thẻ cần trả lời ngay dưới ô số. */
   const ttin=`${theLoiMoiHop()}${theSepHomNay()}${theThuKyHomNay()}`;
-  let h=`<div class="hang" style="margin-bottom:14px"><div><h1>Chào ${xungHo(u)}${esc(u.name)}</h1><div>${esc(u.title)} · ${esc(tenNgan(O(u.org)))}</div></div>
+  return `<div class="hang" style="margin-bottom:14px"><div><h1>Chào ${xungHo(u)}${esc(u.name)}</h1><div>${esc(u.title)} · ${esc(tenNgan(O(u.org)))}</div></div>
     <div style="margin-left:auto" class="hang"><button class="nut to" onclick="moNhanToi()">💬 Nhắn tới…</button><button class="nut chinh to an-dt" onclick="moGiaoViec('')">＋ Giao việc</button></div></div>
-  <div class="luoi luoi-4">
+  <div class="luoi luoi-3 hn-so">
     <div class="the o-so do" onclick="UI.viecTab='cuatoi';UI.viecLoc='quahan';location.hash='#viec'"><span class="ten">Việc quá hạn của tôi</span><span class="so-lon">${qh.length}</span><span class="mo-ta">Bấm để xem</span></div>
     <div class="the o-so cam" onclick="UI.viecTab='cuatoi';UI.viecLoc='homnay';location.hash='#viec'"><span class="ten">Việc hạn hôm nay</span><span class="so-lon">${homnay.length}</span><span class="mo-ta">${viecToi.length} việc đang mở</span></div>
-    <div class="the o-so tim" onclick="document.getElementById('cho-xu-ly').scrollIntoView({behavior:'smooth'})"><span class="ten">Chờ tôi xử lý</span><span class="so-lon">${choXuLy}</span><span class="mo-ta">Công văn · thanh toán · tờ trình · việc · KPI</span></div>
-    <div class="the o-so xanh" onclick="UI.chamCard='u:${S.me}:2026-Q4';location.hash='#kpi-cham'"><span class="ten">KPI Quý IV (dự kiến)</span><span class="so-lon">${kq?so(kq.tong,1)+'%':'—'}</span><span class="mo-ta">${kq?`<b>${kq.xepLoai}</b>`:'Chưa có thẻ KPI cá nhân'}</span></div>
+    <div class="the o-so tim" onclick="moChoXuLy()"><span class="ten">Chờ tôi xử lý</span><span class="so-lon">${cxl.n}</span><span class="mo-ta">${cxl.n?'Bấm để xử lý':'Không có gì chờ'}</span></div>
   </div>
   ${theCapNhatMoi()}<div class="cach"></div>
   ${ttin?`<div class="chi-dt hn-ttin">${ttin}</div>`:''}
   <div class="luoi luoi-2"><div class="luoi" id="cot-trai">
     ${theLichHomNay()}
-    ${theLichTuan()}
-    <div class="the" id="cho-xu-ly"><div class="dau-the"><h2>Chờ tôi xử lý</h2></div>
-      ${cvCho.map(x=>`<div class="dong-viec" onclick="moCV('${x.c.id}')"><span>${x.c.kind==='den'?'📥':x.c.kind==='di'?'📤':'📄'}</span><div class="ten"><div class="t">${x.ten}: ${esc(x.c.trich)}</div><div class="phu">${x.c.khan!=='thuong'?`<span class="nhan do">${KHAN[x.c.khan]}</span>`:''}<b>${soCV(x.c)}</b>${x.o?' · '+esc(tenNgan(O(x.o))):''}${x.c.canPH&&x.o?' · hạn phản hồi '+ngayVN(x.c.hanPH):''}</div></div><button class="nut nho">Mở</button></div>`).join('')}
-      ${ttCho.map(x=>`<div class="dong-viec" onclick="location.hash='#thanhtoan';setTimeout(()=>moTT('${x.d.id}'),60)"><span>💰</span><div class="ten"><div class="t">${esc(x.ten)}: ${esc(x.d.noiDung)}</div><div class="phu"><b>${esc(x.d.so||'')}</b> · ${tien(x.d.soTien)} · ${esc(U(x.d.nguoiTao).name)}</div></div><button class="nut nho">Mở</button></div>`).join('')}
-      ${trCho.map(x=>`<div class="dong-viec" onclick="location.hash='#totrinh';setTimeout(()=>moTTr('${x.d.id}'),60)"><span>📑</span><div class="ten"><div class="t">${esc(x.ten)}: ${esc(x.d.trich)}</div><div class="phu"><b>${esc(x.d.so||'')}</b> · ${esc(tenTr(x.d))}</div></div><button class="nut nho">Mở</button></div>`).join('')}
-      ${chuaNhan.map(t=>`<div class="dong-viec" onclick="moViec('${t.id}')"><span>📌</span><div class="ten"><div class="t">Chỉ đạo chưa bấm nhận: ${esc(t.title)}</div><div class="phu">Từ ${esc(U(t.creator).name)} · ${hanHtml(t)}</div></div><button class="nut chinh nho" onclick="event.stopPropagation();nhanChiDao('${t.id}')">Đã nhận</button></div>`).join('')}
-      ${choDuyet.map(t=>`<div class="dong-viec" onclick="moViec('${t.id}')"><span>✔️</span><div class="ten"><div class="t">Duyệt hoàn thành: ${esc(t.title)}</div><div class="phu">${nguoiNhanHtml(t)}</div></div><button class="nut xanh nho" onclick="event.stopPropagation();datTrangThai('${t.id}','xong')">Duyệt</button></div>`).join('')}
-      ${choPhan.map(t=>`<div class="dong-viec" onclick="moViec('${t.id}')"><span>🏢</span><div class="ten"><div class="t">Phân công: ${esc(t.title)}</div><div class="phu">Giao cho ${esc(tenNgan(O(t.assigneeOrg)))} · từ ${esc(U(t.creator).name)} · ${hanHtml(t)}</div></div><button class="nut nho" onclick="event.stopPropagation();moViec('${t.id}')">Phân cho…</button></div>`).join('')}
-      ${kpiCho.map(c=>`<div class="dong-viec" onclick="UI.chamCard='${c.id}';location.hash='#kpi-cham'"><span>🎯</span><div class="ten"><div class="t">KPI Quý IV – ${esc(tenChuThe(c))}</div><div class="phu"><span class="nhan lam">${BUOC_TEN[c.stage]}</span> hạn ${ngayVN(S.thamso.hanBuoc[c.stage]||'')}</div></div><button class="nut nho">Mở</button></div>`).join('')}
-      ${choXuLy?'':'<div>Không có gì chờ xử lý.</div>'}</div>
+    <div class="the"><div class="dau-the"><h2>💬 Chat – tin chưa đọc</h2><div class="phai"><a href="#chat">Mở chat →</a></div></div>${tomTatChat()}</div>
   </div><div class="luoi">
     ${ttin?`<div class="an-dt luoi">${ttin}</div>`:''}
     ${theBangTinHomNay()}
-    <div class="the"><div class="dau-the"><h2>Chat – tin chưa đọc</h2><div class="phai"><a href="#chat">Mở chat →</a></div></div>${tomTatChat()}</div>
-    <div class="the an-dt"><div class="dau-the"><h2>Hạn KPI sắp tới</h2></div>
-      ${S.lich.filter(l=>l.ngay>=hn).slice(0,6).map(l=>{const n=soNgay(hn,l.ngay); return `<div class="hang" style="padding:6px 0;border-bottom:1px solid #eef1f4"><span class="nhan ${n<=7?'cam':'trang'}" style="min-width:86px;text-align:center">${ngayVN(l.ngay)}</span><div style="flex:1"><b>${esc(l.ten)}</b><div class="mo-ta">${esc(l.ai)} · còn ${n} ngày</div></div></div>`;}).join('')}</div>
-    ${cardToi&&cardToi.rows.length?`<div class="the"><div class="dau-the"><h2>KPI của tôi – Quý IV/2026</h2><div class="phai"><a onclick="UI.chamCard='${cardToi.id}';location.hash='#kpi-cham'">Chi tiết →</a></div></div>
-      ${cardToi.rows.map(r=>{const k=K(r.code); const d=diemDong(cardToi,r); return `<div style="margin-bottom:8px"><div class="hang"><b style="flex:1">${esc(k.name)}</b><span>${d==null?'—':so(d,1)+'%'}</span></div><div class="thanh"><i class="${d==null?'':d>=100?'xanh':d>=80?'':'do'}" style="width:${Math.min(100,d||0)}%"></i></div></div>`;}).join('')}</div>`:''}
-    <div class="the an-dt"><div class="dau-the"><h2>Công văn chờ xử lý</h2><span class="nhan cam">sắp có</span></div><div class="ghi-chu">Phân hệ Công văn làm ở bước sau. Khi có, công văn chờ anh/chị bút phê hoặc xử lý sẽ hiện ở đây.</div></div>
   </div></div>`;
-  return h;
 }
+/* bản 68: CHỜ TÔI XỬ LÝ — gom công văn, đề nghị thanh toán, tờ trình, chỉ đạo chưa nhận, việc chờ duyệt / phân công, KPI; mở trong hộp từ ô số */
+function dsChoXuLy(){
+  const choDuyet=S.tasks.filter(t=>t.status==='duyet'&&t.creator===S.me);
+  const choPhan=S.tasks.filter(t=>!t.assignee&&t.assigneeOrg&&O(t.assigneeOrg).head===S.me&&t.status!=='xong');
+  const chuaNhan=S.tasks.filter(t=>t.tuChat&&laNguoiLam(t)&&!t.nhan&&t.status!=='xong');
+  const kpiCho=S.cards.filter(c=>c.ky==='2026-Q4'&&nguoiXuLyBuoc(c).includes(S.me));
+  const cvCho=viecCV(), ttCho=viecTT(), trCho=viecTTr(), D='dongHop();';
+  const h=[
+    ...cvCho.map(x=>`<div class="dong-viec" onclick="${D}moCV('${x.c.id}')"><span>${x.c.kind==='den'?'📥':x.c.kind==='di'?'📤':'📄'}</span><div class="ten"><div class="t">${x.ten}: ${esc(x.c.trich)}</div><div class="phu">${x.c.khan!=='thuong'?`<span class="nhan do">${KHAN[x.c.khan]}</span>`:''}<b>${soCV(x.c)}</b>${x.o?' · '+esc(tenNgan(O(x.o))):''}${x.c.canPH&&x.o?' · hạn phản hồi '+ngayVN(x.c.hanPH):''}</div></div><button class="nut nho">Mở</button></div>`),
+    ...ttCho.map(x=>`<div class="dong-viec" onclick="${D}location.hash='#thanhtoan';setTimeout(()=>moTT('${x.d.id}'),60)"><span>💰</span><div class="ten"><div class="t">${esc(x.ten)}: ${esc(x.d.noiDung)}</div><div class="phu"><b>${esc(x.d.so||'')}</b> · ${tien(x.d.soTien)} · ${esc(U(x.d.nguoiTao).name)}</div></div><button class="nut nho">Mở</button></div>`),
+    ...trCho.map(x=>`<div class="dong-viec" onclick="${D}location.hash='#totrinh';setTimeout(()=>moTTr('${x.d.id}'),60)"><span>📑</span><div class="ten"><div class="t">${esc(x.ten)}: ${esc(x.d.trich)}</div><div class="phu"><b>${esc(x.d.so||'')}</b> · ${esc(tenTr(x.d))}</div></div><button class="nut nho">Mở</button></div>`),
+    ...chuaNhan.map(t=>`<div class="dong-viec" onclick="${D}moViec('${t.id}')"><span>📌</span><div class="ten"><div class="t">Chỉ đạo chưa bấm nhận: ${esc(t.title)}</div><div class="phu">Từ ${esc(U(t.creator).name)} · ${hanHtml(t)}</div></div><button class="nut chinh nho" onclick="event.stopPropagation();nhanChiDao('${t.id}');moChoXuLy()">Đã nhận</button></div>`),
+    ...choDuyet.map(t=>`<div class="dong-viec" onclick="${D}moViec('${t.id}')"><span>✔️</span><div class="ten"><div class="t">Duyệt hoàn thành: ${esc(t.title)}</div><div class="phu">${nguoiNhanHtml(t)}</div></div><button class="nut xanh nho" onclick="event.stopPropagation();datTrangThai('${t.id}','xong');moChoXuLy()">Duyệt</button></div>`),
+    ...choPhan.map(t=>`<div class="dong-viec" onclick="${D}moViec('${t.id}')"><span>🏢</span><div class="ten"><div class="t">Phân công: ${esc(t.title)}</div><div class="phu">Giao cho ${esc(tenNgan(O(t.assigneeOrg)))} · từ ${esc(U(t.creator).name)} · ${hanHtml(t)}</div></div><button class="nut nho">Phân cho…</button></div>`),
+    ...kpiCho.map(c=>`<div class="dong-viec" onclick="${D}UI.chamCard='${c.id}';location.hash='#kpi-cham'"><span>🎯</span><div class="ten"><div class="t">KPI Quý IV – ${esc(tenChuThe(c))}</div><div class="phu"><span class="nhan lam">${BUOC_TEN[c.stage]}</span> hạn ${ngayVN(S.thamso.hanBuoc[c.stage]||'')}</div></div><button class="nut nho">Mở</button></div>`)];
+  return {n:h.length, h:h.join('')}; }
+function moChoXuLy(){ const x=dsChoXuLy(); ve();
+  moHop(`<div class="dau"><h2 style="margin:0">📥 Chờ tôi xử lý (${x.n})</h2><button class="nut" style="margin-left:auto" onclick="dongHop()">Đóng</button></div>
+    <div class="than">${x.h||'<div style="padding:10px 0">Không có gì chờ xử lý. 👍</div>'}</div>`); }
 /* NGƯỜI TÔI QUẢN LÝ (tab trong trang Việc): mọi người trong phạm vi tôi đứng đầu, sắp người quá hạn lên đầu */
 function nguoiQuanLy(){ const pv=phamVi(S.me); return S.users.filter(u=>pv.includes(u.org)&&u.id!==S.me&&u.trangThai!=='khoa').map(u=>{
     const v=S.tasks.filter(t=>laNguoiLam(t,u.id)); const mo=v.filter(t=>!['xong','huy'].includes(t.status));

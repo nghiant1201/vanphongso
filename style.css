@@ -1132,3 +1132,7 @@ a.so-tv{color:inherit;text-decoration:underline dotted;text-underline-offset:3px
 /* bản 67: Hôm nay — thẻ cần trả lời ở 1 cột (điện thoại / iPad) cách nhau như lưới */
 .hn-ttin>*{margin-bottom:12px}
 .luoi-2>.luoi{align-content:start}
+
+/* bản 68: Hôm nay 3 ô số */
+.luoi-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:700px){ .hn-so{gap:8px} .hn-so .o-so{padding:10px 10px} .hn-so .o-so .ten{font-size:14px;line-height:1.3} .hn-so .o-so .so-lon{margin-top:auto} .hn-so .o-so .mo-ta{display:none} }
