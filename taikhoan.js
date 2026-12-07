@@ -13,7 +13,13 @@ const QUYEN = [
   ['bangTin','Đăng bảng tin Tổng công ty','Đăng tin cho TẤT CẢ hoặc chọn từng đơn vị; ghim, gỡ mọi tin trên Bảng tin nội bộ'],
   ['bangTinDV','Đăng bảng tin đơn vị mình','Đăng tin chỉ người trong đơn vị mình thấy (gán ở cấp đơn vị)'],
   ['nhomTatCa','Mời mọi người vào nhóm chat','Thêm người ở mọi đơn vị vào nhóm chat (ngoài quyền theo vị trí)'],
+  ['dnttKeToan','Kế toán thanh toán','Kiểm tra chứng từ đề nghị thanh toán của đơn vị mình, đánh dấu Đã chi / quyết toán tạm ứng'],
 ];
+/* bản 49: nhóm quyền theo nghiệp vụ (màn Vai trò) + quyền rộng cần cân nhắc khi bật */
+const NHOM_QUYEN = [['🖥️ Hệ thống & tài khoản',['xemTatCa','taiKhoan','taiKhoanDV','toChuc','saoLuu']],['📄 Công văn',['cvVanThu']],['💰 Đề nghị thanh toán',['dnttKeToan']],
+  ['🎯 KPI',['kpiBan','kpiChuDL','kpiPheDuyet']],['📢 Bảng tin & chat',['bangTin','bangTinDV','nhomTatCa']]];
+const Q_RONG = ['xemTatCa','taiKhoan','toChuc','saoLuu'];
+const tenQuyen = k => (QUYEN.find(q=>q[0]===k)||[,k])[1];
 const CAP = {tgd:'Tổng Giám đốc', gd:'Giám đốc / Phó TGĐ', tp:'Trưởng phòng / quản lý', nv:'Nhân viên'};
 const LOAI_DV = ['Ngành','Khối','Đơn vị','Phòng'];
 const IC_DV = {'Công ty mẹ':'🏛️','Ngành':'🗂️','Khối':'🏢','Đơn vị':'🏭','Phòng':'👥'};
@@ -232,25 +238,86 @@ function gopDV(id, dich){ const o=O(id), d=O(dich), n=thanhVien(id).length;
   ghiNK(`Gộp ${o.name} vào ${d.name}: chuyển ${n} người${tc.length?' (giữ tên cũ vì còn gắn '+tc.join(', ')+')':', xoá đơn vị cũ'}`); luu(); ve(); toast('Đã gộp vào '+d.name); }
 
 /* ---------- 3. Vai trò × quyền ---------- */
-function tabVaiTro(){ const sua=laQTHT(), dem=v=>S.users.filter(u=>u.vai.includes(v.id)).length;
-  return `<div class="the"><div class="dau-the"><h2>Bảng quyền theo vai trò</h2><div class="phai">${sua?'<button class="nut chinh" onclick="themVai()">＋ Thêm vai trò</button>':''}</div></div>
-    <div class="ghi-chu" style="margin-bottom:8px">Mỗi người có thể giữ nhiều vai trò; quyền = gộp quyền các vai trò. ${sua?'Bấm ô để bật / tắt.':'Chỉ Quản trị hệ thống sửa được bảng này.'}</div>
-    <div style="overflow:auto"><table class="bang ma-quyen"><tr><th>Quyền</th>${S.vaiTro.map(v=>`<th><div>${esc(v.ten)}</div><small>${dem(v)} người${v.dv?' · đơn vị gán được':''}</small></th>`).join('')}</tr>
-    ${QUYEN.map(([k,t,m])=>`<tr><td><b>${t}</b><div class="lien-ket">${m}</div></td>${S.vaiTro.map(v=>{ const co=v.quyen.includes(k);
-      return `<td class="o-quyen"><input type="checkbox" ${co?'checked':''} ${sua?'':'disabled'} onchange="doiQuyen('${v.id}','${k}',this.checked)" aria-label="${esc(v.ten)} – ${t}"></td>`; }).join('')}</tr>`).join('')}</table></div></div>
-    <div class="the" style="margin-top:12px"><h2>Ai đang giữ vai trò nào</h2>${S.vaiTro.map(v=>{ const ds=S.users.filter(u=>u.vai.includes(v.id));
-      return `<div class="vai-nhom"><div class="hang"><b>${esc(v.ten)}</b>${sua?`<label class="hang" style="margin-left:auto;font-weight:400"><input type="checkbox" ${v.dv?'checked':''} onchange="doiVaiDV('${v.id}',this.checked)"> Quản trị đơn vị gán được</label>${v.he?'':`<button class="nut nho" onclick="xoaVai('${v.id}')">🗑</button>`}`:''}</div>
-        <div class="hang" style="flex-wrap:wrap;gap:6px;margin-top:4px">${ds.map(u=>`<span class="nhan den" onclick="moSuaTK('${u.id}')" style="cursor:pointer">${esc(u.name)}${u.trangThai==='khoa'?' (khoá)':''}</span>`).join('')||'<span>Chưa có ai.</span>'}</div></div>`; }).join('')}</div>
-    <div class="the" style="margin-top:12px"><h2>Quyền theo vị trí (tự động, không cần gán)</h2><ul style="margin:0;padding-left:20px;line-height:1.6">
+/* bản 49: VAI TRÒ dễ dùng — 3 cách xem:
+   🛡️ Theo vai trò: chọn vai bên trái → quyền theo nhóm nghiệp vụ (bật / tắt) + người giữ vai (gán / gỡ ngay tại chỗ)
+   👤 Tra theo người: gõ tên → vai đang giữ (bật / tắt) + quyền có được, từ vai nào + quyền theo vị trí
+   ▦ Bảng tổng: ma trận gọn, cột quyền cố định khi cuộn ngang */
+function tabVaiTro(){ const sua=laQTHT(); UI.vtXem=UI.vtXem||'vai';
+  const seg=[['vai','🛡️ Theo vai trò'],['nguoi','👤 Tra quyền theo người'],['bang','▦ Bảng tổng']].map(([k,t])=>`<button class="nut ${UI.vtXem===k?'chinh':''}" onclick="UI.vtXem='${k}';ve()">${t}</button>`).join('');
+  setTimeout(()=>{ if($('#vt-goiy')) veGoiYVai(UI.vtChon); if($('#vtn-goiy')) veGoiYNguoi(); },0);
+  return `<div class="hang vt-seg">${seg}</div>`+({vai:vtTheoVai,nguoi:vtTheoNguoi,bang:vtBang}[UI.vtXem]||vtTheoVai)(sua)+vtViTri(); }
+const demVai = v => S.users.filter(u=>(u.vai||[]).includes(v.id)).length;
+function vtNhomQuyen(co, sua, onDoi, nguon){ const khac=QUYEN.map(q=>q[0]).filter(k=>!NHOM_QUYEN.some(n=>n[1].includes(k)));
+  return NHOM_QUYEN.concat(khac.length?[['Khác',khac]]:[]).map(([ten,ks])=>`<div class="vt-nhom"><div class="vt-nhom-t">${ten}</div>${ks.map(k=>{ const q=QUYEN.find(x=>x[0]===k); if(!q) return ''; const c=co(k);
+    return `<label class="vt-q ${c?'on':''} ${sua?'':'xem'}"><input type="checkbox" ${c?'checked':''} ${sua?'':'disabled'} ${onDoi?`onchange="${onDoi(k)}"`:''}><div><b>${q[1]}</b>${Q_RONG.includes(k)?' <span class="nhan do">quyền rộng</span>':''}${nguon&&c?` <span class="nhan xanh">${esc(nguon(k))}</span>`:''}<div>${q[2]}</div></div></label>`; }).join('')}</div>`).join(''); }
+function vtTheoVai(sua){ if(!VT(UI.vtChon)) UI.vtChon=(S.vaiTro[0]||{}).id; const v=VT(UI.vtChon);
+  const ds=`<div class="vt-ds"><div class="vt-ds-t">Vai trò (${S.vaiTro.length})</div>${S.vaiTro.map(r=>`<button class="vt-the ${r.id===UI.vtChon?'on':''}" onclick="UI.vtChon='${r.id}';UI.vtTim='';ve()"><b>${esc(r.ten)}</b><span>${demVai(r)} người · ${r.quyen.filter(k=>QUYEN.some(q=>q[0]===k)).length} quyền${r.dv?' · đơn vị gán':''}</span></button>`).join('')}
+    ${sua?'<button class="nut" style="width:100%;margin-top:6px" onclick="themVai()">＋ Thêm vai trò</button>':''}</div>
+    <select class="o-nhap vt-chon" onchange="UI.vtChon=this.value;UI.vtTim='';ve()">${S.vaiTro.map(r=>`<option value="${r.id}" ${r.id===UI.vtChon?'selected':''}>🛡️ ${esc(r.ten)} – ${demVai(r)} người</option>`).join('')}</select>`;
+  if(!v) return `<div class="vt-khung">${ds}<div class="the">Chưa có vai trò nào.</div></div>`;
+  const nguoi=S.users.filter(u=>(u.vai||[]).includes(v.id)), gan=ganDuocVai(v), soQ=v.quyen.filter(k=>QUYEN.some(q=>q[0]===k)).length;
+  return `<div class="vt-khung">${ds}<div class="the vt-ct">
+    <div class="hang" style="flex-wrap:wrap;gap:8px"><h2 style="margin:0">🛡️ ${esc(v.ten)}</h2>${v.he?'<span class="nhan trang">vai trò có sẵn</span>':''}
+      ${sua?`<span class="hang" style="margin-left:auto;gap:6px;flex-wrap:wrap"><button class="nut nho" onclick="doiTenVai('${v.id}')">✏️ Đổi tên</button><button class="nut nho" onclick="nhanBanVai('${v.id}')">⧉ Nhân bản</button>${v.he?'':`<button class="nut nho" onclick="xoaVai('${v.id}')">🗑 Xoá</button>`}</span>`:''}</div>
+    <div style="margin-top:4px">Đang bật <b>${soQ}/${QUYEN.length}</b> quyền · <b>${nguoi.length}</b> người giữ. ${sua?'Bấm vào dòng quyền để bật / tắt — lưu ngay, ghi nhật ký.':'Chỉ Quản trị hệ thống sửa được quyền của vai trò.'}</div>
+    ${sua?`<label class="vt-q ${v.dv?'on':''}" style="margin-top:10px"><input type="checkbox" ${v.dv?'checked':''} onchange="doiVaiDV('${v.id}',this.checked)"><div><b>Cho quản trị đơn vị tự gán vai trò này</b><div>Bật: quản trị từng đơn vị gán vai này cho người trong đơn vị mình (VD văn thư, kế toán thanh toán). Tắt: chỉ Quản trị hệ thống gán.</div></div></label>`:''}
+    <h3>Người giữ vai trò (${nguoi.length})</h3>
+    <div class="hang" style="flex-wrap:wrap;gap:6px">${nguoi.map(u=>`<span class="nhan den vt-ng"><a onclick="moSuaTK('${u.id}')">${esc(u.name)}</a> · ${esc(tenNgan(O(u.org)||{}))}${u.trangThai==='khoa'?' (khoá)':''}${gan&&suaDuocNguoi(u)?` <a title="Gỡ vai trò" onclick="goVai('${u.id}','${v.id}')">✕</a>`:''}</span>`).join('')||'<span>Chưa có ai.</span>'}</div>
+    ${gan?`<input class="o-nhap" style="margin-top:8px" placeholder="＋ Gán vai trò này cho người: gõ tên, chức vụ, phòng…" value="${esc(UI.vtTim||'')}" oninput="UI.vtTim=this.value;veGoiYVai('${v.id}')"><div id="vt-goiy" class="ds-nhan" style="max-height:260px;margin-top:4px"></div>`
+      :'<div class="ghi-chu" style="margin-top:6px">Vai trò này chỉ Quản trị hệ thống gán.</div>'}
+    <h3>Quyền của vai trò</h3>${vtNhomQuyen(k=>v.quyen.includes(k), sua, k=>`doiQuyen('${v.id}','${k}',this.checked)`)}
+  </div></div>`; }
+function veGoiYVai(vid){ const v=VT(vid), o=$('#vt-goiy'); if(!v||!o) return; const q=(UI.vtTim||'').trim(); if(!q){ o.innerHTML=''; return; }
+  const ds=S.users.filter(u=>!(u.vai||[]).includes(vid)&&suaDuocNguoi(u)&&khopTim(u.name+' '+(u.title||'')+' '+(O(u.org)||{}).name+' '+(u.tk||''),q)).sort((a,b)=>khopTim(b.name,q)-khopTim(a.name,q)).slice(0,8);
+  o.innerHTML=ds.map(u=>`<div class="muc-tag" onclick="ganVai('${u.id}','${vid}')">${anh(u,26)}<div style="flex:1;min-width:0"><b>${esc(u.name)}</b><div>${esc(u.title||'')} · ${esc(tenNgan(O(u.org)||{}))}</div></div><span class="nut nho">＋ Gán</span></div>`).join('')||'<div style="padding:8px">Không thấy người phù hợp trong phạm vi bạn quản trị.</div>'; }
+function ganVai(uid,vid){ const u=U(uid), v=VT(vid); if(!u||!v||!ganDuocVai(v)||!suaDuocNguoi(u)){ toast('Không đủ quyền gán'); return; }
+  u.vai=[...new Set((u.vai||[]).concat(vid))]; ghiNK(`Gán vai trò ${v.ten} cho ${u.name}`); UI.vtTim=''; luu(); ve(); toast(`Đã gán ${v.ten} cho ${u.name}`); }
+function goVai(uid,vid){ const u=U(uid), v=VT(vid); if(!u||!v) return;
+  hoi(`Gỡ vai trò “${v.ten}” của ${u.name}?`,()=>{ const cu=u.vai.slice(); u.vai=u.vai.filter(x=>x!==vid);
+    if(!S.users.some(x=>coQuyen(x,'taiKhoan'))){ u.vai=cu; toast('Phải còn ít nhất 1 người quản lý tài khoản toàn hệ thống'); return; }
+    if(u.id===S.me&&v.quyen.includes('taiKhoan')&&!coQuyen(u,'taiKhoan')){ u.vai=cu; toast('Không tự gỡ quyền quản trị của chính mình'); return; }
+    ghiNK(`Gỡ vai trò ${v.ten} của ${u.name}`); luu(); ve(); toast('Đã gỡ'); }); }
+function datVai(uid,vid,bat){ if(bat) ganVai(uid,vid); else { goVai(uid,vid); ve(); } }
+function doiTenVai(vid){ const v=VT(vid); hopNho(`<div class="hoi-noi"><b>Đổi tên vai trò</b></div><input id="vt-ten" class="o-nhap" value="${esc(v.ten)}">
+    <div class="hang phai-hang" style="margin-top:10px"><button class="nut to" onclick="dongHopNho()">Huỷ</button><button class="nut to chinh" onclick="luuTenVai('${vid}')">Lưu</button></div>`); setTimeout(()=>$('#vt-ten')?.select(),30); }
+function luuTenVai(vid){ const v=VT(vid), t=$('#vt-ten').value.trim().slice(0,60); if(!t){ toast('Nhập tên'); return; } dongHopNho(); if(t===v.ten) return;
+  ghiNK(`Đổi tên vai trò ${v.ten} → ${t}`); v.ten=t; luu(); ve(); }
+function nhanBanVai(vid){ const v=VT(vid), id=uid('v'); S.vaiTro.push({id,ten:v.ten+' (bản sao)',quyen:v.quyen.slice(),he:false,dv:!!v.dv}); UI.vtChon=id; ghiNK('Nhân bản vai trò '+v.ten); luu(); ve(); toast('Đã nhân bản – đổi tên và chỉnh quyền'); }
+function vtTheoNguoi(sua){ const u=U(UI.vtNguoi);
+  let h=`<div class="the"><h2 style="margin-top:0">👤 Tra quyền theo người</h2><input class="o-nhap" placeholder="Gõ tên, tài khoản, chức vụ hoặc phòng…" value="${esc(UI.vtNTim||'')}" oninput="UI.vtNTim=this.value;veGoiYNguoi()"><div id="vtn-goiy" class="ds-nhan" style="max-height:260px;margin-top:4px"></div></div>`;
+  if(!u) return h+'<div class="ghi-chu" style="margin-top:8px">Chọn một người để xem họ đang giữ vai trò nào, có quyền gì và quyền đó đến từ đâu.</div>';
+  const vs=vaiCua(u), sDuoc=suaDuocNguoi(u), khoa=u.trangThai==='khoa', dau=S.org.filter(o=>o.head===u.id);
+  h+=`<div class="the" style="margin-top:12px"><div class="hang" style="gap:10px;flex-wrap:wrap">${anh(u,40)}<div><h2 style="margin:0">${esc(u.name)}</h2><div>${esc(u.title||'')} · ${esc((O(u.org)||{}).name||'')}${khoa?' · <span class="nhan do">đã khoá – không có quyền nào</span>':''}</div></div>
+      <button class="nut" style="margin-left:auto" onclick="moSuaTK('${u.id}')">✏️ Sửa tài khoản</button><button class="nut" onclick="UI.vtNguoi=null;ve()">✕ Bỏ chọn</button></div>
+    <h3>Vai trò đang giữ (${vs.length})</h3><div class="vt-vai-chon">${S.vaiTro.map(v=>{ const co=(u.vai||[]).includes(v.id), duoc=sDuoc&&ganDuocVai(v);
+      return `<label class="nut ${co?'chinh':''} ${duoc?'':'mo'}"><input type="checkbox" ${co?'checked':''} ${duoc?'':'disabled'} onchange="datVai('${u.id}','${v.id}',this.checked)"> ${esc(v.ten)}</label>`; }).join('')}</div>
+    ${sDuoc?'':'<div class="ghi-chu">Người này ngoài phạm vi bạn quản trị – chỉ xem.</div>'}
+    <h3>Quyền theo vị trí (tự có, không cần gán)</h3><ul style="margin:0;padding-left:20px;line-height:1.6">
+      ${dau.map(o=>`<li>Trưởng <b>${esc(o.name)}</b>: giao & theo dõi việc người bên dưới, nhận công văn gửi ${esc(tenNgan(o))}, duyệt phản hồi, đánh giá KPI cấp dưới.</li>`).join('')}
+      ${typeof laBGDCty==='function'&&laBGDCty(u.id)?'<li><b>Ban Giám đốc Công ty</b>: mời người mọi đơn vị vào nhóm chat, ký văn bản Công ty.</li>':''}
+      <li>Mọi người: chat, việc của mình, công văn gửi tới đơn vị mình, thẻ KPI của mình, chữ ký cá nhân.</li></ul>
+    <h3>Quyền theo vai trò</h3>${vtNhomQuyen(k=>!khoa&&vs.some(v=>v.quyen.includes(k)), false, null, k=>'từ: '+vs.filter(v=>v.quyen.includes(k)).map(v=>v.ten).join(', '))}</div>`;
+  return h; }
+function veGoiYNguoi(){ const o=$('#vtn-goiy'); if(!o) return; const q=(UI.vtNTim||'').trim(); if(!q){ o.innerHTML=''; return; }
+  const ds=S.users.filter(u=>khopTim(u.name+' '+(u.title||'')+' '+(O(u.org)||{}).name+' '+(u.tk||''),q)).sort((a,b)=>khopTim(b.name,q)-khopTim(a.name,q)).slice(0,8);
+  o.innerHTML=ds.map(u=>`<div class="muc-tag" onclick="UI.vtNguoi='${u.id}';UI.vtNTim='';ve()">${anh(u,26)}<div style="flex:1;min-width:0"><b>${esc(u.name)}</b><div>${esc(u.title||'')} · ${esc(tenNgan(O(u.org)||{}))} · ${vaiCua(u).map(v=>esc(v.ten)).join(', ')||'chưa có vai trò'}</div></div><span class="nut nho">Xem</span></div>`).join('')||'<div style="padding:8px">Không thấy ai.</div>'; }
+function vtBang(sua){
+  return `<div class="the"><div class="dau-the"><h2>▦ Bảng tổng quyền × vai trò</h2>${sua?'<div class="phai"><button class="nut chinh" onclick="themVai()">＋ Thêm vai trò</button></div>':''}</div>
+    <div class="ghi-chu" style="margin-bottom:8px">Nhìn toàn cảnh; cột quyền đứng yên khi cuộn ngang. Rê chuột lên tên quyền để xem giải thích. ${sua?'Bấm ô để bật / tắt.':''}</div>
+    <div class="vt-bang-cuon"><table class="vt-bang"><thead><tr><th>Quyền</th>${S.vaiTro.map(v=>`<th><a onclick="UI.vtXem='vai';UI.vtChon='${v.id}';ve()">${esc(v.ten)}</a><small>${demVai(v)} người</small></th>`).join('')}</tr></thead>
+    <tbody>${NHOM_QUYEN.map(([ten,ks])=>`<tr class="vt-bang-nhom"><td colspan="${S.vaiTro.length+1}">${ten}</td></tr>`+ks.map(k=>{ const q=QUYEN.find(x=>x[0]===k); if(!q) return '';
+      return `<tr><td title="${esc(q[2])}">${q[1]}${Q_RONG.includes(k)?' <span class="chu-do">●</span>':''}</td>${S.vaiTro.map(v=>`<td class="o"><input type="checkbox" ${v.quyen.includes(k)?'checked':''} ${sua?'':'disabled'} onchange="doiQuyen('${v.id}','${k}',this.checked)" aria-label="${esc(v.ten)} – ${q[1]}"></td>`).join('')}</tr>`; }).join('')).join('')}</tbody></table></div>
+    <div class="ghi-chu" style="margin-top:6px"><span class="chu-do">●</span> quyền rộng – chỉ bật cho vai thật cần.</div></div>`; }
+function vtViTri(){ return `<div class="the" style="margin-top:12px"><h2 style="margin-top:0">Quyền theo vị trí (tự động, không cần gán)</h2><ul style="margin:0;padding-left:20px;line-height:1.6">
       <li><b>Trưởng đơn vị / phòng</b> (chọn ở Sơ đồ tổ chức): giao và theo dõi việc của người bên dưới, nhận công văn nội bộ gửi đơn vị, giao người phản hồi, duyệt phản hồi, đánh giá KPI cấp dưới.</li>
-      <li><b>Người được chọn ký</b> trên công văn: ký & phát hành công văn đó.</li>
+      <li><b>Người được chọn ký</b> trên công văn, tờ trình, đề nghị: ký & duyệt văn bản đó.</li>
       <li><b>Ban Giám đốc Công ty</b> và người thuộc <b>Cơ quan Công ty</b>: mời người mọi đơn vị vào nhóm chat; lãnh đạo đơn vị mời trong đơn vị mình, cứ thế xuống cấp.</li>
       <li><b>Mọi người</b>: chat, việc của mình, công văn gửi tới đơn vị mình, thẻ KPI của mình, chữ ký cá nhân.</li></ul></div>`; }
 function doiQuyen(v,k,bat){ const r=VT(v), cu=r.quyen.slice(); r.quyen=bat?[...new Set(r.quyen.concat(k))]:r.quyen.filter(x=>x!==k);
   if(!S.users.some(u=>coQuyen(u,'taiKhoan'))){ r.quyen=cu; toast('Phải còn ít nhất 1 người quản lý tài khoản toàn hệ thống'); ve(); return; }
   ghiNK(`${bat?'Bật':'Tắt'} quyền “${QUYEN.find(q=>q[0]===k)[1]}” cho vai trò ${r.ten}`); luu(); ve(); }
 function doiVaiDV(v,bat){ const r=VT(v); r.dv=bat; ghiNK(`${bat?'Cho':'Không cho'} quản trị đơn vị gán vai trò ${r.ten}`); luu(); ve(); }
-function themVai(){ hoiLyDo('Tên vai trò mới (VD Thư ký giám đốc, Thủ quỹ…)', ten=>{ const id=uid('v'); S.vaiTro.push({id,ten,quyen:[],he:false,dv:false}); ghiNK('Thêm vai trò '+ten); luu(); ve(); toast('Đã thêm vai trò – bật quyền ở bảng'); }); }
+function themVai(){ hoiLyDo('Tên vai trò mới (VD Thư ký giám đốc, Thủ quỹ…)', ten=>{ const id=uid('v'); S.vaiTro.push({id,ten,quyen:[],he:false,dv:false}); UI.vtChon=id; UI.vtXem='vai'; ghiNK('Thêm vai trò '+ten); luu(); ve(); toast('Đã thêm vai trò – bật quyền và gán người'); }); }
 function xoaVai(v){ const r=VT(v), n=S.users.filter(u=>u.vai.includes(v)).length;
   hoi(`Xoá vai trò ${r.ten}?${n?' '+n+' người đang giữ sẽ bị gỡ vai trò này.':''}`,()=>{ S.users.forEach(u=>u.vai=u.vai.filter(x=>x!==v)); S.vaiTro=S.vaiTro.filter(x=>x.id!==v); ghiNK('Xoá vai trò '+r.ten); luu(); ve(); }); }
 
