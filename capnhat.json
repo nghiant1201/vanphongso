@@ -102,6 +102,23 @@
  },
  "ban": [
   {
+   "ban": 77,
+   "ngay": "2026-12-07",
+   "tom": "Thư ký Ban TGĐ và văn thư Công ty chuyển về Phòng Hành chính – Nhân sự.",
+   "muc": [
+    {
+     "l": "chung",
+     "k": "sua",
+     "t": "Sơ đồ tổ chức: Trương Ngọc Anh (Thư ký Ban Tổng Giám đốc) và Nguyễn Thị Thu (Văn thư Công ty) nay thuộc Phòng Hành chính – Nhân sự, không còn đứng thẳng dưới Cơ quan Công ty. Trưởng phòng HC-NS là cấp trên trực tiếp của hai vị trí này.",
+     "anh": {
+      "cv": "Văn thư vẫn giữ sổ công văn của Công ty CP Phú Tài như cũ.",
+      "lich": "Thư ký vẫn giữ uỷ quyền với lịch Chủ tịch / Ban TGĐ."
+     },
+     "dl": "Chỉ đổi đơn vị của 2 người này nếu còn ở Cơ quan Công ty; ai anh đã tự xếp chỗ khác thì giữ nguyên."
+    }
+   ]
+  },
+  {
    "ban": 76,
    "ngay": "2026-12-07",
    "tom": "Đăng ký làm việc: lãnh đạo có thư ký chỉ bấm Đồng ý / Không đồng ý, thư ký xếp lịch; nút trong hộp không còn tràn.",

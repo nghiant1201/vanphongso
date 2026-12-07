@@ -365,7 +365,7 @@ setInterval(()=>{ try{ kiemNhacTK(); }catch(e){} },60000); setTimeout(()=>{ try{
 /* ---------- di trú (cờ S.tkyV): 1 thư ký mẫu + uỷ quyền + lịch / đăng ký mẫu ---------- */
 function diTruThuKy(){ S.thuKy=S.thuKy||[]; S.dkGap=S.dkGap||[]; S.lichTuanLD=S.lichTuanLD||[]; S.nkThuKy=S.nkThuKy||[]; S.lichHen=S.lichHen||[];
   const at=new Date().toISOString(), hn=homNay(), ng=n=>congNgay(hn,n);
-  if(!U('u28')&&O('CQ')) S.users.push({id:'u28',name:'Trương Ngọc Anh',title:'Thư ký Ban Tổng Giám đốc',org:'CQ',role:'nv',ma:'PT1028',tk:'anh.tn',dt:'0905 877 428',email:'anh.tn@mau.vanphongso.test',trangThai:'hoatdong',vai:[],taoLuc:at,mkMacDinh:true,gt:'nu'});
+  if(!U('u28')&&O('CQ')) S.users.push({id:'u28',name:'Trương Ngọc Anh',title:'Thư ký Ban Tổng Giám đốc',org:O('CQ-HCNS')?'CQ-HCNS':'CQ',role:'nv',ma:'PT1028',tk:'anh.tn',dt:'0905 877 428',email:'anh.tn@mau.vanphongso.test',trangThai:'hoatdong',vai:[],taoLuc:at,mkMacDinh:true,gt:'nu'});
   if(!U('u28')) return;
   const gan=(sep,muc)=>{ if(U(sep)&&!S.thuKy.some(x=>x.sep===sep&&x.tk==='u28')) S.thuKy.push({id:uid('tky'),sep,tk:'u28',muc,tu:hn,den:'',at,boi:'u3'}); };
   gan('u1','toan'); gan('u24','dat'); gan('u17','xem');

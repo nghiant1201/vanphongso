@@ -3,7 +3,7 @@ const KEY = 'vanphongso_banmau';
 /* PB_APP = số phiên bản app (khớp tên bộ nhớ đệm trong sw.js: vps-banmau-<PB_APP>). Cập nhật app KHÔNG xoá dữ liệu đang thử:
    chỉ tạo dữ liệu mẫu khi máy CHƯA có dữ liệu; phần mới thêm bằng các bước bổ sung trong taiDuLieu();
    trước mỗi lần lên bản mới, giữ 1 bản dữ liệu cũ ở KEY+'_truoc_capnhat' để khôi phục nếu cần. */
-const PB_APP = 76, PB_DL = 8;
+const PB_APP = 77, PB_DL = 8;
 /* bản 56: lời chào theo giới tính — u.gt (nam / nu) ghi ở Sửa tài khoản; người mẫu có sẵn bảng dưới */
 const GT_MAU = {u1:'nam',u2:'nu',u3:'nam',u4:'nam',u5:'nu',u6:'nam',u7:'nu',u8:'nam',u9:'nu',u10:'nam',u11:'nam',u12:'nu',u13:'nam',u14:'nu',u15:'nam',u16:'nu',u17:'nam',u18:'nu',u19:'nam',u20:'nu',
                  u21:'nu',u22:'nu',u23:'nam',u24:'nam',u25:'nu',u26:'nu',u27:'nu',u28:'nu'};
@@ -53,6 +53,9 @@ function taiDuLieu(){ let goc=null; try{ goc=localStorage.getItem(KEY); S = JSON
   /* bản 61: thêm cấp Hội đồng quản trị trên Công ty CP Phú Tài, Chủ tịch đứng đầu */
   if(!S.hdqtV && typeof diTruHDQT==='function'){ try{ diTruHDQT(); }catch(e){ console.warn('diTruHDQT',e); } S.hdqtV=1; }
   if(!S.tkyV && typeof diTruThuKy==='function'){ try{ diTruThuKy(); }catch(e){ console.warn('diTruThuKy',e); } S.tkyV=1; }
+  /* bản 77 (anh chốt 07/12/2026): thư ký Ban TGĐ (u28) và văn thư Công ty (u20) thuộc Phòng Hành chính – Nhân sự, không đứng thẳng dưới Cơ quan Công ty.
+     Chỉ chuyển người còn ở 'CQ' (anh đã tự xếp chỗ khác thì giữ nguyên). */
+  if(!S.hcnsV && O('CQ-HCNS')){ try{ ['u20','u28'].forEach(id=>{ const u=S.users.find(x=>x.id===id); if(u&&u.org==='CQ') u.org='CQ-HCNS'; }); }catch(e){ console.warn('hcnsV',e); } S.hcnsV=1; }
   if(S.banApp!==PB_APP){ S.banApp=PB_APP; luu(); } }
 /* khôi phục dữ liệu như trước lần cập nhật gần nhất */
 function khoiPhucTruocCapNhat(){ const t=localStorage.getItem(KEY+'_truoc_capnhat'); if(!t){ toast('Chưa có bản dữ liệu trước cập nhật'); return; }
