@@ -1,7 +1,7 @@
 /* ===== ẢNH ĐẠI DIỆN (bản 86, anh chốt 07/12/2026) =====
    Anh: "cho add hình đại diện và BẮT BUỘC là hình chụp khuôn mặt, để chat còn thấy mặt".
    • Mỗi người tự thêm ảnh ở “📷 Ảnh & chữ ký của tôi” (trang #chuky) – chụp bằng camera trước hoặc chọn ảnh có sẵn.
-   • App KIỂM TRA KHUÔN MẶT ngay trên máy (thư viện face-api tự phục vụ ở thuvien/face-api, mô hình nhỏ ~190 KB, chỉ tải khi thêm ảnh):
+   • App KIỂM TRA KHUÔN MẶT ngay trên máy (thư viện face-api tự phục vụ ở thuvien/face-api, mô hình nhỏ ~260 KB dạng .js, chỉ tải khi thêm ảnh):
      phải có ĐÚNG 1 khuôn mặt, đủ rõ, đủ to ⇒ tự cắt vuông quanh khuôn mặt (đầu + vai), thu về 256×256 JPEG (~15 KB) lưu u.anhDD.
      Không có mặt / nhiều mặt / mặt quá nhỏ / không tải được bộ kiểm tra ⇒ KHÔNG nhận (không có đường bỏ qua).
    • Chưa có ảnh ⇒ băng nhắc ở Hôm nay và Chat. Quản trị gỡ được ảnh không phù hợp (Tài khoản → sửa người dùng).
@@ -13,7 +13,8 @@ let ADD = null;   /* {u, buoc:'chon'|'kiem'|'xem'|'loi', loi, url} */
 function napFace(){ if(FACE.lib) return Promise.resolve(FACE.lib); if(FACE.dang) return FACE.dang;
   FACE.dang=(async()=>{ const fa=await napThuVien('face-api/1.7.15/face-api.js','faceapi');
     try{ await fa.tf.setBackend('webgl'); await fa.tf.ready(); }catch(e){ await fa.tf.setBackend('cpu'); await fa.tf.ready(); }
-    await fa.nets.tinyFaceDetector.loadFromUri(CDN+'face-api/1.7.15/model');
+    const mo=await napThuVien('face-api/1.7.15/model/tiny_face_detector_model.js','FACE_MO');   /* trọng số nhúng base64 trong .js (artifact không phục vụ .bin) */
+    const nhi=Uint8Array.from(atob(mo.b64),ch=>ch.charCodeAt(0)); await fa.nets.tinyFaceDetector.loadFromWeightMap(fa.tf.io.decodeWeights(nhi.buffer,mo.specs));
     try{ const c=document.createElement('canvas'); c.width=c.height=128; await fa.detectAllFaces(c,new fa.TinyFaceDetectorOptions({inputSize:128})); }catch(e){}   /* khởi động: lần dò đầu tiên sau khi nạp hay trả rỗng */
     FACE.lib=fa; return fa; })();
   FACE.dang.catch(()=>{ FACE.dang=null; }); return FACE.dang; }

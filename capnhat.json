@@ -109,6 +109,18 @@
  },
  "ban": [
   {
+   "ban": 87,
+   "ngay": "2026-12-07",
+   "tom": "Bộ kiểm tra khuôn mặt tải gọn hơn, chạy được ở mọi nơi mở app.",
+   "muc": [
+    {
+     "l": "chat",
+     "k": "sua",
+     "t": "Bộ kiểm tra khuôn mặt nay tải dạng một tệp gọn (~260 KB), mở được cả trong bản trên claude.ai; cách thêm ảnh không đổi."
+    }
+   ]
+  },
+  {
    "ban": 86,
    "ngay": "2026-12-07",
    "tom": "Ảnh đại diện bắt buộc là ảnh chụp khuôn mặt – app tự kiểm tra trên máy, chat và mọi chỗ hiện mặt người.",
