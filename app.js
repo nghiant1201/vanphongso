@@ -3,7 +3,7 @@ const KEY = 'vanphongso_banmau';
 /* PB_APP = số phiên bản app (khớp tên bộ nhớ đệm trong sw.js: vps-banmau-<PB_APP>). Cập nhật app KHÔNG xoá dữ liệu đang thử:
    chỉ tạo dữ liệu mẫu khi máy CHƯA có dữ liệu; phần mới thêm bằng các bước bổ sung trong taiDuLieu();
    trước mỗi lần lên bản mới, giữ 1 bản dữ liệu cũ ở KEY+'_truoc_capnhat' để khôi phục nếu cần. */
-const PB_APP = 66, PB_DL = 8;
+const PB_APP = 67, PB_DL = 8;
 /* bản 56: lời chào theo giới tính — u.gt (nam / nu) ghi ở Sửa tài khoản; người mẫu có sẵn bảng dưới */
 const GT_MAU = {u1:'nam',u2:'nu',u3:'nam',u4:'nam',u5:'nu',u6:'nam',u7:'nu',u8:'nam',u9:'nu',u10:'nam',u11:'nam',u12:'nu',u13:'nam',u14:'nu',u15:'nam',u16:'nu',u17:'nam',u18:'nu',u19:'nam',u20:'nu',
                  u21:'nu',u22:'nu',u23:'nam',u24:'nam',u25:'nu',u26:'nu',u27:'nu',u28:'nu'};
@@ -354,16 +354,19 @@ function trangHomNay(){
   const cardToi=S.cards.find(c=>c.id===`u:${S.me}:2026-Q4`);
   const kq=cardToi?ketQuaCaNhan(cardToi):null;
   const dv=donViDungDau(S.me);
+  /* bản 67: thẻ cần trả lời (lời mời họp, thư ký xếp lịch / đăng ký chờ duyệt, việc thư ký) — máy tính: đầu cột phải (thay chỗ Bảng tin, Bảng tin xuống dưới);
+     điện thoại / iPad (1 cột): ngay dưới ô số để không bị đẩy xuống cuối */
+  const ttin=`${theLoiMoiHop()}${theSepHomNay()}${theThuKyHomNay()}`;
   let h=`<div class="hang" style="margin-bottom:14px"><div><h1>Chào ${xungHo(u)}${esc(u.name)}</h1><div>${esc(u.title)} · ${esc(tenNgan(O(u.org)))}</div></div>
     <div style="margin-left:auto" class="hang"><button class="nut to" onclick="moNhanToi()">💬 Nhắn tới…</button><button class="nut chinh to an-dt" onclick="moGiaoViec('')">＋ Giao việc</button></div></div>
-  ${theCapNhatMoi()}
-  ${theLoiMoiHop()}${theSepHomNay()}${theThuKyHomNay()}
   <div class="luoi luoi-4">
     <div class="the o-so do" onclick="UI.viecTab='cuatoi';UI.viecLoc='quahan';location.hash='#viec'"><span class="ten">Việc quá hạn của tôi</span><span class="so-lon">${qh.length}</span><span class="mo-ta">Bấm để xem</span></div>
     <div class="the o-so cam" onclick="UI.viecTab='cuatoi';UI.viecLoc='homnay';location.hash='#viec'"><span class="ten">Việc hạn hôm nay</span><span class="so-lon">${homnay.length}</span><span class="mo-ta">${viecToi.length} việc đang mở</span></div>
     <div class="the o-so tim" onclick="document.getElementById('cho-xu-ly').scrollIntoView({behavior:'smooth'})"><span class="ten">Chờ tôi xử lý</span><span class="so-lon">${choXuLy}</span><span class="mo-ta">Công văn · thanh toán · tờ trình · việc · KPI</span></div>
     <div class="the o-so xanh" onclick="UI.chamCard='u:${S.me}:2026-Q4';location.hash='#kpi-cham'"><span class="ten">KPI Quý IV (dự kiến)</span><span class="so-lon">${kq?so(kq.tong,1)+'%':'—'}</span><span class="mo-ta">${kq?`<b>${kq.xepLoai}</b>`:'Chưa có thẻ KPI cá nhân'}</span></div>
-  </div><div class="cach"></div>
+  </div>
+  ${theCapNhatMoi()}<div class="cach"></div>
+  ${ttin?`<div class="chi-dt hn-ttin">${ttin}</div>`:''}
   <div class="luoi luoi-2"><div class="luoi" id="cot-trai">
     ${theLichHomNay()}
     ${theLichTuan()}
@@ -377,6 +380,7 @@ function trangHomNay(){
       ${kpiCho.map(c=>`<div class="dong-viec" onclick="UI.chamCard='${c.id}';location.hash='#kpi-cham'"><span>🎯</span><div class="ten"><div class="t">KPI Quý IV – ${esc(tenChuThe(c))}</div><div class="phu"><span class="nhan lam">${BUOC_TEN[c.stage]}</span> hạn ${ngayVN(S.thamso.hanBuoc[c.stage]||'')}</div></div><button class="nut nho">Mở</button></div>`).join('')}
       ${choXuLy?'':'<div>Không có gì chờ xử lý.</div>'}</div>
   </div><div class="luoi">
+    ${ttin?`<div class="an-dt luoi">${ttin}</div>`:''}
     ${theBangTinHomNay()}
     <div class="the"><div class="dau-the"><h2>Chat – tin chưa đọc</h2><div class="phai"><a href="#chat">Mở chat →</a></div></div>${tomTatChat()}</div>
     <div class="the an-dt"><div class="dau-the"><h2>Hạn KPI sắp tới</h2></div>

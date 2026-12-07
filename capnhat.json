@@ -102,6 +102,22 @@
  },
  "ban": [
   {
+   "ban": 67,
+   "ngay": "2026-12-07",
+   "tom": "Hôm nay xếp lại: ô số lên đầu; dưới chia 2 cột – lịch bên trái, thẻ cần trả lời (lời mời họp, thư ký) bên phải.",
+   "muc": [
+    {
+     "l": "chung",
+     "k": "sua",
+     "t": "Trang Hôm nay: 4 ô số (quá hạn, hạn hôm nay, chờ tôi xử lý, KPI) lên đầu ngay dưới lời chào; bên dưới 2 cột – trái là Lịch hôm nay / Lịch tuần / Chờ tôi xử lý, phải là các thẻ cần trả lời (Lời mời họp, Thư ký đã xếp lịch / đăng ký chờ duyệt, Việc thư ký) thay chỗ Bảng tin (Bảng tin xuống dưới). Điện thoại / iPad một cột: các thẻ này nằm ngay dưới ô số.",
+     "anh": {
+      "lich": "Thẻ lời mời họp và thẻ thư ký chuyển sang cột phải trang Hôm nay.",
+      "bt": "Bảng tin trên Hôm nay nằm dưới các thẻ cần trả lời."
+     }
+    }
+   ]
+  },
+  {
    "ban": 66,
    "ngay": "2026-12-07",
    "tom": "Ngày có bận việc riêng được tô xám cả ô ngày trên lịch tháng.",

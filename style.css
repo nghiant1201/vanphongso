@@ -1128,3 +1128,7 @@ a.so-tv{color:inherit;text-decoration:underline dotted;text-underline-offset:3px
 .lich-o.ban-rieng{background:#dedede}
 .lich-o.chon.ban-rieng{background:#d2d2d2}
 .lich-o.ban-rieng .ten-o span.ml-chan{background:#bdbdbd}
+
+/* bản 67: Hôm nay — thẻ cần trả lời ở 1 cột (điện thoại / iPad) cách nhau như lưới */
+.hn-ttin>*{margin-bottom:12px}
+.luoi-2>.luoi{align-content:start}
