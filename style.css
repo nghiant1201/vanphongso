@@ -1007,3 +1007,13 @@ a.so-tv{color:inherit;text-decoration:underline dotted;text-underline-offset:3px
 .toast-nen{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;width:max-content;max-width:min(92vw,520px);box-sizing:border-box}
 @media (max-width:900px){ .toast-nen{bottom:calc(76px + env(safe-area-inset-bottom))} }
 .toast-nen a{color:#fff;text-decoration:underline;font-weight:700;cursor:pointer;white-space:nowrap}
+/* bản 58: phản hồi lời mời họp */
+.ld-bb{display:flex;gap:8px;align-items:flex-start;margin-top:10px;padding:8px 10px;border:1px solid var(--vien);border-radius:8px;background:#fff}
+.ld-bb input{margin-top:4px;flex:none}
+.ph-hop{border:1px solid var(--vien);border-left:4px solid #0b6e99;border-radius:8px;padding:10px 12px;margin-top:6px}
+.ph-hop.bb{border-left-color:#c62828}
+.ph-hop .hang{flex-wrap:wrap}
+.ph-bang{border:1px solid var(--vien);border-radius:8px;padding:10px 12px;margin-top:10px}
+.ph-dong{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:6px 0;border-top:1px solid var(--vien)}
+.ph-dong>.mot-dong{flex:1 1 200px;min-width:0;display:block}
+.ph-ly{flex:1 1 100%;overflow-wrap:anywhere}

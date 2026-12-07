@@ -101,6 +101,23 @@
  },
  "ban": [
   {
+   "ban": 58,
+   "ngay": "2026-12-07",
+   "tom": "Mời họp có ô Bắt buộc tham gia; người được mời trả lời tham gia / không tham gia kèm lý do.",
+   "muc": [
+    {
+     "l": "lich",
+     "k": "moi",
+     "t": "Mời họp: ô 📌 Bắt buộc tham gia (người được mời chỉ xác nhận đã nhận); để trống thì người được mời trả lời ✓ Tham gia / ✗ Không tham gia, không tham gia phải ghi lý do. Người mời xem bảng phản hồi (đã nhận / tham gia / vắng + lý do / chưa trả lời), nhắc người chưa trả lời.",
+     "anh": {
+      "tb": "Thông báo mời họp ghi rõ bắt buộc hay cần trả lời; bấm thông báo mở thẳng lịch họp. Người mời nhận thông báo mỗi phản hồi. Người báo vắng không bị nhắc lịch."
+     },
+     "dl": "Thêm trên lịch: batBuoc, phanHoi{người: tham gia / không, lý do, lúc}. Đổi ngày / giờ / ô Bắt buộc thì xoá phản hồi cũ, báo mời trả lời lại. Lịch cũ: chưa ai trả lời.",
+     "kt": "Tạo 1 họp bắt buộc + 1 họp thường mời 2 người; đăng nhập người được mời trả lời; người mời mở lịch thấy bảng phản hồi."
+    }
+   ]
+  },
+  {
    "ban": 57,
    "ngay": "2026-12-07",
    "tom": "Tự nén ảnh trước khi gửi / đính kèm (ảnh điện thoại 3–5 MB còn vài trăm KB), có nút dùng ảnh gốc.",
