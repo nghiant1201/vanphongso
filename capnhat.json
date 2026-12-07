@@ -102,6 +102,31 @@
  },
  "ban": [
   {
+   "ban": 73,
+   "ngay": "2026-12-07",
+   "tom": "Thư ký chỉ thấy ngày nghỉ của lãnh đạo đã uỷ quyền cho mình, được báo để nắm; ngày nghỉ tính là bận khi xếp lịch.",
+   "muc": [
+    {
+     "l": "lich",
+     "k": "sua",
+     "t": "Thư ký chỉ thấy đơn nghỉ của thành viên Ban Giám đốc / lãnh đạo đã uỷ quyền cho mình (trên lịch sếp và thẻ Việc thư ký hôm nay có nhãn “🌴 Nghỉ …”); người không liên quan mở đơn nghỉ của người khác bị chặn."
+    },
+    {
+     "l": "lich",
+     "k": "moi",
+     "t": "Sếp gửi đơn nghỉ, được duyệt, bị từ chối hay huỷ đơn: thư ký được uỷ quyền nhận thông báo để nắm và sắp lại lịch.",
+     "anh": {
+      "chung": "Thư ký được uỷ quyền xem được cả lý do nghỉ của sếp mình."
+     }
+    },
+    {
+     "l": "lich",
+     "k": "moi",
+     "t": "Ngày / buổi nghỉ (đơn chờ duyệt hoặc đã duyệt) tính là bận: đặt lịch, xếp đăng ký làm việc hay mời họp trùng ngày nghỉ sẽ được cảnh báo, gợi ý giờ trống tự bỏ buổi nghỉ."
+    }
+   ]
+  },
+  {
    "ban": 72,
    "ngay": "2026-12-07",
    "tom": "Đổi tên nút và hộp thành “Đơn xin nghỉ phép”.",

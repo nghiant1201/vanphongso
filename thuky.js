@@ -52,6 +52,7 @@ function chonSepDat(ngay){ const ss=sepCua().filter(s=>quyenLich(s,'dat')); if(!
 /* ---------- 4. chống trùng lịch, gợi ý giờ trống ---------- */
 function trungLich(u,ngay,gio,den,boQua){ if(!u||!ngay||!gio) return []; const a=new Date(ngay+'T'+gio+':00').getTime(), b=den?new Date(ngay+'T'+den+':00').getTime():a+3600000;
   return (S.lichHen||[]).filter(e=>e.id!==boQua&&!e.caNgay&&e.gio&&cuaToiLich(e,u)&&coNgay(e,ngay)&&!xongNgay(e,ngay)&&(phCua(e,u)||{}).tl!=='khong')
+    .concat(typeof nghiTrung==='function'?nghiTrung(u,ngay):[])   /* bản 73: ngày nghỉ (đơn chờ / đã duyệt) cũng tính là bận */
     .filter(e=>batDau(e,ngay).getTime()<b&&ketThuc(e,ngay).getTime()>a); }
 const hhmm = p => String(Math.floor(p/60)).padStart(2,'0')+':'+String(p%60).padStart(2,'0');
 const congPhut = (g,p) => { if(!g) return ''; const [h,m]=g.split(':').map(Number); return hhmm(Math.min(23*60+59,h*60+m+(+p||60))); };
@@ -138,7 +139,7 @@ function theThuKyHomNay(){ const ss=sepCua(); if(!ss.length) return ''; const hn
       ${x.dk?`<a onclick="UI.ldTab='dk';location.hash='#lichld'"><span class="nhan cam">📥 ${x.dk} đăng ký chờ xếp</span></a>`:''}
       ${x.cho?`<a onclick="${moL(x.s)}"><span class="nhan cam">📩 ${x.cho} lời mời chưa trả lời</span></a>`:''}
       ${x.cb?`<a onclick="UI.ldTab='cb';location.hash='#lichld'"><span class="nhan cam">🧰 ${x.cb} cuộc họp chưa chuẩn bị xong</span></a>`:''}
-      ${x.khong?`<a onclick="${moL(x.s)}"><span class="nhan do">✗ ${x.khong} lịch sếp không đồng ý</span></a>`:''}</div></div>`).join('')}</div>`; }
+      ${x.khong?`<a onclick="${moL(x.s)}"><span class="nhan do">✗ ${x.khong} lịch sếp không đồng ý</span></a>`:''}${typeof nhanNghiSep==='function'?nhanNghiSep(x.s):''}</div></div>`).join('')}</div>`; }
 
 /* ---------- trang LỊCH LÃNH ĐẠO (#lichld) ---------- */
 const LD_TAB = [['dk','📥','Đăng ký làm việc'],['tuan','📋','Lịch công tác tuần'],['cb','🧰','Chuẩn bị họp'],['tk','🗂️','Thư ký & uỷ quyền']];

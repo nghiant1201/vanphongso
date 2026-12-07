@@ -14,7 +14,15 @@ const nghiCo = (n,d) => d>=n.tu && d<=n.den;
 const conHieuLucNghi = n => n.tt==='cho' || n.tt==='duyet';
 function soNgayNghi(n){ if(n.tu===n.den) return n.buoi&&n.buoi!=='ca'?0.5:(dNgay(n.tu).getDay()===0?0:1);
   let c=0; for(let d=n.tu; d<=n.den; d=congNgay(d,1)) if(dNgay(d).getDay()!==0) c++; return c; }   /* không tính Chủ nhật */
-const xemLyDoNghi = n => n.u===S.me || n.duyet===S.me || laQuanTri(toi());
+/* bản 73 (anh chốt 07/12/2026): THƯ KÝ chỉ thấy ngày nghỉ của lãnh đạo (BGĐ) đã uỷ quyền cho mình (quyenLich ở thuky.js) — để nắm và xếp lịch;
+   không thấy ngày nghỉ của người khác. Người được xem đơn: người xin, người duyệt, quản trị, thư ký được uỷ quyền, cấp trên quản lý người xin. */
+const laThuKyCuaNghi = n => n.u!==S.me && typeof quyenLich==='function' && quyenLich(n.u);
+const xemLyDoNghi = n => n.u===S.me || n.duyet===S.me || laQuanTri(toi()) || laThuKyCuaNghi(n);
+const xemDuocNghi = n => xemLyDoNghi(n) || phamVi(S.me).includes(U(n.u).org);
+function baoThuKyNghi(n,t){ if(typeof thuKyCua!=='function') return; const tk=thuKyCua(n.u).filter(x=>x!==S.me); if(tk.length) baoTin(tk,'lich',t,{k:'nghi',id:n.id}); }
+/* giờ bận của đơn nghỉ cho trungLich (chống trùng khi đặt / xếp lịch, mời họp): sáng 07:30–12:00, chiều 13:00–17:30 */
+function nghiTrung(u,ngay){ return nghiNgay(ngay,u).map(n=>{ const b=n.tu===n.den?n.buoi:'ca';
+  return {id:'nghi:'+n.id, u, ten:'🌴 '+tenNghi(n)+(n.tt==='cho'?' (đơn chờ duyệt)':' (nghỉ)'), caNgay:b==='ca', gio:b==='chieu'?'13:00':b==='sang'?'07:30':'', den:b==='chieu'?'17:30':b==='sang'?'12:00':'', laNghi:true}; }); }
 const ghiNghi = (n,t) => (n.log=n.log||[]).push({u:S.me,t,at:new Date().toISOString()});
 /* người có thể duyệt: cấp trên trực tiếp trước, rồi trưởng / phó đơn vị, người phụ trách, trưởng đơn vị cấp trên */
 function nguoiDuyetNghi(u=S.me){ const nd=U(u), o=O(nd.org), cha=o?O(o.parent):null;
@@ -22,6 +30,9 @@ function nguoiDuyetNghi(u=S.me){ const nd=U(u), o=O(nd.org), cha=o?O(o.parent):n
   return [...new Set(ds)].filter(x=>x&&x!==u&&U(x)&&U(x).trangThai!=='khoa'); }
 const tenNghi = n => LOAI_NGHI[n.loai]||'Nghỉ';
 const khoangNghi = n => n.tu===n.den?`${thuCua(n.tu)} ${ngayVN(n.tu)}${n.buoi&&n.buoi!=='ca'?' · '+BUOI_NGHI[n.buoi].toLowerCase():''}`:`${ngayVN(n.tu)} → ${ngayVN(n.den)}`;
+/* nhãn “🌴 nghỉ hôm nay / sắp nghỉ” của 1 sếp cho thư ký (14 ngày tới) */
+function nhanNghiSep(s){ const hn=homNay(), den=congNgay(hn,14), ds=(S.nghi||[]).filter(n=>n.u===s&&conHieuLucNghi(n)&&n.den>=hn&&n.tu<=den).sort((a,b)=>a.tu.localeCompare(b.tu));
+  return ds.map(n=>`<a onclick="moNghi('${n.id}')"><span class="nhan den">🌴 ${nghiCo(n,hn)?'Nghỉ hôm nay':'Nghỉ '+khoangNghi(n)}${n.tt==='cho'?' (chờ duyệt)':''}</span></a>`).join(''); }
 const nhanTTNghi = n => `<span class="nhan ${TT_NGHI[n.tt][1]}">${TT_NGHI[n.tt][0]}</span>`;
 
 /* mục lịch cho mucNgay (lich.js) */
@@ -75,10 +86,11 @@ function guiXinNghi(){ docXinNghi(); const ly=(XN.lyDo||'').trim(); if(!ly){ toa
     tt:tuDuyet?'duyet':'cho', at:new Date().toISOString(), xl:tuDuyet?{u:S.me,at:new Date().toISOString(),ly:'Tự ghi nhận'}:null, log:[]};
   ghiNghi(n,'Gửi đơn: '+tenNghi(n)+' '+khoangNghi(n)); S.nghi.push(n);
   if(!tuDuyet) baoTin([n.duyet],'lich',`${U(S.me).name} xin nghỉ ${khoangNghi(n)} (${tenNghi(n).toLowerCase()}), chờ bạn duyệt`,{k:'nghi',id:n.id});
+  baoThuKyNghi(n,`🌴 ${tenDayDu(n.u)} ${tuDuyet?'nghỉ':'gửi đơn xin nghỉ'} ${khoangNghi(n)} – thư ký lưu ý khi xếp lịch`);
   luu(); dongHop(); toast(tuDuyet?'Đã ghi nhận ngày nghỉ':'Đã gửi đơn tới '+U(n.duyet).name); UI.lichNgay=n.tu; UI.lichThang=n.tu.slice(0,7); ve(); }
 
 /* ---- xem / duyệt / từ chối / huỷ ---- */
-function moNghi(id){ const n=DNg(id); if(!n) return; const laDuyet=n.duyet===S.me&&n.tt==='cho', laToi=n.u===S.me;
+function moNghi(id){ const n=DNg(id); if(!n) return; if(!xemDuocNghi(n)){ toast('Anh/chị không có quyền xem đơn nghỉ này'); return; } const laDuyet=n.duyet===S.me&&n.tt==='cho', laToi=n.u===S.me;
   const huyDuoc=laToi&&(n.tt==='cho'||(n.tt==='duyet'&&n.tu>homNay()));
   moHop(`<div class="dau"><h2 style="margin:0">🌴 Đơn xin nghỉ phép – ${esc(tenNghi(n))}</h2><button class="nut" style="margin-left:auto" onclick="dongHop()">✕</button></div>
   <div class="than"><div class="truong">
@@ -96,12 +108,12 @@ function moNghi(id){ const n=DNg(id); if(!n) return; const laDuyet=n.duyet===S.m
   <h3>Nhật ký</h3>${(n.log||[]).slice().reverse().map(l=>`<div class="nhat-ky">${gioVN(l.at)} · <b>${esc(U(l.u).name)}</b>: ${esc(l.t)}</div>`).join('')}</div>`); }
 function duyetNghi(id){ const n=DNg(id); if(!n||n.tt!=='cho'||n.duyet!==S.me){ toast('Chỉ người duyệt được duyệt đơn đang chờ'); return; }
   n.tt='duyet'; n.xl={u:S.me,at:new Date().toISOString()}; ghiNghi(n,'Duyệt đơn nghỉ');
-  baoTin([n.u],'lich',`${U(S.me).name} đã duyệt đơn nghỉ ${khoangNghi(n)} của bạn`,{k:'nghi',id}); luu(); toast('Đã duyệt đơn nghỉ'); if($('#hop')&&!$('#hop .dong-viec')) dongHop(); ve(); }
+  baoTin([n.u],'lich',`${U(S.me).name} đã duyệt đơn nghỉ ${khoangNghi(n)} của bạn`,{k:'nghi',id}); baoThuKyNghi(n,`🌴 Đơn nghỉ ${khoangNghi(n)} của ${tenDayDu(n.u)} đã được duyệt`); luu(); toast('Đã duyệt đơn nghỉ'); if($('#hop')&&!$('#hop .dong-viec')) dongHop(); ve(); }
 function tuChoiNghi(id){ const n=DNg(id); if(!n||n.tt!=='cho'||n.duyet!==S.me) return;
   hoiLyDo('Lý do không duyệt?', ly=>{ n.tt='tuchoi'; n.xl={u:S.me,at:new Date().toISOString(),ly}; ghiNghi(n,'Từ chối: '+ly);
-    baoTin([n.u],'lich',`${U(S.me).name} không duyệt đơn nghỉ ${khoangNghi(n)}: ${ly}`,{k:'nghi',id}); luu(); dongHop(); toast('Đã từ chối'); ve(); }); }
+    baoTin([n.u],'lich',`${U(S.me).name} không duyệt đơn nghỉ ${khoangNghi(n)}: ${ly}`,{k:'nghi',id}); baoThuKyNghi(n,`Đơn nghỉ ${khoangNghi(n)} của ${tenDayDu(n.u)} không được duyệt – lịch giữ nguyên`); luu(); dongHop(); toast('Đã từ chối'); ve(); }); }
 function huyNghi(id){ const n=DNg(id); if(!n||n.u!==S.me) return; if(!(n.tt==='cho'||(n.tt==='duyet'&&n.tu>homNay()))){ toast('Đơn này không huỷ được nữa'); return; }
   hoi('Huỷ đơn xin nghỉ '+khoangNghi(n)+'?',()=>{ const daDuyet=n.tt==='duyet'; n.tt='huy'; ghiNghi(n,'Huỷ đơn');
-    if(n.duyet) baoTin([n.duyet],'lich',`${U(S.me).name} đã huỷ đơn nghỉ ${khoangNghi(n)}${daDuyet?' (đơn đã duyệt)':''}`,{k:'nghi',id}); luu(); dongHop(); toast('Đã huỷ đơn'); ve(); }); }
-function diToiNghi(id){ const n=DNg(id); if(!n) return; UI.lichCua=''; UI.lichNgay=n.tu; UI.lichThang=n.tu.slice(0,7);
+    if(n.duyet) baoTin([n.duyet],'lich',`${U(S.me).name} đã huỷ đơn nghỉ ${khoangNghi(n)}${daDuyet?' (đơn đã duyệt)':''}`,{k:'nghi',id}); baoThuKyNghi(n,`${tenDayDu(n.u)} đã huỷ đơn nghỉ ${khoangNghi(n)}`); luu(); dongHop(); toast('Đã huỷ đơn'); ve(); }); }
+function diToiNghi(id){ const n=DNg(id); if(!n) return; UI.lichCua=laThuKyCuaNghi(n)?n.u:''; UI.lichNgay=n.tu; UI.lichThang=n.tu.slice(0,7);
   if(location.hash!=='#lich'){ location.hash='#lich'; setTimeout(()=>moNghi(id),80); } else { ve(); moNghi(id); } }
