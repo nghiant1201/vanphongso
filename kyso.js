@@ -76,7 +76,7 @@ function moKySo(id){ const c=CVv(id); if(!c) return;
    Có PDF ⇒ đóng chữ ký vào PDF, dat.tep = tệp PDF đã ký mới (cất kho); không PDF ⇒ ký trên phiếu mẫu. */
 function moKyChung(cfg){ KY={id:cfg.key, anh:cfg.anh||chuKyCua(S.me), pdf:null, so:0, trang:0, x:null, y:null, w:cfg.w||.22, vao:false, tl:1, cfg};
   dongNgan(); veManKy();
-  if(cfg.pdfKho&&KY.anh) layTep(cfg.pdfKho).then(b=>{ if(b&&KY&&KY.cfg===cfg&&!KY.pdf) docPdfKy(new File([b],cfg.pdfTen||'van_ban.pdf',{type:'application/pdf'})); }); }
+  if(cfg.pdfKho&&KY.anh) layTep(cfg.pdfKho).then(b=>{ if(!b){ if(KY&&KY.cfg===cfg) toast('Không tìm thấy file PDF trên máy này – bấm 📄 Mở PDF để chọn lại file'); return; } if(KY&&KY.cfg===cfg&&!KY.pdf) docPdfKy(new File([b],cfg.pdfTen||'van_ban.pdf',{type:'application/pdf'})); }); }
 function dongKy(){ $('#ky-man')?.remove(); KY=null; }
 function veManKy(){ const c=KY.cfg?KY.cfg.vb:CVv(KY.id); $('#ky-man')?.remove(); const m=document.createElement('div'); m.id='ky-man'; m.className='ky-man';
   if(!KY.anh){ m.innerHTML=`<div class="ky-dau"><b style="flex:1">Bạn chưa có chữ ký</b><button class="nut" onclick="dongKy()">✕ Đóng</button></div>
@@ -140,7 +140,8 @@ async function dongDauPdf(){ const L=await napThuVien('pdf-lib/1.17.1/pdf-lib.mi
   else { const png=await doc.embedPng(KY.anh); tr.drawImage(png,{x, y:yTren-h, width:w, height:h}); }
   const byt=await doc.save(); const ten=KY.pdf.ten.replace(/(_daky)?(_coso)?\.pdf$/i,'')+(cfg.duoi||'_daky')+'.pdf'; return {url:URL.createObjectURL(new Blob([byt],{type:'application/pdf'})), ten, byt}; }
 
-async function xacNhanKy(){ const c=KY.cfg?null:CVv(KY.id); if(KY.x==null||!$('#ky-kt')){ toast('Trang chưa hiện xong, chờ một chút rồi bấm lại'); return; }
+async function xacNhanKy(){ if(KY.cfg&&KY.cfg.canPdf&&!KY.pdf){ toast('Đang mở file PDF – chờ một chút rồi bấm lại'); return; }   /* bản 83: TT / tờ trình chỉ ký trên PDF */
+  const c=KY.cfg?null:CVv(KY.id); if(KY.x==null||!$('#ky-kt')){ toast('Trang chưa hiện xong, chờ một chút rồi bấm lại'); return; }
   const lam=async()=>{ const dat={u:S.me,at:bayGio(),anh:KY.anh,trang:KY.trang,x:+KY.x.toFixed(4),y:+KY.y.toFixed(4),w:+KY.w.toFixed(4),tl:KY.tl,pdf:KY.pdf?KY.pdf.ten:null};
     if(KY.cfg){ const cfg=KY.cfg; if(KY.pdf){ try{ toast('Đang đóng chữ ký vào PDF…'); const r=await dongDauPdf(); const kho=uid('f'); await catTep(kho,new Blob([r.byt],{type:'application/pdf'})); dat.tep={ten:r.ten,co:r.byt.length,loai:'application/pdf',url:null,kho}; }
         catch(e){ toast('Lỗi đóng chữ ký vào PDF: '+e.message); return; } }

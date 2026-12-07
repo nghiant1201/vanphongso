@@ -443,11 +443,17 @@ body.dang-keo{user-select:none;cursor:col-resize}
 .ky-duoi .hang{justify-content:flex-end;flex-wrap:wrap}
 .ky-goi{font-size:14px}
 .mot-dong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ky-dau .mot-dong{display:block}   /* bản 83: tên tệp dài ở màn xem tệp không chồng lên nút Tải về */
 .nhom-co{display:inline-flex;align-items:center;gap:4px}
 .nhom-co .nut{min-width:38px;font-size:18px;padding:4px 8px}
 .ky-cuon{flex:1;overflow:auto;padding:14px 10px}
 .ky-trang{position:relative;background:#fff;width:min(760px,100%);margin:0 auto 14px;box-shadow:0 2px 10px rgba(0,0,0,.15);user-select:none}
 .ky-trang canvas{display:block;width:100%;height:auto}
+.ky-cuon.xem-pdf .ky-trang{width:calc(min(760px,100%) * var(--z,1));max-width:none}   /* bản 83: phóng to khi xem PDF */
+.xem-zoom{position:absolute;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:3;display:flex;align-items:center;gap:6px;background:#fff;border-radius:24px;padding:5px;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.xem-zoom .nut{min-width:44px;min-height:44px;border-radius:50%;justify-content:center;font-size:20px;padding:0}
+.xem-zoom b{min-width:46px;text-align:center}
+.ky-cuon.xem-pdf .ky-trang:not(:has(canvas))::after{content:'⏳';position:absolute;inset:0;display:grid;place-items:center;font-size:28px}
 .ky-trang.mau{aspect-ratio:210/297;container-type:inline-size;font-family:'Times New Roman',serif;color:#111;line-height:1.35}
 .vb{padding:7cqw 6cqw 6cqw 9cqw;font-size:2.1cqw}
 .vb-dau{display:flex;justify-content:space-between;text-align:center;gap:3cqw}

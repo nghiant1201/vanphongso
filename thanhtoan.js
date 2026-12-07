@@ -3,7 +3,7 @@
    Luồng ký: Người đề nghị → Trưởng phòng → Kế toán kiểm tra chứng từ → Kế toán trưởng → Giám đốc đơn vị
              → (đơn vị thành viên, từ hạn mức 50 triệu – S.dnttHanMuc) Phó TGĐ phụ trách ngành / TGĐ → Kế toán đánh dấu Đã chi.
    Kế toán trưởng luôn ký trước Giám đốc. Một người giữ nhiều vai chỉ ký 1 lần (ở vai đầu tiên).
-   Ký: file đề nghị là PDF ⇒ đóng chữ ký lần lượt vào PDF (mỗi người ra 1 bản mới); không có PDF ⇒ ký trên Phiếu trình duyệt.
+   Ký: file đề nghị là PDF ⇒ đóng chữ ký lần lượt vào PDF (mỗi người ra 1 bản mới); bản 83 (anh dặn 07/12/2026): BỎ phiếu trình duyệt tự tạo – file đề nghị BẮT BUỘC là PDF, mọi người ký thẳng lên PDF (luồng dài / ngắn bao nhiêu cũng được).
    Hoá đơn điện tử XML (NĐ123): tự đọc ký hiệu, số, ngày, MST + tên người bán, tổng tiền; báo TRÙNG với hoá đơn đã đề nghị.
    Tạm ứng đã chi phải hoàn ứng trong S.dnttHanHU ngày (mặc định 30) – quá hạn thì nhắc. Sổ đề nghị riêng từng đơn vị (S.soDV[dv].tt). */
 const LOAI_TT = {tt:['💵','Thanh toán'], tu:['💼','Tạm ứng'], hu:['↩️','Hoàn ứng']};
@@ -17,19 +17,26 @@ const tien = n => n==null||isNaN(n)||n===''?'—':so(n)+' đ';
 /* mọi tệp (có kho) trong 1 hồ sơ – để xem tệp tìm được tên / loại */
 function tepHoSo(x, r=[]){ if(Array.isArray(x)) x.forEach(y=>tepHoSo(y,r)); else if(x&&typeof x==='object'){ if(x.kho&&x.ten) r.push(x); else Object.values(x).forEach(y=>tepHoSo(y,r)); } return r; }
 const pdfDau = ds => (ds||[]).find(f=>f.kho&&laPdf(f));
-/* bản 80 (anh dặn 07/12/2026): ghi chú TẢI FILE PDF – có PDF thì chữ ký đóng thẳng vào file (không tạo phiếu ký riêng);
-   chỉ có Word / Excel / ảnh thì app phải ký trên phiếu trình duyệt riêng. ten = 'giấy đề nghị' | 'tờ trình' */
-function ghiChuPdf(ds, ten){ ds=ds||[]; const p=pdfDau(ds);
-  if(p) return `<div class="kiem">✅ Chữ ký của mọi người sẽ đóng thẳng vào <b>${esc(p.ten)}</b> – không tạo phiếu ký riêng.</div>`;
-  if(ds.length) return `<div class="kiem cam">⚠️ <b>Chưa có file PDF.</b> Word / Excel / ảnh không đóng chữ ký vào được ⇒ app sẽ ký trên <b>phiếu trình duyệt riêng</b>, không nằm trên ${ten} của anh/chị. Nên lưu file thành PDF (Word / Excel: Tệp → Lưu thành → PDF) rồi tải lên.</div>`;
-  return `<div class="kiem">📄 Tải lên <b>file PDF</b> ${ten} – chữ ký của mọi người đóng thẳng vào file đó. Chỉ có Word / Excel / ảnh thì app phải ký trên phiếu trình duyệt riêng.</div>`; }
-function oKyHtml(tieuDe, u, ky, laO){ const anhKy=ky&&urlAnToan(ky.anh);
-  return `<div class="vb-o"><b>${esc(tieuDe.toUpperCase())}</b>
-    <div class="o-ky ${ky?'da':laO?'':'cho'}" ${laO?'id="o-ky"':''}>${ky?(anhKy?`<img src="${anhKy}" alt="">`:'<span class="vb-da">✓ Đã ký duyệt</span>'):`<span>${laO?'Khu vực ký':''}</span>`}</div>
-    <b>${esc(U(u)?U(u).name:'')}</b>${ky?`<div>${gioVN(ky.at)}</div>`:''}${ky&&ky.yk?`<div class="vb-yk">“${esc(ky.yk)}”</div>`:''}</div>`; }
-function xemPhieu(html){ $('#ky-man')?.remove(); const m=document.createElement('div'); m.id='ky-man'; m.className='ky-man';
-  m.innerHTML=`<div class="ky-dau"><b style="flex:1">Phiếu trình duyệt</b><button class="nut" onclick="window.print()">🖨 In</button><button class="nut" onclick="dongKy()">✕</button></div><div class="ky-cuon"><div class="ky-trang mau">${html}</div></div>`;
-  document.body.appendChild(m); }
+/* bản 83 (anh dặn 07/12/2026): KHÔNG tự tạo phiếu ký – người lập tự làm file (theo mẫu Word), lưu thành PDF rồi tải lên;
+   mọi người ký thẳng lên PDF đó. ten = 'giấy đề nghị' | 'tờ trình' */
+const pdfTen = ds => (ds||[]).find(f=>laPdf(f));
+function ghiChuPdf(ds, ten){ const p=pdfTen(ds);
+  if(p) return `<div class="kiem">✅ Mọi người sẽ ký thẳng lên <b>${esc(p.ten)}</b>.</div>`;
+  return `<div class="kiem">📄 <b>Chỉ nhận file PDF.</b> App không tự tạo phiếu ký – mọi người ký thẳng lên file PDF ${ten} anh/chị tải lên. Word / Excel: Tệp → Lưu thành → PDF.</div>`; }
+/* chỉ giữ file PDF khi tải lên file đề nghị / tờ trình */
+function locPdf(files){ const ok=[...files].filter(f=>laPdf({ten:f.name,loai:f.type})); if(ok.length<files.length) toast('Chỉ nhận file PDF – Word / Excel: Tệp → Lưu thành → PDF rồi tải lên'); return ok.map(ganTep); }
+/* dữ liệu mẫu chỉ có TÊN file PDF (chưa có nội dung) ⇒ dựng 1 trang PDF "bản mẫu" để vẫn ký thử được trên PDF */
+async function damBaoPdf(f, dong){ if(!f||f.kho) return f;
+  const W=1240, H=1754, cv=document.createElement('canvas'); cv.width=W; cv.height=H; const g=cv.getContext('2d'), fo='"Times New Roman",serif';
+  g.fillStyle='#fff'; g.fillRect(0,0,W,H); g.fillStyle='#000'; g.textAlign='center';
+  g.font='bold 34px '+fo; g.fillText('CÔNG TY CỔ PHẦN PHÚ TÀI',W/2,130); g.font='bold 50px '+fo; g.fillText(String(dong[0]||'').toUpperCase(),W/2,280);
+  g.textAlign='left'; g.font='34px '+fo; let y=400;
+  dong.slice(1).forEach(t=>{ let hang=''; String(t).split(' ').forEach(w=>{ const thu=hang?hang+' '+w:w; if(g.measureText(thu).width>1040&&hang){ g.fillText(hang,100,y); y+=52; hang=w; } else hang=thu; }); if(hang){ g.fillText(hang,100,y); y+=64; } });
+  g.font='italic 28px '+fo; g.textAlign='center'; g.fillText('(Trang mẫu dựng từ dữ liệu thử – bản thật là file PDF người lập tải lên)',W/2,H-90);
+  const png=await new Promise(r=>cv.toBlob(r,'image/png')), L=await napThuVien('pdf-lib/1.17.1/pdf-lib.min.js','PDFLib'), doc=await L.PDFDocument.create();
+  const im=await doc.embedPng(await png.arrayBuffer()), pg=doc.addPage([595.28,841.89]); pg.drawImage(im,{x:0,y:0,width:595.28,height:841.89});
+  const byt=await doc.save(), kho=uid('f'); await catTep(kho,new Blob([byt],{type:'application/pdf'})); f.kho=kho; f.co=byt.length; luu(); return f; }
+const MAU_CHO_PDF = () => '<div class="the" style="margin:24px;text-align:center">⏳ Đang mở file PDF…</div>';
 
 /* ---------- người trong luồng ---------- */
 function ketoanTruong(dv){ const p=S.org.find(o=>o.loai==='Phòng'&&/kế toán/i.test(o.name)&&soCua(o.id)===dv&&o.head);
@@ -248,7 +255,7 @@ function moTT(id){ const d=DN(id); if(!d) return; docTBTheo(x=>x.k==='tt'&&x.id=
       ${d.loai==='tu'&&d.status==='dachi'?`<div class="kiem ${quaHanHU(d)?'do':''}" style="margin-top:8px"><b>💼 Theo dõi hoàn ứng</b><br>Đã tạm ứng <b>${tien(d.soTien)}</b>${huCua(d).map(h=>`<br>· Hoàn ứng <a onclick="moTT('${h.id}')">${esc(h.so||'(nháp)')}</a>: ${tien(h.soTien)} – ${h.status==='dachi'?'đã quyết toán':'đang '+(h.status==='nhap'?'soạn':h.status==='duyet'?'chờ quyết toán':'trình ký')}`).join('')}${(d.nopLai||[]).map(x=>`<br>· Nộp lại ${tien(x.soTien)} – ${esc(x.cach)}, ${ngayVN(x.ngay)}`).join('')}
         <br>${conNoTU(d)>0?`<b>Còn nợ Công ty: ${tien(conNoTU(d))}</b> · ${nhanHanHU(d)}`:'<b>✅ Đã hoàn ứng đủ</b>'}</div>`:''}
       <h3 style="margin-top:14px">Luồng ký duyệt</h3>${luongHtml(d)}
-      <div class="hang" style="margin-top:6px">${d.tepKy||pdfDau(f.deNghi)?'':`<button class="nut" onclick="xemPhieuTT('${d.id}')">👁 Phiếu trình duyệt</button>`}${d.tepKy?`<button class="nut" onclick="moTep('${d.tepKy.kho}')">📄 Bản PDF đã ký mới nhất</button>`:''}</div>
+      ${d.tepKy?`<div class="hang" style="margin-top:6px"><button class="nut" onclick="moTep('${d.tepKy.kho}')">📄 Bản PDF đã ký mới nhất</button></div>`:['trinh','tralai'].includes(d.status)&&!pdfTen(f.deNghi)?'<div class="kiem cam" style="margin-top:6px">⚠️ Đề nghị này <b>chưa có file PDF</b> nên không có chỗ ký – trả lại người lập để tải file PDF lên.</div>':''}
       <h3 style="margin-top:14px">Hoá đơn</h3>${bangHD(d)}${(f.hoaDon||[]).length?`<div style="margin-top:6px"><b>Tệp hoá đơn (PDF / ảnh):</b></div>${f.hoaDon.map(tepHtml).join('')}`:''}
       <h3 style="margin-top:14px">File đề nghị</h3>${(f.deNghi||[]).map(tepHtml).join('')||'<div>Không có.</div>'}
       ${(f.daKy||[]).length?`<h3 style="margin-top:14px">Bản đã ký (${f.daKy.length})</h3>${f.daKy.map(tepHtml).join('')}`:''}
@@ -261,15 +268,6 @@ function luongHtml(d){ const ds=d.status==='nhap'||!d.luong||!d.luong.length?luo
     return `<div class="lk ${xong?'xong':ht?'dang':''}"><span class="lk-ic">${xong?'✓':ht?'⏳':i+1}</span><div style="min-width:0;flex:1"><b>${esc(U(b.u).name)}</b> – ${esc(BUOC_TT[b.vai])}
       <div>${xong?`Đã ký ${gioVN(b.ky.at)}${b.ky.yk?` · “${esc(b.ky.yk)}”`:''}`:ht?'Đang chờ ký':'Chưa tới lượt'}</div></div>${xong&&urlAnToan(b.ky.anh)?`<img src="${urlAnToan(b.ky.anh)}" alt="">`:''}</div>`; }).join('')}
     ${d.status==='dachi'||d.status==='duyet'?`<div class="lk ${d.status==='dachi'?'xong':'dang'}"><span class="lk-ic">${d.status==='dachi'?'✓':'⏳'}</span><div style="flex:1"><b>Kế toán</b> – ${d.loai==='hu'?'quyết toán tạm ứng':'chi tiền'}<div>${d.chi?ngayVN(d.chi.ngay)+' – '+esc(d.chi.cach):'Đang chờ'}</div></div></div>`:''}</div>`; }
-function phieuTT(d, kyO){ const dv=O(d.dv), ds=d.luong&&d.luong.length?d.luong:luongTT(d), f=d.files||{}, ng=new Date();
-  return `<div class="vb"><div class="vb-dau"><div class="vb-trai"><div>CÔNG TY CỔ PHẦN PHÚ TÀI</div><b>${esc(dv.name)}</b><div class="vb-so">Số: ${d.so?esc(d.so):'……'}</div></div>
-    <div class="vb-phai"><b>CỘNG HOÀ XÃ HỘI CHỦ NGHĨA VIỆT NAM</b><div><u>Độc lập – Tự do – Hạnh phúc</u></div><i>Bình Định, ngày ${ng.getDate()} tháng ${ng.getMonth()+1} năm ${ng.getFullYear()}</i></div></div>
-    <div class="vb-ten"><b>PHIẾU TRÌNH DUYỆT ĐỀ NGHỊ ${esc(LOAI_TT[d.loai][1].toUpperCase())}</b></div>
-    <div class="vb-tt"><div>Người đề nghị: <b>${esc(U(d.nguoiTao).name)}</b> – ${esc(tenNgan(O(d.org)))}</div><div>Nội dung: <b>${esc(d.noiDung)}</b></div>${d.dienGiai?`<div>Diễn giải: ${esc(d.dienGiai)}</div>`:''}
-      <div>Số tiền: <b>${tien(d.soTien)}</b></div>${d.ncc?`<div>Người nhận tiền: ${esc(d.ncc)}</div>`:''}
-      <div>Hồ sơ kèm: ${(f.deNghi||[]).length} file đề nghị · ${(d.hoaDon||[]).length+(f.hoaDon||[]).length} hoá đơn${(d.hoaDon||[]).length?' (tổng '+tien(tongHD(d))+')':''} · ${(f.chungTu||[]).length} chứng từ</div></div>
-    <div class="vb-ky-luoi">${ds.map((b,i)=>oKyHtml(BUOC_TT[b.vai], b.u, b.ky, kyO&&d.buoc===i)).join('')}</div></div>`; }
-function xemPhieuTT(id){ xemPhieu(phieuTT(DN(id),false)); }
 
 /* hộp "Việc của bạn" */
 function hanhDongTT(d){ const h=[], me=S.me, b=buocHT(d), laND=d.nguoiTao===me;
@@ -291,20 +289,25 @@ function hanhDongTT(d){ const h=[], me=S.me, b=buocHT(d), laND=d.nguoiTao===me;
   return h.length?`<div class="cv-viec"><h3>Việc của bạn</h3>${h.join('<div class="cach"></div>')}</div>`:''; }
 
 /* ---------- THAO TÁC ---------- */
-function trinhTT(id){ const d=DN(id); if(!(d.files.deNghi||[]).length){ toast('Cần tải file đề nghị'); return; }
+function trinhTT(id){ const d=DN(id); if(!pdfTen(d.files.deNghi)){ toast('Cần tải file PDF giấy đề nghị'); return; }
   if(!d.so) d.so=`${soMoi(d.dv,'tt')}/ĐNTT-${d.dv}`; d.luong=luongTT(d); d.buoc=0; d.tepKy=null; kyTT(id); }
-function kyTT(id){ const d=DN(id), b=d.luong[d.buoc]; if(!b||b.u!==S.me){ toast('Chưa tới lượt bạn ký'); return; }
-  UI.ttYK=($('#tt-yk')?.value||'').trim().slice(0,300); const p=d.tepKy||pdfDau(d.files.deNghi);
-  moKyChung({key:'tt:'+id, vb:{trich:d.noiDung,dienGiai:d.dienGiai}, mau:()=>phieuTT(d,true), nut:d.buoc===0?'Ký & trình':'Ký duyệt', pdfKho:p&&p.kho, pdfTen:p&&p.ten, xong:dat=>xongKyTT(id,dat)}); }
+async function kyTT(id){ const d=DN(id), b=d.luong[d.buoc]; if(!b||b.u!==S.me){ toast('Chưa tới lượt bạn ký'); return; }
+  UI.ttYK=($('#tt-yk')?.value||'').trim().slice(0,300); let p=d.tepKy||pdfDau(d.files.deNghi)||pdfTen(d.files.deNghi);
+  if(!p){ if(d.buoc===0){ toast('Tải file PDF giấy đề nghị rồi mới ký & trình'); return; }
+    hoi('Đề nghị này chưa có file PDF nên không có chỗ ký (app không tự tạo phiếu ký). Trả lại người lập để tải file PDF lên?',()=>xongTraLaiTT(id,'Bổ sung file PDF giấy đề nghị để ký')); return; }
+  try{ p=await damBaoPdf(p,['Giấy đề nghị '+LOAI_TT[d.loai][1].toLowerCase(), 'Số: '+(d.so||'……'), 'Người đề nghị: '+U(d.nguoiTao).name+' – '+tenNgan(O(d.org)), 'Nội dung: '+(d.noiDung||''), 'Số tiền: '+tien(d.soTien), d.ncc?'Người nhận tiền: '+d.ncc:'']); }
+  catch(e){ toast('Không mở được file PDF: '+e.message); return; }
+  moKyChung({key:'tt:'+id, vb:{trich:d.noiDung,dienGiai:d.dienGiai}, canPdf:true, mau:MAU_CHO_PDF, nut:d.buoc===0?'Ký & trình':'Ký duyệt', pdfKho:p.kho, pdfTen:p.ten, xong:dat=>xongKyTT(id,dat)}); }
 function xongKyTT(id,dat){ const d=DN(id), b=d.luong[d.buoc], yk=d.buoc===0?'':UI.ttYK; UI.ttYK='';
   b.ky={at:dat.at, anh:dat.anh, yk, pdf:!!dat.tep}; if(dat.tep){ d.tepKy=dat.tep; d.files.daKy=(d.files.daKy||[]).concat([dat.tep]); }
-  ghiTT(d,(d.buoc===0?'Ký & trình':'Ký duyệt – '+BUOC_TT[b.vai])+(yk?': '+yk:'')+(dat.tep?' (trên '+dat.tep.ten+')':' (trên phiếu trình duyệt)'));
+  ghiTT(d,(d.buoc===0?'Ký & trình':'Ký duyệt – '+BUOC_TT[b.vai])+(yk?': '+yk:'')+(dat.tep?' (trên '+dat.tep.ten+')':''));
   d.buoc++; d.traLai=null;
   if(d.buoc>=d.luong.length){ d.status='duyet'; baoTin([...nguoiChiTT(d),d.nguoiTao],'tt',`Đề nghị ${d.so} đã duyệt đủ – chờ ${d.loai==='hu'?'quyết toán':'chi'} ${tien(d.soTien)}: ${d.noiDung}`,{k:'tt',id}); toast('Đã duyệt đủ – chuyển kế toán chi'); }
   else { d.status='trinh'; const t=d.luong[d.buoc]; baoTin([t.u],'tt',`${U(S.me).name} trình bạn ${t.vai==='kt'?'kiểm tra chứng từ':'ký duyệt'} đề nghị ${LOAI_TT[d.loai][1].toLowerCase()} ${tien(d.soTien)}: ${d.noiDung}`,{k:'tt',id}); toast('Đã ký – chuyển '+U(t.u).name); }
   UI.ttLoc='tatca'; UI.ttSo=d.dv; luu(); if(location.hash!=='#thanhtoan'){ location.hash='#thanhtoan'; setTimeout(()=>moTT(id),60); } else lamMoiTT(id); }
-function traLaiTT(id){ hoiLyDo('Lý do trả lại / cần bổ sung gì?', ly=>{ const d=DN(id); d.status='tralai'; d.traLai={u:S.me,ly,at:bayGio()}; d.buoc=0; d.tepKy=null; (d.luong||[]).forEach(b=>b.ky=null);
-  baoTin([d.nguoiTao],'tt',`${U(S.me).name} trả lại đề nghị ${d.so}: ${ly}`,{k:'tt',id}); ghiTT(d,'Trả lại: '+ly); lamMoiTT(id); toast('Đã trả lại người đề nghị'); }); }
+function traLaiTT(id){ hoiLyDo('Lý do trả lại / cần bổ sung gì?', ly=>xongTraLaiTT(id,ly)); }
+function xongTraLaiTT(id,ly){ { const d=DN(id); d.status='tralai'; d.traLai={u:S.me,ly,at:bayGio()}; d.buoc=0; d.tepKy=null; (d.luong||[]).forEach(b=>b.ky=null);
+  baoTin([d.nguoiTao],'tt',`${U(S.me).name} trả lại đề nghị ${d.so}: ${ly}`,{k:'tt',id}); ghiTT(d,'Trả lại: '+ly); lamMoiTT(id); toast('Đã trả lại người đề nghị'); } }
 function nhacTT(id){ const d=DN(id), b=buocHT(d); if(!b) return; baoTin([b.u],'tt',`${U(S.me).name} nhắc ký duyệt đề nghị ${d.so} – ${tien(d.soTien)}`,{k:'tt',id}); ghiTT(d,'Nhắc '+U(b.u).name); lamMoiTT(id); toast('Đã nhắc '+U(b.u).name); }
 function xoaTT(id){ hoi('Xoá bản nháp này?',()=>{ S.dntt=S.dntt.filter(d=>d.id!==id); luu(); dongNgan(); ve(); }); }
 function huyTT(id){ hoiLyDo('Lý do huỷ đề nghị?', ly=>{ const d=DN(id); d.status='huy'; ghiTT(d,'Huỷ: '+ly); lamMoiTT(id); }); }
@@ -342,7 +345,7 @@ function veLapTT(){ const tuDS=(S.dntt||[]).filter(d=>d.nguoiTao===S.me&&choHU(d
     <div class="luoi luoi-2" style="gap:10px"><div><label class="nhan-o">3. Số tiền (đ)</label><input id="lt-tien" class="o-nhap" inputmode="decimal" value="${LT.soTien?so(LT.soTien):''}" oninput="const n=docSo(this.value);$('#lt-tien-chu').textContent=n?tien(n):''" placeholder="38.500.000"><div id="lt-tien-chu" class="tt-tien"></div></div>
       <div><label class="nhan-o">4. Cần thanh toán trước ngày</label><input id="lt-han" type="date" class="o-nhap" value="${LT.hanTT||''}"></div></div>
     <label class="nhan-o">5. Người nhận tiền / nhà cung cấp</label><input id="lt-ncc" class="o-nhap" value="${esc(LT.ncc)}" placeholder="Ví dụ: Cty TNHH Vận tải …">
-    <label class="nhan-o">6. File đề nghị (bắt buộc) – <b>tải file PDF</b></label>${nutMau('docLapTT();taiMauTT()',TEN_MAU_TT[LT.loai])}${tep('deNghi','','')}${ghiChuPdf(LT.files.deNghi,'giấy đề nghị')}
+    <label class="nhan-o">6. File đề nghị (bắt buộc) – <b>tải file PDF</b></label>${nutMau('docLapTT();taiMauTT()',TEN_MAU_TT[LT.loai])}${tep('deNghi','','application/pdf,.pdf','LT.files.deNghi=LT.files.deNghi.concat(locPdf(this.files));veLapTT()')}${ghiChuPdf(LT.files.deNghi,'giấy đề nghị')}
     <label class="nhan-o">7. Hoá đơn ${LT.loai==='tu'?'(tạm ứng: chưa cần)':''} – hoá đơn điện tử tải tệp <b>.xml</b> để tự đọc số, MST, tiền và kiểm tra trùng</label>
     <div style="margin-bottom:6px">${bangHD(LT,'xoaHDLap')}</div>
     <div class="hang">${(LT.files.hoaDon||[]).map((f,i)=>`<span class="nhan den">📎 ${esc(f.ten)} <a onclick="docLapTT();LT.files.hoaDon.splice(${i},1);veLapTT()">✕</a></span>`).join('')}
@@ -364,7 +367,7 @@ function bangNhap(ds,mo,xem,ten){ if(!ds.length) return ''; const m=ds.slice().s
 function xoaHDLap(i){ docLapTT(); LT.hoaDon.splice(i,1); veLapTT(); }
 function luuLapTT(trinh){ docLapTT(); LT.noiDung=(LT.noiDung||'').trim().slice(0,300); LT.dienGiai=(LT.dienGiai||'').trim().slice(0,2000); LT.ncc=(LT.ncc||'').trim().slice(0,150);
   if(!LT.noiDung){ toast('Nhập nội dung'); return; }
-  if(trinh){ if(!(LT.soTien>0)){ toast('Nhập số tiền'); return; } if(!LT.files.deNghi.length){ toast('Tải file đề nghị'); return; } if(LT.loai==='hu'&&!LT.tuUng){ toast('Chọn khoản tạm ứng được hoàn'); return; } }
+  if(trinh){ if(!(LT.soTien>0)){ toast('Nhập số tiền'); return; } if(!pdfTen(LT.files.deNghi)){ toast('Tải file PDF giấy đề nghị (Word / Excel: Lưu thành PDF)'); return; } if(LT.loai==='hu'&&!LT.tuUng){ toast('Chọn khoản tạm ứng được hoàn'); return; } }
   UI.tuLuu=null; let d=LT.id?DN(LT.id):null;
   if(!d){ d=Object.assign({},LT,{id:uid('tt'),so:'',status:'nhap',luong:[],buoc:0,log:[],taoLuc:bayGio()}); S.dntt=S.dntt||[]; S.dntt.push(d); ghiTT(d,'Lập đề nghị'); }
   else { Object.assign(d,LT,{log:d.log}); if(d.status==='tralai') d.status='nhap'; ghiTT(d,'Sửa đề nghị'); }

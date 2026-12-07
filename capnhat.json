@@ -109,6 +109,41 @@
  },
  "ban": [
   {
+   "ban": 83,
+   "ngay": "2026-12-07",
+   "tom": "Bỏ phiếu trình duyệt tự tạo: đề nghị thanh toán và tờ trình chỉ nhận file PDF, mọi người ký thẳng lên PDF đó. Xem PDF trên điện thoại / iPad mở ngay trong app, phóng to được.",
+   "muc": [
+    {
+     "l": "tt",
+     "k": "sua",
+     "t": "Không còn “Phiếu trình duyệt” do app tự tạo. File đề nghị bắt buộc là PDF (Word / Excel: Tệp → Lưu thành → PDF); chọn nhầm Word / Excel / ảnh thì app báo và không nhận. Ai ký cũng ký thẳng lên file PDF đó nên luồng dài hay ngắn bao nhiêu người cũng được.",
+     "anh": {
+      "ttr": "Tờ trình cũng vậy: chỉ nhận PDF, lãnh đạo và Ban TGĐ ký thẳng lên file tờ trình."
+     }
+    },
+    {
+     "l": "tt",
+     "k": "sua",
+     "t": "Đề nghị cũ đang trình mà chưa có PDF: hiện cảnh báo, người ký bấm Ký thì app hỏi trả lại người lập để tải PDF lên."
+    },
+    {
+     "l": "chung",
+     "k": "moi",
+     "t": "Mở file PDF trên điện thoại và iPad: xem ngay trong app (không mở tab mới nên không bị chặn), nét chữ rõ, nút − / ＋ ở góc dưới để phóng to (100% → 300%), chụm 2 ngón vẫn được; nút Quay lại của máy đóng màn xem. PDF nhiều trang chỉ vẽ trang đang xem nên không đơ máy."
+    },
+    {
+     "l": "dx",
+     "k": "sua",
+     "t": "Bỏ ô “Tờ trình” trong hộp Tạo đề xuất cho đỡ rối – tờ trình lập ở mục 📑 Tờ trình."
+    },
+    {
+     "l": "chung",
+     "k": "loi",
+     "t": "Tên tệp dài ở màn xem tệp không còn chồng lên nút Tải về."
+    }
+   ]
+  },
+  {
    "ban": 82,
    "ngay": "2026-12-07",
    "tom": "Tự lưu nháp: đang lập đề nghị thanh toán / tờ trình / đề xuất mà lỡ đóng hộp, thoát trang hay tắt app thì không mất, mở lại làm tiếp.",

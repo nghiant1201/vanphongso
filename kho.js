@@ -49,15 +49,18 @@ function nhanTep(f){ return f.kho?`moTep('${f.kho}')`:(urlAnToan(f.url)?`xemTep(
 
 /* Bấm tệp → mở ở TAB MỚI (xem.html đọc tệp từ kho cùng máy), tab app giữ nguyên nội dung đang làm.
    Trình duyệt chặn mở tab (VD trong khung claude.ai) → xem ngay trên màn hiện tại như cũ. */
+const laMayCham = () => matchMedia('(pointer:coarse)').matches || (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);   /* điện thoại, iPad (cả iPad báo là Mac) */
 const laAppCai = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone===true;
 function moTep(id){ const f=timMucTep(id)||{ten:'Tệp',loai:''};
   /* app đã cài ra màn hình chính (iPhone) mở tab mới sẽ sang Safari – không đọc được kho của app → xem tại chỗ */
-  let w=null; if(!laAppCai()) try{ w=window.open('xem.html#'+new URLSearchParams({id, ten:f.ten||'Tệp', loai:f.loai||''}),'_blank'); }catch(e){}
+  /* bản 83: điện thoại / iPad (các sếp hay mở ở đây) ⇒ luôn xem tại chỗ: không mở tab mới, không bị chặn cửa sổ bật lên, nút Quay lại đóng màn xem */
+  let w=null; if(!laAppCai()&&!laMayCham()) try{ w=window.open('xem.html#'+new URLSearchParams({id, ten:f.ten||'Tệp', loai:f.loai||''}),'_blank'); }catch(e){}
   if(!w) moTepTai(id); }
 /* xem tại chỗ: nút Quay lại của điện thoại chỉ đóng màn xem, không rời app */
 function dongTep(){ if(history.state&&history.state.xemTep) history.back(); else $('#ky-man')?.remove(); }
-addEventListener('popstate',()=>{ const m=$('#ky-man'); if(m&&m.dataset.tep) m.remove(); });
-async function moTepTai(id){ const m=document.createElement('div'); $('#ky-man')?.remove(); m.id='ky-man'; m.className='ky-man'; m.dataset.tep='1';
+function boXemPdf(){ if(XEM_PDF&&XEM_PDF.obs) XEM_PDF.obs.disconnect(); XEM_PDF=null; }
+addEventListener('popstate',()=>{ const m=$('#ky-man'); if(m&&m.dataset.tep){ m.remove(); boXemPdf(); } });
+async function moTepTai(id){ boXemPdf(); const m=document.createElement('div'); $('#ky-man')?.remove(); m.id='ky-man'; m.className='ky-man'; m.dataset.tep='1';
   const f=timMucTep(id)||{ten:'Tệp',loai:''}; const blob=await layTep(id);
   if(!blob){ toast('Tệp chỉ có trên máy đã gửi (bản mẫu lưu trong trình duyệt). Bản thật tải từ máy chủ.'); return; }
   const url=URL.createObjectURL(blob);
@@ -65,11 +68,28 @@ async function moTepTai(id){ const m=document.createElement('div'); $('#ky-man')
       <a class="nut chinh" href="${url}" download="${esc(f.ten)}" target="_blank" rel="noopener">⬇ Tải về</a><button class="nut" onclick="dongTep()">✕</button></div><div class="ky-cuon" id="ky-cuon"></div>`;
   document.body.appendChild(m); if(!(history.state&&history.state.xemTep)) history.pushState({xemTep:1},''); const cuon=$('#ky-cuon');
   if(laAnh(f)) cuon.innerHTML=`<img src="${url}" alt="" style="display:block;max-width:100%;margin:0 auto;box-shadow:0 2px 10px rgba(0,0,0,.15)">`;
-  else if(laPdf(f)){ try{ const lib=await napPdfJs(), doc=await lib.getDocument({isEvalSupported:false, data:await blob.arrayBuffer()}).promise;
-      for(let i=1;i<=doc.numPages&&i<=60;i++){ const p=await doc.getPage(i), vp1=p.getViewport({scale:1}); const d=document.createElement('div'); d.className='ky-trang pdf'; d.style.aspectRatio=vp1.width+'/'+vp1.height;
-        const cv=document.createElement('canvas'); d.appendChild(cv); cuon.appendChild(d); const vp=p.getViewport({scale:(d.clientWidth||600)/vp1.width*1.5}); cv.width=vp.width; cv.height=vp.height; await p.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise; } }
+  else if(laPdf(f)){ try{ const lib=await napPdfJs(), doc=await lib.getDocument({isEvalSupported:false, data:await blob.arrayBuffer()}).promise; xemPdfTai(doc,cuon,m); }
     catch(e){ cuon.innerHTML=`<div class="the">Không hiển thị được PDF (${esc(e.message)}). Bấm <b>⬇ Tải về</b> để mở bằng phần mềm trên máy.</div>`; } }
   else cuon.innerHTML=`<div class="the" style="max-width:560px;margin:0 auto;text-align:center"><div style="font-size:48px">${bieuTuongTep(f)}</div><b>${esc(f.ten)}</b><div style="margin-top:6px">Loại tệp này không xem trước được – bấm <b>⬇ Tải về</b> để mở bằng Word / Excel trên máy.</div></div>`; }
+/* bản 83: xem PDF trên điện thoại / iPad – vẽ trang khi cuộn tới (nhẹ máy, không sập Safari khi PDF nhiều trang), nét theo mật độ điểm ảnh,
+   nút − / ＋ phóng to (cuộn ngang được), vẫn chụm 2 ngón phóng to như thường. */
+let XEM_PDF=null;
+async function xemPdfTai(doc, cuon, m){ const X=XEM_PDF={doc,cuon,z:1,obs:null};
+  const tl=document.createElement('div'); tl.className='xem-zoom'; tl.innerHTML=`<button class="nut" onclick="zoomXem(-1)" aria-label="Thu nhỏ">−</button><b id="xem-z">100%</b><button class="nut" onclick="zoomXem(1)" aria-label="Phóng to">＋</button>`;
+  m.appendChild(tl); cuon.classList.add('xem-pdf');
+  const n=Math.min(doc.numPages,300); if(doc.numPages>300) toast('PDF dài – hiện 300 trang đầu');
+  for(let i=1;i<=n;i++){ const p=await doc.getPage(i), vp1=p.getViewport({scale:1}); if(XEM_PDF!==X) return;
+    const d=document.createElement('div'); d.className='ky-trang pdf'; d.dataset.i=i; d.style.aspectRatio=vp1.width+'/'+vp1.height; cuon.appendChild(d); }
+  X.obs=new IntersectionObserver(es=>es.forEach(e=>{ const d=e.target; if(e.isIntersecting) veTrangXem(d); else { const cv=d.querySelector('canvas'); if(cv){ cv.width=cv.height=0; cv.remove(); } d.dataset.z=''; } }),{root:cuon, rootMargin:'900px 300px'});
+  cuon.querySelectorAll('.ky-trang').forEach(d=>X.obs.observe(d)); }
+async function veTrangXem(d){ const X=XEM_PDF; if(!X||!d.isConnected||d.dataset.z==String(X.z)||d.dataset.dang) return; d.dataset.dang='1';
+  try{ const p=await X.doc.getPage(+d.dataset.i), vp1=p.getViewport({scale:1}), rong=Math.min(2400,(d.clientWidth||600)*Math.min(3,Math.max(1.5,window.devicePixelRatio||1))), vp=p.getViewport({scale:rong/vp1.width});
+    const cv=document.createElement('canvas'); cv.width=vp.width; cv.height=vp.height; await p.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
+    if(XEM_PDF!==X) return; d.querySelector('canvas')?.remove(); d.appendChild(cv); d.dataset.z=String(X.z); }
+  catch(e){ console.warn('xemPdf',e); } finally{ delete d.dataset.dang; } }
+function zoomXem(b){ const X=XEM_PDF; if(!X||!X.cuon.isConnected) return; const MUC=[1,1.5,2,3], i=Math.max(0,Math.min(MUC.length-1,MUC.indexOf(X.z)+b)); if(MUC[i]===X.z) return;
+  const c=X.cuon, ty=c.scrollTop/(c.scrollHeight||1); X.z=MUC[i]; c.style.setProperty('--z',X.z); $('#xem-z').textContent=Math.round(X.z*100)+'%';
+  c.scrollTop=ty*c.scrollHeight; X.obs.disconnect(); c.querySelectorAll('.ky-trang').forEach(d=>X.obs.observe(d)); }
 function timMucTep(id){ const tim=ds=>(ds||[]).find(f=>f.kho===id);
   for(const m of S.msgs){ const x=tim(m.files); if(x) return x; }
   for(const c of S.cv){ const x=tim(c.files)||Object.values(c.xl||{}).map(v=>tim(v.phanHoi&&v.phanHoi.files)||tim(v.tepCho)).find(Boolean); if(x) return x; }

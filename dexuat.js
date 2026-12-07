@@ -21,8 +21,7 @@ const LK_DX = [
   {id:'@tt', ic:'💵', ten:'Đề nghị thanh toán', nhom:'Tài chính', moTa:'Thanh toán cho nhà cung cấp / người nhận – kèm hoá đơn, chứng từ', mo:()=>moLapTT({loai:'tt'})},
   {id:'@tu', ic:'💼', ten:'Đề nghị tạm ứng', nhom:'Tài chính', moTa:'Tạm ứng công tác phí, mua hàng… – phải hoàn ứng sau khi chi', mo:()=>moLapTT({loai:'tu'})},
   {id:'@hu', ic:'↩️', ten:'Đề nghị hoàn ứng', nhom:'Tài chính', moTa:'Quyết toán khoản đã tạm ứng', mo:()=>moLapTT({loai:'hu'})},
-  {id:'@nghi', ic:'🌴', ten:'Đơn xin nghỉ phép', nhom:'Nhân sự', moTa:'Nghỉ phép năm, việc gia đình, việc cá nhân, ốm, không lương', mo:()=>moXinNghi(homNay())},
-  {id:'@ttr', ic:'📑', ten:'Tờ trình Tổng giám đốc / Chủ tịch HĐQT', nhom:'Trình duyệt – khác', moTa:'Trình xin quyết định – qua phòng tham mưu, văn thư ban hành QĐ', mo:()=>moLapTTr()}];
+  {id:'@nghi', ic:'🌴', ten:'Đơn xin nghỉ phép', nhom:'Nhân sự', moTa:'Nghỉ phép năm, việc gia đình, việc cá nhân, ốm, không lương', mo:()=>moXinNghi(homNay())}];   /* bản 83 (anh dặn 07/12/2026): bỏ Tờ trình khỏi hộp Tạo đề xuất cho đỡ rối – tờ trình lập ở mục 📑 Tờ trình */
 const t_ = (k,ten,kieu,bb,ds) => ({k,ten,kieu,bb:!!bb,...(ds?{ds}:{})});
 const LOAI_DX_GOC = [
   {id:'khenthuong', ic:'🏅', ten:'Đề nghị khen thưởng', nhom:'Nhân sự', moTa:'Khen cá nhân / tập thể có thành tích', luong:['tp','hcns','gd'], xuLy:'hcns',
