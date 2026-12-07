@@ -81,6 +81,7 @@ function trangToTrinh(){
       ${vp?`<select class="o-nhap" style="max-width:420px" onchange="const v=this.value;UI.trSo='PT';UI.trDV=v;UI.trLoc=null;ve()"><option value="">📒 Tờ trình – tất cả đơn vị (VP Công ty xem hết)</option>${dsSo().map(o=>`<option value="${o.id}" ${UI.trDV===o.id?'selected':''}>📒 ${o.id==='PT'?'Phòng ban Cơ quan Công ty':esc(o.name)}</option>`).join('')}</select>`
         :`<span>📒 Tờ trình của <b>${esc(O(so).name)}</b> <span style="font-size:13px">(chỉ đơn vị mình)</span></span>`}
       <button class="nut chinh to" style="margin-left:auto" onclick="moLapTTr()">＋ Soạn tờ trình</button></div>
+    ${bangNhap((S.ttr||[]).filter(d=>d.status==='nhap'&&d.nguoiTao===S.me),'moLapTTr',"UI.trLoc='nhap';UI.trGD=null;ve()",'tờ trình')}
     <div class="luoi luoi-4" style="margin-bottom:12px">
       <div class="the o-so tim" onclick="UI.trLoc='cho';ve()"><span class="ten">Chờ tôi xử lý</span><span class="so-lon">${n(d=>cho.has(d.id))}</span><span class="mo-ta">Ký · xem xét · ý kiến · cấp số</span></div>
       <div class="the o-so xanh" onclick="UI.trLoc='dangxl';ve()"><span class="ten">Đang trình</span><span class="so-lon">${n(LOC.dangxl[1])}</span><span class="mo-ta">${n(d=>d.status==='trinh'&&buocTr(d).vai==='tm')} ở phòng tham mưu</span></div>
@@ -299,16 +300,24 @@ function veLapTTr(){ const pt=LR.dv==='PT', l=luongTTr(LR);
     <label class="nhan-o">8. File tờ trình (bắt buộc) – <b>tải file PDF</b></label>${nutMau('docLapTTr();taiMauTTr()','tờ trình')}${tep('toTrinh','')}${ghiChuPdf(LR.files.toTrinh,'tờ trình')}
     ${tep('kem','9. Hồ sơ kèm (phương án, báo giá, biên bản…)')}
     <div class="ghi-chu" style="margin-top:10px"><b>Luồng:</b> ${l.map(b=>esc(tenBuocDai(b))+` <i>(${esc(b.vai==='tm'?'chủ trì':b.vai==='vt'?'cấp số, ban hành':BUOC_TR[b.vai])})</i>`).join(' › ')}. Cấp nào cũng trả lại được cấp trước.</div></div>
-    <div class="chan"><button class="nut to" onclick="luuLapTTr(false)">Lưu nháp</button><button class="nut chinh to" onclick="luuLapTTr(true)">${LR.nguoiKy===S.me?'✍️ Ký & trình':'📨 Trình ký'}</button></div>`); }
+    <div class="chan"><button class="nut to" onclick="luuLapTTr(false)">Lưu nháp</button><button class="nut chinh to" onclick="luuLapTTr(true)">${LR.nguoiKy===S.me?'✍️ Ký & trình':'📨 Trình ký'}</button></div>`); UI.tuLuu=tuLuuTTr; }
 function luuLapTTr(trinh){ docLapTTr(); LR.trich=(LR.trich||'').trim().slice(0,220); LR.noiDung=(LR.noiDung||'').trim().slice(0,2000);
   if(LR.trich.replace(/^V\/v\s*/i,'').length<3){ toast('Nhập trích yếu'); return; }
   if(trinh&&!LR.files.toTrinh.length){ toast('Tải file tờ trình'); return; } if(trinh&&LR.dv!=='PT'&&!LR.chuTri){ toast('Chọn phòng tham mưu chủ trì'); return; }
   if(LR.qd){ LR.qd.trich=(LR.qd.trich||'').trim().slice(0,220)||`V/v phê duyệt ${LR.trich.replace(/^V\/v\s*/i,'')}`.slice(0,220); LR.qd.u=LR.qd.u||S.me; LR.qd.at=bayGio(); }
-  let d=LR.id?TR(LR.id):null;
+  UI.tuLuu=null; let d=LR.id?TR(LR.id):null;
   if(!d){ d=Object.assign({},LR,{id:uid('tr'),so:'',status:'nhap',luong:[],buoc:0,log:[],taoLuc:bayGio()}); d.files.daKy=[]; S.ttr=S.ttr||[]; S.ttr.push(d); ghiTTr(d,'Soạn tờ trình'); }
   else { Object.assign(d,LR,{log:d.log}); if(d.status==='tralai') d.status='nhap'; ghiTTr(d,'Sửa tờ trình'); }
   dongHop(); UI.trSo=laVPTr()?'PT':d.dv; luu(); if(location.hash!=='#totrinh') location.hash='#totrinh'; else ve();
   if(trinh){ setTimeout(()=>trinhTTr(d.id),60); return; } UI.trLoc='nhap'; toast('Đã lưu nháp'); setTimeout(()=>moTTr(d.id),60); }
+/* bản 82: tự lưu nháp tờ trình đang soạn */
+function tuLuuTTr(){ if(!$('#lr-trich')||!LR) return false; docLapTTr(); const f=LR.files||{};
+  if(!(((LR.trich||'').replace(/^V\/v\s*/i,'').trim())||(LR.noiDung||'').trim()||LR.kinhPhi||(f.toTrinh||[]).length||(f.kem||[]).length)) return false;
+  let d=LR.id?TR(LR.id):null; if(d&&!['nhap','tralai'].includes(d.status)) return false;
+  const ban=JSON.parse(JSON.stringify(LR));
+  if(!d){ d=Object.assign(ban,{id:uid('tr'),so:'',status:'nhap',luong:[],buoc:0,log:[],taoLuc:bayGio()}); d.files.daKy=d.files.daKy||[]; S.ttr=S.ttr||[]; S.ttr.push(d); LR.id=d.id; ghiTTr(d,'Tự lưu nháp'); }
+  else { const log=d.log, st=d.status, so=d.so; Object.assign(d,ban,{log,status:st,so}); d.capNhat=bayGio(); }
+  d.tuLuu=bayGio(); luu(); return true; }
 
 /* ---------- di trú ---------- */
 /* phòng tham mưu đủ 5 phòng + Chủ tịch HĐQT (chỉ thêm cái chưa có) */

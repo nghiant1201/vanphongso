@@ -3,7 +3,7 @@ const KEY = 'vanphongso_banmau';
 /* PB_APP = số phiên bản app (khớp tên bộ nhớ đệm trong sw.js: vps-banmau-<PB_APP>). Cập nhật app KHÔNG xoá dữ liệu đang thử:
    chỉ tạo dữ liệu mẫu khi máy CHƯA có dữ liệu; phần mới thêm bằng các bước bổ sung trong taiDuLieu();
    trước mỗi lần lên bản mới, giữ 1 bản dữ liệu cũ ở KEY+'_truoc_capnhat' để khôi phục nếu cần. */
-const PB_APP = 81, PB_DL = 8;
+const PB_APP = 82, PB_DL = 8;
 /* bản 56: lời chào theo giới tính — u.gt (nam / nu) ghi ở Sửa tài khoản; người mẫu có sẵn bảng dưới */
 const GT_MAU = {u1:'nam',u2:'nu',u3:'nam',u4:'nam',u5:'nu',u6:'nam',u7:'nu',u8:'nam',u9:'nu',u10:'nam',u11:'nam',u12:'nu',u13:'nam',u14:'nu',u15:'nam',u16:'nu',u17:'nam',u18:'nu',u19:'nam',u20:'nu',
                  u21:'nu',u22:'nu',u23:'nam',u24:'nam',u25:'nu',u26:'nu',u27:'nu',u28:'nu'};
@@ -172,9 +172,16 @@ function bamNgoai(id, dong, chiKhiGoDo){ const h=$('#'+id); if(h&&(chiKhiGoDo?go
 function hopNho(html){ const cu=chupCuon($('#hop-nho')); dongHopNho(); const m=document.createElement('div'); m.className='man'; m.id='man-nho'; m.style.zIndex=40; m.onclick=()=>bamNgoai('hop-nho',dongHopNho);
   const h=document.createElement('div'); h.className='hopthoai hop-nho'; h.id='hop-nho'; h.innerHTML=html; document.body.append(m,h); themNutDong(h,'dongHopNho'); traCuon(h,cu); }
 function dongHopNho(){ $('#man-nho')?.remove(); $('#hop-nho')?.remove(); }
-function moHop(html, rong){ const cu=chupCuon($('#hop')); dongHop(); const m=document.createElement('div'); m.className='man tren'; m.id='man-hop'; m.onclick=()=>bamNgoai('hop',dongHop);
+/* bản 82 (anh dặn 07/12/2026): TỰ LƯU NHÁP – đang lập đề nghị / tờ trình / đề xuất mà lỡ đóng hộp, thoát trang, tắt app ⇒ tự lưu thành NHÁP để làm tiếp.
+   Biểu mẫu đặt UI.tuLuu = hàm lưu im lặng (trả true nếu đã lưu). Gọi khi: gõ (sau 1,5 s), đóng hộp, đổi hộp, ẩn / tắt trang. */
+function chayTuLuu(bao){ const f=UI.tuLuu; UI.tuLuu=null; if(!f) return; try{ if(f()&&bao) toast('💾 Đã lưu nháp – mở lại ở “Nháp của tôi” để làm tiếp'); }catch(e){ console.warn('tuLuu',e); } }
+const goiTuLuu = () => { try{ if(UI.tuLuu) UI.tuLuu(); }catch(e){ console.warn('tuLuu',e); } };
+document.addEventListener('input', e=>{ if(UI.tuLuu&&e.target.closest&&e.target.closest('#hop')){ clearTimeout(window._tuLuuT); window._tuLuuT=setTimeout(goiTuLuu,1500); } });
+window.addEventListener('pagehide', goiTuLuu);
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='hidden') goiTuLuu(); });
+function moHop(html, rong){ const cu=chupCuon($('#hop')); chayTuLuu(false); dongHop(); const m=document.createElement('div'); m.className='man tren'; m.id='man-hop'; m.onclick=()=>bamNgoai('hop',dongHop);
   const h=document.createElement('div'); h.className='hopthoai'; h.id='hop'; if(rong) h.style.width=rong; h.innerHTML=html; document.body.append(m,h); themNutDong(h,'dongHop'); traCuon(h,cu); }
-function dongHop(){ $('#man-hop')?.remove(); $('#hop')?.remove(); }
+function dongHop(){ chayTuLuu(true); $('#man-hop')?.remove(); $('#hop')?.remove(); }
 function moNgan(html){ const cu=chupCuon($('#ngan')); dongNgan(); const m=document.createElement('div'); m.className='man'; m.id='man-ngan'; m.onclick=()=>bamNgoai('ngan',dongNgan,true);
   const n=document.createElement('div'); n.className='ngan'; n.id='ngan'; n.innerHTML=html; document.body.append(m,n); themNutDong(n,'dongNgan'); traCuon(n,cu); }
 function dongNgan(){ $('#man-ngan')?.remove(); $('#ngan')?.remove(); }

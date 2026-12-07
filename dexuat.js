@@ -157,7 +157,17 @@ function veLapDX(){ const l=LDX(DXF.loai), dsLoai=loaiDXds().filter(x=>!x.tat||x
       <label class="nhan-o" for="dx-lk">Liên kết với đề xuất</label><select id="dx-lk" class="o-nhap"><option value="">— không —</option>${lk.map(d=>`<option value="${d.id}" ${DXF.lienKet===d.id?'selected':''}>${esc(d.so||'')} – ${esc(d.tieuDe.slice(0,60))}</option>`).join('')}</select>
      </div>
     </div></div>
-    <div class="chan"><button class="nut to" onclick="luuDX(false)">Lưu nháp</button><button class="nut chinh to" onclick="luuDX(true)">📨 Gửi duyệt</button></div>`); }
+    <div class="chan"><button class="nut to" onclick="luuDX(false)">Lưu nháp</button><button class="nut chinh to" onclick="luuDX(true)">📨 Gửi duyệt</button></div>`); UI.tuLuu=tuLuuDX; }
+/* bản 82: tự lưu nháp đề xuất đang lập */
+function tuLuuDX(){ if(!$('#dx-td')||!DXF) return false; docLapDX();
+  const bang=(DXF.bang||[]).filter(r=>r&&(r.ten||'').trim());
+  if(!((DXF.tieuDe||'').trim()||(DXF.noiDung||'').trim()||DXF.files.length||bang.length||Object.values(DXF.f||{}).some(v=>v!=null&&String(v).trim()!==''))) return false;
+  let d=DXF.id?DXr(DXF.id):null; if(d&&!['nhap','tralai'].includes(d.status)) return false;
+  const giu={loai:DXF.loai, dv:DXF.dv, org:DXF.org, nguoiTao:DXF.nguoiTao, tieuDe:(DXF.tieuDe||'').trim().slice(0,200)||'(chưa đặt tên) '+LDX(DXF.loai).ten, f:JSON.parse(JSON.stringify(DXF.f||{})), bang, noiDung:DXF.noiDung||'', files:DXF.files.slice(), han:DXF.han, lienKet:DXF.lienKet, theoDoi:DXF.theoDoi.slice(), duyet:luongMacDinhDX(DXF), xuLy:xuLyMacDinhDX(DXF)};
+  S.dx=S.dx||[];
+  if(!d){ d=Object.assign(giu,{id:uid('dx'),so:'',status:'nhap',buoc:0,log:[],taoLuc:bayGio()}); S.dx.push(d); DXF.id=d.id; ghiDX(d,'Tự lưu nháp'); }
+  else { Object.assign(d,giu); d.capNhat=bayGio(); }
+  d.tuLuu=bayGio(); luu(); return true; }
 function luuDX(gui){ docLapDX(); const l=LDX(DXF.loai);
   DXF.tieuDe=(DXF.tieuDe||'').trim().slice(0,200); DXF.noiDung=(DXF.noiDung||'').trim().slice(0,3000);
   DXF.bang=(DXF.bang||[]).filter(r=>r&&(r.ten||'').trim()).map(r=>({ten:r.ten.trim().slice(0,150),dvt:(r.dvt||'').trim().slice(0,20),sl:r.sl,gia:r.gia}));
@@ -165,7 +175,7 @@ function luuDX(gui){ docLapDX(); const l=LDX(DXF.loai);
   if(gui&&!DXF.files.length){ const thieu=l.truong.find(t=>t.bb&&(t.kieu==='bang'?!DXF.bang.length:(DXF.f[t.k]==null||String(DXF.f[t.k]).trim()==='')));
     if(thieu){ toast('Cần nhập: '+thieu.ten); if(!DXF.bang.length) DXF.bang=[{}]; veLapDX(); $('#dx-f-'+thieu.k)?.focus(); return; }
     if(!l.truong.length&&!DXF.noiDung){ toast('Nhập nội dung đề xuất'); $('#dx-nd')?.focus(); return; } }
-  S.dx=S.dx||[]; let d=DXF.id?DXr(DXF.id):null;
+  UI.tuLuu=null; S.dx=S.dx||[]; let d=DXF.id?DXr(DXF.id):null;
   const giu={id:DXF.id, loai:DXF.loai, dv:DXF.dv, org:DXF.org, nguoiTao:DXF.nguoiTao, tieuDe:DXF.tieuDe, f:DXF.f, bang:DXF.bang, noiDung:DXF.noiDung, files:DXF.files, han:DXF.han, lienKet:DXF.lienKet, theoDoi:DXF.theoDoi, duyet:luongMacDinhDX(DXF), xuLy:xuLyMacDinhDX(DXF)};
   if(!d){ d=Object.assign(giu,{id:uid('dx'),so:'',status:'nhap',buoc:0,log:[],taoLuc:bayGio()}); S.dx.push(d); ghiDX(d,'Tạo đề xuất'); }
   else { if(!['nhap','tralai'].includes(d.status)){ toast('Đề xuất đã gửi – không sửa được'); return; } Object.assign(d,giu,{log:d.log}); ghiDX(d,'Sửa đề xuất'); }
@@ -255,6 +265,7 @@ function trangDeXuat(){ S.dx=S.dx||[]; const vc=viecDX(), cho=new Set(vc.map(x=>
   const loaiCo=[...new Set(tat.map(d=>d.loai))].map(LDX);
   return `<div class="hang" style="margin-bottom:10px;flex-wrap:wrap;gap:10px"><div>Mọi loại đề xuất – đề nghị tạo ở <b>một chỗ</b>: chọn loại là ra đúng biểu mẫu.</div>
       <button class="nut chinh to" style="margin-left:auto" onclick="moTaoDX()">＋ Tạo đề xuất</button></div>
+    ${bangNhap(S.dx.filter(d=>d.status==='nhap'&&d.nguoiTao===S.me),"moLapDX(null,","UI.dxLoc='cuatoi';ve()",'đề xuất')}
     <div class="dx-nhanh">${[...LK_DX.slice(0,1),...loaiDXds().filter(l=>!l.tat).slice(0,5),LK_DX[3]].map(l=>`<button class="nut" onclick="chonLoaiDX('${l.id}')">${l.ic} ${esc(l.ten)}</button>`).join('')}<button class="nut" onclick="moTaoDX()">☰ Tất cả loại…</button></div>
     <div class="luoi luoi-4" style="margin:12px 0">
       <div class="the o-so tim" onclick="UI.dxLoc='cho';ve()"><span class="ten">Chờ tôi xử lý</span><span class="so-lon">${vc.length}</span><span class="mo-ta">Duyệt · thực hiện · bổ sung</span></div>

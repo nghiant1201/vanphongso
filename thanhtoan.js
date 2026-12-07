@@ -174,6 +174,7 @@ function trangThanhToan(){
   return `<div class="hang" style="margin-bottom:10px;flex-wrap:wrap;gap:10px">
       ${coChon?`<select class="o-nhap" style="max-width:420px" onchange="UI.ttSo=this.value;UI.ttLoc=null;ve()">${dsSo().map(o=>`<option value="${o.id}" ${o.id===so?'selected':''}>📒 Sổ đề nghị thanh toán – ${esc(o.name)}</option>`).join('')}</select>`:`<span>📒 Sổ đề nghị thanh toán – <b>${esc(O(so).name)}</b></span>`}
       <button class="nut chinh to" style="margin-left:auto" onclick="moLapTT()">＋ Lập đề nghị</button></div>
+    ${bangNhap(tat.filter(d=>d.status==='nhap'&&d.nguoiTao===S.me),"moLapTT(null,","UI.ttLoc='nhap';UI.ttGD=null;ve()",'đề nghị')}
     <div class="luoi luoi-4" style="margin-bottom:12px">
       <div class="the o-so tim" onclick="UI.ttLoc='cho';ve()"><span class="ten">Chờ tôi xử lý</span><span class="so-lon">${vc.filter(x=>x.d.dv===so).length}</span><span class="mo-ta">Ký duyệt · kiểm tra · chi</span></div>
       <div class="the o-so xanh" onclick="UI.ttLoc='dangtrinh';ve()"><span class="ten">Đang trình ký</span><span class="so-lon">${dt.length}</span><span class="mo-ta">${tong(dt)}</span></div>
@@ -349,12 +350,22 @@ function veLapTT(){ const tuDS=(S.dntt||[]).filter(d=>d.nguoiTao===S.me&&choHU(d
     ${tep('chungTu','8. Chứng từ kèm (hợp đồng, biên bản nghiệm thu, báo giá…)','')}
     <div class="ghi-chu" style="margin-top:10px"><b>Luồng ký:</b> ${l.map(b=>`${esc(U(b.u).name)} <i>(${esc(BUOC_TT[b.vai])})</i>`).join(' › ')} › Kế toán chi.${LT.dv!=='PT'?` Từ <b>${tien(hanMucTT())}</b> trình thêm Ban TGĐ.`:''}</div></div>
     <div class="chan"><button class="nut to" onclick="luuLapTT(false)">Lưu nháp</button><button class="nut chinh to" onclick="luuLapTT(true)">✍️ Ký & trình</button></div>`);
-  if(LT.soTien) $('#lt-tien-chu').textContent=tien(LT.soTien); }
+  if(LT.soTien) $('#lt-tien-chu').textContent=tien(LT.soTien); UI.tuLuu=tuLuuTT; }
+/* bản 82: tự lưu nháp đề nghị đang lập */
+function tuLuuTT(){ if(!$('#lt-nd')||!LT) return false; docLapTT(); const f=LT.files||{};
+  if(!((LT.noiDung||'').trim()||(LT.dienGiai||'').trim()||LT.soTien||(f.deNghi||[]).length||(f.hoaDon||[]).length||(f.chungTu||[]).length||(LT.hoaDon||[]).length)) return false;
+  let d=LT.id?DN(LT.id):null; if(d&&!['nhap','tralai'].includes(d.status)) return false;
+  const ban=JSON.parse(JSON.stringify(LT));
+  if(!d){ d=Object.assign(ban,{id:uid('tt'),so:'',status:'nhap',luong:[],buoc:0,log:[],taoLuc:bayGio()}); S.dntt=S.dntt||[]; S.dntt.push(d); LT.id=d.id; ghiTT(d,'Tự lưu nháp'); }
+  else { const log=d.log, st=d.status, so=d.so; Object.assign(d,ban,{log,status:st,so}); d.capNhat=bayGio(); }
+  d.tuLuu=bayGio(); luu(); return true; }
+function bangNhap(ds,mo,xem,ten){ if(!ds.length) return ''; const m=ds.slice().sort((a,b)=>(b.capNhat||'').localeCompare(a.capNhat||''))[0];
+  return `<div class="kiem" style="margin-bottom:10px">📝 Anh/chị có <b>${ds.length} ${ten} đang làm dở</b> (nháp, tự lưu)${m.tuLuu?' – gần nhất lúc '+gioVN(m.tuLuu):''}. <a onclick="${mo}('${m.id}')">✏️ Làm tiếp bản gần nhất</a> · <a onclick="${xem}">Xem tất cả nháp</a></div>`; }
 function xoaHDLap(i){ docLapTT(); LT.hoaDon.splice(i,1); veLapTT(); }
 function luuLapTT(trinh){ docLapTT(); LT.noiDung=(LT.noiDung||'').trim().slice(0,300); LT.dienGiai=(LT.dienGiai||'').trim().slice(0,2000); LT.ncc=(LT.ncc||'').trim().slice(0,150);
   if(!LT.noiDung){ toast('Nhập nội dung'); return; }
   if(trinh){ if(!(LT.soTien>0)){ toast('Nhập số tiền'); return; } if(!LT.files.deNghi.length){ toast('Tải file đề nghị'); return; } if(LT.loai==='hu'&&!LT.tuUng){ toast('Chọn khoản tạm ứng được hoàn'); return; } }
-  let d=LT.id?DN(LT.id):null;
+  UI.tuLuu=null; let d=LT.id?DN(LT.id):null;
   if(!d){ d=Object.assign({},LT,{id:uid('tt'),so:'',status:'nhap',luong:[],buoc:0,log:[],taoLuc:bayGio()}); S.dntt=S.dntt||[]; S.dntt.push(d); ghiTT(d,'Lập đề nghị'); }
   else { Object.assign(d,LT,{log:d.log}); if(d.status==='tralai') d.status='nhap'; ghiTT(d,'Sửa đề nghị'); }
   dongHop(); UI.ttSo=d.dv; luu();

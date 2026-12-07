@@ -109,6 +109,32 @@
  },
  "ban": [
   {
+   "ban": 82,
+   "ngay": "2026-12-07",
+   "tom": "Tự lưu nháp: đang lập đề nghị thanh toán / tờ trình / đề xuất mà lỡ đóng hộp, thoát trang hay tắt app thì không mất, mở lại làm tiếp.",
+   "muc": [
+    {
+     "l": "tt",
+     "k": "moi",
+     "t": "Đang lập đề nghị thanh toán / tạm ứng / hoàn ứng: gõ xong 1,5 giây là tự lưu nháp; lỡ đóng hộp, chuyển app, tắt trình duyệt cũng tự lưu. Đóng hộp có báo “💾 Đã lưu nháp”.",
+     "anh": {
+      "ttr": "Tờ trình tự lưu nháp y như vậy.",
+      "dx": "Đề xuất / đề nghị khác cũng tự lưu; chưa đặt tên thì tạm gọi “(chưa đặt tên) + loại”."
+     }
+    },
+    {
+     "l": "tt",
+     "k": "moi",
+     "t": "Băng “📝 Anh/chị có N … đang làm dở” trên đầu trang Thanh toán, Tờ trình, Đề xuất – bấm “✏️ Làm tiếp bản gần nhất” để mở đúng chỗ đang làm."
+    },
+    {
+     "l": "chung",
+     "k": "loi",
+     "t": "Nhãn trạng thái dài ở danh sách tờ trình không còn tràn màn hình điện thoại."
+    }
+   ]
+  },
+  {
    "ban": 81,
    "ngay": "2026-12-07",
    "tom": "Theo dõi công nợ tạm ứng: biết mình còn nợ Công ty bao nhiêu, nhắc trước hạn hoàn ứng, hoàn ứng từng phần, kế toán ghi nộp lại tiền thừa.",
