@@ -20,8 +20,8 @@ const kenhKhoa = ch => !!(ch&&ch.startsWith('k:')&&cheKenh(O(ch.slice(2))).che==
 const laKenhDH = id => cheKenh(O(id)).che==='dh';
 function conDH(id){ return con(id).flatMap(c=>c.loai==='Khối'?[c,...conDH(c.id)]:[c]); }
 function thanhVienDV(id){ const o=O(id), m=cheKenh(o); if(!o||m.che==='khoa') return [];
-  if(m.che==='tatca') return cayDuoi(id).flatMap(x=>thanhVien(x).map(u=>u.id));
-  const s=new Set(thanhVien(id).map(u=>u.id)); conDH(id).forEach(c=>truongPho(c.id).forEach(x=>s.add(x)));
+  if(m.che==='tatca') return [...new Set(cayDuoi(id).flatMap(x=>thanhVien(x).map(u=>u.id).concat(truongPho(x))))].filter(x=>U(x));
+  const s=new Set(thanhVien(id).map(u=>u.id).concat(truongPho(id))); conDH(id).forEach(c=>truongPho(c.id).forEach(x=>s.add(x)));
   if(m.den!=='truc') cayDuoi(id).filter(x=>x!==id&&(m.den==='phong'||['Ngành','Đơn vị','Công ty mẹ'].includes(O(x).loai))).forEach(x=>truongPho(x).forEach(u=>s.add(u)));
   return [...s].filter(x=>U(x)); }
 function moTaKenh(o){ const m=cheKenh(o);
@@ -348,7 +348,8 @@ function thanKho(ch,d){ const q=(UI.khoTim||'').trim(), t=UI.chatKho, nguoi=m=>`
    S.lienHe = {uid:[uid…]} (luôn 2 chiều) · S.loiMoi = [{id,tu,den,at,loiNhan,tt:'cho'|'dongy'|'tuchoi'|'huy'}] */
 const dsLienHe = (u=S.me) => ((S.lienHe||{})[u]||[]).filter(x=>U(x));
 const laLienHe = (a,b) => dsLienHe(a).includes(b);
-const cungDonVi = (a,b) => donViCua(a).id===donViCua(b).id;
+const dvsCua = uid => [...new Set([U(uid).org,...kiemNhiem(uid).map(k=>k.o.id)].map(oid=>donViCua({org:oid}).id))];   /* bản 55: tính cả đơn vị kiêm nhiệm */
+const cungDonVi = (a,b) => { const x=dvsCua(a); return dvsCua(b).some(d=>x.includes(d)); };
 function nhanDuoc(a,b){ if(a===b) return true; if(cungDonVi(a,b)||laLienHe(a,b)) return true;
   if(phamViThem(a).includes(U(b).org)) return true;                      /* lãnh đạo nhắn được người trong phạm vi mình, BGĐ / VP Công ty nhắn được mọi người */
   if(laBGDCty(b)||laVPCty(b)||donViDungDau(b).some(o=>cayDuoi(o.id).includes(U(a).org))) return true; /* ai cũng nhắn được cấp trên của mình, BGĐ, Văn phòng Cty */

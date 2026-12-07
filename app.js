@@ -3,7 +3,7 @@ const KEY = 'vanphongso_banmau';
 /* PB_APP = số phiên bản app (khớp tên bộ nhớ đệm trong sw.js: vps-banmau-<PB_APP>). Cập nhật app KHÔNG xoá dữ liệu đang thử:
    chỉ tạo dữ liệu mẫu khi máy CHƯA có dữ liệu; phần mới thêm bằng các bước bổ sung trong taiDuLieu();
    trước mỗi lần lên bản mới, giữ 1 bản dữ liệu cũ ở KEY+'_truoc_capnhat' để khôi phục nếu cần. */
-const PB_APP = 54, PB_DL = 8;
+const PB_APP = 55, PB_DL = 8;
 let S;
 const UI = {viecTab:'cuatoi', viecLoc:'tatca', viecXem:'ds', viecTim:'', moXong:false, chonNhan:[], kpiNode:'PT', kpiKy:'2027', chamCard:null, chatKenh:null, chatTraLoi:null, chatTim:'', chatMo:{}, keo:null};
 
@@ -187,7 +187,7 @@ function ve(){
   $('#menu').innerHTML = veMenu(t);
   if(laKpi(t)) UI.kpiTab=t; if(laQT(t)) UI.qtTab=t;
   $('#tieude').textContent = laKpi(t)?'KPI':laQT(t)?'Quản trị hệ thống':TRANG[t].ten;
-  $('#vaitro').innerHTML = S.users.map(u=>`<option value="${u.id}" ${u.id===S.me?'selected':''}>${esc(u.name)} — ${esc(u.title)}${u.trangThai==='khoa'?' (đã khoá)':''}</option>`).join('');
+  $('#vaitro').innerHTML = S.users.map(u=>`<option value="${u.id}" ${u.id===S.me?'selected':''}>${esc(u.name)} — ${esc(u.title)}${kiemNhiem(u.id).length?' · kiêm '+esc(chuKiem(u.id)):''}${u.trangThai==='khoa'?' (đã khoá)':''}</option>`).join('');
   $('#noidung').innerHTML = (laKpi(t)?tabKpi(t):laQT(t)?tabQT(t):'') + TRANG[t].fn() + (['homnay','viec'].includes(t)?`<button class="nut-noi chi-dt" onclick="moGiaoViec('')">＋ Giao việc</button>`:'');
   traCuon($('#noidung'),cuonCu);
   if(laKpi(t)||laQT(t)){ const sk=$('.tab-kpi'), ak=sk&&sk.querySelector('a.on'); if(ak) sk.scrollLeft=ak.offsetLeft-sk.offsetLeft-(sk.clientWidth-ak.offsetWidth)/2; }
@@ -244,7 +244,18 @@ const laNguoiLam = (t,u=S.me) => nguoiLam(t).includes(u);
 const laTheoDoi = (t,u=S.me) => (t.theoDoi||[]).includes(u);
 const canBo = t => [t.creator,...nguoiLam(t),...(t.theoDoi||[])];
 /* trưởng + phó của 1 phòng / đơn vị (phó = người trong đơn vị có chức danh bắt đầu bằng “Phó”) */
-function truongPho(oid){ const o=O(oid); if(!o) return []; return [...new Set([o.head,...S.users.filter(u=>u.org===oid&&/^Phó/i.test(u.title||'')).map(u=>u.id)].filter(Boolean))]; }
+function truongPho(oid){ const o=O(oid); if(!o) return []; return [...new Set([o.head,...S.users.filter(u=>u.org===oid&&/^Phó/i.test(u.title||'')).map(u=>u.id),...phoKiem(oid)].filter(Boolean))]; }
+/* bản 55: KIÊM NHIỆM — 1 người giữ thêm vị trí ở đơn vị khác (VD Phó TGĐ kiêm Giám đốc công ty / phụ trách 1 ngành).
+   Kiêm TRƯỞNG = o.head là người không thuộc đơn vị đó (o.headTen: chức danh kiêm nhiệm, tuỳ chọn) — mọi luồng tìm "người đứng đầu" tự đi đúng người.
+   Kiêm PHÓ = o.pho [{u, ten}] — vào truongPho (kênh chat, theo dõi việc…). Đơn vị chính của người đó (u.org) giữ nguyên.
+   Cấu hình: Tài khoản → Sửa tài khoản → 🔁 Kiêm nhiệm, hoặc Sơ đồ tổ chức → ✏️ Sửa (chọn trưởng là người đơn vị khác). */
+const CHUC_KIEM = { truong:{'Phòng':'Trưởng','Đơn vị':'Giám đốc','Ngành':'Phụ trách','Công ty mẹ':'Tổng Giám đốc','Khối':'Phụ trách'}, pho:{'Phòng':'Phó','Đơn vị':'Phó Giám đốc','Ngành':'Phó phụ trách','Công ty mẹ':'Phó Tổng Giám đốc','Khối':'Phó phụ trách'} };
+const chucKiemMD = (o,vai) => (CHUC_KIEM[vai][o.loai]||(vai==='truong'?'Trưởng':'Phó'))+' '+tenNgan(o);
+const phoKiem = oid => ((O(oid)||{}).pho||[]).map(x=>x.u).filter(id=>U(id));
+function kiemNhiem(uid){ const u=U(uid); if(!u) return [];
+  return S.org.filter(o=>o.head===uid&&o.id!==u.org&&o.loai!=='Khối').map(o=>({o,vai:'truong',ten:o.headTen||chucKiemMD(o,'truong')}))
+    .concat(S.org.filter(o=>(o.pho||[]).some(x=>x.u===uid)).map(o=>({o,vai:'pho',ten:(o.pho.find(x=>x.u===uid)||{}).ten||chucKiemMD(o,'pho')}))); }
+const chuKiem = uid => kiemNhiem(uid).map(k=>k.ten).join('; ');
 const quaHan = t => t.due && t.due < homNay() && !['xong','huy'].includes(t.status);
 function thayViec(t, uidv){ uidv=uidv||S.me; if(laNguoiLam(t,uidv)||laTheoDoi(t,uidv)||t.creator===uidv) return true;
   const pv=phamVi(uidv); if(nguoiLam(t).some(x=>pv.includes(U(x).org))) return true; if(t.assigneeOrg && pv.includes(t.assigneeOrg)) return true; return false; }
@@ -551,13 +562,14 @@ function nhanChiDao(id){ const t=S.tasks.find(x=>x.id===id); t.nhan=new Date().t
 
 /* ---------- TRANG: Danh bạ & tổ chức ---------- */
 function trangNhanSu(){ const sel=UI.nsNode||'PT'; const o=O(sel);
-  const ds=cayDuoi(sel).flatMap(id=>thanhVien(id));
+  const ds0=cayDuoi(sel).flatMap(id=>thanhVien(id)), kn=S.users.filter(u=>!ds0.includes(u)&&kiemNhiem(u.id).some(k=>cayDuoi(sel).includes(k.o.id))), ds=ds0.concat(kn);
+  const knCua=u=>kiemNhiem(u.id).filter(k=>cayDuoi(sel).includes(k.o.id));
   return `<div class="luoi luoi-ben"><div class="the"><div class="dau-the"><h2>Sơ đồ tổ chức</h2></div><div class="cay">${cayHtml('PT',id=>`UI.nsNode='${id}';ve()`,sel,false)}</div>
     <div class="cach"></div><button class="nut" onclick="toast('Bản thật: tải mẫu Excel → điền → nhập. Hệ thống tự kiểm trùng email, thiếu đơn vị.')">⬆ Nhập nhân sự từ Excel</button></div>
   <div class="the"><div class="dau-the"><h2>${esc(o.name)}</h2><span class="nhan trang">${o.loai}</span><div class="phai"><button class="nut" onclick="moKenh('k:${sel}')">💬 Nhắn ${esc(o.loai.toLowerCase())} này</button><button class="nut" onclick="UI.chonNhan=[{t:'o',id:'${sel}'}];moGiaoViec('')">✅ Giao việc cho ${esc(o.loai.toLowerCase())}</button></div></div>
     <div style="margin-bottom:10px">Người đứng đầu: <b>${o.head?esc(U(o.head).name):'—'}</b> · ${ds.length} người</div>
     <table class="bang"><tr><th>Họ tên</th><th>Chức danh</th><th>Đơn vị</th><th></th></tr>
-    ${ds.map(u=>`<tr><td>${anh(u,22)} <b>${esc(u.name)}</b>${O(u.org).head===u.id?' <span class="nhan lam">Trưởng</span>':''}</td><td>${esc(u.title)}</td><td>${esc(tenNgan(O(u.org)))}</td><td style="white-space:nowrap">${u.id===S.me?'':`<button class="nut-chu" onclick="moChatRieng('${u.id}')">${nhanDuoc(S.me,u.id)?'💬 Nhắn':'🤝 Kết nối'}</button>`}<button class="nut-chu" onclick="UI.chonNhan=[{t:'u',id:'${u.id}'}];moGiaoViec('')">✅ Giao việc</button></td></tr>`).join('')}</table>
+    ${ds.map(u=>{ const k=kn.includes(u)?knCua(u):[]; return `<tr><td>${anh(u,22)} <b>${esc(u.name)}</b>${!k.length&&O(u.org).head===u.id?' <span class="nhan lam">Trưởng</span>':''}${k.length?' <span class="nhan lam">Kiêm nhiệm</span>':''}</td><td>${k.length?esc(k.map(x=>x.ten).join('; '))+'<div style="font-size:13px">Chính: '+esc(u.title)+'</div>':esc(u.title)}</td><td>${esc(k.length?k.map(x=>tenNgan(x.o)).join('; '):tenNgan(O(u.org)))}</td><td style="white-space:nowrap">${u.id===S.me?'':`<button class="nut-chu" onclick="moChatRieng('${u.id}')">${nhanDuoc(S.me,u.id)?'💬 Nhắn':'🤝 Kết nối'}</button>`}<button class="nut-chu" onclick="UI.chonNhan=[{t:'u',id:'${u.id}'}];moGiaoViec('')">✅ Giao việc</button></td></tr>`; }).join('')}</table>
     <div class="ghi-chu" style="margin-top:10px"><b>Quyền xem tự suy ra từ sơ đồ:</b> người đứng đầu thấy việc, chat và KPI của toàn bộ nhánh dưới mình; nhân viên chỉ thấy phần của mình. Điều chuyển nhân sự sang đơn vị khác thì quyền và kênh chat tự đổi theo.</div></div></div>`; }
 function cayHtml(id, onClickFn, sel, hienNguoi, dem){ const o=O(id); const cs=con(id);
   const mo = UI['cay_'+id]!==false;

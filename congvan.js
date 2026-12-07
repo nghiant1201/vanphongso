@@ -33,7 +33,7 @@ function laDenCua(c,so){ if(c.kind==='den') return (c.soDV||'PT')===so;
   if(c.kind!=='noibo'||c.status!=='phathanh'||!c.nhan.some(o=>soCua(o)===so)) return false;
   if(soCua(c.tuOrg)!==so) return true;
   return c.nhan.some(o=>soCua(o)===so&&cayDuoi(o).includes(U(S.me).org)); }   /* gửi trong cùng 1 đơn vị: phòng nhận thấy ở Đến */
-function lanhDaoSo(so){ const ds=S.users.filter(u=>['tgd','gd'].includes(u.role)&&u.trangThai!=='khoa'&&soCua(u.org)===so); return ds.length?ds:[U(O(so).head)].filter(Boolean); }
+function lanhDaoSo(so){ const ds=S.users.filter(u=>u.trangThai!=='khoa'&&((['tgd','gd'].includes(u.role)&&soCua(u.org)===so)||kiemNhiem(u.id).some(k=>soCua(k.o.id)===so&&k.o.id===so))); return ds.length?ds:[U(O(so).head)].filter(Boolean); }
 /* bản 41: ký hiệu số theo quy tắc từng loại văn bản (S.kyHieuCV, sửa ở ⚙️ Quy tắc số). Mặc định {so}/{loai}{dv} ⇒ 534/CVPT, 12/TBPT */
 const KH_MAC_DINH = '{so}/{loai}{dv}';
 const mauSo = loai => ((S.kyHieuCV||{})[loai]) || KH_MAC_DINH;
@@ -373,7 +373,7 @@ function yeuCauBoSung(id,o){ hoiLyDo('Cần đơn vị bổ sung gì?', ly=>{ co
 /* công văn đến: bút phê */
 let BP={};
 function moButPhe(id){ const c=CVv(id); BP={id,nguoi:null,han:c.hanTL?ngayCong(c.hanTL,-1):ngayCong(homNay(),5),y:''}; veButPhe(); }
-function veButPhe(){ const c=CVv(BP.id); const ds0=S.users.filter(u=>['gd','tp'].includes(u.role)), ds1=ds0.filter(u=>soCua(u.org)===(c.soDV||'PT')), ds=ds1.length?ds1:ds0;
+function veButPhe(){ const c=CVv(BP.id); const ds0=S.users.filter(u=>['gd','tp'].includes(u.role)), ds1=[...new Set(ds0.filter(u=>soCua(u.org)===(c.soDV||'PT')).concat(S.users.filter(u=>u.trangThai!=='khoa'&&kiemNhiem(u.id).some(k=>soCua(k.o.id)===(c.soDV||'PT')))))], ds=ds1.length?ds1:ds0;
   const chip=(n,l)=>{ const v=ngayCong(homNay(),n); return `<button class="nut ${BP.han===v?'chinh':''}" onclick="BP.y=$('#bp-y').value;BP.han='${v}';veButPhe()">${l}</button>`; };
   hopNho(`<div class="hoi-noi"><b>Bút phê công văn đến số ${c.soDen}</b><div>${esc(c.noiGui)} – ${esc(c.trich)}</div></div>
     <label class="nhan-o">1. Ý kiến bút phê</label><textarea id="bp-y" class="o-lon" rows="2" style="font-size:15px" placeholder="Ví dụ: Giao P.TCKT chuẩn bị, trình tôi ký trả lời">${esc(BP.y)}</textarea>

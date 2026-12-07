@@ -493,7 +493,7 @@ body.dang-keo{user-select:none;cursor:col-resize}
 .tk-vai-chon label span{flex-basis:100%;font-size:13px;padding-left:24px}
 .tk-vai-chon label.mo{background:#f6f7f8}
 .tc-dong{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--vien);padding:7px 8px}
-.tc-dong .ten{flex:1;min-width:0}.tc-dong .phu{font-size:13px}
+.tc-dong .ten{flex:1;min-width:0}.tc-dong .ten .mot-dong{display:block}.tc-dong .phu{font-size:13px}
 .tc-ic{font-size:18px}
 .tc-nut{display:flex;gap:4px;flex:none}
 .tc-nut .nut{min-width:34px}
@@ -996,3 +996,8 @@ a.so-tv{color:inherit;text-decoration:underline dotted;text-underline-offset:3px
 .dot-dong:hover{background:#f2f8fb}.dot-dong .ten{flex:1;min-width:0}.dot-dong .mot-dong{display:block}
 .dot-tt{flex:none;display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 @media (max-width:700px){ .dot-dong{flex-wrap:wrap;padding-left:14px} .dot-tt{flex:1 1 100%;justify-content:flex-start} }
+/* bản 55: kiêm nhiệm */
+.kn-dong{display:flex;align-items:center;gap:8px;border:1px solid var(--vien);border-radius:7px;padding:6px 8px;margin:6px 0}
+.kn-dong .ten{flex:1;min-width:0}.kn-dong .mot-dong{display:block}
+.kn-them{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.kn-them .o{flex:1 1 180px;min-width:0;width:auto}
+.kn-them #kn-ten{flex:2 1 260px}

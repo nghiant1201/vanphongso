@@ -7,6 +7,7 @@ const LUONG = {
   bt:['📰','Bảng tin','bangtin.js'], kpi:['🎯','KPI','kpi.js'], qt:['🛠️','Quản trị & phân quyền','taikhoan.js · app.js'], chung:['⚙️','Chung (giao diện, đăng nhập, bảo mật)','app.js · style.css · dangnhap.js · sw.js'] };
 const KIEU_CN = { moi:'🆕 Mới', sua:'🔧 Điều chỉnh', loi:'🐞 Sửa lỗi' };
 const CAP_NHAT = [
+  {ban:55, ngay:'2026-12-07', muc:[{l:'qt', k:'moi', t:'Kiêm nhiệm: 1 người giữ thêm vị trí Trưởng / Phó ở đơn vị khác (VD Phó TGĐ kiêm Giám đốc công ty, phụ trách 1 ngành). Cấu hình ở Tài khoản → Sửa tài khoản → 🔁 Kiêm nhiệm hoặc Sơ đồ tổ chức → ✏️ Sửa.'},{l:'chung', k:'sua', t:'Giao việc, duyệt, công văn, kênh chat, danh bạ, nhắn tin tự hiểu người kiêm nhiệm là lãnh đạo đơn vị kiêm.'}]},
   {ban:54, ngay:'2026-12-07', muc:[{l:'viec', k:'moi', t:'Một việc giao cho nhiều đơn vị / người được gom thành 1 dòng “👥 Giao N nơi” có tiến độ chung (xong / quá hạn / chưa làm); bấm vào thấy danh sách từng nơi được giao, nhắc các nơi chưa xong 1 lần.'}]},
   {ban:53, ngay:'2026-12-07', muc:[{l:'chat', k:'moi', t:'Bấm “N người” ở đầu kênh / nhóm để xem danh sách thành viên ở khung bên cạnh: nhóm theo phòng, ghi Trưởng / Phó, tìm theo tên, bấm tên để nhắn riêng.'}]},
   {ban:52, ngay:'2026-12-07', muc:[
