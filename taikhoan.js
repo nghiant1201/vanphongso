@@ -54,9 +54,9 @@ function trangTaiKhoan(){ const me=toi();
     <div style="margin-top:8px">Vai trò của bạn: ${nhanVai(me)||'<b>chưa gán vai trò nào</b>'}</div>
     <div class="ghi-chu" style="margin-top:10px">Bản mẫu: đổi sang vai <b>Võ Đức Thành</b> (quản trị hệ thống) hoặc <b>Mai Ngọc Trâm</b> (quản trị XN Thắng Lợi) để thử.</div></div>`;
   const tab=UI.tkTab||'nguoi', b=(k,ic,t)=>`<button class="${tab===k?'on':''}" onclick="UI.tkTab='${k}';ve()">${ic} ${t}</button>`;
-  return `<div class="tab-lon" style="margin-bottom:10px">${b('nguoi','👤','Tài khoản')}${b('tochuc','🏢','Sơ đồ tổ chức')}${b('vaitro','🛡️','Vai trò')}${b('nhatky','📜','Nhật ký')}</div>
+  return `<div class="tab-lon" style="margin-bottom:10px">${b('nguoi','👤','Tài khoản')}${b('tochuc','🏢','Sơ đồ tổ chức')}${b('kenh','💬','Kênh chat')}${b('vaitro','🛡️','Vai trò')}${b('nhatky','📜','Nhật ký')}</div>
     <div style="margin-bottom:10px">Phạm vi quản trị của bạn: <b>${laQTHT(me)?'Toàn hệ thống':esc(O(gocPhamVi(me)).name)}</b></div>`
-    + ({nguoi:tabNguoi, tochuc:tabToChuc, vaitro:tabVaiTro, nhatky:tabNhatKy}[tab]||tabNguoi)(); }
+    + ({nguoi:tabNguoi, tochuc:tabToChuc, kenh:tabKenh, vaitro:tabVaiTro, nhatky:tabNhatKy}[tab]||tabNguoi)(); }
 
 /* ---------- 1. Tài khoản ---------- */
 function tabNguoi(){ const me=toi(), pv=phamViQT(me), dv=UI.tkDV&&pv.includes(UI.tkDV)?UI.tkDV:'', tt=UI.tkTT||'';
@@ -236,6 +236,35 @@ function gopDV(id, dich){ const o=O(id), d=O(dich), n=thanhVien(id).length;
   thanhVien(id).forEach(u=>u.org=dich); con(id).forEach(c=>c.parent=dich); o.head=null; if(!d.head&&n) d.head=null; dongHopNho();
   const tc=thamChieuDV(id); if(!tc.length) S.org=S.org.filter(x=>x.id!==id);
   ghiNK(`Gộp ${o.name} vào ${d.name}: chuyển ${n} người${tc.length?' (giữ tên cũ vì còn gắn '+tc.join(', ')+')':', xoá đơn vị cũ'}`); luu(); ve(); toast('Đã gộp vào '+d.name); }
+
+/* ---------- 2b. Kênh chat: ai thấy kênh của từng cấp (bản 51) ---------- */
+function tabKenh(){ const me=toi(), sua=coQuyen(me,'toChuc'), pv=phamViQT(me), goc=gocPhamVi(me);
+  const dong=(o,d)=>{ const m=cheKenh(o), la=!con(o.id).length, n=thanhVienDV(o.id).length;
+    const opt=Object.entries(CHE_KENH).filter(([k])=>!la||k!=='dh').map(([k,[ic,t]])=>`<option value="${k}" ${m.che===k?'selected':''}>${ic} ${t}</option>`).join('');
+    return `<div class="kc-dong" style="--thut:${d*18}px"><div class="kc-ten"><b class="mot-dong">${IC_DV[o.loai]||'•'} ${esc(o.name)}</b><div class="phu">${esc(o.loai)}${m.rieng?' · <b>đã chỉnh</b>':' · mặc định'}</div></div>
+      <div class="kc-chon">${sua?`<select class="o-nhap" onchange="doiCheKenh('${o.id}',this.value)">${opt}</select>`:`<b>${CHE_KENH[m.che].join(' ')}</b>`}
+        ${m.che==='dh'?(sua?`<select class="o-nhap" onchange="doiDenKenh('${o.id}',this.value)">${Object.entries(DEN_KENH).map(([k,t])=>`<option value="${k}" ${m.den===k?'selected':''}>${t}</option>`).join('')}</select>`:`<span>${DEN_KENH[m.den]}</span>`):''}</div>
+      <div class="kc-so">${m.che==='khoa'?'<span class="nhan">không ai nhắn</span>':`<button class="nut nho" onclick="xemNguoiKenh('${o.id}')">👁 ${n} người</button>`}${sua&&m.rieng?` <button class="nut nho" title="Trả về mặc định" onclick="doiCheKenh('${o.id}','')">↺</button>`:''}</div></div>`
+      + con(o.id).filter(c=>pv.includes(c.id)).map(c=>dong(c,d+1)).join(''); };
+  return `<div class="the"><div class="kiem" style="margin-bottom:10px">💡 <b>Kênh chat đơn vị là gì?</b> Mỗi công ty, ngành, khối, đơn vị, phòng trong sơ đồ tổ chức tự có 1 kênh chat — không cần ai thêm người. Ở đây chọn <b>ai được thấy và nhắn</b> trong từng kênh:
+      <ul style="margin:6px 0 0 18px;padding:0">
+      <li>🔒 <b>Khoá – không chat</b>: kênh ẩn, không ai nhắn (người có quyền “Xem tất cả” vẫn đọc lại tin cũ). Dùng cho cấp Công ty: chỉ đạo đi theo Ngành / Đơn vị, thông báo toàn thể đăng ở Bảng tin.</li>
+      <li>🔐 <b>Điều hành – chỉ lãnh đạo</b>: người thuộc thẳng cấp đó (ban giám đốc, thư ký…) + trưởng/phó các cấp trực thuộc. Ô thứ hai cho mở rộng xuống sâu hơn: <i>giám đốc/phó các ngành, đơn vị bên dưới</i> hoặc <i>trưởng/phó mọi phòng bên dưới</i>. Nhân viên không thấy.</li>
+      <li>👥 <b>Mọi người trong đơn vị</b>: tất cả nhân viên của cấp đó và các cấp dưới (phòng / phân xưởng mặc định là kiểu này).</li></ul>
+      <div style="margin-top:6px"><b>Cách chỉnh:</b> (1) tìm dòng đơn vị → (2) chọn kiểu kênh ở ô đầu → (3) nếu là “Điều hành”, chọn tới cấp nào ở ô thứ hai → (4) bấm <b>👁 N người</b> xem đúng danh sách chưa. Lưu ngay, ghi vào Nhật ký; ↺ = trả về mặc định.
+      Người đứng đầu cấp trên luôn xem được kênh cấp dưới. Đổi trưởng / phó ở tab 🏢 Sơ đồ tổ chức thì danh sách tự đổi theo.</div></div>
+    ${sua?'':'<div class="ghi-chu" style="margin-bottom:8px">Bạn chỉ xem; chỉnh kênh cần quyền “Sửa sơ đồ tổ chức”.</div>'}
+    <div class="kc-bang">${dong(O(goc),0)}</div></div>`; }
+function doiCheKenh(id,che){ if(!coQuyen(toi(),'toChuc')||!phamViQT().includes(id)) return; const o=O(id);
+  if(!che){ delete o.kenh; delete o.kenhDen; } else { o.kenh=che; if(che==='dh') o.kenhDen=o.kenhDen||cheMacDinh(o).den||'truc'; else delete o.kenhDen; }
+  ghiNK(`Kênh chat ${o.name}: ${che?CHE_KENH[che][1]:'trả về mặc định ('+CHE_KENH[cheMacDinh(o).che][1]+')'}`); luu(); ve(); toast('Đã lưu: '+moTaKenh(o)); }
+function doiDenKenh(id,den){ if(!coQuyen(toi(),'toChuc')||!phamViQT().includes(id)) return; const o=O(id);
+  o.kenh='dh'; o.kenhDen=den; ghiNK(`Kênh chat ${o.name}: điều hành, ${DEN_KENH[den].replace(/^\+ /,'thêm ')}`); luu(); ve(); toast('Đã lưu'); }
+function xemNguoiKenh(id){ const o=O(id), ds=thanhVienDV(id).map(U).sort((a,b)=>thuTu(a.org)-thuTu(b.org)||a.name.localeCompare(b.name,'vi'));
+  hopNho(`<div class="hoi-noi"><b>👁 Ai thấy kênh ${esc(o.name)}</b> (${ds.length} người)<div style="margin-top:4px">${esc(moTaKenh(o))}.</div></div>
+    <div style="max-height:55vh;overflow:auto">${ds.map(u=>`<div class="hang" style="padding:5px 0;border-bottom:1px solid var(--vien)">${anh(u,26)}<div style="min-width:0"><div class="mot-dong"><b>${esc(u.name)}</b> · ${esc(u.title||'')}</div><div class="mot-dong" style="font-size:13px">${esc(tenNgan(O(u.org)))}</div></div></div>`).join('')||'<div>Chưa có ai.</div>'}</div>
+    <div class="ghi-chu">Ngoài danh sách này: người đứng đầu cấp trên và người có quyền “Xem tất cả” cũng xem được.</div>
+    <div class="hang phai-hang"><button class="nut to chinh" onclick="dongHopNho()">Đóng</button></div>`); }
 
 /* ---------- 3. Vai trò × quyền ---------- */
 /* bản 49: VAI TRÒ dễ dùng — 3 cách xem:

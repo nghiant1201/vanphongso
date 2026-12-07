@@ -335,7 +335,7 @@ function xoaNhap(id){ hoi('Xoá bản nháp này?', ()=>{ S.cv=S.cv.filter(c=>c.
 function daGui(id){ hopNho(`<div class="hoi-noi"><b>Đã gửi bằng cách nào?</b></div><div class="hang">${['Email','Bưu điện','Trực tiếp','Email + bưu điện'].map(k=>`<button class="nut to" onclick="xongGui('${id}','${k}')">${k}</button>`).join('')}</div>`); }
 function xongGui(id,k){ dongHopNho(); const c=CVv(id); c.guiLuc=bayGio(); c.guiCach=k; ghiCV(c,'Đã gửi ('+k+')'); lamMoiCV(id); }
 function datViec(tid,st){ const t=S.tasks.find(x=>x.id===tid); if(!t) return; t.status=st; t.doneAt=st==='xong'?homNay():null; ghiNhatKy(t,'Cập nhật từ công văn: '+TT[st]); }
-function tinKenh2(ch,t,tag,files){ S.msgs.push({id:uid('m'),ch,u:S.me,t,at:bayGio(),reply:null,pin:false,chidao:null,seen:[],tag:tag||[],files:files||[]}); }
+function tinKenh2(ch,t,tag,files){ if(typeof kenhKhoa==='function'&&kenhKhoa(ch)) return; S.msgs.push({id:uid('m'),ch,u:S.me,t,at:bayGio(),reply:null,pin:false,chidao:null,seen:[],tag:tag||[],files:files||[]}); }
 function phoBien(id,o){ const c=CVv(id); tinKenh2('k:'+o,`📄 Công văn ${c.so} – ${c.trich}`,[],c.files); ghiCV(c,`Phổ biến vào kênh chat ${tenNgan(O(o))}`); lamMoiCV(id); toast('Đã đưa vào kênh chat '+tenNgan(O(o))); }
 function nhacDV(id,o){ const c=CVv(id), head=O(o).head; baoTin([head],'cv',`${U(S.me).name} nhắc phản hồi CV ${c.so} – hạn ${ngayVN(c.hanPH)}`,{k:'cv',id}); tinKenh2('k:'+o,`@${U(head).name} nhắc phản hồi công văn ${c.so} (${c.trich}) – hạn ${ngayVN(c.hanPH)}.`,[head]); ghiCV(c,`Nhắc ${tenNgan(O(o))}`); lamMoiCV(id); toast('Đã nhắc trong kênh chat '+tenNgan(O(o))); }
 

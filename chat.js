@@ -4,22 +4,34 @@ const kenhRieng = (a,b) => 'r:'+[a,b].sort((x,y)=>+x.slice(1)-+y.slice(1)).join(
 const icKenh = ch => ch.startsWith('k:')?'🏢':ch.startsWith('n:')?'👥':'👤';
 function tenKenh(ch){ if(ch.startsWith('n:')){ const g=NH(ch.slice(2))||{}; return (g.ten||'Nhóm')+(g.giaiTan?' (đã giải tán)':''); } if(ch.startsWith('k:')) return tenNgan(O(ch.slice(2))); const [,a,b]=ch.split(':'); const kia=a===S.me?b:a; return U(kia)?U(kia).name:ch; }
 function thayKenh(ch, uidv){ uidv=uidv||S.me; if(ch.startsWith('n:')){ const g=NH(ch.slice(2)); return !!g&&g.tv.includes(uidv); } if(ch.startsWith('r:')) return ch.split(':').includes(uidv);
-  const id=ch.slice(2); return phamVi(uidv).includes(id) || thanhVienDV(id).includes(uidv); }
-/* bản 50: KÊNH ĐƠN VỊ — phòng / phân xưởng (không có cấp dưới) = mọi người của phòng.
-   Kênh cấp trên (Công ty, Khối, Ngành, Đơn vị) = KÊNH ĐIỀU HÀNH: người thuộc thẳng cấp đó + trưởng/phó các cấp trực thuộc
-   (Khối tính xuyên qua) + trưởng/phó mọi Ngành / Đơn vị bên dưới. Nhân viên không thấy tin điều hành; thông báo toàn thể → Bảng tin.
-   Người đứng đầu cấp trên vẫn xem được kênh cấp dưới (phamVi). */
-const laKenhDH = id => con(id).length>0;
+  const id=ch.slice(2); if(kenhKhoa(ch)) return laQuanTri(U(uidv)); return phamVi(uidv).includes(id) || thanhVienDV(id).includes(uidv); }
+/* bản 51: AI THẤY KÊNH ĐƠN VỊ — chỉnh trên màn hình (Quản trị hệ thống → Tài khoản & phân quyền → 💬 Kênh chat), lưu ở o.kenh / o.kenhDen.
+   che: 'khoa' = khoá, không ai nhắn (chỉ người có quyền "Xem tất cả" xem lại tin cũ)
+        'dh'   = kênh điều hành: người thuộc thẳng cấp đó + trưởng/phó cấp trực thuộc (Khối tính xuyên qua), thêm theo kenhDen:
+                 'truc' chỉ cấp trực thuộc · 'dv' + trưởng/phó mọi Ngành/Đơn vị bên dưới · 'phong' + trưởng/phó mọi phòng bên dưới
+        'tatca'= mọi người trong cấp đó và các cấp dưới.
+   Chưa chỉnh thì theo mặc định anh chốt 07/12/2026: Công ty mẹ khoá · Ngành điều hành tới trưởng/phó phòng · Khối, Đơn vị điều hành cấp trực thuộc · Phòng mọi người.
+   Người đứng đầu cấp trên vẫn xem được kênh cấp dưới (phamVi). Thông báo toàn thể → Bảng tin. */
+const CHE_KENH = { khoa:['🔒','Khoá – không chat'], dh:['🔐','Điều hành – chỉ lãnh đạo'], tatca:['👥','Mọi người trong đơn vị'] };
+const DEN_KENH = { truc:'Trưởng/phó các cấp trực thuộc', dv:'+ Giám đốc/phó các Ngành, Đơn vị bên dưới', phong:'+ Trưởng/phó mọi phòng bên dưới' };
+function cheMacDinh(o){ if(!con(o.id).length) return {che:'tatca'}; if(o.loai==='Công ty mẹ') return {che:'khoa'}; if(o.loai==='Ngành') return {che:'dh',den:'phong'}; return {che:'dh',den:'truc'}; }
+function cheKenh(o){ if(!o) return {che:'khoa'}; const m=cheMacDinh(o); if(!o.kenh) return m; return {che:o.kenh, den:o.kenh==='dh'?(o.kenhDen||'truc'):undefined, rieng:true}; }
+const kenhKhoa = ch => !!(ch&&ch.startsWith('k:')&&cheKenh(O(ch.slice(2))).che==='khoa');
+const laKenhDH = id => cheKenh(O(id)).che==='dh';
 function conDH(id){ return con(id).flatMap(c=>c.loai==='Khối'?[c,...conDH(c.id)]:[c]); }
-function thanhVienDV(id){ if(!laKenhDH(id)) return thanhVien(id).map(u=>u.id);
+function thanhVienDV(id){ const o=O(id), m=cheKenh(o); if(!o||m.che==='khoa') return [];
+  if(m.che==='tatca') return cayDuoi(id).flatMap(x=>thanhVien(x).map(u=>u.id));
   const s=new Set(thanhVien(id).map(u=>u.id)); conDH(id).forEach(c=>truongPho(c.id).forEach(x=>s.add(x)));
-  cayDuoi(id).filter(x=>x!==id&&['Công ty mẹ','Ngành','Đơn vị'].includes(O(x).loai)).forEach(x=>truongPho(x).forEach(u=>s.add(u)));
+  if(m.den!=='truc') cayDuoi(id).filter(x=>x!==id&&(m.den==='phong'||['Ngành','Đơn vị','Công ty mẹ'].includes(O(x).loai))).forEach(x=>truongPho(x).forEach(u=>s.add(u)));
   return [...s].filter(x=>U(x)); }
+function moTaKenh(o){ const m=cheKenh(o);
+  return m.che==='khoa'?'Khoá: không ai nhắn tin trong kênh này':m.che==='tatca'?'Mọi người trong đơn vị và các cấp dưới':
+    'Lãnh đạo '+o.name+' + '+({truc:'trưởng/phó các cấp trực thuộc',dv:'trưởng/phó các cấp trực thuộc và giám đốc/phó các ngành, đơn vị bên dưới',phong:'trưởng/phó các cấp trực thuộc và trưởng/phó mọi phòng bên dưới'})[m.den]; }
 /* tin chỉ đạo trong NHÓM chat: chỉ người giao + người được giao thấy (m.chiThay) */
 const thayTin = m => !m.chiThay || m.chiThay.includes(S.me);
 const tinKenh = ch => S.msgs.filter(m=>m.ch===ch&&thayTin(m)).sort((a,b)=>a.at.localeCompare(b.at));
 function docLuc(ch){ return ((S.daDoc[S.me]||{})[ch]) || '1970'; }
-function soChuaDoc(ch){ const t=docLuc(ch); return S.msgs.filter(m=>m.ch===ch&&m.u!==S.me&&m.at>t&&!m.seen.includes(S.me)&&thayTin(m)).length; }
+function soChuaDoc(ch){ if(kenhKhoa(ch)) return 0; const t=docLuc(ch); return S.msgs.filter(m=>m.ch===ch&&m.u!==S.me&&m.at>t&&!m.seen.includes(S.me)&&thayTin(m)).length; }
 function chiDaoQuaHan(ch){ return S.msgs.filter(m=>m.ch===ch&&m.chidao&&thayTin(m)).reduce((s,m)=>s+m.chidao.tasks.map(id=>S.tasks.find(t=>t.id===id)).filter(t=>t&&quaHan(t)).length,0); }
 function kenhCuaToi(){ const ks=S.org.map(o=>'k:'+o.id).filter(ch=>thayKenh(ch)); const rs=[...new Set(S.msgs.filter(m=>m.ch.startsWith('r:')&&m.ch.split(':').includes(S.me)).map(m=>m.ch))]; const ns=(S.nhom||[]).filter(g=>g.tv.includes(S.me)).map(g=>'n:'+g.id); return ks.concat(ns,rs); }
 function soChuaDocTong(){ return kenhCuaToi().reduce((s,ch)=>s+soChuaDoc(ch),0); }
@@ -39,14 +51,15 @@ function trangChat(){
   const muc=(c,ic,ten)=>`<div class="nut-cay ${c===ch?'on':''}" onclick="moKenh('${c}')"><span class="mui">${ic}</span><span style="flex:1">${esc(ten)}</span>${badge(c)}</div>`;
   const cay=id=>{ const vis=thayKenh('k:'+id); const cs=con(id).map(c=>cay(c.id)).filter(Boolean).join(''); if(!vis&&!cs) return '';
     const mo=UI.chatMo[id]!==false; const o=O(id);
-    return `<div class="nut-cay ${'k:'+id===ch?'on':''}" onclick="${vis?`moKenh('k:${id}')`:''}"><span class="mui" onclick="event.stopPropagation();UI.chatMo['${id}']=${!mo};ve()">${con(id).length?(mo?'▾':'▸'):'·'}</span><span style="flex:1">${esc(o.name)}</span>${vis?badge('k:'+id):''}</div>${mo&&cs?`<div class="con">${cs}</div>`:''}`; };
+    return `<div class="nut-cay ${'k:'+id===ch?'on':''}" onclick="${vis?`moKenh('k:${id}')`:''}"><span class="mui" onclick="event.stopPropagation();UI.chatMo['${id}']=${!mo};ve()">${con(id).length?(mo?'▾':'▸'):'·'}</span><span style="flex:1">${esc(o.name)}${kenhKhoa('k:'+id)?' 🔒':''}</span>${vis?badge('k:'+id):''}</div>${mo&&cs?`<div class="con">${cs}</div>`:''}`; };
   const rieng=ks.filter(c=>c.startsWith('r:')&&!laLienHe(S.me,c.split(':').slice(1).find(x=>x!==S.me))), nhoms=ks.filter(c=>c.startsWith('n:')).sort((a,b)=>(!!(NH(a.slice(2))||{}).giaiTan)-(!!(NH(b.slice(2))||{}).giaiTan));
   const gTan=ch.startsWith('n:')?(NH(ch.slice(2))||{}).giaiTan:null;
   const ds=tinKenh(ch);
   const ghimTin=ds.filter(m=>m.pin);
-  const laDH=ch.startsWith('k:')&&laKenhDH(ch.slice(2));
+  const laDH=ch.startsWith('k:')&&laKenhDH(ch.slice(2)), khoaK=kenhKhoa(ch), oK=ch.startsWith('k:')?O(ch.slice(2)):null;
+  const nutCD=oK&&coQuyen(toi(),'toChuc')?` <a onclick="UI.tkTab='kenh';location.hash='#taikhoan'">⚙️ Đổi ai thấy kênh</a>`:'';
   const thanh=ch.startsWith('k:')?thanhVienDV(ch.slice(2)).length:ch.startsWith('n:')?NH(ch.slice(2)).tv.length:2;
-  const phuDe=ch.startsWith('k:')?(laDH?[`🔒 Kênh điều hành · ${thanh} người: lãnh đạo & trưởng/phó các đơn vị trực thuộc`,`🔒 Điều hành · ${thanh} người`]:[`${thanh} người · kênh của phòng, tự có theo sơ đồ tổ chức`,thanh+' người']):ch.startsWith('n:')?[`${thanh} người · nhóm do ${U(NH(ch.slice(2)).tao).name} lập`,thanh+' người']:['Chat riêng','Chat riêng'];
+  const phuDe=ch.startsWith('k:')?(khoaK?['🔒 Kênh đã khoá – không nhắn tin','🔒 Đã khoá']:laDH?[`🔐 Kênh điều hành · ${thanh} người`,`🔐 Điều hành · ${thanh} người`]:[`${thanh} người · kênh của phòng, tự có theo sơ đồ tổ chức`,thanh+' người']):ch.startsWith('n:')?[`${thanh} người · nhóm do ${U(NH(ch.slice(2)).tao).name} lập`,thanh+' người']:['Chat riêng','Chat riêng'];
   return `<div class="chat-khung ${UI.chatXem==='tin'?'xem-tin':'xem-ds'}">
   <div class="chat-ben the">
     <button class="nut chinh to" style="width:100%" onclick="moNhanToi()">🔍 Tìm người, đơn vị để nhắn</button>
@@ -62,11 +75,12 @@ function trangChat(){
       <button class="nut ${UI.chatKho==='tim'?'chinh':''}" onclick="moKhoChat('tim')" title="Tìm tin nhắn trong hội thoại">🔍<span class="an-dt"> Tìm tin</span></button><button class="nut ${UI.chatKho&&UI.chatKho!=='tim'?'chinh':''}" onclick="moKhoChat(UI.chatKho&&UI.chatKho!=='tim'?null:'file')" title="Ảnh, tệp, liên kết đã gửi">🗂️<span class="an-dt"> Kho lưu trữ</span></button>
       ${ch.startsWith('k:')?`<button class="nut an-rong" onclick="location.hash='#chidao'">📌 Theo dõi chỉ đạo</button>`:''}</div></div>
     <div class="chat-than"><div class="chat-chinh">
-    ${laDH?`<div class="chat-ghim">🔒 <b>Kênh điều hành</b> — chỉ lãnh đạo và trưởng/phó các đơn vị trực thuộc thấy, nhân viên không thấy. Thông báo cho toàn thể nhân viên: đăng ở <a href="#bangtin">📰 Bảng tin nội bộ</a>.</div>`:''}
+    ${laDH?`<div class="chat-ghim">🔐 <b>Kênh điều hành</b> — ${esc(moTaKenh(oK))}. Nhân viên không thấy. Thông báo cho toàn thể nhân viên: đăng ở <a href="#bangtin">📰 Bảng tin nội bộ</a>.${nutCD}</div>`:''}
     ${ghimTin.length?`<div class="chat-ghim">📍 <b>Tin đã ghim:</b> ${ghimTin.map(m=>`<a onclick="nhayTin('${m.id}')">${esc(m.t.slice(0,70))}${m.t.length>70?'…':''}</a>`).join(' · ')}</div>`:''}
     <div class="chat-tin" id="chat-tin">${ds.length?ds.map((m,i)=>tinHtml(m,ds[i-1])).join(''):'<div class="ghi-chu" style="padding:20px">Chưa có tin nhắn. Hãy gửi tin đầu tiên.</div>'}</div>
+    ${khoaK?`<div class="chat-soan"><div class="kiem">🔒 <b>Kênh ${esc(oK.name)} đã khoá</b> — không nhắn tin ở đây. Chỉ đạo xuống đơn vị: dùng kênh Ngành / Đơn vị hoặc nhóm chat; thông báo toàn thể: <a href="#bangtin">📰 Bảng tin nội bộ</a>.${nutCD}</div></div>`:''}
     ${gTan?`<div class="chat-soan"><div class="kiem">⛔ <b>Nhóm đã giải tán</b> ngày ${ngayVN(gTan.at.slice(0,10))} (${esc(U(gTan.u).name)}). Tin nhắn, tệp vẫn xem lại được nhưng không ai nhắn tiếp. <a onclick="moRoiNhom('${ch.slice(2)}')">Bỏ khỏi danh sách của tôi</a></div></div>`:''}
-    <div class="chat-soan" ${gTan?'style="display:none"':''}>
+    <div class="chat-soan" ${gTan||khoaK?'style="display:none"':''}>
       ${UI.chatTraLoi?`<div class="chat-dang-tl">↪ Trả lời <b>${esc(U((S.msgs.find(m=>m.id===UI.chatTraLoi)||{}).u)?.name||'')}</b>: ${esc((S.msgs.find(m=>m.id===UI.chatTraLoi)||{}).t?.slice(0,70)||'')} <a onclick="UI.chatTraLoi=null;ve()">✕</a></div>`:''}
       ${(UI.chatTep||[]).length?`<div class="tep-cho">${UI.chatTep.map((f,i)=>`<span class="nhan lam">${bieuTuongTep(f)} ${esc(f.ten)} <a onclick="UI.chatTep.splice(${i},1);ve()">✕</a></span>`).join('')}</div>`:''}
       <div id="goi-y-tag" class="goi-y-tag an"></div>
@@ -137,7 +151,7 @@ function sauKhiVeChat(){ const ch=UI.chatKenh; if(innerWidth<=700 && UI.chatXem!
 function nhayTin(id){ UI.chatNhay=id; ve(); }
 function ghimTin(id){ const m=S.msgs.find(x=>x.id===id); m.pin=!m.pin; luu(); ve(); }
 const nhomDaTan = ch => !!(ch&&ch.startsWith('n:')&&(NH(ch.slice(2))||{}).giaiTan);
-function guiTin(){ if(nhomDaTan(UI.chatKenh)){ toast('Nhóm đã giải tán, không nhắn tiếp được'); return; } const o=$('#chat-o'); const t=o.value.trim(); const tep=UI.chatTep||[]; if(!t&&!tep.length) return;
+function guiTin(){ if(nhomDaTan(UI.chatKenh)){ toast('Nhóm đã giải tán, không nhắn tiếp được'); return; } if(kenhKhoa(UI.chatKenh)){ toast('Kênh đã khoá, không nhắn được'); return; } const o=$('#chat-o'); const t=o.value.trim(); const tep=UI.chatTep||[]; if(!t&&!tep.length) return;
   const tag=S.users.filter(u=>u.id!==S.me&&t.includes('@'+u.name)).map(u=>u.id);
   const mm={id:uid('m'),ch:UI.chatKenh,u:S.me,t,at:new Date().toISOString(),reply:UI.chatTraLoi,pin:false,chidao:null,seen:[],tag,files:tep}; S.msgs.push(mm); baoTinChat(mm);
   UI.chatTraLoi=null; UI.chatTep=[]; UI.chatTag=[]; if(!luu()) return; ve(); setTimeout(()=>$('#chat-o')?.focus(),30); }
@@ -146,7 +160,7 @@ function nhacToi(ch){ const t=docLuc(ch); return S.msgs.some(m=>m.ch===ch&&m.u!=
 let CD=null;
 function nhanMacDinh(ch){ if(ch.startsWith('n:')) return []; if(ch.startsWith('r:')){ const kia=ch.split(':').slice(1).find(x=>x!==S.me); return [{t:'u',id:kia}]; }
   const o=O(ch.slice(2)); return o.head&&o.head!==S.me?[{t:'u',id:o.head}]:[]; }  /* kênh phòng mình làm trưởng → chưa chọn sẵn, tự chọn người */
-function moChiDao(tuTin){ if(nhomDaTan(UI.chatKenh)){ toast('Nhóm đã giải tán, không gửi chỉ đạo được'); return; } const m=tuTin?S.msgs.find(x=>x.id===tuTin):null; const tep=m?(m.files||[]):(UI.chatTep||[]);
+function moChiDao(tuTin){ if(nhomDaTan(UI.chatKenh)){ toast('Nhóm đã giải tán, không gửi chỉ đạo được'); return; } if(kenhKhoa(UI.chatKenh)){ toast('Kênh đã khoá, không gửi chỉ đạo được'); return; } const m=tuTin?S.msgs.find(x=>x.id===tuTin):null; const tep=m?(m.files||[]):(UI.chatTep||[]);
   const txt=(m?m.t:($('#chat-o')?.value.trim()||'')) || (tep.length?'Xử lý theo tệp đính kèm: '+tep.map(f=>f.ten).join(', '):'');
   const d=new Date(); d.setDate(d.getDate()+1);
   CD={tuTin:tuTin||null, noi:txt, ds:nhanMacDinh(UI.chatKenh), han:d.toISOString().slice(0,10), gap:false, canNhan:true, files:tep.map(f=>({...f})), tuSoan:!m&&tep.length>0}; veChiDao(); }
@@ -175,7 +189,7 @@ function guiChiDao(){ const noi=(CD.noi||'').trim(); if(!noi){ toast('Nhập n�
   const ids=taoViec(noi.length>90?noi.slice(0,88)+'…':noi, CD.ds, CD.han, CD.gap?'cao':'tb', {desc:noi, tuChat:goc.id, files:CD.files, chung:CD.chung, theoDoi});
   goc.chidao={tasks:ids, canNhan:CD.canNhan, nhieuNoi:ids.length>1};
   /* giao cả phòng / đơn vị khác: báo vào kênh của đơn vị đó. Giao từng người: KHÔNG gửi cho cả phòng của họ */
-  if(ids.length>1){ CD.ds.forEach((n,i)=>{ if(n.t!=='o') return; const kenhNoi='k:'+n.id; if(kenhNoi===ch) return;
+  if(ids.length>1){ CD.ds.forEach((n,i)=>{ if(n.t!=='o') return; const kenhNoi='k:'+n.id; if(kenhNoi===ch||kenhKhoa(kenhNoi)) return;
       S.msgs.push({id:uid('m'),ch:kenhNoi,u:S.me,t:noi,at:now,reply:null,pin:false,chidao:{tasks:[ids[i]],canNhan:CD.canNhan,nhieuNoi:true},seen:[]}); }); }
   const cb=$('#chat-o'); if(cb) cb.value=''; if(CD.tuSoan) UI.chatTep=[]; luu(); dongHop(); toast(ids.length>1?`Đã gửi chỉ đạo tới ${ids.length} nơi`:CD.ds.length>1?`Đã giao 1 việc chung cho ${CD.ds.length} người`:'Đã gửi chỉ đạo'); ve(); }
 
