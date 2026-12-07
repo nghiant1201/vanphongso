@@ -97,7 +97,7 @@ function nhanTT(d){ const b=buocHT(d);
   if(b) return `<span class="nhan ${d.hanTT&&d.hanTT<homNay()?'do':'lam'}">Chờ ${esc(b.vai==='kt'?'kế toán kiểm tra':BUOC_TT[b.vai].toLowerCase())}: ${esc(U(b.u).name)}</span>`;
   if(d.status==='duyet') return `<span class="nhan lam">Đã duyệt – chờ ${d.loai==='hu'?'quyết toán':'chi'}</span>`;
   if(choHU(d)) return quaHanHU(d)?`<span class="nhan do">Quá hạn hoàn ứng ${soNgay(d.hanHU,homNay())} ngày</span>`:`<span class="nhan lam">Chờ hoàn ứng – hạn ${ngayVN(d.hanHU)}</span>`;
-  return `<span class="nhan xanh">${d.loai==='hu'?'Đã quyết toán':d.loai==='tu'?'Đã hoàn ứng':'Đã chi'}</span>`; }
+  return `<span class="nhan xanh">${d.loai==='hu'?'Đã quyết toán':d.loai==='tu'?'Đã hoàn ứng':'Đã chi'}${d.chi&&d.chi.ngay?' '+ngayVN(d.chi.ngay):''}</span>`; }
 function dongTT(d){ return `<div class="dong-viec" onclick="moTT('${d.id}')"><span class="cv-ic">${LOAI_TT[d.loai][0]}</span>
   <div class="ten"><div class="t">${esc(d.noiDung)}</div><div class="phu"><b>${d.so?esc(d.so):'Chưa có số'}</b> · ${LOAI_TT[d.loai][1]} · ${esc(U(d.nguoiTao).name)} · ${esc(tenNgan(O(d.org)))} ${nhanTT(d)}</div>${thanhGD(gdTT(d))}</div>
   <div class="tt-tien">${tien(d.soTien)}</div></div>`; }
@@ -108,7 +108,7 @@ function trangThanhToan(){
   const vc=viecTT(), cho=new Set(vc.map(x=>x.d.id));
   const tat=(S.dntt||[]).filter(d=>d.dv===so&&thayTT(d));
   if(!UI.ttLoc) UI.ttLoc=vc.some(x=>x.d.dv===so)?'cho':'tatca';
-  const LOC={cho:['Cần tôi xử lý',d=>cho.has(d.id)], dangtrinh:['Đang trình ký',d=>d.status==='trinh'], chochi:['Chờ chi',d=>d.status==='duyet'], dachi:['Đã chi',d=>d.status==='dachi'],
+  const LOC={cho:['Cần tôi xử lý',d=>cho.has(d.id)], dangtrinh:['Đang trình ký',d=>d.status==='trinh'], chochi:['Chờ chi',d=>d.status==='duyet'], dachi:['📦 Đã chi – lưu trữ',d=>d.status==='dachi'],
     tamung:['Tạm ứng chưa hoàn',choHU], tralai:['Bị trả lại',d=>d.status==='tralai'], nhap:['Nháp của tôi',d=>d.status==='nhap'], tatca:['Tất cả',d=>d.status!=='nhap']};
   if(UI.ttGDk!==so){ UI.ttGDk=so; UI.ttGD=null; }
   const ds=(UI.ttGD?tat.filter(d=>khoaTT(d)===UI.ttGD):tat.filter(LOC[UI.ttLoc][1])).filter(d=>khopTim([d.noiDung,d.dienGiai,d.so,d.ncc,U(d.nguoiTao).name,tenNgan(O(d.org))].join(' '),UI.ttTim||''))
@@ -128,7 +128,45 @@ function trangThanhToan(){
     <div class="ghi-chu" style="margin-top:6px">Đơn vị thành viên: đề nghị <b>từ ${tien(hanMucTT())}</b> trình tiếp Phó TGĐ phụ trách ngành (không có thì TGĐ). Tạm ứng phải hoàn ứng trong <b>${hanHU()} ngày</b> sau khi chi.${qt?` <a onclick="moCaiTT()">⚙️ Đổi hạn mức</a>`:''}</div>
     <div class="hang hang-loc" style="margin:10px 0 6px">${Object.entries(LOC).filter(([k])=>k!=='nhap'||tat.some(LOC.nhap[1])).map(([k,[t,f]])=>`<button class="nut nho ${UI.ttLoc===k&&!UI.ttGD?'chinh':''}" onclick="UI.ttLoc='${k}';UI.ttGD=null;ve()">${t} (${tat.filter(f).length})</button>`).join('')}
       <input placeholder="Tìm nội dung, số, người nhận…" value="${esc(UI.ttTim||'')}" data-tim oninput="UI.ttTim=this.value;clearTimeout(window._t);window._t=setTimeout(()=>{ve();const i=$('[data-tim]');i.focus();i.setSelectionRange(99,99)},250)" style="border:1px solid var(--vien);border-radius:6px;padding:6px 8px;margin-left:auto;min-width:0;flex:1 1 180px;max-width:320px"></div>
-    <div>${ds.map(dongTT).join('')||`<div class="the">${UI.ttLoc==='cho'?'Không có đề nghị nào chờ bạn. <a onclick="UI.ttLoc=\'tatca\';ve()">Xem tất cả →</a>':'Không có đề nghị nào.'}</div>`}</div>`; }
+    ${UI.ttLoc==='dachi'&&!UI.ttGD?veLuuTruTT(ds,so):`<div>${ds.map(dongTT).join('')||`<div class="the">${UI.ttLoc==='cho'?'Không có đề nghị nào chờ bạn. <a onclick="UI.ttLoc=\'tatca\';ve()">Xem tất cả →</a>':'Không có đề nghị nào.'}</div>`}</div>`}`; }
+/* bản 48: LƯU TRỮ ĐỀ NGHỊ ĐÃ CHI — xem lại, đối chiếu: lọc năm / tháng / khoảng ngày chi + loại, nhóm theo tháng có cộng tiền,
+   xuất Excel bảng kê (sheet Đề nghị + sheet Hoá đơn). Ngày tính theo ngày chi kế toán ghi (d.chi.ngay). */
+const ngayChiTT = d => (d.chi&&(d.chi.ngay||String(d.chi.at||'').slice(0,10)))||'';
+const quaLocChiTT = d => { const n=ngayChiTT(d); return (!UI.tcNam||n.slice(0,4)===UI.tcNam)&&(!UI.tcThang||n.slice(5,7)===UI.tcThang)&&(!UI.tcTu||n>=UI.tcTu)&&(!UI.tcDen||n<=UI.tcDen)&&(!UI.tcLoai||d.loai===UI.tcLoai); };
+function veLuuTruTT(ds0,so){ const tatCa=(S.dntt||[]).filter(d=>d.dv===so&&d.status==='dachi'&&thayTT(d));
+  const ds=ds0.filter(quaLocChiTT).sort((a,b)=>ngayChiTT(b).localeCompare(ngayChiTT(a))), coLoc=UI.tcNam||UI.tcThang||UI.tcTu||UI.tcDen||UI.tcLoai;
+  const nam=[...new Set(tatCa.map(ngayChiTT).filter(Boolean).map(n=>n.slice(0,4)))].sort().reverse(), cong=a=>a.reduce((s,d)=>s+(+d.soTien||0),0);
+  const sel=(k,opt,tat)=>`<select class="o-nhap" onchange="UI.${k}=this.value;ve()"><option value="">${tat}</option>${opt.map(([v,t])=>`<option value="${v}" ${UI[k]===v?'selected':''}>${t}</option>`).join('')}</select>`;
+  let h=`<div class="loc-xong">${sel('tcNam',nam.map(y=>[y,'Năm '+y]),'Mọi năm')}${sel('tcThang',[...Array(12)].map((_,i)=>[String(i+1).padStart(2,'0'),'Tháng '+(i+1)]),'Mọi tháng')}
+    ${sel('tcLoai',Object.entries(LOAI_TT).map(([k,v])=>[k,v[1]]),'Mọi loại')}
+    <label>Chi từ <input type="date" class="o-nhap" value="${UI.tcTu||''}" onchange="UI.tcTu=this.value;ve()"></label><label>đến <input type="date" class="o-nhap" value="${UI.tcDen||''}" onchange="UI.tcDen=this.value;ve()"></label>
+    ${coLoc?`<button class="nut nho" onclick="UI.tcNam=UI.tcThang=UI.tcTu=UI.tcDen=UI.tcLoai='';ve()">✕ Bỏ lọc</button>`:''}
+    <button class="nut chinh" style="margin-left:auto" onclick="xuatLuuTruTT()" ${ds.length?'':'disabled'}>⬇ Xuất Excel bảng kê (${ds.length})</button></div>
+    <div class="kiem" style="margin:6px 0 4px">📦 <b>${ds.length}</b> đề nghị đã chi · tổng <b>${tien(cong(ds))}</b>${coLoc||(UI.ttTim||'').trim()?' (theo bộ lọc)':''} — tính theo <b>ngày chi</b>. Bấm từng đề nghị để xem file đề nghị, hoá đơn, chứng từ, chữ ký và luồng duyệt.</div>`;
+  if(!ds.length) return h+`<div class="the">${tatCa.length?'Không có đề nghị đã chi khớp bộ lọc.':'Sổ này chưa có đề nghị nào đã chi.'}</div>`;
+  const nhom={}; ds.forEach(d=>{ const n=ngayChiTT(d), k=n?n.slice(0,7):''; (nhom[k]=nhom[k]||[]).push(d); });
+  Object.keys(nhom).sort().reverse().forEach(k=>{ const a=nhom[k]; h+=`<div class="nhom-viec">${k?`Tháng ${+k.slice(5,7)}/${k.slice(0,4)}`:'Không rõ ngày chi'} <span>(${a.length} · ${tien(cong(a))})</span></div>`+a.map(dongTT).join(''); });
+  return h; }
+async function xuatLuuTruTT(){ const so=UI.ttSo||soToi();
+  const ds=(S.dntt||[]).filter(d=>d.dv===so&&d.status==='dachi'&&thayTT(d)).filter(quaLocChiTT)
+    .filter(d=>khopTim([d.noiDung,d.dienGiai,d.so,d.ncc,U(d.nguoiTao).name,tenNgan(O(d.org))].join(' '),UI.ttTim||'')).sort((a,b)=>ngayChiTT(a).localeCompare(ngayChiTT(b)));
+  if(!ds.length){ toast('Không có đề nghị để xuất'); return; }
+  try{ const X=await napXlsx(), n=x=>x?ngayVN(x):'', ten=u=>(U(u)||{}).name||'';
+    const r1=ds.map((d,i)=>({'STT':i+1,'Số đề nghị':d.so,'Loại':LOAI_TT[d.loai][1],'Ngày chi':n(ngayChiTT(d)),'Hình thức chi':(d.chi||{}).cach||'','Ghi chú chi (UNC, phiếu chi)':(d.chi||{}).gc||'',
+      'Nội dung':d.noiDung,'Diễn giải':d.dienGiai||'','Người nhận tiền / NCC':d.ncc||'','Số tiền (đ)':+d.soTien||0,'Người đề nghị':ten(d.nguoiTao),'Phòng / bộ phận':tenNgan(O(d.org)),
+      'Người ký duyệt':(d.luong||[]).filter(b=>b.vai!=='nd').map(b=>ten(b.u)).join(' → '),'Kế toán chi':ten((d.chi||{}).u),
+      'Số hoá đơn':(d.hoaDon||[]).map(h=>`${h.kyHieu||''} ${h.so||''}`.trim()).join('; '),'Tạm ứng được hoàn':d.tuUng&&DN(d.tuUng)?DN(d.tuUng).so:'','Hạn hoàn ứng':d.loai==='tu'?n(d.hanHU):'',
+      'Đã hoàn ứng bằng':d.daHoan&&DN(d.daHoan.id)?DN(d.daHoan.id).so:''}));
+    r1.push({'STT':'','Số đề nghị':'TỔNG CỘNG','Số tiền (đ)':ds.reduce((s,d)=>s+(+d.soTien||0),0)});
+    const r2=ds.flatMap(d=>(d.hoaDon||[]).map(h=>({'Số đề nghị':d.so,'Ngày chi':n(ngayChiTT(d)),'Ký hiệu HĐ':h.kyHieu||'','Số HĐ':h.so||'','Ngày HĐ':n(h.ngay),'Người bán':h.ten||'','MST người bán':h.mst||'','Tiền HĐ (đ)':+h.tien||0,'Có file XML':h.xml?'Có':''})));
+    const wb=X.utils.book_new(), s1=X.utils.json_to_sheet(r1);
+    s1['!cols']=[5,16,12,11,14,22,40,40,28,15,20,22,36,18,22,16,12,16].map(w=>({wch:w}));
+    X.utils.book_append_sheet(wb,s1,'De nghi da chi');
+    const s2=X.utils.json_to_sheet(r2.length?r2:[{'Số đề nghị':'(không có hoá đơn)'}]); s2['!cols']=[16,11,12,10,11,36,14,15,10].map(w=>({wch:w}));
+    X.utils.book_append_sheet(wb,s2,'Hoa don');
+    const kh=[UI.tcNam,UI.tcThang&&'T'+UI.tcThang,UI.tcTu&&'tu'+UI.tcTu,UI.tcDen&&'den'+UI.tcDen].filter(Boolean).join('_');
+    X.writeFile(wb,`BangKe_DeNghiDaChi_${so}${kh?'_'+kh:''}_${homNay()}.xlsx`); toast('Đã xuất bảng kê '+ds.length+' đề nghị'); }
+  catch(e){ toast('Không xuất được Excel: '+e.message); } }
 function moCaiTT(){ hopNho(`<div class="hoi-noi"><b>Cài đặt đề nghị thanh toán</b></div>
     <label class="nhan-o">Đơn vị thành viên trình Ban TGĐ khi số tiền từ (đ)</label><input id="tt-hm" class="o-nhap" inputmode="decimal" value="${so(hanMucTT())}">
     <label class="nhan-o">Hạn hoàn ứng sau khi chi tạm ứng (ngày)</label><input id="tt-hu" class="o-nhap" inputmode="numeric" value="${hanHU()}">
