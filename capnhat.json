@@ -109,6 +109,41 @@
  },
  "ban": [
   {
+   "ban": 84,
+   "ngay": "2026-12-07",
+   "tom": "Trả lại đề nghị thanh toán theo lý do: sai hoá đơn / chứng từ thì chỉ bổ sung rồi gửi lại, giữ chữ ký; chọn được trả về người lập hay cấp trước; bản đã ký bị huỷ gắn nhãn “Đã huỷ”, không mở được.",
+   "muc": [
+    {
+     "l": "tt",
+     "k": "moi",
+     "t": "Hộp ↩ Trả lại mới: chọn lý do (🧾 Hoá đơn sai / thiếu · 📎 Thiếu chứng từ · 💵 Sai số tiền / người nhận · 📄 Giấy đề nghị sai mẫu · ✏️ Khác), ô ghi rõ cần sửa gì điền sẵn chữ đã gõ ở ô Ý kiến, chọn trả về người lập hoặc một cấp đã ký trước. App nói trước hệ quả: giữ hay huỷ chữ ký, đề nghị sẽ quay về ai."
+    },
+    {
+     "l": "tt",
+     "k": "moi",
+     "t": "Trả lại chỉ vì hoá đơn / chứng từ: người lập KHÔNG phải làm lại đề nghị – bỏ hoá đơn sai (✕), thêm hoá đơn / chứng từ mới rồi bấm “📤 Gửi lại”, đề nghị về thẳng người đã trả lại, chữ ký các cấp trước giữ nguyên; người đó thấy dòng “✅ Người lập đã bổ sung theo yêu cầu”. Vẫn có nút “Sửa cả đề nghị (ký lại từ đầu)” nếu cần."
+    },
+    {
+     "l": "tt",
+     "k": "moi",
+     "t": "Trả về một cấp đã ký (ví dụ kế toán kiểm tra): cấp đó xem và ký lại trên bản PDF còn hiệu lực, các cấp trước giữ nguyên chữ ký."
+    },
+    {
+     "l": "tt",
+     "k": "sua",
+     "t": "Bản PDF đã ký mà chữ ký bị huỷ do trả lại: vẫn hiện trong “Bản đã ký” để biết lịch sử nhưng gạch tên, gắn nhãn 🚫 Đã huỷ và không mở được.",
+     "anh": {
+      "ttr": "Tờ trình cũng gắn “Đã huỷ” cho bản đã ký khi trả lại; trả về cấp trước thì cấp đó ký lại trên bản PDF còn hiệu lực."
+     }
+    },
+    {
+     "l": "chung",
+     "k": "loi",
+     "t": "Đóng màn ký khi trang PDF còn đang hiện không còn báo lỗi ngầm."
+    }
+   ]
+  },
+  {
    "ban": 83,
    "ngay": "2026-12-07",
    "tom": "Bỏ phiếu trình duyệt tự tạo: đề nghị thanh toán và tờ trình chỉ nhận file PDF, mọi người ký thẳng lên PDF đó. Xem PDF trên điện thoại / iPad mở ngay trong app, phóng to được.",

@@ -36,6 +36,12 @@ async function damBaoPdf(f, dong){ if(!f||f.kho) return f;
   const png=await new Promise(r=>cv.toBlob(r,'image/png')), L=await napThuVien('pdf-lib/1.17.1/pdf-lib.min.js','PDFLib'), doc=await L.PDFDocument.create();
   const im=await doc.embedPng(await png.arrayBuffer()), pg=doc.addPage([595.28,841.89]); pg.drawImage(im,{x:0,y:0,width:595.28,height:841.89});
   const byt=await doc.save(), kho=uid('f'); await catTep(kho,new Blob([byt],{type:'application/pdf'})); f.kho=kho; f.co=byt.length; luu(); return f; }
+/* bản 84 (anh dặn 07/12/2026): chữ ký bị huỷ do trả lại ⇒ các bản PDF đã ký SAU bản còn hiệu lực gắn “Đã huỷ”, vẫn hiện để biết lịch sử nhưng không mở được.
+   con = bản PDF đã ký cuối cùng còn hiệu lực (null = huỷ hết) */
+function huyBanKy(d, con, ly){ const ds=d.files.daKy||[], at=bayGio(), i=con?ds.findIndex(f=>f.kho===con.kho):-1;
+  ds.forEach((f,k)=>{ if(k>i&&!f.huy) f.huy={at,ly:String(ly||'').slice(0,200)}; }); }
+function dsBanKy(ds){ ds=ds||[]; if(!ds.length) return ''; const con=ds.filter(f=>!f.huy).length;
+  return `<h3 style="margin-top:14px">Bản đã ký (${con}${con<ds.length?` · ${ds.length-con} đã huỷ`:''})</h3>${ds.map(f=>f.huy?`<div class="the-tep huy"><span class="tt">🚫</span><div style="min-width:0"><b class="mot-dong"><s>${esc(f.ten)}</s></b><div><span class="nhan do">Đã huỷ</span> ${gioVN(f.huy.at)} – chữ ký bị huỷ do trả lại, không mở được</div></div></div>`:tepHtml(f)).join('')}`; }
 const MAU_CHO_PDF = () => '<div class="the" style="margin:24px;text-align:center">⏳ Đang mở file PDF…</div>';
 
 /* ---------- người trong luồng ---------- */
@@ -114,7 +120,7 @@ function viecTT(u=S.me){ const r=[];
   (S.dntt||[]).forEach(d=>{ const b=buocHT(d);
     if(b&&b.u===u) r.push({d,ten:b.vai==='kt'?'Kiểm tra chứng từ':'Chờ bạn ký duyệt'});
     if(d.status==='duyet'&&nguoiChiTT(d).includes(u)) r.push({d,ten:d.loai==='hu'?'Quyết toán tạm ứng':'Chờ chi tiền'});
-    if(d.status==='tralai'&&d.nguoiTao===u) r.push({d,ten:'Bị trả lại – sửa và trình lại'});
+    if(d.status==='tralai'&&d.nguoiTao===u) r.push({d,ten:d.traLai&&d.traLai.giu?'Bị trả lại – bổ sung hoá đơn / chứng từ rồi gửi lại':'Bị trả lại – sửa và trình lại'});
     if(quaHanHU(d)&&d.nguoiTao===u) r.push({d,ten:'Quá hạn hoàn ứng – còn nợ '+tien(conNoTU(d))});
     else if(choHU(d)&&d.nguoiTao===u&&conNgayHU(d)<=7&&!dangHU(d)) r.push({d,ten:'Sắp hạn hoàn ứng (còn '+conNgayHU(d)+' ngày) – còn nợ '+tien(conNoTU(d))}); });
   return r; }
@@ -258,7 +264,7 @@ function moTT(id){ const d=DN(id); if(!d) return; docTBTheo(x=>x.k==='tt'&&x.id=
       ${d.tepKy?`<div class="hang" style="margin-top:6px"><button class="nut" onclick="moTep('${d.tepKy.kho}')">📄 Bản PDF đã ký mới nhất</button></div>`:['trinh','tralai'].includes(d.status)&&!pdfTen(f.deNghi)?'<div class="kiem cam" style="margin-top:6px">⚠️ Đề nghị này <b>chưa có file PDF</b> nên không có chỗ ký – trả lại người lập để tải file PDF lên.</div>':''}
       <h3 style="margin-top:14px">Hoá đơn</h3>${bangHD(d)}${(f.hoaDon||[]).length?`<div style="margin-top:6px"><b>Tệp hoá đơn (PDF / ảnh):</b></div>${f.hoaDon.map(tepHtml).join('')}`:''}
       <h3 style="margin-top:14px">File đề nghị</h3>${(f.deNghi||[]).map(tepHtml).join('')||'<div>Không có.</div>'}
-      ${(f.daKy||[]).length?`<h3 style="margin-top:14px">Bản đã ký (${f.daKy.length})</h3>${f.daKy.map(tepHtml).join('')}`:''}
+      ${dsBanKy(f.daKy)}
       <h3 style="margin-top:14px">Chứng từ kèm</h3>${(f.chungTu||[]).map(tepHtml).join('')||'<div>Không có.</div>'}
       <h3 style="margin-top:14px">Nhật ký</h3><div class="nhat-ky-cv">${d.log.map(l=>`<div>${gioVN(l.at)} · <b>${esc(U(l.u).name)}</b>: ${esc(l.t)}</div>`).join('')}</div></div>`); }
 function chenhHU(d,tu){ const truoc=Math.max(0,(+tu.soTien||0)-daQTTU(tu,d.id)-daNopTU(tu)), c=(+d.soTien||0)-truoc; if(!c) return `<div class="ghi-chu">Số hoàn ứng bằng số còn nợ tạm ứng (${tien(truoc)}).</div>`;
@@ -272,9 +278,11 @@ function luongHtml(d){ const ds=d.status==='nhap'||!d.luong||!d.luong.length?luo
 /* hộp "Việc của bạn" */
 function hanhDongTT(d){ const h=[], me=S.me, b=buocHT(d), laND=d.nguoiTao===me;
   if(d.status==='nhap'&&laND) h.push(`<div>Bản nháp – chưa trình.</div><div class="hang"><button class="nut to" onclick="dongNgan();moLapTT(null,'${d.id}')">✏️ Sửa</button><button class="nut chinh to" onclick="trinhTT('${d.id}')">✍️ Ký & trình</button><button class="nut to" onclick="xoaTT('${d.id}')">Xoá nháp</button></div>`);
-  if(d.status==='tralai'&&laND) h.push(`<div class="kiem do">↩ <b>${esc(U(d.traLai.u).name)}</b> trả lại: ${esc(d.traLai.ly)}</div><div class="hang"><button class="nut chinh to" onclick="dongNgan();moLapTT(null,'${d.id}')">✏️ Sửa & trình lại</button><button class="nut to" onclick="huyTT('${d.id}')">Huỷ đề nghị</button></div>`);
+  if(d.status==='tralai'&&laND&&d.traLai&&d.traLai.giu) h.push(hopBoSungTT(d));
+  else if(d.status==='tralai'&&laND) h.push(`<div class="kiem do">↩ <b>${esc(U(d.traLai.u).name)}</b> trả lại: ${esc(d.traLai.ly)}</div><div class="hang"><button class="nut chinh to" onclick="dongNgan();moLapTT(null,'${d.id}')">✏️ Sửa & trình lại</button><button class="nut to" onclick="huyTT('${d.id}')">Huỷ đề nghị</button></div>`);
   if(b&&b.u===me){ const kt=b.vai==='kt', ds=d.hoaDon||[], trung=ds.filter(x=>trungHD(x,d.id)).length, t=tongHD(d), lech=d.loai!=='tu'&&t&&Math.abs(t-(+d.soTien||0))>=1;
     h.push(`<div><b>${esc(U(d.nguoiTao).name)}</b> trình bạn ${kt?'kiểm tra chứng từ':'ký duyệt'} (${esc(BUOC_TT[b.vai])}).</div>
+      ${d.daBoSung?`<div class="kiem xanh">✅ Người lập đã bổ sung theo yêu cầu trả lại (${gioVN(d.daBoSung.at)}): “${esc(d.daBoSung.ly)}”</div>`:''}${d.traLai&&d.status==='trinh'?`<div class="kiem do">↩ <b>${esc(U(d.traLai.u).name)}</b> trả lại để anh/chị xem và ký lại: ${esc(d.traLai.ly)}</div>`:''}
       ${kt||b.vai==='ktt'?`<div class="kiem-tt">${d.loai==='tu'?'<div>• Tạm ứng: chưa cần hoá đơn.</div>':`<div>• Hoá đơn: <b>${ds.length+(d.files.hoaDon||[]).length}</b>${ds.length?' · tổng '+tien(t):''}</div>`}
         ${lech?`<div class="chu-do">• Tổng hoá đơn lệch ${tien(Math.abs(t-(+d.soTien||0)))} so với số đề nghị</div>`:''}${trung?`<div class="chu-do">• ${trung} hoá đơn TRÙNG với đề nghị khác</div>`:ds.length?'<div>• Không trùng hoá đơn đã đề nghị</div>':''}
         ${d.loai!=='tu'&&!ds.length&&!(d.files.hoaDon||[]).length?'<div class="chu-do">• Chưa có hoá đơn</div>':''}</div>`:''}
@@ -299,15 +307,62 @@ async function kyTT(id){ const d=DN(id), b=d.luong[d.buoc]; if(!b||b.u!==S.me){ 
   catch(e){ toast('Không mở được file PDF: '+e.message); return; }
   moKyChung({key:'tt:'+id, vb:{trich:d.noiDung,dienGiai:d.dienGiai}, canPdf:true, mau:MAU_CHO_PDF, nut:d.buoc===0?'Ký & trình':'Ký duyệt', pdfKho:p.kho, pdfTen:p.ten, xong:dat=>xongKyTT(id,dat)}); }
 function xongKyTT(id,dat){ const d=DN(id), b=d.luong[d.buoc], yk=d.buoc===0?'':UI.ttYK; UI.ttYK='';
-  b.ky={at:dat.at, anh:dat.anh, yk, pdf:!!dat.tep}; if(dat.tep){ d.tepKy=dat.tep; d.files.daKy=(d.files.daKy||[]).concat([dat.tep]); }
+  b.ky={at:dat.at, anh:dat.anh, yk, pdf:!!dat.tep, tep:dat.tep||null}; d.daBoSung=null; if(dat.tep){ d.tepKy=dat.tep; d.files.daKy=(d.files.daKy||[]).concat([dat.tep]); }
   ghiTT(d,(d.buoc===0?'Ký & trình':'Ký duyệt – '+BUOC_TT[b.vai])+(yk?': '+yk:'')+(dat.tep?' (trên '+dat.tep.ten+')':''));
   d.buoc++; d.traLai=null;
   if(d.buoc>=d.luong.length){ d.status='duyet'; baoTin([...nguoiChiTT(d),d.nguoiTao],'tt',`Đề nghị ${d.so} đã duyệt đủ – chờ ${d.loai==='hu'?'quyết toán':'chi'} ${tien(d.soTien)}: ${d.noiDung}`,{k:'tt',id}); toast('Đã duyệt đủ – chuyển kế toán chi'); }
   else { d.status='trinh'; const t=d.luong[d.buoc]; baoTin([t.u],'tt',`${U(S.me).name} trình bạn ${t.vai==='kt'?'kiểm tra chứng từ':'ký duyệt'} đề nghị ${LOAI_TT[d.loai][1].toLowerCase()} ${tien(d.soTien)}: ${d.noiDung}`,{k:'tt',id}); toast('Đã ký – chuyển '+U(t.u).name); }
   UI.ttLoc='tatca'; UI.ttSo=d.dv; luu(); if(location.hash!=='#thanhtoan'){ location.hash='#thanhtoan'; setTimeout(()=>moTT(id),60); } else lamMoiTT(id); }
-function traLaiTT(id){ hoiLyDo('Lý do trả lại / cần bổ sung gì?', ly=>xongTraLaiTT(id,ly)); }
-function xongTraLaiTT(id,ly){ { const d=DN(id); d.status='tralai'; d.traLai={u:S.me,ly,at:bayGio()}; d.buoc=0; d.tepKy=null; (d.luong||[]).forEach(b=>b.ky=null);
-  baoTin([d.nguoiTao],'tt',`${U(S.me).name} trả lại đề nghị ${d.so}: ${ly}`,{k:'tt',id}); ghiTT(d,'Trả lại: '+ly); lamMoiTT(id); toast('Đã trả lại người đề nghị'); } }
+/* ---------- TRẢ LẠI (bản 84, anh chốt 07/12/2026) ----------
+   Chọn LÝ DO ⇒ quyết định phải làm lại tới đâu: chỉ sai / thiếu hoá đơn, chứng từ ⇒ người lập chỉ bổ sung rồi gửi lại, GIỮ chữ ký,
+   đề nghị về thẳng người đã trả lại; sai số tiền / giấy đề nghị / khác ⇒ sửa đề nghị (PDF mới), ký lại từ đầu.
+   Trả về: người lập (mặc định) hoặc 1 cấp đã ký trước (cấp đó ký lại, các cấp trước giữ nguyên). Ô Ý kiến điền sẵn vào lý do. */
+const LY_TL = {hd:['🧾','Hoá đơn sai / thiếu',1], ct:['📎','Thiếu chứng từ kèm',1], tien:['💵','Sai số tiền / người nhận',0], dn:['📄','Giấy đề nghị sai mẫu / thiếu thông tin',0], khac:['✏️','Lý do khác',0]};
+let TL={};
+const giuKyTL = () => TL.ly.length>0 && TL.ly.every(k=>LY_TL[k][2]);
+function traLaiTT(id){ TL={id, ly:[], gc:($('#tt-yk')?.value||'').trim(), ve:'nd'}; veTraLaiTT(); }
+function docTraLaiTT(){ if($('#tl-gc')) TL.gc=$('#tl-gc').value; if($('#tl-ve')) TL.ve=$('#tl-ve').value; }
+function veTraLaiTT(){ const d=DN(TL.id), ten=U(d.nguoiTao).name, daKy=(d.luong||[]).map((b,i)=>({b,i})).filter(x=>x.i<d.buoc&&x.b.vai!=='nd'&&x.b.ky), giu=giuKyTL(), tra=d.luong[d.buoc];
+  const kyGiu=(d.luong||[]).filter((b,i)=>i<d.buoc&&b.ky).map(b=>esc(U(b.u).name)).join(', ');
+  const hq = TL.ve!=='nd' ? `Chuyển lại <b>${esc(U(d.luong[+TL.ve].u).name)}</b> xem và ký lại. Chữ ký từ bước đó trở đi bị huỷ, các bước trước giữ nguyên.`
+    : giu ? `${esc(ten)} chỉ cần <b>bổ sung / thay ${TL.ly.includes('hd')?'hoá đơn':''}${TL.ly.length>1?', ':''}${TL.ly.includes('ct')?'chứng từ':''}</b> rồi bấm Gửi lại – <b>giữ nguyên chữ ký</b>${kyGiu?' của '+kyGiu:''}, đề nghị về thẳng ${tra&&tra.u===S.me?'anh/chị':esc(U(tra.u).name)}, không phải làm lại đề nghị.`
+    : TL.ly.length ? `${esc(ten)} phải <b>sửa giấy đề nghị (tải file PDF mới)</b> và trình lại – <b>các chữ ký đã có bị huỷ</b>, ký lại từ đầu.` : 'Chọn lý do để app biết người lập phải sửa tới đâu.';
+  hopNho(`<div class="hoi-noi"><b>↩ Trả lại đề nghị ${esc(d.so||'')}</b><div>${esc(d.noiDung||'')} – ${tien(d.soTien)}</div></div>
+    <label class="nhan-o">Lý do (chọn 1 hoặc nhiều)</label><div class="hang tl-ly">${Object.entries(LY_TL).map(([k,[ic,t]])=>`<button class="nut ${TL.ly.includes(k)?'chinh':''}" onclick="docTraLaiTT();TL.ly=TL.ly.includes('${k}')?TL.ly.filter(x=>x!=='${k}'):TL.ly.concat(['${k}']);veTraLaiTT()">${ic} ${t}</button>`).join('')}</div>
+    <label class="nhan-o">Ghi rõ cần sửa gì</label><textarea id="tl-gc" class="o-lon" rows="2" placeholder="Ví dụ: Hoá đơn số 318 sai MST người mua – xin hoá đơn điều chỉnh">${esc(TL.gc)}</textarea>
+    ${daKy.length?`<label class="nhan-o">Trả về</label><select id="tl-ve" class="o-nhap" onchange="docTraLaiTT();veTraLaiTT()"><option value="nd">${esc(ten)} – người đề nghị</option>${daKy.map(x=>`<option value="${x.i}" ${TL.ve==String(x.i)?'selected':''}>${esc(U(x.b.u).name)} – ${esc(BUOC_TT[x.b.vai])} (ký lại)</option>`).join('')}</select>`:''}
+    <div class="kiem ${TL.ly.length||TL.ve!=='nd'?'':'cam'}" style="margin-top:8px">${hq}</div>
+    <div class="hang phai-hang"><button class="nut to" onclick="dongHopNho()">Huỷ</button><button class="nut to chinh" onclick="xongTLTT()">↩ Trả lại</button></div>`); }
+function xongTLTT(){ docTraLaiTT(); const gc=(TL.gc||'').trim().slice(0,500); if(!TL.ly.length&&!gc){ toast('Chọn lý do hoặc ghi rõ cần sửa gì'); return; }
+  if(TL.ly.includes('khac')&&!gc){ toast('Ghi rõ lý do khác'); return; }
+  const ly=[...TL.ly.filter(k=>k!=='khac').map(k=>LY_TL[k][1]), gc].filter(Boolean).join(' – ');
+  dongHopNho(); xongTraLaiTT(TL.id, ly, {ve:TL.ve, giu:TL.ve==='nd'&&giuKyTL(), lyDo:TL.ly.slice()}); }
+function xongTraLaiTT(id,ly,o){ o=o||{}; const d=DN(id), at=bayGio(), tu=d.buoc; d.daBoSung=null;
+  if(o.ve!=null&&o.ve!=='nd'){ const j=+o.ve, t=d.luong[j]; for(let k=j;k<d.luong.length;k++) d.luong[k].ky=null;
+    const truoc=d.luong.slice(0,j).reverse().find(b=>b.ky&&b.ky.tep); d.tepKy=truoc?truoc.ky.tep:null; huyBanKy(d,d.tepKy,ly); d.buoc=j; d.status='trinh'; d.traLai={u:S.me,ly,at,lyDo:o.lyDo||[],ve:j};
+    baoTin([t.u],'tt',`${U(S.me).name} trả lại đề nghị ${d.so} để anh/chị xem và ký lại: ${ly}`,{k:'tt',id}); if(d.nguoiTao!==t.u) baoTin([d.nguoiTao],'tt',`${U(S.me).name} trả lại đề nghị ${d.so} cho ${U(t.u).name}: ${ly}`,{k:'tt',id});
+    ghiTT(d,`Trả lại ${U(t.u).name} (${BUOC_TT[t.vai]}): ${ly}`); lamMoiTT(id); toast('Đã trả lại '+U(t.u).name); return; }
+  d.status='tralai'; d.traLai={u:S.me,ly,at,lyDo:o.lyDo||[],giu:!!o.giu,buocTra:tu};
+  if(!o.giu){ d.buoc=0; d.tepKy=null; (d.luong||[]).forEach(b=>b.ky=null); huyBanKy(d,null,ly); }
+  baoTin([d.nguoiTao],'tt',o.giu?`${U(S.me).name} trả lại đề nghị ${d.so} – chỉ cần bổ sung hoá đơn / chứng từ rồi gửi lại: ${ly}`:`${U(S.me).name} trả lại đề nghị ${d.so}: ${ly}`,{k:'tt',id});
+  ghiTT(d,'Trả lại'+(o.giu?' – chỉ bổ sung, giữ chữ ký':'')+': '+ly); lamMoiTT(id); toast('Đã trả lại người đề nghị'); }
+/* người lập: trả lại vì hoá đơn / chứng từ ⇒ chỉ bổ sung, giữ chữ ký, gửi lại thẳng người đã trả */
+function hopBoSungTT(d){ const tl=d.traLai, t=d.luong[Math.min(tl.buocTra,d.luong.length-1)], f=d.files||{}, bo=(k,ds)=>ds.map((x,i)=>`<span class="nhan den">📎 ${esc(x.ten)} <a onclick="xoaTepBS('${d.id}','${k}',${i})" aria-label="Bỏ tệp">✕</a></span>`).join('');
+  return `<div class="kiem do">↩ <b>${esc(U(tl.u).name)}</b> trả lại: ${esc(tl.ly)}</div>
+    <div>Chỉ cần <b>bổ sung / thay hoá đơn, chứng từ</b> – không phải làm lại đề nghị, chữ ký đã có được giữ nguyên. Xong bấm <b>Gửi lại</b>, đề nghị về thẳng <b>${esc(U(t.u).name)}</b>.</div>
+    ${d.loai!=='tu'?`<div style="margin-top:6px"><b>Hoá đơn</b> (bấm ✕ để bỏ hoá đơn sai)</div>${bangHD(d,`xoaHDBS.bind(null,'${d.id}')`)}${(f.hoaDon||[]).length?`<div class="hang" style="margin-top:4px">${bo('hoaDon',f.hoaDon)}</div>`:''}`:''}
+    ${(f.chungTu||[]).length?`<div style="margin-top:6px"><b>Chứng từ kèm</b></div><div class="hang">${bo('chungTu',f.chungTu)}</div>`:''}
+    <div class="hang" style="margin-top:6px">${d.loai!=='tu'?`<label class="nut to">🧾 Thêm hoá đơn<input type="file" multiple accept=".xml,.pdf,image/*" class="an" onchange="boSungTT('${d.id}','hoaDon',this.files)"></label><button class="nut to" onclick="boSungHDTay('${d.id}')">⌨️ Nhập tay hoá đơn</button>`:''}<label class="nut to">📎 Thêm chứng từ<input type="file" multiple class="an" onchange="boSungTT('${d.id}','chungTu',this.files)"></label></div>
+    <div class="hang" style="margin-top:6px"><button class="nut chinh to" onclick="guiLaiBSTT('${d.id}')">📤 Gửi lại ${esc(U(t.u).name)}</button><button class="nut to" onclick="suaCaTT('${d.id}')">✏️ Sửa cả đề nghị (ký lại từ đầu)</button><button class="nut to" onclick="huyTT('${d.id}')">Huỷ đề nghị</button></div>`; }
+function xoaHDBS(id,i){ const d=DN(id), h=(d.hoaDon||[])[i]; if(!h) return; hoi(`Bỏ hoá đơn ${h.kyHieu?h.kyHieu+' – ':''}${h.so} (${tien(h.tien)})?`,()=>{ d.hoaDon.splice(i,1); ghiTT(d,'Bỏ hoá đơn số '+h.so); lamMoiTT(id); }); }
+function xoaTepBS(id,k,i){ const d=DN(id), x=(d.files[k]||[])[i]; if(!x) return; hoi(`Bỏ tệp “${x.ten}”?`,()=>{ d.files[k].splice(i,1); ghiTT(d,'Bỏ tệp '+x.ten); lamMoiTT(id); }); }
+function guiLaiBSTT(id){ const d=DN(id), tl=d.traLai; if(!tl||!tl.giu||d.status!=='tralai') return; const j=Math.min(tl.buocTra,d.luong.length-1), t=d.luong[j];
+  if(d.loai!=='tu'&&tl.lyDo.includes('hd')&&!(d.hoaDon||[]).length&&!(d.files.hoaDon||[]).length){ toast('Chưa có hoá đơn nào – thêm hoá đơn rồi gửi lại'); return; }
+  for(let k=j;k<d.luong.length;k++) d.luong[k].ky=null; d.status='trinh'; d.buoc=j; d.daBoSung={ly:tl.ly,at:bayGio()}; d.traLai=null;
+  baoTin([t.u],'tt',`${U(S.me).name} đã bổ sung đề nghị ${d.so} theo yêu cầu – mời anh/chị ${t.vai==='kt'?'kiểm tra':'ký'} tiếp`,{k:'tt',id});
+  ghiTT(d,'Đã bổ sung theo yêu cầu – gửi lại '+U(t.u).name); lamMoiTT(id); toast('Đã gửi lại '+U(t.u).name); }
+function suaCaTT(id){ hoi('Sửa cả đề nghị thì các chữ ký đã có bị huỷ, phải ký lại từ đầu. Tiếp tục?',()=>{ const d=DN(id); d.traLai.giu=false; d.buoc=0; d.tepKy=null; (d.luong||[]).forEach(b=>b.ky=null); huyBanKy(d,null,'Sửa cả đề nghị');
+  ghiTT(d,'Chọn sửa cả đề nghị – ký lại từ đầu'); luu(); dongNgan(); moLapTT(null,id); }); }
 function nhacTT(id){ const d=DN(id), b=buocHT(d); if(!b) return; baoTin([b.u],'tt',`${U(S.me).name} nhắc ký duyệt đề nghị ${d.so} – ${tien(d.soTien)}`,{k:'tt',id}); ghiTT(d,'Nhắc '+U(b.u).name); lamMoiTT(id); toast('Đã nhắc '+U(b.u).name); }
 function xoaTT(id){ hoi('Xoá bản nháp này?',()=>{ S.dntt=S.dntt.filter(d=>d.id!==id); luu(); dongNgan(); ve(); }); }
 function huyTT(id){ hoiLyDo('Lý do huỷ đề nghị?', ly=>{ const d=DN(id); d.status='huy'; ghiTT(d,'Huỷ: '+ly); lamMoiTT(id); }); }
@@ -406,7 +461,7 @@ function diTruTT(){ S.dntt=S.dntt||[]; S.ttr=S.ttr||[];
 const NHAN_GD_TT = {tp:'Trưởng phòng', kt:'Kế toán kiểm tra', ktt:'Kế toán trưởng', gd:'Giám đốc', tct:'Ban TGĐ'};
 function gdTT(d){ if(d.status==='huy') return null; const L=(d.luong&&d.luong.length?d.luong:luongTT(d)).filter(b=>b.vai!=='nd');
   const chi=d.loai==='hu'?'Quyết toán':'Chi tiền', buoc=['Lập đề nghị',...L.map(b=>NHAN_GD_TT[b.vai]||b.vai),chi].concat(d.loai==='tu'?['Hoàn ứng']:[]), iChi=1+L.length;
-  if(d.status==='nhap'||d.status==='tralai') return {buoc,i:0,ghi:d.status==='tralai'?'bị trả lại – người đề nghị sửa':'bản nháp',do:d.status==='tralai'};
+  if(d.status==='nhap'||d.status==='tralai') return {buoc,i:0,ghi:d.status==='tralai'?(d.traLai&&d.traLai.giu?'bị trả lại – bổ sung hoá đơn / chứng từ':'bị trả lại – người đề nghị sửa'):'bản nháp',do:d.status==='tralai'};
   if(d.status==='trinh'){ const b=d.luong[d.buoc]; if(!b||b.vai==='nd') return {buoc,i:0,ghi:'chờ người đề nghị ký'};
     return {buoc,i:1+L.indexOf(b),ghi:'chờ '+((U(b.u)||{}).name||''),do:!!(d.hanTT&&d.hanTT<homNay())}; }
   if(d.status==='duyet') return {buoc,i:iChi,ghi:'đã duyệt – chờ '+chi.toLowerCase()};

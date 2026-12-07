@@ -1205,3 +1205,5 @@ a.so-tv{color:inherit;text-decoration:underline dotted;text-underline-offset:3px
 .the.the-do{border-color:#f3b4ae;border-left:4px solid var(--do)}
 /* bản 82: nhãn dài trong dòng danh sách được xuống dòng (không tràn ngang điện thoại) */
 .dong-viec .phu .nhan{white-space:normal;max-width:100%}
+.tl-ly .nut{white-space:normal;text-align:left}   /* bản 84: lý do trả lại */
+.the-tep.huy{cursor:default;border:1px dashed #c62828;background:#fff}   /* bản 84: bản đã ký bị huỷ – không mở */

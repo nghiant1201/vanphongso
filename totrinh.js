@@ -111,7 +111,7 @@ function moTTr(id){ const d=TR(id); if(!d) return; if(!thayTTr(d)){ toast('Bạn
       ${d.qd&&d.qd.trich?`<h3 style="margin-top:14px">Dự thảo quyết định</h3><div class="tr-yk"><b>${esc(d.qd.trich)}</b>${d.qd.u?`<div style="font-size:13px">Lập: ${esc(U(d.qd.u).name)} – ${gioVN(d.qd.at)}</div>`:''}${(d.qd.files||[]).map(tepHtml).join('')}${d.qd.tepKy?tepHtml(d.qd.tepKy):''}${d.qd.ky?`<div>✓ Đã ký duyệt: <b>${esc(U(d.qd.ky.u).name)}</b> – ${gioVN(d.qd.ky.at)}</div>`:''}</div>`:''}
       <div class="hang" style="margin-top:10px">${d.tepKy?`<button class="nut" onclick="moTep('${d.tepKy.kho}')">📄 Tờ trình PDF đã ký</button>`:pdfDau(f.toTrinh)?`<button class="nut" onclick="moTep('${pdfDau(f.toTrinh).kho}')">📄 Xem tờ trình (PDF)</button>`:''}</div>${['trinh','tralai'].includes(d.status)&&!pdfTen(f.toTrinh)?'<div class="kiem cam" style="margin-top:6px">⚠️ Tờ trình <b>chưa có file PDF</b> nên không có chỗ ký – trả lại người soạn để tải file PDF lên.</div>':''}
       <h3 style="margin-top:14px">File tờ trình</h3>${(f.toTrinh||[]).map(tepHtml).join('')||'<div>Không có.</div>'}
-      ${(f.daKy||[]).length?`<h3 style="margin-top:14px">Bản đã ký (${f.daKy.length})</h3>${f.daKy.map(tepHtml).join('')}`:''}
+      ${dsBanKy(f.daKy)}
       <h3 style="margin-top:14px">Hồ sơ kèm</h3>${(f.kem||[]).map(tepHtml).join('')||'<div>Không có.</div>'}
       <h3 style="margin-top:14px">Nhật ký</h3><div class="nhat-ky-cv">${d.log.map(l=>`<div>${gioVN(l.at)} · <b>${esc(U(l.u).name)}</b>: ${esc(l.t)}</div>`).join('')}</div></div>`); }
 function luongTrHtml(d){ const ds=d.status==='nhap'||!(d.luong||[]).length?luongTTr(d):d.luong;
@@ -171,7 +171,7 @@ async function kyTTr(id){ const d=TR(id), b=d.luong[d.buoc]; if(!b||b.u!==S.me){
   moKyChung({key:'tr:'+id, vb:{trich:d.trich,dienGiai:d.noiDung}, canPdf:true, mau:MAU_CHO_PDF, nut:'Ký & gửi', pdfKho:p.kho, pdfTen:p.ten, xong:dat=>{
     if(dat.tep){ d.tepKy=dat.tep; d.files.daKy=(d.files.daKy||[]).concat([dat.tep]); }
     if(!d.so) d.so=`${soMoi(d.dv,'ttr')}/TTr-${d.dv==='PT'?String(d.org||'PT').replace(/^CQ-/,''):d.dv}`;
-    tienTTr(d,{at:dat.at,anh:dat.anh,yk:''}); const sau=buocTr(d);
+    tienTTr(d,{at:dat.at,anh:dat.anh,yk:'',tep:dat.tep||null}); const sau=buocTr(d);
     ghiTTr(d,`Ký tờ trình số ${d.so}`+(dat.tep?' (trên '+dat.tep.ten+')':'')+(sau?` – chuyển ${tenBuocDai(sau)}`:'')+(sau&&sau.vai==='tm'?` (vào sổ đến Công ty số ${d.soDen})`:''));
     if(d.nguoiTao!==S.me) baoTin([d.nguoiTao],'tr',`${U(S.me).name} đã ký tờ trình ${d.so}`,{k:'tr',id});
     sauKy(id,'Đã ký – chuyển '+(sau?tenBuocDai(sau):'')); }}); }
@@ -201,7 +201,7 @@ async function kyLanhDaoTTr(id){ const d=TR(id), b=buocTr(d); if(!b||b.u!==S.me)
   if(!cuoi){ const p=await pdfKyTTr(d); if(!p) return;
     moKyChung({key:'tr:'+id, vb:{trich:d.trich,dienGiai:d.noiDung}, canPdf:true, mau:MAU_CHO_PDF, nut:'Duyệt & chuyển Chủ tịch', pdfKho:p.kho, pdfTen:p.ten, xong:dat=>{
       if(dat.tep){ d.tepKy=dat.tep; d.files.daKy=(d.files.daKy||[]).concat([dat.tep]); }
-      tienTTr(d,{at:dat.at,anh:dat.anh,yk}); ghiTTr(d,'TGĐ duyệt, chuyển Chủ tịch'+(yk?': '+yk:'')); sauKy(id,'Đã chuyển Chủ tịch'); }}); return; }
+      tienTTr(d,{at:dat.at,anh:dat.anh,yk,tep:dat.tep||null}); ghiTTr(d,'TGĐ duyệt, chuyển Chủ tịch'+(yk?': '+yk:'')); sauKy(id,'Đã chuyển Chủ tịch'); }}); return; }
   if(!d.qd||!d.qd.trich) d.qd={trich:`V/v phê duyệt ${d.trich.replace(/^V\/v\s*/i,'')}`.slice(0,220), files:(d.qd&&d.qd.files)||[], u:d.nguoiTao, at:bayGio()};
   const tam=cvQD(d); tam.nguoiKy=S.me; const p=d.qd.tepKy||pdfDau(d.qd.files);
   moKyChung({key:'qd:'+id, vb:{trich:d.qd.trich}, mau:()=>trangMau(tam), nut:'Ký duyệt quyết định', pdfKho:p&&p.kho, pdfTen:p&&p.ten, xong:dat=>{
@@ -240,6 +240,7 @@ function xongTraLaiTTr(id){ const ly=$('#tl-ly').value.trim().slice(0,500), j=+$
   for(let k=j;k<=d.buoc&&k<d.luong.length;k++) d.luong[k].ky=null;
   if(d.qd&&j<=iCuoi){ d.qd.ky=null; d.qd.tepKy=null; const q=qdCua(d); if(q&&q.status==='chocapso'){ S.cv=S.cv.filter(x=>x.id!==q.id); d.qdId=null; } } if(iTM>=0&&j<iTM) d.yKien=[];
   d.traLai={u:S.me,ly,at:bayGio(),den:j}; d.buoc=j; const ve0=j===0;
+  { const con=ve0?null:(d.luong.slice(0,j).reverse().find(x=>x.ky&&x.ky.tep)||{ky:{}}).ky.tep||null; d.tepKy=con; huyBanKy(d,con,ly); }   /* bản 84: bản đã ký sau mốc trả về ⇒ Đã huỷ */
   if(ve0){ d.status='tralai'; d.tepKy=null; }
   const ai=ve0?[d.nguoiTao,d.nguoiKy]:[b.vai==='tm'?O(b.org).head:b.u];
   baoTin([...new Set(ai.filter(Boolean))],'tr',`${U(S.me).name} trả lại tờ trình ${d.so||''}: ${ly}`,{k:'tr',id});
