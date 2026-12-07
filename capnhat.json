@@ -102,6 +102,23 @@
  },
  "ban": [
   {
+   "ban": 63,
+   "ngay": "2026-12-07",
+   "tom": "Chat: nhóm / chat riêng đang mở được tô nền như kênh phòng.",
+   "muc": [
+    {
+     "l": "chat",
+     "k": "sua",
+     "t": "Cột trái chat: mục đang mở ở Nhóm, Chat riêng, Hay vào được tô nền + viền xanh giống kênh phòng ban, rê chuột có nền nhạt – dễ biết đang ở cuộc trò chuyện nào."
+    },
+    {
+     "l": "chat",
+     "k": "loi",
+     "t": "Chat riêng vừa mở (chưa có tin nào) nay hiện ngay trong mục Chat riêng và được tô nền, trước đây không thấy đang ở đâu."
+    }
+   ]
+  },
+  {
    "ban": 62,
    "ngay": "2026-12-07",
    "tom": "Danh bạ dạng cây xếp theo chức danh (HĐQT → Ban TGĐ → Cơ quan Công ty | đơn vị); Phó TGĐ có mục Phụ trách; Cấp tự theo chức danh; thu quyền xem mọi tờ trình.",

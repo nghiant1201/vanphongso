@@ -52,7 +52,8 @@ function trangChat(){
   const cay=id=>{ const vis=thayKenh('k:'+id); const cs=con(id).map(c=>cay(c.id)).filter(Boolean).join(''); if(!vis&&!cs) return '';
     const mo=UI.chatMo[id]!==false; const o=O(id);
     return `<div class="nut-cay ${'k:'+id===ch?'on':''}" onclick="${vis?`moKenh('k:${id}')`:''}"><span class="mui" onclick="event.stopPropagation();UI.chatMo['${id}']=${!mo};ve()">${con(id).length?(mo?'▾':'▸'):'·'}</span><span style="flex:1">${esc(o.name)}${kenhKhoa('k:'+id)?' 🔒':''}</span>${vis?badge('k:'+id):''}</div>${mo&&cs?`<div class="con">${cs}</div>`:''}`; };
-  const rieng=ks.filter(c=>c.startsWith('r:')&&!laLienHe(S.me,c.split(':').slice(1).find(x=>x!==S.me))), nhoms=ks.filter(c=>c.startsWith('n:')).sort((a,b)=>(!!(NH(a.slice(2))||{}).giaiTan)-(!!(NH(b.slice(2))||{}).giaiTan));
+  const laRieng=c=>c.startsWith('r:')&&!laLienHe(S.me,c.split(':').slice(1).find(x=>x!==S.me));
+  const rieng=ks.filter(laRieng).concat(laRieng(ch)&&!ks.includes(ch)?[ch]:[]), nhoms=ks.filter(c=>c.startsWith('n:')).sort((a,b)=>(!!(NH(a.slice(2))||{}).giaiTan)-(!!(NH(b.slice(2))||{}).giaiTan));
   const gTan=ch.startsWith('n:')?(NH(ch.slice(2))||{}).giaiTan:null;
   const ds=tinKenh(ch);
   const ghimTin=ds.filter(m=>m.pin);
@@ -63,11 +64,11 @@ function trangChat(){
   return `<div class="chat-khung ${UI.chatXem==='tin'?'xem-tin':'xem-ds'}">
   <div class="chat-ben the">
     <button class="nut chinh to" style="width:100%" onclick="moNhanToi()">🔍 Tìm người, đơn vị để nhắn</button>
-    ${ghim.length?`<div class="chat-nhom">⭐ Hay vào</div>${ghim.map(c=>muc(c,icKenh(c),tenKenh(c))).join('')}`:''}
+    ${ghim.length?`<div class="chat-nhom">⭐ Hay vào</div><div class="cay">${ghim.map(c=>muc(c,icKenh(c),tenKenh(c))).join('')}</div>`:''}
     ${veLienHeBen()}
     <div class="chat-nhom">🏢 Đơn vị & phòng ban</div><div class="cay">${cay(GOC_TC())}</div>
-    <div class="chat-nhom hang">👥 Nhóm<button class="nut nho" style="margin-left:auto" onclick="moNhom()">＋ Tạo nhóm</button></div>${nhoms.map(c=>muc(c,'👥',tenKenh(c))).join('')||'<div class="ghi-chu">Chưa có nhóm. Tạo nhóm để mời người ở nhiều đơn vị.</div>'}
-    <div class="chat-nhom">👤 Chat riêng</div>${rieng.map(c=>muc(c,'👤',tenKenh(c))).join('')||'<div class="ghi-chu">Bấm “Nhắn tới…” và gõ tên người.</div>'}
+    <div class="chat-nhom hang">👥 Nhóm<button class="nut nho" style="margin-left:auto" onclick="moNhom()">＋ Tạo nhóm</button></div>${nhoms.length?`<div class="cay">${nhoms.map(c=>muc(c,'👥',tenKenh(c))).join('')}</div>`:'<div class="ghi-chu">Chưa có nhóm. Tạo nhóm để mời người ở nhiều đơn vị.</div>'}
+    <div class="chat-nhom">👤 Chat riêng</div>${rieng.length?`<div class="cay">${rieng.map(c=>muc(c,'👤',tenKenh(c))).join('')}</div>`:'<div class="ghi-chu">Bấm “🔍 Tìm người, đơn vị để nhắn” và gõ tên người.</div>'}
   </div>
   <div class="chat-giua the">
     <div class="chat-dau"><button class="nut-lui chi-dt" onclick="UI.chatXem='ds';ve()">‹</button><div style="min-width:0"><div class="chat-ten">${icKenh(ch)} ${esc(tenKenh(ch))}</div><a class="an-dt so-tv" onclick="moKhoChat(UI.chatKho==='tv'?null:'tv')" title="Xem danh sách người trong ${ch.startsWith('n:')?'nhóm':'kênh'}">${phuDe[0]}</a><a class="chi-dt so-tv" onclick="moKhoChat(UI.chatKho==='tv'?null:'tv')">${phuDe[1]}</a></div>
