@@ -7,6 +7,7 @@ const LUONG = {
   bt:['📰','Bảng tin','bangtin.js'], kpi:['🎯','KPI','kpi.js'], qt:['🛠️','Quản trị & phân quyền','taikhoan.js · app.js'], chung:['⚙️','Chung (giao diện, đăng nhập, bảo mật)','app.js · style.css · dangnhap.js · sw.js'] };
 const KIEU_CN = { moi:'🆕 Mới', sua:'🔧 Điều chỉnh', loi:'🐞 Sửa lỗi' };
 const CAP_NHAT = [
+  {ban:53, ngay:'2026-12-07', muc:[{l:'chat', k:'moi', t:'Bấm “N người” ở đầu kênh / nhóm để xem danh sách thành viên ở khung bên cạnh: nhóm theo phòng, ghi Trưởng / Phó, tìm theo tên, bấm tên để nhắn riêng.'}]},
   {ban:52, ngay:'2026-12-07', muc:[
     {l:'chat', k:'loi', t:'Chat gửi lại được tệp / ảnh (nút 📎 và dán ảnh). Lỗi có từ bản 37: luồng Đề nghị thanh toán khai báo trùng tên hàm chọn tệp, ghi đè hàm của Chat.'},
     {l:'chat', k:'loi', t:'Nút 📍 Ghim tin nhắn trong chat chạy lại (bị hàm ghim của Bảng tin ghi đè).'},

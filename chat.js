@@ -70,9 +70,9 @@ function trangChat(){
     <div class="chat-nhom">👤 Chat riêng</div>${rieng.map(c=>muc(c,'👤',tenKenh(c))).join('')||'<div class="ghi-chu">Bấm “Nhắn tới…” và gõ tên người.</div>'}
   </div>
   <div class="chat-giua the">
-    <div class="chat-dau"><button class="nut-lui chi-dt" onclick="UI.chatXem='ds';ve()">‹</button><div style="min-width:0"><div class="chat-ten">${icKenh(ch)} ${esc(tenKenh(ch))}</div><div class="an-dt">${phuDe[0]}</div><div class="chi-dt">${phuDe[1]}</div></div>
+    <div class="chat-dau"><button class="nut-lui chi-dt" onclick="UI.chatXem='ds';ve()">‹</button><div style="min-width:0"><div class="chat-ten">${icKenh(ch)} ${esc(tenKenh(ch))}</div><a class="an-dt so-tv" onclick="moKhoChat(UI.chatKho==='tv'?null:'tv')" title="Xem danh sách người trong ${ch.startsWith('n:')?'nhóm':'kênh'}">${phuDe[0]}</a><a class="chi-dt so-tv" onclick="moKhoChat(UI.chatKho==='tv'?null:'tv')">${phuDe[1]}</a></div>
       <div class="phai">${ch.startsWith('n:')?`<button class="nut" onclick="moNhom('${ch.slice(2)}')">👥<span class="an-dt"> Thành viên</span></button><button class="nut" onclick="moRoiNhom('${ch.slice(2)}')" title="Rời nhóm hoặc giải tán nhóm">🚪<span class="an-dt"> Rời / giải tán</span></button>`:''}<button class="nut" onclick="ghimKenh('${ch}')" title="Ghim lên đầu danh sách">${(S.ghim[S.me]||[]).includes(ch)?'★':'☆'}<span class="an-dt"> ${(S.ghim[S.me]||[]).includes(ch)?'Bỏ ghim':'Ghim kênh'}</span></button>
-      <button class="nut ${UI.chatKho==='tim'?'chinh':''}" onclick="moKhoChat('tim')" title="Tìm tin nhắn trong hội thoại">🔍<span class="an-dt"> Tìm tin</span></button><button class="nut ${UI.chatKho&&UI.chatKho!=='tim'?'chinh':''}" onclick="moKhoChat(UI.chatKho&&UI.chatKho!=='tim'?null:'file')" title="Ảnh, tệp, liên kết đã gửi">🗂️<span class="an-dt"> Kho lưu trữ</span></button>
+      <button class="nut ${UI.chatKho==='tim'?'chinh':''}" onclick="moKhoChat('tim')" title="Tìm tin nhắn trong hội thoại">🔍<span class="an-dt"> Tìm tin</span></button><button class="nut ${UI.chatKho&&!['tim','tv'].includes(UI.chatKho)?'chinh':''}" onclick="moKhoChat(UI.chatKho&&!['tim','tv'].includes(UI.chatKho)?null:'file')" title="Ảnh, tệp, liên kết đã gửi">🗂️<span class="an-dt"> Kho lưu trữ</span></button>
       ${ch.startsWith('k:')?`<button class="nut an-rong" onclick="location.hash='#chidao'">📌 Theo dõi chỉ đạo</button>`:''}</div></div>
     <div class="chat-than"><div class="chat-chinh">
     ${laDH?`<div class="chat-ghim">🔐 <b>Kênh điều hành</b> — ${esc(moTaKenh(oK))}. Nhân viên không thấy. Thông báo cho toàn thể nhân viên: đăng ở <a href="#bangtin">📰 Bảng tin nội bộ</a>.${nutCD}</div>`:''}
@@ -295,12 +295,32 @@ function giaiTanNhom(id){ id=id||NM.id; const g=NH(id); if(!coGiaiTan(g)){ toast
 /* ---------- KHO LƯU TRỮ + TÌM TIN của 1 hội thoại (khung bên phải; điện thoại / iPad phủ lên khung tin) ----------
    Lấy từ chính tin nhắn mình được xem (thayTin): ảnh, tệp đính kèm, liên kết trong nội dung. Bản thật: máy chủ lập chỉ mục. */
 const KHO_TAB = {tim:'🔍 Tìm tin', anh:'🖼️ Ảnh', file:'📄 File', link:'🔗 Link'};
-function moKhoChat(tab){ UI.chatKho=tab; if(!tab){ UI.khoTim=''; } ve(); if(tab) setTimeout(()=>$('#kho-tim')?.focus(),40); }
+function moKhoChat(tab){ UI.chatKho=tab; if(!tab){ UI.khoTim=''; UI.tvTim=''; } ve(); if(tab) setTimeout(()=>$('#kho-tim')?.focus(),40); }
 function duLieuKho(ch){ const ds=tinKenh(ch), anh=[], file=[], link=[];
   ds.forEach(m=>{ (m.files||[]).forEach(f=>{ const x={f,m}; if(f.loai&&f.loai.startsWith('image/')) anh.push(x); else file.push(x); });
     (m.t||'').replace(/https?:\/\/[^\s<]+/g,u=>{ link.push({u,m}); return u; }); });
   const moi=a=>a.sort((x,y)=>y.m.at.localeCompare(x.m.at)); return {ds,anh:moi(anh),file:moi(file),link:moi(link)}; }
-function veKho(ch){ const d=duLieuKho(ch), t=UI.chatKho, so={tim:'',anh:d.anh.length,file:d.file.length,link:d.link.length};
+/* bản 53: DANH SÁCH THÀNH VIÊN ở khung bên (bấm "N người" ở đầu kênh / nhóm) */
+function dsThanhVien(ch){ if(ch.startsWith('n:')){ const g=NH(ch.slice(2))||{tv:[]}; return {tv:g.tv.filter(U), xem:[], tao:g.tao}; }
+  if(ch.startsWith('r:')) return {tv:ch.split(':').slice(1).filter(U), xem:[]};
+  const tv=thanhVienDV(ch.slice(2)); return {tv, xem:thanhVienKenh(ch).map(u=>u.id).filter(x=>!tv.includes(x))}; }
+function dongTV(id,tao){ const u=U(id), o=O(u.org), vai=o&&o.head===id?'Trưởng':/^Phó/i.test(u.title||'')?'Phó':'';
+  return `<div class="tv-dong" ${id===S.me?'':`onclick="UI.chatKho=null;UI.tvTim='';moChatRieng('${id}')" title="Nhắn riêng ${esc(u.name)}"`}>${anh(u,32)}<div class="tv-ten"><div class="mot-dong"><b>${esc(u.name)}</b>${id===S.me?' (bạn)':''}${vai?` <span class="nhan">${vai}</span>`:''}${tao===id?' <span class="nhan lam">Lập nhóm</span>':''}</div><div class="mot-dong">${esc(u.title||'')}</div></div>${id===S.me?'':'<span class="tv-nhan">💬</span>'}</div>`; }
+function thanTV(ch){ const {tv,xem,tao}=dsThanhVien(ch), q=(UI.tvTim||'').trim(), khop=id=>{ const u=U(id); return khopTim([u.name,u.title,tenNgan(O(u.org))].join(' '),q); };
+  const theoPhong=ds=>{ const nh={}; ds.filter(khop).forEach(id=>{ (nh[U(id).org]=nh[U(id).org]||[]).push(id); });
+    return Object.keys(nh).sort((a,b)=>thuTu(a)-thuTu(b)).map(org=>`<div class="tv-nhom">${esc(tenNgan(O(org)))} <span>(${nh[org].length})</span></div>`
+      +nh[org].sort((a,b)=>(O(org).head===b)-(O(org).head===a)||/^Phó/i.test(U(b).title||'')-/^Phó/i.test(U(a).title||'')||U(a).name.localeCompare(U(b).name,'vi')).map(id=>dongTV(id,tao)).join('')).join(''); };
+  const a=theoPhong(tv), b=xem.length?theoPhong(xem):'';
+  return (a||'<div class="ghi-chu" style="padding:12px">Không có ai khớp.</div>')
+    +(b?`<div class="tv-phan">👁 Xem được từ cấp trên / quản trị (${xem.filter(khop).length})</div><div class="ghi-chu" style="padding:0 12px 6px">Không thuộc kênh nhưng xem được vì đứng đầu cấp trên hoặc có quyền “Xem tất cả”.</div>${b}`:''); }
+function veThanhVien(ch){ const {tv}=dsThanhVien(ch), ten=ch.startsWith('n:')?'NHÓM':ch.startsWith('r:')?'CUỘC TRÒ CHUYỆN':'KÊNH';
+  const o=ch.startsWith('k:')?O(ch.slice(2)):null, sua=o&&coQuyen(toi(),'toChuc');
+  return `<aside class="chat-kho"><div class="kho-dau"><b>👥 THÀNH VIÊN ${ten} (${tv.length})</b><button class="nut nho" onclick="moKhoChat(null)" title="Đóng">✕</button></div>
+    <div class="kho-o-tim"><input id="kho-tim" placeholder="Tìm tên, chức danh, phòng…" value="${esc(UI.tvTim||'')}" oninput="UI.tvTim=this.value;const b=$('#kho-than');if(b)b.innerHTML=thanTV(UI.chatKenh)"></div>
+    ${o?`<div class="ghi-chu" style="padding:0 12px 6px">${esc(moTaKenh(o))}.${sua?` <a onclick="UI.tkTab='kenh';location.hash='#taikhoan'">⚙️ Đổi ai thấy kênh</a>`:''}</div>`:''}
+    ${ch.startsWith('n:')&&!(NH(ch.slice(2))||{}).giaiTan?`<div style="padding:0 12px 8px"><button class="nut nho" onclick="moNhom('${ch.slice(2)}')">＋ Thêm / bớt người</button></div>`:''}
+    <div class="kho-than" id="kho-than">${thanTV(ch)}</div></aside>`; }
+function veKho(ch){ if(UI.chatKho==='tv') return veThanhVien(ch); const d=duLieuKho(ch), t=UI.chatKho, so={tim:'',anh:d.anh.length,file:d.file.length,link:d.link.length};
   const ten=ch.startsWith('n:')?'nhóm':ch.startsWith('r:')?'cuộc trò chuyện':'kênh';
   return `<aside class="chat-kho"><div class="kho-dau"><b>${t==='tim'?'TÌM TRONG '+ten.toUpperCase():'KHO LƯU TRỮ CỦA '+ten.toUpperCase()}</b><button class="nut nho" onclick="moKhoChat(null)" title="Đóng">✕</button></div>
     <div class="kho-o-tim"><input id="kho-tim" placeholder="${t==='tim'?'Gõ từ cần tìm trong tin nhắn…':t==='link'?'Tìm liên kết…':'Tìm kiếm file…'}" value="${esc(UI.khoTim||'')}" oninput="UI.khoTim=this.value;capNhatKho()">
