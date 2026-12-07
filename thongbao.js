@@ -21,6 +21,7 @@ function diToi(d){ if(!d) return;
   else if(d.k==='viec') moViec(d.id); else if(d.k==='chat') moKenh(d.ch);
   else if(d.k==='lich'){ UI.lichNgay=d.ngay; UI.lichThang=d.ngay.slice(0,7); if(location.hash!=='#lich') location.hash='#lich'; else ve();
     if(d.id&&typeof LH==='function'&&LH(d.id)) setTimeout(()=>moLich(d.id,d.ngay),80); }   /* bản 58: mở thẳng lịch họp để trả lời */
+  else if(d.k==='lichld'){ UI.ldTab=d.tab||'dk'; const mo=()=>{ if(d.id&&typeof timDK==='function'&&timDK(d.id)) moDK(d.id); }; if(location.hash!=='#lichld'){ location.hash='#lichld'; setTimeout(mo,80); } else { ve(); mo(); } }
   else if(d.k==='tin'){ const cuon=()=>document.getElementById('tin-'+d.id)?.scrollIntoView({block:'start'}); if(location.hash!=='#bangtin'){ location.hash='#bangtin'; setTimeout(cuon,120); } else { ve(); cuon(); } } }
 /* Thông báo – 2 nơi xem chung 1 bộ lọc: hộp chuông (k='h', xem nhanh) và trang #thongbao (k='p', tìm theo tháng / năm / khoảng ngày)
    trạng thái lọc mỗi nơi: {tab:'moi'|'tat'|'cai', loai, tim, so, ky:''|'hn'|'7n'|'30n'|'YYYY'|'YYYY-MM'|'kh', tu, den} */

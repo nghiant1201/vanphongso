@@ -22,15 +22,15 @@ const Q_RONG = ['xemTatCa','taiKhoan','toChuc','saoLuu'];
 const tenQuyen = k => (QUYEN.find(q=>q[0]===k)||[,k])[1];
 const CAP = {tgd:'Tổng Giám đốc', gd:'Giám đốc / Phó TGĐ', tp:'Trưởng phòng / quản lý', nv:'Nhân viên'};
 const LOAI_DV = ['Ngành','Khối','Đơn vị','Phòng'];
-const IC_DV = {'Công ty mẹ':'🏛️','Ngành':'🗂️','Khối':'🏢','Đơn vị':'🏭','Phòng':'👥'};
+const IC_DV = {'Hội đồng quản trị':'⚖️','Công ty mẹ':'🏛️','Ngành':'🗂️','Khối':'🏢','Đơn vị':'🏭','Phòng':'👥'};
 const VT = id => (S.vaiTro||[]).find(v=>v.id===id);
 const chuan = t => (typeof boDau2==='function'?boDau2:x=>x)(String(t||'')).toLowerCase().replace(/\s+/g,' ').trim();
 function boDau2(t){ return t.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D'); }
 function ghiNK(t){ S.nkQT=S.nkQT||[]; S.nkQT.unshift({at:new Date().toISOString(),u:S.me,t}); S.nkQT.length=Math.min(S.nkQT.length,300); }
-function donViCua(u){ u=typeof u==='string'?U(u):u; let o=O(u.org); while(o && !['Đơn vị','Khối','Ngành','Công ty mẹ'].includes(o.loai)) o=O(o.parent); return o||O('PT'); }
+function donViCua(u){ u=typeof u==='string'?U(u):u; let o=O(u.org); while(o && !['Đơn vị','Khối','Ngành','Công ty mẹ','Hội đồng quản trị'].includes(o.loai)) o=O(o.parent); return o||O('PT'); }
 const laQTHT = (u=toi()) => coQuyen(u,'taiKhoan');
 function phamViQT(u=toi()){ if(laQTHT(u)) return S.org.map(o=>o.id); if(coQuyen(u,'taiKhoanDV')||coQuyen(u,'toChuc')) return cayDuoi(donViCua(u).id); return []; }
-const gocPhamVi = (u=toi()) => laQTHT(u) ? 'PT' : donViCua(u).id;
+const gocPhamVi = (u=toi()) => laQTHT(u) ? GOC_TC() : donViCua(u).id;
 const quanLyDuocTK = (u=toi()) => coQuyen(u,'taiKhoan')||coQuyen(u,'taiKhoanDV');
 const ganDuocVai = (v, me=toi()) => laQTHT(me) || (v.dv && coQuyen(me,'taiKhoanDV'));
 function suaDuocNguoi(x, me=toi()){ if(!quanLyDuocTK(me) || !phamViQT(me).includes(x.org)) return false;
@@ -41,7 +41,7 @@ function nhanVai(u){ return vaiCua(u).map(v=>`<span class="nhan lam">${esc(v.ten
 function quyenViTri(u){ const r=[], dau=donViDungDau(u.id);
   if(dau.length) r.push('Trưởng '+dau.map(o=>tenNgan(o)+(o.id!==u.org&&o.loai!=='Khối'?' (kiêm nhiệm)':'')).join(', ')+': giao & theo dõi việc cấp dưới, xử lý / duyệt phản hồi công văn của đơn vị, đánh giá KPI cấp dưới');
   const kp=kiemNhiem(u.id).filter(k=>k.vai==='pho'); if(kp.length) r.push('Kiêm phó: '+kp.map(k=>k.ten).join(', ')+' – vào kênh điều hành, được gán theo dõi việc của đơn vị');
-  if(u.role==='tgd'||(u.role==='gd'&&['Ngành','Công ty mẹ'].includes((O(u.org)||{}).loai))) r.push('Ban Giám đốc Công ty: mời mọi người vào nhóm chat');
+  if(u.role==='tgd'||(u.role==='gd'&&['Ngành','Công ty mẹ','Hội đồng quản trị'].includes((O(u.org)||{}).loai))) r.push('Ban Giám đốc Công ty: mời mọi người vào nhóm chat');
   else if(cayDuoi('CQ').includes(u.org)) r.push('Thuộc Cơ quan Công ty: mời người mọi đơn vị vào nhóm chat');
   return r; }
 function danhSachDV(ids, chon, rong){ const goc=S.org.filter(o=>ids.includes(o.id)&&!ids.includes(o.parent));
@@ -55,9 +55,9 @@ function trangTaiKhoan(){ const me=toi();
     <div style="margin-top:8px">Vai trò của bạn: ${nhanVai(me)||'<b>chưa gán vai trò nào</b>'}</div>
     <div class="ghi-chu" style="margin-top:10px">Bản mẫu: đổi sang vai <b>Võ Đức Thành</b> (quản trị hệ thống) hoặc <b>Mai Ngọc Trâm</b> (quản trị XN Thắng Lợi) để thử.</div></div>`;
   const tab=UI.tkTab||'nguoi', b=(k,ic,t)=>`<button class="${tab===k?'on':''}" onclick="UI.tkTab='${k}';ve()">${ic} ${t}</button>`;
-  return `<div class="tab-lon" style="margin-bottom:10px">${b('nguoi','👤','Tài khoản')}${b('tochuc','🏢','Sơ đồ tổ chức')}${b('kiem','🔁','Kiêm nhiệm')}${b('kenh','💬','Kênh chat')}${b('vaitro','🛡️','Vai trò')}${b('nhatky','📜','Nhật ký')}</div>
+  return `<div class="tab-lon" style="margin-bottom:10px">${b('nguoi','👤','Tài khoản')}${b('tochuc','🏢','Sơ đồ tổ chức')}${b('kiem','🔁','Kiêm nhiệm')}${b('thuky','🗂️','Thư ký lãnh đạo')}${b('kenh','💬','Kênh chat')}${b('vaitro','🛡️','Vai trò')}${b('nhatky','📜','Nhật ký')}</div>
     <div style="margin-bottom:10px">Phạm vi quản trị của bạn: <b>${laQTHT(me)?'Toàn hệ thống':esc(O(gocPhamVi(me)).name)}</b></div>`
-    + ({nguoi:tabNguoi, tochuc:tabToChuc, kiem:tabKiem, kenh:tabKenh, vaitro:tabVaiTro, nhatky:tabNhatKy}[tab]||tabNguoi)(); }
+    + ({nguoi:tabNguoi, tochuc:tabToChuc, kiem:tabKiem, thuky:()=>tabThuKy(true), kenh:tabKenh, vaitro:tabVaiTro, nhatky:tabNhatKy}[tab]||tabNguoi)(); }
 
 /* ---------- 1. Tài khoản ---------- */
 function tabNguoi(){ const me=toi(), pv=phamViQT(me), dv=UI.tkDV&&pv.includes(UI.tkDV)?UI.tkDV:'', tt=UI.tkTT||'';
@@ -125,6 +125,7 @@ function luuTK(){ docTK(); const me=toi(), pv=phamViQT(me), x=TK.id?U(TK.id):nul
   if(doi.some(v=>!ganDuocVai(VT(v)))){ toast('Bạn không được gán / gỡ vai trò này'); return; }
   if(x&&x.id===S.me&&coQuyen(x,'taiKhoan')&&!TK.vai.some(v=>VT(v).quyen.includes('taiKhoan'))){ toast('Không tự gỡ quyền quản trị của chính mình'); return; }
   if(x&&coQuyen(x,'taiKhoan')&&!TK.vai.some(v=>VT(v).quyen.includes('taiKhoan'))&&!conQTHT(x.id)){ toast('Phải còn ít nhất 1 người quản lý tài khoản toàn hệ thống'); return; }
+  if(TK.truong&&!_thayOk){ const cuT=O(TK.org).head; if(cuT&&cuT!==(x&&x.id)&&U(cuT)){ hopThayTruong(TK.org,cuT,TK.name,()=>{ _thayOk=true; try{ luuTK(); } finally{ _thayOk=false; } }); return; } }
   const ghi=[]; let u=x;
   if(!u){ u={id:uid('u'), taoLuc:new Date().toISOString(), trangThai:'hoatdong', doiMK:true}; S.users.push(u); }
   else { if(u.org!==TK.org) ghi.push(`chuyển ${tenNgan(O(u.org))} → ${tenNgan(O(TK.org))}`); if(doi.length) ghi.push('vai trò: '+(TK.vai.map(v=>VT(v).ten).join(', ')||'không')); if(u.title!==TK.title) ghi.push('chức danh: '+TK.title); }
@@ -197,7 +198,7 @@ function xongNhapTK(){ let tao=0, sua=0; const ten=new Set(S.users.map(u=>u.tk))
 /* ---------- 2. Sơ đồ tổ chức ---------- */
 function tabToChuc(){ const me=toi(), sua=coQuyen(me,'toChuc'), pv=phamViQT(me), goc=gocPhamVi(me);
   const nut=(o)=>{ if(!sua) return ''; const laGoc=o.id===goc&&!laQTHT(me);
-    return `<span class="tc-nut"><button class="nut nho" title="Thêm đơn vị / phòng con" onclick="moSuaDV(null,'${o.id}')">＋</button>${laGoc?'':`<button class="nut nho" title="Sửa" onclick="moSuaDV('${o.id}')">✏️</button>`}${laGoc||o.id==='PT'?'':`<button class="nut nho" title="Gộp vào đơn vị khác" onclick="moGopDV('${o.id}')">⇢</button><button class="nut nho" title="Xoá" onclick="xoaDV('${o.id}')">🗑</button>`}</span>`; };
+    return `<span class="tc-nut"><button class="nut nho" title="Thêm đơn vị / phòng con" onclick="moSuaDV(null,'${o.id}')">＋</button>${laGoc?'':`<button class="nut nho" title="Sửa" onclick="moSuaDV('${o.id}')">✏️</button>`}${laGoc||['PT','HDQT'].includes(o.id)?'':`<button class="nut nho" title="Gộp vào đơn vị khác" onclick="moGopDV('${o.id}')">⇢</button><button class="nut nho" title="Xoá" onclick="xoaDV('${o.id}')">🗑</button>`}</span>`; };
   const ve=(o,d)=>{ const tv=thanhVien(o.id), h=o.head&&U(o.head);
     return `<div class="tc-dong" style="padding-left:${d*22+8}px"><span class="tc-ic">${IC_DV[o.loai]||'•'}</span><div class="ten"><b class="mot-dong">${esc(o.name)}</b>
       <div class="phu">${esc(o.loai)} · ${tv.length} người · Trưởng: ${h?`<b>${esc(h.name)}</b>${h.org!==o.id&&o.loai!=='Khối'?' <span class="nhan lam">kiêm nhiệm</span>':''}${h.trangThai==='khoa'?' <span class="nhan do">đã khoá</span>':''}`:'<span class="nhan do">chưa có</span>'}${phoKiem(o.id).length?` · Phó kiêm nhiệm: <b>${phoKiem(o.id).map(x=>esc(U(x).name)).join(', ')}</b>`:''}</div></div>${nut(o)}</div>`
@@ -212,7 +213,7 @@ function moSuaDV(id, cha){ const o=id?O(id):null, p=O(o?o.parent:cha);
   moHop(`<div class="dau"><h2 style="margin:0">${o?'Sửa '+esc(o.name):'Thêm vào '+esc(p.name)}</h2><button class="nut" style="margin-left:auto" onclick="dongHop()">✕</button></div><div class="than"><div class="luoi-tk">
     <label>Tên *<input class="o" id="dv-name" value="${esc(DV.name)}" placeholder="VD Phòng Kỹ thuật"></label>
     <label>Tên viết tắt<input class="o" id="dv-vt" value="${esc(DV.vt||'')}" placeholder="VD XN Thắng Lợi"></label>
-    <label>Loại<select class="o" id="dv-loai">${LOAI_DV.map(l=>`<option ${DV.loai===l?'selected':''}>${l}</option>`).join('')}</select></label>
+    <label>Loại<select class="o" id="dv-loai">${[...new Set([...(DV.loai&&!LOAI_DV.includes(DV.loai)?[DV.loai]:[]),...LOAI_DV])].map(l=>`<option ${DV.loai===l?'selected':''}>${l}</option>`).join('')}</select></label>
     <label>Thuộc<select class="o" id="dv-cha">${danhSachDV(pv.filter(x=>!conCua.includes(x)),DV.parent)}</select></label>
     ${o?`<label>Trưởng<select class="o" id="dv-head" onchange="$('#dv-ht-o').style.display=thanhVien('${o.id}').some(u=>u.id===this.value)||!this.value?'none':''"><option value="">— chưa có —</option><optgroup label="Người trong đơn vị">${tv.map(u=>`<option value="${u.id}" ${DV.head===u.id?'selected':''}>${esc(u.name)} – ${esc(u.title)}</option>`).join('')}</optgroup>
       <optgroup label="Kiêm nhiệm – người ở đơn vị khác">${S.users.filter(u=>u.trangThai!=='khoa'&&u.org!==o.id&&pv.includes(u.org)).sort((a,b)=>thuTu(a.org)-thuTu(b.org)).map(u=>`<option value="${u.id}" ${DV.head===u.id?'selected':''}>${esc(u.name)} – ${esc(u.title)} (${esc(tenNgan(O(u.org)))})</option>`).join('')}</optgroup></select></label>
@@ -222,6 +223,7 @@ function moSuaDV(id, cha){ const o=id?O(id):null, p=O(o?o.parent:cha);
     <div class="chan"><button class="nut" onclick="dongHop()">Huỷ</button><button class="nut chinh" onclick="luuDV()">${o?'Lưu':'Thêm'}</button></div>`,'min(640px,96vw)'); }
 function luuDV(){ const name=$('#dv-name').value.trim(), vt=$('#dv-vt').value.trim(), loai=$('#dv-loai').value, cha=$('#dv-cha').value, head=$('#dv-head')?$('#dv-head').value||null:null, headTen=$('#dv-headTen')?$('#dv-headTen').value.trim():'';
   if(!name){ toast('Nhập tên'); return; } if(!phamViQT().includes(cha)){ toast('Ngoài phạm vi'); return; }
+  if(DV.id&&!_thayOk){ const o0=O(DV.id); if(o0.head&&o0.head!==head&&U(o0.head)){ hopThayTruong(o0.id,o0.head,head?U(head).name:'',()=>{ _thayOk=true; try{ luuDV(); } finally{ _thayOk=false; } }); return; } }
   if(DV.id){ const o=O(DV.id), ghi=[]; if(o.name!==name) ghi.push(`đổi tên “${o.name}” → “${name}”`); if(o.parent!==cha) ghi.push('chuyển sang '+O(cha).name); if(o.loai!==loai) ghi.push('loại '+loai);
     if((o.head||null)!==head) ghi.push('trưởng: '+(head?U(head).name:'bỏ trống'));
     Object.assign(o,{name,vt,loai,parent:cha,head}); if(!vt) delete o.vt; if(head&&U(head).org!==o.id&&headTen) o.headTen=headTen; else delete o.headTen;
@@ -259,7 +261,7 @@ function ganKN(uid,oid,vai,ten){ const o=O(oid), u=U(uid); if(!u){ toast('Chọn
   const lam=()=>{ if(vai==='truong'){ o.head=uid; if(ten) o.headTen=ten; else delete o.headTen; if(o.pho) o.pho=o.pho.filter(x=>x.u!==uid); }
       else { o.pho=(o.pho||[]).filter(x=>x.u!==uid).concat([{u:uid,...(ten?{ten}:{})}]); }
       ghiNK(`${u.name} kiêm nhiệm ${vai==='truong'?'trưởng':'phó'} ${o.name}${ten?' ('+ten+')':''}`); luu(); veLaiKN(uid); toast('Đã thêm kiêm nhiệm'); };
-  if(vai==='truong'&&o.head&&o.head!==uid){ hoi(`${o.name} đang có trưởng là ${U(o.head).name}. Thay bằng ${u.name} (kiêm nhiệm)? ${U(o.head).name} vẫn ở đơn vị, chỉ thôi là người đứng đầu.`,lam); return; }
+  if(vai==='truong'&&o.head&&o.head!==uid&&U(o.head)){ hopThayTruong(o.id,o.head,u.name+' (kiêm nhiệm)',lam); return; }
   lam(); }
 function boKN(uid,oid,vai){ const o=O(oid), u=U(uid);
   hoi(`${u.name} thôi kiêm nhiệm ${vai==='truong'?'trưởng':'phó'} ${o.name}?${vai==='truong'?' Đơn vị sẽ chưa có người đứng đầu – chọn trưởng mới ở Sơ đồ tổ chức.':''}`,()=>{
@@ -412,3 +414,40 @@ function xoaVai(v){ const r=VT(v), n=S.users.filter(u=>u.vai.includes(v)).length
 function tabNhatKy(){ const ds=(S.nkQT||[]).slice(0,200);
   return `<div class="the"><h2 style="margin-top:0">Nhật ký quản trị</h2><div class="ghi-chu" style="margin-bottom:8px">Mọi thao tác tạo / sửa / khoá tài khoản, đổi quyền, sửa sơ đồ tổ chức đều ghi lại, không xoá được.</div>
     <div class="nhat-ky-cv">${ds.map(l=>`<div>${gioVN(l.at)} · <b>${esc((U(l.u)||{name:l.u}).name)}</b>: ${esc(l.t)}</div>`).join('')||'Chưa có.'}</div></div>`; }
+/* bản 61: THAY NGƯỜI ĐỨNG ĐẦU — anh yêu cầu hộp đẹp hơn + chọn chức danh mới cho người bị thay:
+   chuyển xuống Phó · ở lại với chức danh khác · điều chuyển đơn vị khác · nghỉ việc (khoá tài khoản) · chưa quyết.
+   Dùng chung 3 chỗ đổi trưởng: Kiêm nhiệm, Sơ đồ tổ chức (sửa đơn vị), Tài khoản (đánh dấu làm trưởng). */
+let _thayOk=false;
+function hopThayTruong(oid,cuId,moiTen,tiep){ const o=O(oid), cu=U(cuId); if(!o||!cu){ tiep(); return; }
+  const trongDV=cu.org===o.id, chucPho=(CHUC_KIEM.pho[o.loai]||'Phó')+' '+tenNgan(o), viec=S.tasks.filter(t=>laNguoiLam(t,cuId)&&!['xong','huy'].includes(t.status)).length;
+  const dauKhac=S.org.filter(x=>x.head===cuId&&x.id!==oid), pv=phamViQT();
+  const lc=(v,ic,t,mo,them='')=>`<label class="thay-lc"><input type="radio" name="thay" value="${v}" ${v===(trongDV?'pho':'giu')?'checked':''} onchange="doiThayLC()"><span class="thay-ic">${ic}</span><span class="thay-nd"><b>${t}</b><span>${mo}</span>${them}</span></label>`;
+  hopNho(`<div class="thay-dau"><h2>🔁 Thay người đứng đầu</h2><div><b>${esc(o.name)}</b></div></div>
+    <div class="thay-doi"><div class="thay-ng cu">${anh(cu,38)}<div><b>${esc(cu.name)}</b><span>${esc(cu.title||'')}</span></div></div><span class="thay-mui">➜</span>
+      <div class="thay-ng moi"><span class="thay-ic">👤</span><div><b>${esc(moiTen||'(bỏ trống)')}</b><span>người đứng đầu mới</span></div></div></div>
+    <div class="thay-hoi">Sau khi thay, <b>${esc(cu.name)}</b> sẽ:</div>
+    <div class="thay-ds">
+      ${lc('pho','🔽',`Chuyển xuống ${esc(chucPho)}`,trongDV?'Ở lại đơn vị, đổi chức danh thành Phó; vẫn thấy việc, kênh chat như lãnh đạo đơn vị.':'Thôi trưởng, giữ vị trí phó kiêm nhiệm ở đơn vị này.')}
+      ${trongDV?lc('doi','✏️','Ở lại đơn vị, chức danh khác','Ví dụ: Cố vấn, Chuyên viên cao cấp.',`<input id="thay-cd" class="o-nhap" placeholder="Chức danh mới" value="">`):''}
+      ${lc('chuyen','➡️','Điều chuyển sang đơn vị khác','Chọn đơn vị và chức danh mới.',`<select id="thay-dv" class="o-nhap">${danhSachDV(pv.filter(id=>id!==oid),null,'— Chọn đơn vị —')}</select><input id="thay-cd2" class="o-nhap" placeholder="Chức danh ở đơn vị mới">`)}
+      ${lc('nghi','🚪','Nghỉ việc / nghỉ hưu','Khoá tài khoản, lưu lý do; lịch sử văn bản, việc vẫn giữ.',`${viec?`<em class="thay-bao">⚠️ Còn <b>${viec}</b> việc đang làm – nên giao lại.</em>`:''}${dauKhac.length?`<em class="thay-bao">⚠️ Vẫn đang đứng đầu ${dauKhac.map(x=>esc(tenNgan(x))).join(', ')} – chọn người thay sau.</em>`:''}`)}
+      ${lc('giu','⏸',trongDV?'Chưa quyết – giữ chức danh hiện tại':'Thôi kiêm nhiệm, về đơn vị chính',trongDV?'Chỉ thôi là người đứng đầu, sửa chức danh sau ở Tài khoản.':`Về ${esc(tenNgan(O(cu.org)))} với chức danh ${esc(cu.title||'')}.`)}
+    </div>
+    <div class="hang phai-hang"><button class="nut to" onclick="dongHopNho()">Huỷ</button><button class="nut to chinh" id="thay-ok">✓ Xác nhận thay</button></div>`);
+  $('#hop-nho')?.classList.add('hop-thay'); doiThayLC();
+  $('#thay-ok').onclick=()=>{ const v=(document.querySelector('input[name=thay]:checked')||{}).value||'giu'; const ghi=[];
+    if(v==='doi'){ const cd=$('#thay-cd').value.trim(); if(!cd){ toast('Ghi chức danh mới'); $('#thay-cd').focus(); return; } cu.title=cd; ghi.push('chức danh '+cd); }
+    else if(v==='chuyen'){ const dv=$('#thay-dv').value, cd=$('#thay-cd2').value.trim(); if(!dv){ toast('Chọn đơn vị chuyển đến'); return; } if(!cd){ toast('Ghi chức danh ở đơn vị mới'); $('#thay-cd2').focus(); return; }
+      cu.org=dv; cu.title=cd; ghi.push(`chuyển ${tenNgan(O(dv))}, ${cd}`); }
+    else if(v==='pho'){ if(trongDV){ cu.title=chucPho; } else { o.pho=(o.pho||[]).filter(x=>x.u!==cuId).concat([{u:cuId,ten:chucPho}]); } ghi.push(chucPho); }
+    else if(v==='nghi'){ if(cuId===S.me){ toast('Không tự cho mình nghỉ việc'); return; } if(coQuyen(cu,'taiKhoan')&&!conQTHT(cuId)){ toast(cu.name+' là người quản trị cuối cùng – không khoá được'); return; }
+      cu.trangThai='khoa'; cu.khoaLuc=new Date().toISOString(); cu.khoaLyDo='Nghỉ việc (thay người đứng đầu '+tenNgan(o)+')'; cu.nghiViec=homNay(); ghi.push('nghỉ việc, khoá tài khoản'); }
+    dongHopNho(); ghiNK(`Thay trưởng ${o.name}: ${cu.name} → ${moiTen||'bỏ trống'}${ghi.length?' · '+cu.name+': '+ghi.join(', '):''}`); tiep(); }; }
+function doiThayLC(){ const v=(document.querySelector('input[name=thay]:checked')||{}).value; document.querySelectorAll('.thay-lc').forEach(l=>l.classList.toggle('on',l.querySelector('input').value===v)); }
+/* bản 61: cấp HỘI ĐỒNG QUẢN TRỊ trên Công ty CP Phú Tài (anh yêu cầu đưa Chủ tịch nằm trên TGĐ).
+   Đơn vị gốc mới HDQT (loại "Hội đồng quản trị", trưởng = Chủ tịch); PT.parent = HDQT; Chủ tịch chuyển về HDQT, thêm vai Ban Giám đốc Công ty.
+   Sổ công văn của Chủ tịch vẫn là sổ Công ty (donViPhatHanh dò lên không thấy ⇒ PT). KPI vẫn rã từ PT. */
+function diTruHDQT(){ if(O('HDQT')||!O('PT')) return; const ct=U(S.ttrChuTich)||S.users.find(u=>/chủ tịch/i.test(u.title||'')&&u.trangThai!=='khoa');
+  S.org.unshift({id:'HDQT',name:'Hội đồng quản trị',vt:'HĐQT',loai:'Hội đồng quản trị',parent:null,head:ct?ct.id:null});
+  O('PT').parent='HDQT';
+  if(ct){ if(ct.org==='PT') ct.org='HDQT'; ct.vai=ct.vai||[]; if(!ct.vai.includes('bgd')&&VT('bgd')) ct.vai.push('bgd'); } }

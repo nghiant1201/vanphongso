@@ -14,8 +14,8 @@ const nhacNgan = n => n==null?'':n===0?'đúng giờ':n<60?n+' phút':n<1440?(n/
 const loaiLich = e => e.loai || ((e.moi||[]).length?'hop':'canhan');
 /* bản 60: MÀU THEO LOẠI LỊCH (anh yêu cầu nhiều màu để dễ nhận biết) — thứ tự ưu tiên: quan trọng/bắt buộc → chờ tôi trả lời →
    cá nhân → trực tuyến → định kỳ (giao ban) → họp trực tiếp; việc / KPI riêng. Chữ vẫn đen, màu nằm ở nền nhạt + vạch trái + chấm. */
-const MAU_LICH = {qt:'Quan trọng / bắt buộc', cho:'Chờ bạn trả lời', hop:'Họp trực tiếp', on:'Họp trực tuyến', lap:'Giao ban / định kỳ', canhan:'Cá nhân', viec:'Hạn việc', kpi:'Hạn KPI'};
-function mauMuc(m){ if(m.k==='viec') return 'viec'; if(m.k==='kpi') return 'kpi'; const e=m.e;
+const MAU_LICH = {qt:'Quan trọng / bắt buộc', cho:'Chờ bạn trả lời', hop:'Họp trực tiếp', on:'Họp trực tuyến', lap:'Giao ban / định kỳ', canhan:'Cá nhân', chan:'Giờ chặn / bận riêng', viec:'Hạn việc', kpi:'Hạn KPI'};
+function mauMuc(m){ if(m.k==='viec') return 'viec'; if(m.k==='kpi') return 'kpi'; const e=m.e; if(e.chan||laAn(e)) return 'chan';
   if(e.quanTrong||e.batBuoc) return 'qt'; if(choTraLoi(e)) return 'cho'; if(loaiLich(e)!=='hop') return 'canhan'; if(e.hinhThuc==='on') return 'on'; if(e.lap) return 'lap'; return 'hop'; }
 const chuGiaiLich = () => `<div class="lich-chu">${Object.entries(MAU_LICH).map(([k,t])=>`<span class="ml-${k}"><i></i> ${t}</span>`).join('')}</div>`;
 const nhanLoai = e => loaiLich(e)==='hop' ? `<span class="nhan lam">👥 Họp · ${e.hinhThuc==='on'?'💻 trực tuyến':'🏢 trực tiếp'}</span>` : '<span class="nhan trang">🧑 Cá nhân</span>';
@@ -40,13 +40,15 @@ function conLai(e,d){ if(d!==homNay()||e.caNgay||!e.gio) return ''; const now=Da
   if(now>=b) return '<span class="nhan trang">đã qua</span>'; if(now>=a) return '<span class="nhan xanh">đang diễn ra</span>';
   const p=Math.round((a-now)/60000); return `<span class="nhan ${p<=30?'do':'cam'}">còn ${p<60?p+' phút':Math.floor(p/60)+' giờ'+(p%60?' '+p%60+' phút':'')}</span>`; }
 
-function dongMuc(m, gon){ const d=m.d;
+function dongMuc(m,gon){ return quaChu(m,()=>dongMuc0(m,gon)); }   /* bản 61: m.chu = lịch của sếp (thư ký xem) */
+function dongMuc0(m, gon){ const d=m.d;
+  if(m.k==='hen'&&laAn(m.e)) return dongAn(m);
   if(m.k==='hen'){ const e=m.e, xong=xongNgay(e,d), moi=(e.moi||[]).length;
-    return `<div class="dong-lich ml-${mauMuc(m)} ${xong?'xong':''}" onclick="moLich('${e.id}','${d}')">
+    return `<div class="dong-lich ml-${mauMuc(m)} ${xong?'xong':''}" onclick="UI.lichCuaMo='${m.chu||''}';moLich('${e.id}','${d}')">
       <span class="hop ${xong?'on':''}" title="Đánh dấu đã xong" onclick="event.stopPropagation();xongLich('${e.id}','${d}')">${xong?'✓':''}</span>
       <div class="gio-l">${gioLich(e)}</div>
       <div class="ten"><div class="t">${e.quanTrong?'<span class="nhan do">Quan trọng</span> ':''}${esc(e.ten)}</div>
-        <div class="phu">${nhanLoai(e)} ${e.noi?`📍 ${esc(e.noi)} `:''}${e.nhac!=null?`<span class="nhan trang">⏰ nhắc ${nhacNgan(e.nhac)}</span> `:''}${e.lap?`<span class="nhan trang">🔁 ${LAP_LICH[e.lap].toLowerCase()}</span> `:''}${moi?`<span class="nhan trang">👥 ${moi+1} người</span> `:''}${e.u!==S.me?`<span class="nhan lam">mời bởi ${esc(U(e.u).name)}</span> `:''}${nhanPhanHoi(e)}${conLai(e,d)}</div>
+        <div class="phu">${nhanLoai(e)} ${e.noi?`📍 ${esc(e.noi)} `:''}${e.nhac!=null?`<span class="nhan trang">⏰ nhắc ${nhacNgan(e.nhac)}</span> `:''}${e.lap?`<span class="nhan trang">🔁 ${LAP_LICH[e.lap].toLowerCase()}</span> `:''}${moi?`<span class="nhan trang">👥 ${moi+1} người</span> `:''}${e.u!==chuLich()?`<span class="nhan lam">mời bởi ${esc(U(e.u).name)}</span> `:''}${nhanPhanHoi(e)}${nhanThuKy(e,m)}${conLai(e,d)}</div>
         ${nutTraLoiNhanh(e,d)}${e.ghiChu&&!gon?`<div class="ghi-l">📝 ${esc(e.ghiChu)}</div>`:''}${nutVaoHop(e)?`<div class="vao-hop">${nutVaoHop(e)}</div>`:''}</div></div>`; }
   if(m.k==='viec'){ const t=m.t; return `<div class="dong-lich ml-viec" onclick="moViec('${t.id}')"><span class="ic-l">✅</span><div class="gio-l">Hạn việc</div><div class="ten"><div class="t">${esc(t.title)}</div><div class="phu">${t.creator!==S.me?'giao bởi '+esc(U(t.creator).name)+' · ':''}<span class="nhan ${TT_MAU[t.status]}">${TT[t.status]}</span></div></div></div>`; }
   const l=m.l; return `<div class="dong-lich ml-kpi"><span class="ic-l">🎯</span><div class="gio-l">Hạn KPI</div><div class="ten"><div class="t">${esc(l.ten)}</div><div class="phu">${esc(l.ai||'')}</div></div></div>`; }
@@ -55,24 +57,24 @@ function dongMuc(m, gon){ const d=m.d;
 function trangLich(){ S.lichHen=S.lichHen||[]; const hn=homNay(); const chon=UI.lichNgay||hn; const th=UI.lichThang||chon.slice(0,7);
   const [y,mo]=th.split('-').map(Number); const dau=th+'-01'; let bd=dau; while(dNgay(bd).getDay()!==1) bd=congNgay(bd,-1);
   const o=[]; for(let i=0;i<42;i++){ const d=congNgay(bd,i); if(i>=35&&d.slice(0,7)!==th) break; o.push(d); }
-  const dsChon=mucNgay(chon);
-  const sap=[]; for(let i=1;i<=7;i++){ const d=congNgay(chon,i); mucNgay(d).filter(m=>m.k!=='viec'||true).forEach(m=>sap.push(m)); }
+  const dsChon=mucLich(chon), gop=UI.lichCua==='*'&&sepCua().length>0, datDuoc=!gop&&quyenLich(chuLich0(),'dat');
+  const sap=[]; for(let i=1;i<=7;i++){ const d=congNgay(chon,i); mucLich(d).forEach(m=>sap.push(m)); }
   const thangTruoc=congNgay(dau,-1).slice(0,7), thangSau=congNgay(congNgay(dau,27),7).slice(0,7);
   return `<div class="lich-khung"><div class="the lich-thang">
-    <div class="lich-dau"><button class="nut" onclick="UI.lichThang='${thangTruoc}';ve()" title="Tháng trước">‹</button><b>Tháng ${mo}/${y}</b><button class="nut" onclick="UI.lichThang='${thangSau}';ve()" title="Tháng sau">›</button>
-      <button class="nut" onclick="UI.lichNgay='${hn}';UI.lichThang='${hn.slice(0,7)}';ve()">Hôm nay</button><button class="nut chinh" style="margin-left:auto" onclick="moLich(null,'${chon}')">＋ Đặt lịch</button></div>
+    ${thanhLichCua()}<div class="lich-dau"><button class="nut" onclick="UI.lichThang='${thangTruoc}';ve()" title="Tháng trước">‹</button><b>Tháng ${mo}/${y}</b><button class="nut" onclick="UI.lichThang='${thangSau}';ve()" title="Tháng sau">›</button>
+      <button class="nut" onclick="UI.lichNgay='${hn}';UI.lichThang='${hn.slice(0,7)}';ve()">Hôm nay</button>${gop?`<button class="nut chinh" style="margin-left:auto" onclick="chonSepDat('${chon}')">＋ Đặt lịch cho…</button>`:datDuoc?`<button class="nut chinh" style="margin-left:auto" onclick="UI.lichCuaMo='';moLich(null,'${chon}')">＋ Đặt lịch</button>`:''}</div>
     <div class="lich-luoi">${['T2','T3','T4','T5','T6','T7','CN'].map(t=>`<div class="lich-thu">${t}</div>`).join('')}
-      ${o.map(d=>{ const ms=mucNgay(d); const khac=d.slice(0,7)!==th;
+      ${o.map(d=>{ const ms=mucLich(d); const khac=d.slice(0,7)!==th;
         return `<div class="lich-o ${d===hn?'hn':''} ${d===chon?'chon':''} ${khac?'khac':''}" onclick="UI.lichNgay='${d}';${khac?`UI.lichThang='${d.slice(0,7)}';`:''}ve()">
           <span class="so-ngay">${+d.slice(8)}</span>
-          <div class="ten-o">${ms.slice(0,2).map(m=>`<span class="ml-${mauMuc(m)}">${m.k==='hen'?(m.e.gio&&!m.e.caNgay?m.e.gio+' ':'')+esc(m.e.ten):m.k==='viec'?'✅ '+esc(m.t.title):'🎯 '+esc(m.l.ten)}</span>`).join('')}${ms.length>2?`<span class="them">+${ms.length-2}</span>`:''}</div>
-          <div class="cham-o">${ms.slice(0,4).map(m=>`<i class="ml-${mauMuc(m)}"></i>`).join('')}</div></div>`; }).join('')}</div>
+          <div class="ten-o">${ms.slice(0,2).map(m=>quaChu(m,()=>`<span class="ml-${mauMuc(m)}">${m.k==='hen'?(m.e.gio&&!m.e.caNgay?m.e.gio+' ':'')+(laAn(m.e)?'🔒 Bận':(gop?esc(tenNganU(m.chu))+': ':'')+esc(m.e.ten)):m.k==='viec'?'✅ '+esc(m.t.title):'🎯 '+esc(m.l.ten)}</span>`)).join('')}${ms.length>2?`<span class="them">+${ms.length-2}</span>`:''}</div>
+          <div class="cham-o">${ms.slice(0,4).map(m=>quaChu(m,()=>`<i class="ml-${mauMuc(m)}"></i>`)).join('')}</div></div>`; }).join('')}</div>
     ${chuGiaiLich()}
   </div>
   <div class="lich-phai">
     <div class="the"><div class="dau-the"><h2>${chon===hn?'Hôm nay – ':''}${thuCua(chon)}, ${ngayVN(chon)}</h2><div class="phai"><span class="nhan trang">${dsChon.length} mục</span></div></div>
-      <div class="ghi-nhanh"><input id="ghi-nhanh" placeholder="📝 Ghi chú nhanh cho ngày này rồi Enter…" onkeydown="if(event.key==='Enter')ghiNhanh('${chon}')"><button class="nut" onclick="ghiNhanh('${chon}')">Thêm</button></div>
-      ${dsChon.map(m=>dongMuc(m)).join('')||`<div class="lich-trong">Chưa có lịch ngày này. <a onclick="moLich(null,'${chon}')">＋ Đặt lịch</a></div>`}</div>
+      ${datDuoc?`<div class="ghi-nhanh"><input id="ghi-nhanh" placeholder="📝 Ghi chú nhanh cho ngày này rồi Enter…" onkeydown="if(event.key==='Enter')ghiNhanh('${chon}')"><button class="nut" onclick="UI.lichCuaMo='';ghiNhanh('${chon}')">Thêm</button></div>`:''}
+      ${dsChon.map(m=>dongMuc(m)).join('')||`<div class="lich-trong">Chưa có lịch ngày này. ${datDuoc?`<a onclick="UI.lichCuaMo='';moLich(null,'${chon}')">＋ Đặt lịch</a>`:''}</div>`}</div>
     <div class="the"><div class="dau-the"><h2>7 ngày tới</h2></div>
       ${sap.length?sap.map((m,i)=>`${i===0||sap[i-1].d!==m.d?`<div class="nhom-viec">${thuCua(m.d)}, ${ngayVN(m.d)}</div>`:''}${dongMuc(m,true)}`).join(''):'<div>Không có lịch trong 7 ngày tới.</div>'}</div>
   </div></div>`; }
@@ -103,15 +105,15 @@ function theLichTuan(){ const hn=homNay(), lech=UI.tuanLech||0, dau=congNgay(dau
 /* ---------- đặt / sửa lịch ---------- */
 let LD=null;
 function moLich(id, ngay){ const e=id?LH(id):null;
-  if(e&&e.u!==S.me){ xemLich(e, ngay); return; }
+  const chu=chuLich(); if(e&&(e.u!==chu||!quyenLich(chu,'dat'))){ xemLich(e, ngay); return; } if(!e&&!quyenLich(chu,'dat')){ toast('Bạn chỉ có quyền xem lịch này'); return; }
   LD=e?JSON.parse(JSON.stringify(e)):{id:null,ten:'',ngay:ngay||UI.lichNgay||homNay(),caNgay:false,gio:goiYGio(ngay),den:'',noi:'',ghiChu:'',nhac:15,lap:'',quanTrong:false,batBuoc:false,moi:[],loai:'hop',hinhThuc:'off',link:''};
   if(e){ LD.loai=loaiLich(e); LD.hinhThuc=e.hinhThuc||'off'; LD.link=e.link||''; }
   if(e) LD.ngayMo=ngay; veLich(); }
 function goiYGio(d){ if(d&&d!==homNay()) return '08:00'; const x=new Date(Date.now()+3600000); return String(x.getHours()).padStart(2,'0')+':00'; }
 function docLich(){ const v=s=>$(s)?.value; if(!$('#ld-ten')) return; Object.assign(LD,{ten:v('#ld-ten'),ngay:v('#ld-ngay')||LD.ngay,gio:v('#ld-gio')||'',den:v('#ld-den')||'',noi:v('#ld-noi')??LD.noi,link:v('#ld-link')??LD.link,ghiChu:v('#ld-ghi'),
-  nhac:v('#ld-nhac')===''?null:+v('#ld-nhac'),lap:v('#ld-lap'),caNgay:$('#ld-cangay').checked,quanTrong:$('#ld-qt').checked,batBuoc:!!$('#ld-bb')?.checked}); }
+  nhac:v('#ld-nhac')===''?null:+v('#ld-nhac'),lap:v('#ld-lap'),caNgay:$('#ld-cangay').checked,quanTrong:$('#ld-qt').checked,batBuoc:!!$('#ld-bb')?.checked,riengTu:!!$('#ld-rt')?.checked,chan:!!$('#ld-chan')?.checked}); }
 function veLich(){ const L=LD;
-  moHop(`<div class="dau"><h2 style="margin:0">${L.id?'✏️ Sửa lịch':'📅 Đặt lịch'}</h2><button class="nut" style="margin-left:auto" onclick="dongHop()">Đóng</button></div><div class="than">
+  moHop(`<div class="dau"><h2 style="margin:0">${L.id?'✏️ Sửa lịch':'📅 Đặt lịch'}${laThay()?' cho '+esc(tenDayDu(chuLich())):''}</h2><button class="nut" style="margin-left:auto" onclick="dongHop()">Đóng</button></div><div class="than">
     <label class="nhan-o">Nội dung</label><input id="ld-ten" class="o-nhap" value="${esc(L.ten)}" placeholder="Ví dụ: Họp giao ban, gặp khách hàng, nộp báo cáo…">
     <div class="luoi-lich hai loai-l">
       <div><label class="nhan-o">Loại lịch</label><div class="chon-doi"><button class="${L.loai==='hop'?'on':''}" onclick="docLich();LD.loai='hop';veLich()">👥 Họp</button><button class="${L.loai==='canhan'?'on':''}" onclick="docLich();LD.loai='canhan';veLich()">🧑 Cá nhân</button></div></div>
@@ -140,72 +142,79 @@ function veLich(){ const L=LD;
     ${L.loai==='hop'?`<label class="ld-bb"><input type="checkbox" id="ld-bb" ${L.batBuoc?'checked':''}> <span>📌 <b>Bắt buộc tham gia</b> — họp quan trọng: người được mời chỉ xác nhận <b>đã nhận</b>, không từ chối. Để trống: người được mời trả lời <b>tham gia / không tham gia</b> kèm lý do.</span></label>`:''}
     ${L.id&&L.loai==='hop'&&L.moi.length?bangPhanHoi(LH(L.id)):''}
     <label style="display:block;margin-top:10px"><input type="checkbox" id="ld-qt" ${L.quanTrong?'checked':''}> ❗ Quan trọng (tô đỏ trên lịch)</label>
+    ${L.loai==='canhan'?`<label style="display:block;margin-top:8px"><input type="checkbox" id="ld-rt" ${L.riengTu?'checked':''}> 🔒 Riêng tư – thư ký chỉ thấy “Bận”, không thấy nội dung</label><label style="display:block;margin-top:8px"><input type="checkbox" id="ld-chan" ${L.chan?'checked':''}> ⛔ Giờ chặn – không xếp lịch khác vào giờ này (nghỉ trưa, làm việc riêng…)</label>`:''}
+    ${L.id?hopChuanBi(LH(L.id),L.ngayMo||L.ngay)+hopKetLuan(LH(L.id),L.ngayMo||L.ngay):''}
   </div><div class="chan">${L.id?`<button class="nut" style="margin-right:auto" onclick="xoaLich('${L.id}')">🗑 Xoá</button>`:''}<button class="nut to" onclick="dongHop()">Huỷ</button><button class="nut chinh to" onclick="luuLich()">Lưu lịch</button></div>`,'min(620px,96vw)'); }
 function luuLich(){ docLich(); LD.ten=(LD.ten||'').trim(); if(!LD.ten){ toast('Nhập nội dung lịch'); return; } if(!LD.ngay){ toast('Chọn ngày'); return; }
   if(!LD.caNgay&&!LD.gio){ toast('Chọn giờ bắt đầu hoặc đánh dấu “Cả ngày”'); return; }
   if(!LD.caNgay&&LD.den&&LD.den<=LD.gio){ toast('Giờ kết thúc phải sau giờ bắt đầu'); return; }
-  if(LD.loai==='canhan'){ LD.moi=[]; LD.hinhThuc='off'; LD.link=''; LD.batBuoc=false; }
+  if(LD.loai==='canhan'){ LD.moi=[]; LD.hinhThuc='off'; LD.link=''; LD.batBuoc=false; } else { LD.riengTu=false; LD.chan=false; }
   if(LD.loai==='hop'&&LD.hinhThuc==='on'&&!/^https?:\/\//.test((LD.link||'').trim())){ toast('Dán link họp trực tuyến (bắt đầu bằng https://)'); $('#ld-link')?.focus(); return; }
+  if(!kiemTrungKhiLuu()) return;   /* bản 61: báo trùng giờ (cả giờ chặn) + gợi ý giờ trống */
   S.lichHen=S.lichHen||[]; let e=LD.id?LH(LD.id):null; const moiCu=e?(e.moi||[]):[];
-  const gt={ten:LD.ten,ngay:LD.ngay,caNgay:LD.caNgay,gio:LD.caNgay?'':LD.gio,den:LD.caNgay?'':LD.den,noi:(LD.noi||'').trim(),ghiChu:(LD.ghiChu||'').trim(),nhac:LD.nhac,lap:LD.lap,quanTrong:LD.quanTrong,batBuoc:!!LD.batBuoc,moi:LD.moi,loai:LD.loai,hinhThuc:LD.hinhThuc,link:(LD.link||'').trim()};
+  const gt={ten:LD.ten,ngay:LD.ngay,caNgay:LD.caNgay,gio:LD.caNgay?'':LD.gio,den:LD.caNgay?'':LD.den,noi:(LD.noi||'').trim(),ghiChu:(LD.ghiChu||'').trim(),nhac:LD.nhac,lap:LD.lap,quanTrong:LD.quanTrong,batBuoc:!!LD.batBuoc,moi:LD.moi,loai:LD.loai,hinhThuc:LD.hinhThuc,link:(LD.link||'').trim(),riengTu:!!LD.riengTu,chan:!!LD.chan};
   let doiTG=false;
   if(e){ const doiGio=e.ngay!==gt.ngay||e.gio!==gt.gio||e.nhac!==gt.nhac||e.lap!==gt.lap; doiTG=e.ngay!==gt.ngay||e.gio!==gt.gio||e.den!==gt.den||e.caNgay!==gt.caNgay||!!e.batBuoc!==gt.batBuoc;
     Object.assign(e,gt); if(doiGio) e.daBao=[]; if(doiTG) e.phanHoi={}; else if(e.phanHoi) Object.keys(e.phanHoi).forEach(u=>{ if(!gt.moi.includes(u)) delete e.phanHoi[u]; }); }
-  else { e={id:uid('lh'),u:S.me,...gt,xong:[],daBao:[]}; S.lichHen.push(e); }
+  else { e={id:uid('lh'),u:chuLich(),...gt,xong:[],daBao:[]}; S.lichHen.push(e); }
+  if(laThay()){ e.datBoi=S.me; e.sepXem=false; delete e.sepKhong; baoTin([e.u],'lich',`🗂️ Thư ký ${U(S.me).name} đã ${LD.id?'sửa':'xếp'} lịch cho bạn: ${e.ten} · ${khiNao(e,e.ngay)}`,{k:'lich',ngay:e.ngay,id:e.id}); ghiNKTK(e.u,`${LD.id?'Sửa':'Đặt'} lịch “${e.ten}” · ${khiNao(e,e.ngay)}`); }
   const moiMoi=gt.moi.filter(u=>!moiCu.includes(u));
   const boMoi=moiCu.filter(u=>!gt.moi.includes(u));
-  if(boMoi.length) baoTin(boMoi,'lich',`📅 ${U(S.me).name} đã bỏ bạn khỏi lịch: ${e.ten} · ${khiNao(e,e.ngay)}`,{k:'lich',ngay:e.ngay});
+  if(boMoi.length) baoTin(boMoi,'lich',`📅 ${tenDat()} đã bỏ bạn khỏi lịch: ${e.ten} · ${khiNao(e,e.ngay)}`,{k:'lich',ngay:e.ngay});
   const chuMoi=e.batBuoc?' · 📌 BẮT BUỘC tham gia – bấm xác nhận đã nhận':' · bấm để trả lời tham gia hay không';
-  if(moiMoi.length) baoTin(moiMoi,'lich',`📅 ${U(S.me).name} mời bạn: ${e.ten} · ${khiNao(e,e.ngay)}${e.noi?' · '+e.noi:''}${chuMoi}`,{k:'lich',ngay:e.ngay,id:e.id});
+  if(moiMoi.length) baoTin(moiMoi,'lich',`📅 ${tenDat()} mời bạn: ${e.ten} · ${khiNao(e,e.ngay)}${e.noi?' · '+e.noi:''}${chuMoi}`,{k:'lich',ngay:e.ngay,id:e.id});
   const conLaiMoi=gt.moi.filter(u=>moiCu.includes(u));
-  if(doiTG&&conLaiMoi.length) baoTin(conLaiMoi,'lich',`📅 ${U(S.me).name} đã đổi lịch: ${e.ten} · ${khiNao(e,e.ngay)}${e.batBuoc?' · 📌 BẮT BUỘC tham gia':''} – vui lòng ${e.batBuoc?'xác nhận lại':'trả lời lại tham gia hay không'}`,{k:'lich',ngay:e.ngay,id:e.id});
+  if(doiTG&&conLaiMoi.length) baoTin(conLaiMoi,'lich',`📅 ${tenDat()} đã đổi lịch: ${e.ten} · ${khiNao(e,e.ngay)}${e.batBuoc?' · 📌 BẮT BUỘC tham gia':''} – vui lòng ${e.batBuoc?'xác nhận lại':'trả lời lại tham gia hay không'}`,{k:'lich',ngay:e.ngay,id:e.id});
   if(!luu()) return; dongHop(); UI.lichNgay=e.ngay; UI.lichThang=e.ngay.slice(0,7); kiemNhacLich();
   toast(moiMoi.length?`Đã lưu lịch, đã mời ${moiMoi.length} người`:'Đã lưu lịch'); ve(); }
 function xoaLich(id){ const e=LH(id); if(!e) return; if(!confirm(`Xoá lịch “${e.ten}”${e.lap?' (xoá cả các lần lặp)':''}?`)) return;
-  S.lichHen=S.lichHen.filter(x=>x.id!==id); if((e.moi||[]).length) baoTin(e.moi,'lich',`📅 ${U(S.me).name} đã huỷ lịch: ${e.ten} · ${khiNao(e,e.ngay)}`,{k:'lich',ngay:e.ngay});
+  S.lichHen=S.lichHen.filter(x=>x.id!==id); if(laThay()){ ghiNKTK(e.u,`Xoá lịch “${e.ten}”`); baoTin([e.u],'lich',`🗂️ Thư ký ${U(S.me).name} đã huỷ lịch của bạn: ${e.ten} · ${khiNao(e,e.ngay)}`,{k:'lich',ngay:e.ngay}); }
+  if((e.moi||[]).length) baoTin(e.moi,'lich',`📅 ${tenDat()} đã huỷ lịch: ${e.ten} · ${khiNao(e,e.ngay)}`,{k:'lich',ngay:e.ngay});
   luu(); dongHop(); toast('Đã xoá lịch'); ve(); }
 function xongLich(id,d){ const e=LH(id); e.xong=e.xong||[]; const i=e.xong.indexOf(d); if(i>=0) e.xong.splice(i,1); else e.xong.push(d); luu(); ve(); }
 function ghiNhanh(d){ const i=$('#ghi-nhanh'), t=(i?.value||'').trim(); if(!t){ i?.focus(); return; }
-  S.lichHen=S.lichHen||[]; S.lichHen.push({id:uid('lh'),u:S.me,ten:t,ngay:d,caNgay:true,gio:'',den:'',noi:'',ghiChu:'',nhac:null,lap:'',quanTrong:false,moi:[],xong:[],daBao:[]});
+  S.lichHen=S.lichHen||[]; S.lichHen.push({id:uid('lh'),u:chuLich(),ten:t,ngay:d,caNgay:true,gio:'',den:'',noi:'',ghiChu:'',nhac:null,lap:'',quanTrong:false,moi:[],xong:[],daBao:[]});
   luu(); ve(); toast('Đã thêm ghi chú'); setTimeout(()=>$('#ghi-nhanh')?.focus(),50); }
 function xemLich(e,d){ moHop(`<div class="dau"><h2 style="margin:0">📅 ${esc(e.ten)}</h2><button class="nut" style="margin-left:auto" onclick="dongHop()">Đóng</button></div><div class="than">
     <p><b>${thuCua(d||e.ngay)}, ${ngayVN(d||e.ngay)}</b> · ${gioLich(e)}${e.lap?' · 🔁 '+LAP_LICH[e.lap].toLowerCase():''}</p>
     <p>${nhanLoai(e)} ${nutVaoHop(e)}</p>${e.link?`<p class="mot-dong">💻 <a href="${esc(linkAnToan(e.link))}" target="_blank" rel="noopener">${esc(e.link)}</a></p>`:''}
     ${e.noi?`<p>📍 ${esc(e.noi)}</p>`:''}${e.ghiChu?`<p>📝 ${esc(e.ghiChu)}</p>`:''}
     <p>Người mời: <b>${esc(U(e.u).name)}</b><br>Cùng dự: ${(e.moi||[]).map(u=>esc(U(u).name)).join(', ')}</p>
-    <p>⏰ ${e.nhac==null?'Không nhắc':tenNhac(e.nhac)}</p>${hopPhanHoi(e,d)}</div>
+    <p>⏰ ${e.nhac==null?'Không nhắc':tenNhac(e.nhac)}</p>${hopPhanHoi(e,d)}${hopChuanBi(e,d||e.ngay)}${hopKetLuan(e,d||e.ngay)}</div>
     <div class="chan"><button class="nut to" onclick="dongHop();moChatRieng('${e.u}')">💬 Nhắn người mời</button><button class="nut chinh to" onclick="dongHop()">Đóng</button></div>`,'min(520px,96vw)'); }
 /* ---------- bản 58: PHẢN HỒI LỜI MỜI HỌP ----------
    e.batBuoc = họp bắt buộc: người được mời chỉ "✓ Đã nhận, sẽ tham gia" (vướng việc thì nhắn người mời).
    Không bắt buộc: "✓ Tham gia" / "✗ Không tham gia" + lý do (bắt buộc ghi). e.phanHoi[uid] = {tl:'co'|'khong', lyDo, at}.
    Áp cho cả chuỗi lịch lặp. Đổi ngày / giờ / bắt buộc ⇒ xoá phản hồi, báo mọi người trả lời lại. Người mời nhận thông báo mỗi lần có phản hồi. */
-const phCua = (e,u=S.me) => ((e.phanHoi||{})[u])||null;
+const phCua = (e,u=chuLich()) => ((e.phanHoi||{})[u])||null;
 const TL_LICH = { co:['✓ Tham gia','xanh'], khong:['✗ Không tham gia','do'] };
 function nhanPhanHoi(e){ if(loaiLich(e)!=='hop'||!(e.moi||[]).length) return '';
   const bb=e.batBuoc?'<span class="nhan do">📌 Bắt buộc</span> ':'';
-  if(e.u===S.me){ const n=e.moi.length, co=e.moi.filter(u=>(phCua(e,u)||{}).tl==='co').length, kh=e.moi.filter(u=>(phCua(e,u)||{}).tl==='khong').length;
+  const me=chuLich(); if(e.u===me){ const n=e.moi.length, co=e.moi.filter(u=>(phCua(e,u)||{}).tl==='co').length, kh=e.moi.filter(u=>(phCua(e,u)||{}).tl==='khong').length;
     return bb+`<span class="nhan trang">✓ ${co}/${n} tham gia${kh?` · ✗ ${kh} vắng`:''}</span> `; }
-  if(!(e.moi||[]).includes(S.me)) return bb; const p=phCua(e);
-  return bb+(p?`<span class="nhan ${TL_LICH[p.tl][1]}">${e.batBuoc&&p.tl==='co'?'✓ Đã nhận':TL_LICH[p.tl][0]}</span> `:`<span class="nhan cam">Chưa ${e.batBuoc?'xác nhận':'trả lời'}</span> `); }
-function hopPhanHoi(e,d){ if(loaiLich(e)!=='hop'||!(e.moi||[]).includes(S.me)) return ''; const p=phCua(e);
+  if(!(e.moi||[]).includes(me)) return bb; const p=phCua(e,me);
+  return bb+(p?`<span class="nhan ${TL_LICH[p.tl][1]}">${e.batBuoc&&p.tl==='co'?'✓ Đã nhận':TL_LICH[p.tl][0]}</span> `:`<span class="nhan cam">Chưa ${e.batBuoc?'xác nhận':'trả lời'}</span> `)+(p&&p.thay?'<span class="nhan trang">✍️ thư ký trả lời thay</span> ':''); }
+function hopPhanHoi(e,d){ const me=chuLich(); if(loaiLich(e)!=='hop'||!(e.moi||[]).includes(me)) return ''; const p=phCua(e,me); if(me!==S.me){ const k=khongTraThay(e,me); if(k) return k; }
   if(e.batBuoc) return `<div class="ph-hop bb"><b>📌 Cuộc họp BẮT BUỘC tham gia.</b>${p&&p.tl==='co'?`<div>✓ Bạn đã xác nhận lúc ${gioVN(p.at)}.</div>`
       :`<div>Bấm xác nhận để người mời biết bạn đã nhận lịch.</div><div class="hang" style="margin-top:6px"><button class="nut chinh" onclick="traLoiLich('${e.id}','co','${d||''}')">✓ Đã nhận, sẽ tham gia</button></div>`}
     <div style="margin-top:6px">Vướng việc đột xuất: bấm <b>💬 Nhắn người mời</b> để báo trực tiếp.</div></div>`;
   if(UI.lhTuChoi===e.id) return `<div class="ph-hop"><b>Lý do không tham gia</b> <span>(người mời sẽ thấy)</span>
       <textarea id="ph-ly" class="o-nhap" rows="2" placeholder="Ví dụ: trùng lịch đi công tác nhà máy; cử anh Tùng dự thay">${esc(p&&p.lyDo||'')}</textarea>
       <div class="hang" style="margin-top:6px"><button class="nut" onclick="UI.lhTuChoi=null;xemLich(LH('${e.id}'),'${d||''}')">Huỷ</button><button class="nut chinh" onclick="traLoiLich('${e.id}','khong','${d||''}')">Gửi: không tham gia</button></div></div>`;
-  return `<div class="ph-hop"><b>Bạn sẽ tham gia?</b>${p?` <span class="nhan ${TL_LICH[p.tl][1]}">${TL_LICH[p.tl][0]}</span>${p.lyDo?`<div>Lý do: ${esc(p.lyDo)}</div>`:''}`:' <span class="nhan cam">Chưa trả lời</span>'}
+  return `<div class="ph-hop"><b>${me===S.me?'Bạn':esc(tenDayDu(me))} sẽ tham gia?</b>${p?` <span class="nhan ${TL_LICH[p.tl][1]}">${TL_LICH[p.tl][0]}</span>${p.lyDo?`<div>Lý do: ${esc(p.lyDo)}</div>`:''}`:' <span class="nhan cam">Chưa trả lời</span>'}
     <div class="hang" style="margin-top:6px"><button class="nut ${p&&p.tl==='co'?'chinh':''}" onclick="traLoiLich('${e.id}','co','${d||''}')">✓ Tham gia</button><button class="nut ${p&&p.tl==='khong'?'chinh':''}" onclick="UI.lhTuChoi='${e.id}';xemLich(LH('${e.id}'),'${d||''}');setTimeout(()=>$('#ph-ly')?.focus(),40)">✗ Không tham gia</button></div></div>`; }
-function traLoiLich(id,tl,d,nhanh){ const e=LH(id); if(!e||!(e.moi||[]).includes(S.me)) return; let lyDo='';
+function traLoiLich(id,tl,d,nhanh){ const e=LH(id), me=chuLich(); if(!e||!(e.moi||[]).includes(me)) return;
+  if(me!==S.me&&(!quyenLich(me,'toan')||e.batBuoc)){ toast(e.batBuoc?'Họp bắt buộc – sếp tự xác nhận':'Cần quyền thư ký toàn quyền để trả lời thay'); return; } let lyDo='';
   if(tl==='khong'){ if(e.batBuoc){ toast('Họp bắt buộc – nhắn người mời nếu vướng việc'); return; } lyDo=($('#ph-ly')?.value||'').trim().slice(0,300); if(lyDo.length<3){ toast('Ghi lý do không tham gia'); $('#ph-ly')?.focus(); return; } }
-  const cu=phCua(e); if(cu&&cu.tl===tl&&(cu.lyDo||'')===lyDo){ UI.lhTuChoi=null; xemLich(e,d||e.ngay); return; }
-  e.phanHoi=e.phanHoi||{}; e.phanHoi[S.me]={tl,lyDo,at:new Date().toISOString()}; UI.lhTuChoi=null;
-  baoTin([e.u],'lich',`📅 ${U(S.me).name} ${tl==='co'?(e.batBuoc?'đã nhận lịch, sẽ tham gia':'sẽ tham gia'):'KHÔNG tham gia – '+lyDo}: ${e.ten} · ${khiNao(e,e.ngay)}`,{k:'lich',ngay:e.ngay,id:e.id});
+  const cu=phCua(e,me); if(cu&&cu.tl===tl&&(cu.lyDo||'')===lyDo){ UI.lhTuChoi=null; xemLich(e,d||e.ngay); return; }
+  e.phanHoi=e.phanHoi||{}; e.phanHoi[me]={tl,lyDo,at:new Date().toISOString(),...(me!==S.me?{thay:S.me}:{})}; UI.lhTuChoi=null;
+  if(me!==S.me){ ghiNKTK(me,`Trả lời thay “${e.ten}”: ${tl==='co'?'tham gia':'không tham gia – '+lyDo}`); baoTin([me],'lich',`🗂️ Thư ký ${U(S.me).name} đã trả lời thay bạn: ${tl==='co'?'tham gia':'không tham gia – '+lyDo} · ${e.ten}`,{k:'lich',ngay:e.ngay,id:e.id}); }
+  baoTin([e.u],'lich',`📅 ${tenDat()} ${tl==='co'?(e.batBuoc?'đã nhận lịch, sẽ tham gia':'sẽ tham gia'):'KHÔNG tham gia – '+lyDo}: ${e.ten} · ${khiNao(e,e.ngay)}`,{k:'lich',ngay:e.ngay,id:e.id});
   if(!luu()) return; toast(tl==='co'?(e.batBuoc?'Đã xác nhận với người mời':'Đã báo người mời: bạn tham gia'):'Đã báo người mời: bạn không tham gia'); if(nhanh) ve(); else xemLich(e,d||e.ngay); }
 /* bản 59: nút trả lời ĐƯA RA NGOÀI — anh thử không thấy nút (nằm trong hộp chi tiết).
    Dòng lịch (Hôm nay, Lịch tuần, trang Lịch) + khung "📩 Lời mời họp chờ bạn trả lời" trên Hôm nay. Không tham gia ⇒ mở hộp ghi lý do. */
-const choTraLoi = (e,u=S.me) => loaiLich(e)==='hop'&&e.u!==u&&(e.moi||[]).includes(u)&&!phCua(e,u);
-function nutTraLoiNhanh(e,d){ if(!choTraLoi(e)) return '';
+const choTraLoi = (e,u=chuLich()) => loaiLich(e)==='hop'&&e.u!==u&&(e.moi||[]).includes(u)&&!phCua(e,u);
+function nutTraLoiNhanh(e,d){ if(!choTraLoi(e)||(laThay()&&(!quyenLich(chuLich(),'toan')||e.batBuoc))) return '';
   return `<div class="ph-nhanh" onclick="event.stopPropagation()">${e.batBuoc?`<button class="nut nho chinh" onclick="traLoiLich('${e.id}','co','${d}',1)">✓ Đã nhận, sẽ tham gia</button>`
     :`<button class="nut nho chinh" onclick="traLoiLich('${e.id}','co','${d}',1)">✓ Tham gia</button><button class="nut nho" onclick="UI.lhTuChoi='${e.id}';xemLich(LH('${e.id}'),'${d}');setTimeout(()=>$('#ph-ly')?.focus(),40)">✗ Không tham gia</button>`}</div>`; }
 function theLoiMoiHop(){ const hn=homNay(), ds=(S.lichHen||[]).filter(e=>choTraLoi(e)).map(e=>{ let d=null; for(let i=0;i<=60&&!d;i++){ const x=congNgay(hn,i); if(coNgay(e,x)) d=x; } return d?{e,d}:null; })
@@ -243,7 +252,7 @@ setInterval(()=>{ try{ kiemNhacLich(); }catch(e){} }, 30000);
 
 /* ---------- mời người: gõ tên / @tên tìm người, gõ tên phòng mời cả đơn vị ---------- */
 function goiYMoi(q){ const box=$('#moi-goi-y'); if(!box) return; q=(q||'').replace(/^@/,'').trim(); if(!q){ box.classList.add('an'); box.innerHTML=''; return; }
-  const nguoi=S.users.filter(u=>u.id!==S.me&&u.trangThai!=='khoa'&&!LD.moi.includes(u.id)&&khopTim(u.name+' '+u.title+' '+u.tk,q)).slice(0,8);
+  const nguoi=S.users.filter(u=>u.id!==S.me&&u.id!==chuLich()&&u.trangThai!=='khoa'&&!LD.moi.includes(u.id)&&khopTim(u.name+' '+u.title+' '+u.tk,q)).slice(0,8);
   const dv=S.org.filter(o=>o.id!=='PT'&&khopTim(o.name+' '+tenNgan(o),q)).slice(0,5);
   const soDV=id=>cayDuoi(id).flatMap(x=>thanhVien(x)).filter(u=>u.trangThai!=='khoa'&&u.id!==S.me&&!LD.moi.includes(u.id)).length;
   box.innerHTML=(nguoi.map((u,i)=>`<div class="gy ${i===0?'dau':''}" onmousedown="event.preventDefault();themMoi('${u.id}')">${anh(u,26)}<div class="ten"><b>${esc(u.name)}</b><div class="phu">${esc(u.title)} · ${esc(tenNgan(O(u.org)))}</div></div></div>`).join('')

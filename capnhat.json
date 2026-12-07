@@ -48,7 +48,8 @@
    "bt": "📅",
    "ten": "Lịch",
    "tep": [
-    "lich.js"
+    "lich.js",
+    "thuky.js"
    ]
   },
   "tb": {
@@ -100,6 +101,43 @@
   "loi": "🐞 Sửa lỗi"
  },
  "ban": [
+  {
+   "ban": 61,
+   "ngay": "2026-12-07",
+   "tom": "Thư ký lãnh đạo kiểm soát lịch sếp (9 phần); hộp thay người đứng đầu có chọn chức danh mới; thêm cấp Hội đồng quản trị trên TGĐ.",
+   "muc": [
+    {
+     "l": "lich",
+     "k": "moi",
+     "t": "Thư ký lãnh đạo: uỷ quyền 3 mức (xem / đặt lịch / toàn quyền, có thời hạn); trang Lịch chọn “Lịch của: Tôi / sếp / gộp các sếp”, lịch 🔒 riêng tư chỉ hiện “Bận”; chống trùng giờ + gợi ý giờ trống, ⛔ giờ chặn; trả lời mời họp thay (họp bắt buộc sếp tự xác nhận); chuẩn bị họp (việc cần chuẩn bị, tài liệu đọc trước, nhắc thư ký từ hôm trước); kết luận họp → giao việc từng dòng.",
+     "anh": {
+      "chung": "Menu thêm “🗓️ Lịch lãnh đạo” (Đăng ký làm việc · Lịch công tác tuần · Chuẩn bị họp · Thư ký & uỷ quyền). Hôm nay của sếp: “Thư ký đã xếp N lịch mới, M đăng ký chờ duyệt”; của thư ký: “Việc thư ký hôm nay”.",
+      "bt": "Phát hành lịch công tác tuần Ban Giám đốc đăng lên bảng tin, báo người liên quan; in / lưu PDF.",
+      "qt": "Tài khoản & phân quyền thêm tab 🗂️ Thư ký lãnh đạo (toàn bộ uỷ quyền + nhật ký thư ký làm thay)."
+     },
+     "dl": "Thêm S.thuKy, S.dkGap (đăng ký làm việc), S.lichTuanLD, S.nkThuKy; lịch thêm datBoi, sepXem, riengTu, chan, chuanBi, taiLieu, ketLuan. Mẫu: thư ký Trương Ngọc Anh (u28) cho TGĐ (toàn quyền), Chủ tịch (đặt lịch), Phó TGĐ Ngành Gỗ (xem).",
+     "kt": "Vai Trương Ngọc Anh: Hôm nay có “Việc thư ký hôm nay”; trang Lịch chọn Ông Huy, đặt lịch trùng giờ nghỉ trưa thì bị báo; Lịch lãnh đạo xếp đăng ký của Mai Ngọc Trâm. Vai Lê Quang Huy: Hôm nay đồng ý lịch thư ký xếp."
+    },
+    {
+     "l": "qt",
+     "k": "sua",
+     "t": "Thay người đứng đầu đơn vị: hộp mới hiện người cũ → người mới và cho chọn chức danh người cũ: chuyển xuống Phó · ở lại với chức danh khác · điều chuyển đơn vị khác · nghỉ việc (khoá tài khoản) · chưa quyết. Áp dụng ở Kiêm nhiệm, Sơ đồ tổ chức và Tài khoản.",
+     "dl": "Đổi chức danh / đơn vị / trạng thái của người bị thay theo lựa chọn; ghi nhật ký quản trị.",
+     "kt": "Kiêm nhiệm: cho 1 Phó TGĐ kiêm trưởng XN Thắng Lợi, chọn “Chuyển xuống Phó Giám đốc” – Hồ Văn Nam đổi chức danh, vẫn là lãnh đạo đơn vị."
+    },
+    {
+     "l": "qt",
+     "k": "moi",
+     "t": "Sơ đồ tổ chức thêm cấp ⚖️ Hội đồng quản trị trên Công ty CP Phú Tài; Chủ tịch HĐQT đứng đầu, nằm trên Tổng Giám đốc.",
+     "anh": {
+      "chat": "Cây đơn vị trong Chat bắt đầu từ Hội đồng quản trị.",
+      "cv": "Chủ tịch vẫn dùng sổ công văn Công ty."
+     },
+     "dl": "Thêm đơn vị HDQT (gốc), Công ty CP Phú Tài thành con của HDQT; Chủ tịch chuyển về HDQT, thêm vai Ban Giám đốc Công ty.",
+     "kt": "Tài khoản → Sơ đồ tổ chức và Danh bạ: dòng đầu là Hội đồng quản trị – Trương Minh Đức."
+    }
+   ]
+  },
   {
    "ban": 60,
    "ngay": "2026-12-07",

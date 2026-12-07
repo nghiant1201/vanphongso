@@ -74,4 +74,5 @@ function timMucTep(id){ const tim=ds=>(ds||[]).find(f=>f.kho===id);
   for(const m of S.msgs){ const x=tim(m.files); if(x) return x; }
   for(const c of S.cv){ const x=tim(c.files)||Object.values(c.xl||{}).map(v=>tim(v.phanHoi&&v.phanHoi.files)||tim(v.tepCho)).find(Boolean); if(x) return x; }
   if(typeof tepHoSo==='function') for(const d of [...(S.dntt||[]),...(S.ttr||[])]){ const x=tim(tepHoSo(d)); if(x) return x; }
+  for(const e of (S.lichHen||[])) for(const v of Object.values(e.taiLieu||{})){ const x=tim(v); if(x) return x; }   /* bản 61: tài liệu đọc trước của cuộc họp */
   return null; }

@@ -65,7 +65,7 @@ function trangChat(){
     <button class="nut chinh to" style="width:100%" onclick="moNhanToi()">🔍 Tìm người, đơn vị để nhắn</button>
     ${ghim.length?`<div class="chat-nhom">⭐ Hay vào</div>${ghim.map(c=>muc(c,icKenh(c),tenKenh(c))).join('')}`:''}
     ${veLienHeBen()}
-    <div class="chat-nhom">🏢 Đơn vị & phòng ban</div><div class="cay">${cay('PT')}</div>
+    <div class="chat-nhom">🏢 Đơn vị & phòng ban</div><div class="cay">${cay(GOC_TC())}</div>
     <div class="chat-nhom hang">👥 Nhóm<button class="nut nho" style="margin-left:auto" onclick="moNhom()">＋ Tạo nhóm</button></div>${nhoms.map(c=>muc(c,'👥',tenKenh(c))).join('')||'<div class="ghi-chu">Chưa có nhóm. Tạo nhóm để mời người ở nhiều đơn vị.</div>'}
     <div class="chat-nhom">👤 Chat riêng</div>${rieng.map(c=>muc(c,'👤',tenKenh(c))).join('')||'<div class="ghi-chu">Bấm “Nhắn tới…” và gõ tên người.</div>'}
   </div>
@@ -223,7 +223,7 @@ function trangChiDao(){ const loc=UI.cdLoc||'toigiao'; const pv=phamVi(S.me);
    Ban Giám đốc Công ty (TGĐ, Phó TGĐ): thêm mọi người · Văn phòng Công ty (Cơ quan Công ty): thêm người mọi đơn vị
    Lãnh đạo đơn vị / trưởng phòng: người trong phạm vi mình phụ trách · Nhân viên: người cùng phòng */
 const NH = id => (S.nhom||[]).find(g=>g.id===id);
-function laBGDCty(u){ u=U(u); return u.role==='tgd' || (u.role==='gd' && ['Ngành','Công ty mẹ'].includes(O(u.org).loai)); }
+function laBGDCty(u){ u=U(u); return u.role==='tgd' || (u.role==='gd' && ['Ngành','Công ty mẹ','Hội đồng quản trị'].includes(O(u.org).loai)); }
 const laVPCty = u => cayDuoi('CQ').includes(U(u).org);
 function phamViThem(u=S.me){ if(laBGDCty(u)||laVPCty(u)||coQuyen(u,'nhomTatCa')) return S.org.map(o=>o.id);
   const dd=donViDungDau(u); return dd.length?[...new Set(dd.flatMap(o=>cayDuoi(o.id)))]:[U(u).org]; }
@@ -245,7 +245,7 @@ function veNhom(){ const g=NM.id?NH(NM.id):null, laQT=(!g||g.qt.includes(S.me)||
     <div class="chan">${g?`<button class="nut to" style="margin-right:auto" onclick="moRoiNhom('${g.id}')">🚪 Rời / giải tán nhóm</button>`:''}${g&&g.giaiTan?`<button class="nut to" onclick="dongHop()">Đóng</button>`:`<button class="nut to" onclick="dongHop()">Huỷ</button><button class="nut chinh to" onclick="luuNhom()">${g?'Lưu':'Tạo nhóm'}</button>`}</div>`,'min(640px,96vw)');
   veDsThem(); }
 function veDsThem(){ const pv=phamViThem(), q=NM.tim||'';
-  const h=thuTuCay('PT').filter(o=>pv.includes(o)).map(o=>{ const ds=thanhVien(o).filter(u=>!NM.tv.includes(u.id)&&khopTim(u.name+' '+u.title+' '+O(o).name,q)); if(!ds.length) return '';
+  const h=thuTuCay(GOC_TC()).filter(o=>pv.includes(o)).map(o=>{ const ds=thanhVien(o).filter(u=>!NM.tv.includes(u.id)&&khopTim(u.name+' '+u.title+' '+O(o).name,q)); if(!ds.length) return '';
     return `<div class="nhom-them"><div class="hang"><b style="flex:1">🏢 ${esc(tenNgan(O(o)))}</b>${ds.length>1?`<button class="nut nho" onclick="themTV([${ds.map(u=>`'${u.id}'`).join(',')}])">＋ Cả ${ds.length} người</button>`:''}</div>
       ${ds.map(u=>`<div class="muc-tag" onclick="themTV(['${u.id}'])">${anh(u,26)}<div style="flex:1;min-width:0"><b>${esc(u.name)}</b><div>${esc(u.title)}</div></div><span class="nut nho">＋ Thêm</span></div>`).join('')}</div>`; }).join('');
   $('#nm-ds').innerHTML=h||'<div>Không còn ai trong phạm vi bạn được thêm.</div>'; }
