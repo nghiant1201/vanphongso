@@ -1017,3 +1017,10 @@ a.so-tv{color:inherit;text-decoration:underline dotted;text-underline-offset:3px
 .ph-dong{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:6px 0;border-top:1px solid var(--vien)}
 .ph-dong>.mot-dong{flex:1 1 200px;min-width:0;display:block}
 .ph-ly{flex:1 1 100%;overflow-wrap:anywhere}
+/* bản 59: trả lời mời họp ngay trên danh sách */
+.ph-nhanh{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.the-moi-hop{border-left:4px solid #0b6e99;margin-bottom:12px}
+.moi-hop-dong{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:8px 0;border-top:1px solid var(--vien);cursor:pointer}
+.moi-hop-dong:first-of-type{border-top:0}
+.moi-hop-dong .ten{flex:1 1 240px;min-width:0}.moi-hop-dong .phu{overflow-wrap:anywhere}
+.moi-hop-dong .ph-nhanh{margin-top:0}

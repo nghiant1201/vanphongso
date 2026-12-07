@@ -101,6 +101,23 @@
  },
  "ban": [
   {
+   "ban": 59,
+   "ngay": "2026-12-07",
+   "tom": "Nút trả lời mời họp hiện ngay trên Hôm nay và dòng lịch, không phải mở chi tiết.",
+   "muc": [
+    {
+     "l": "lich",
+     "k": "sua",
+     "t": "Nút trả lời lời mời họp đưa ra ngoài: khung “📩 Lời mời họp chờ bạn trả lời” trên Hôm nay + nút ✓ Tham gia / ✗ Không tham gia (họp bắt buộc: ✓ Đã nhận) ngay trên dòng lịch ở Lịch hôm nay, Lịch tuần, trang Lịch.",
+     "anh": {
+      "chung": "Hôm nay thêm khung lời mời họp chờ trả lời (chỉ hiện khi có)."
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Đăng nhập người được mời: Hôm nay có khung 📩, bấm ✓ Tham gia thì khung mất, người mời nhận thông báo."
+    }
+   ]
+  },
+  {
    "ban": 58,
    "ngay": "2026-12-07",
    "tom": "Mời họp có ô Bắt buộc tham gia; người được mời trả lời tham gia / không tham gia kèm lý do.",
