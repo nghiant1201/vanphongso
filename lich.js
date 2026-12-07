@@ -12,6 +12,12 @@ const tenNhac = n => (NHAC_LICH.find(x=>x[0]===n)||[0,''])[1];
 const nhacNgan = n => n==null?'':n===0?'đúng giờ':n<60?n+' phút':n<1440?(n/60)+' giờ':n<10080?(n/1440)+' ngày':'1 tuần';
 /* loại lịch: họp (mời người, trực tiếp / trực tuyến) hay cá nhân. Lịch cũ chưa có loại: có mời người = họp */
 const loaiLich = e => e.loai || ((e.moi||[]).length?'hop':'canhan');
+/* bản 60: MÀU THEO LOẠI LỊCH (anh yêu cầu nhiều màu để dễ nhận biết) — thứ tự ưu tiên: quan trọng/bắt buộc → chờ tôi trả lời →
+   cá nhân → trực tuyến → định kỳ (giao ban) → họp trực tiếp; việc / KPI riêng. Chữ vẫn đen, màu nằm ở nền nhạt + vạch trái + chấm. */
+const MAU_LICH = {qt:'Quan trọng / bắt buộc', cho:'Chờ bạn trả lời', hop:'Họp trực tiếp', on:'Họp trực tuyến', lap:'Giao ban / định kỳ', canhan:'Cá nhân', viec:'Hạn việc', kpi:'Hạn KPI'};
+function mauMuc(m){ if(m.k==='viec') return 'viec'; if(m.k==='kpi') return 'kpi'; const e=m.e;
+  if(e.quanTrong||e.batBuoc) return 'qt'; if(choTraLoi(e)) return 'cho'; if(loaiLich(e)!=='hop') return 'canhan'; if(e.hinhThuc==='on') return 'on'; if(e.lap) return 'lap'; return 'hop'; }
+const chuGiaiLich = () => `<div class="lich-chu">${Object.entries(MAU_LICH).map(([k,t])=>`<span class="ml-${k}"><i></i> ${t}</span>`).join('')}</div>`;
 const nhanLoai = e => loaiLich(e)==='hop' ? `<span class="nhan lam">👥 Họp · ${e.hinhThuc==='on'?'💻 trực tuyến':'🏢 trực tiếp'}</span>` : '<span class="nhan trang">🧑 Cá nhân</span>';
 const nutVaoHop = e => loaiLich(e)==='hop'&&e.hinhThuc==='on'&&e.link ? `<a class="nut nho chinh" href="${esc(linkAnToan(e.link))}" target="_blank" rel="noopener" onclick="event.stopPropagation()">💻 Vào họp</a>` : '';
 const LH = id => (S.lichHen||[]).find(e=>e.id===id);
@@ -36,14 +42,14 @@ function conLai(e,d){ if(d!==homNay()||e.caNgay||!e.gio) return ''; const now=Da
 
 function dongMuc(m, gon){ const d=m.d;
   if(m.k==='hen'){ const e=m.e, xong=xongNgay(e,d), moi=(e.moi||[]).length;
-    return `<div class="dong-lich ${xong?'xong':''} ${e.quanTrong?'qt':''}" onclick="moLich('${e.id}','${d}')">
+    return `<div class="dong-lich ml-${mauMuc(m)} ${xong?'xong':''}" onclick="moLich('${e.id}','${d}')">
       <span class="hop ${xong?'on':''}" title="Đánh dấu đã xong" onclick="event.stopPropagation();xongLich('${e.id}','${d}')">${xong?'✓':''}</span>
       <div class="gio-l">${gioLich(e)}</div>
       <div class="ten"><div class="t">${e.quanTrong?'<span class="nhan do">Quan trọng</span> ':''}${esc(e.ten)}</div>
         <div class="phu">${nhanLoai(e)} ${e.noi?`📍 ${esc(e.noi)} `:''}${e.nhac!=null?`<span class="nhan trang">⏰ nhắc ${nhacNgan(e.nhac)}</span> `:''}${e.lap?`<span class="nhan trang">🔁 ${LAP_LICH[e.lap].toLowerCase()}</span> `:''}${moi?`<span class="nhan trang">👥 ${moi+1} người</span> `:''}${e.u!==S.me?`<span class="nhan lam">mời bởi ${esc(U(e.u).name)}</span> `:''}${nhanPhanHoi(e)}${conLai(e,d)}</div>
         ${nutTraLoiNhanh(e,d)}${e.ghiChu&&!gon?`<div class="ghi-l">📝 ${esc(e.ghiChu)}</div>`:''}${nutVaoHop(e)?`<div class="vao-hop">${nutVaoHop(e)}</div>`:''}</div></div>`; }
-  if(m.k==='viec'){ const t=m.t; return `<div class="dong-lich" onclick="moViec('${t.id}')"><span class="ic-l">✅</span><div class="gio-l">Hạn việc</div><div class="ten"><div class="t">${esc(t.title)}</div><div class="phu">${t.creator!==S.me?'giao bởi '+esc(U(t.creator).name)+' · ':''}<span class="nhan ${TT_MAU[t.status]}">${TT[t.status]}</span></div></div></div>`; }
-  const l=m.l; return `<div class="dong-lich"><span class="ic-l">🎯</span><div class="gio-l">Hạn KPI</div><div class="ten"><div class="t">${esc(l.ten)}</div><div class="phu">${esc(l.ai||'')}</div></div></div>`; }
+  if(m.k==='viec'){ const t=m.t; return `<div class="dong-lich ml-viec" onclick="moViec('${t.id}')"><span class="ic-l">✅</span><div class="gio-l">Hạn việc</div><div class="ten"><div class="t">${esc(t.title)}</div><div class="phu">${t.creator!==S.me?'giao bởi '+esc(U(t.creator).name)+' · ':''}<span class="nhan ${TT_MAU[t.status]}">${TT[t.status]}</span></div></div></div>`; }
+  const l=m.l; return `<div class="dong-lich ml-kpi"><span class="ic-l">🎯</span><div class="gio-l">Hạn KPI</div><div class="ten"><div class="t">${esc(l.ten)}</div><div class="phu">${esc(l.ai||'')}</div></div></div>`; }
 
 /* ---------- TRANG LỊCH ---------- */
 function trangLich(){ S.lichHen=S.lichHen||[]; const hn=homNay(); const chon=UI.lichNgay||hn; const th=UI.lichThang||chon.slice(0,7);
@@ -56,12 +62,12 @@ function trangLich(){ S.lichHen=S.lichHen||[]; const hn=homNay(); const chon=UI.
     <div class="lich-dau"><button class="nut" onclick="UI.lichThang='${thangTruoc}';ve()" title="Tháng trước">‹</button><b>Tháng ${mo}/${y}</b><button class="nut" onclick="UI.lichThang='${thangSau}';ve()" title="Tháng sau">›</button>
       <button class="nut" onclick="UI.lichNgay='${hn}';UI.lichThang='${hn.slice(0,7)}';ve()">Hôm nay</button><button class="nut chinh" style="margin-left:auto" onclick="moLich(null,'${chon}')">＋ Đặt lịch</button></div>
     <div class="lich-luoi">${['T2','T3','T4','T5','T6','T7','CN'].map(t=>`<div class="lich-thu">${t}</div>`).join('')}
-      ${o.map(d=>{ const ms=mucNgay(d), hen=ms.filter(m=>m.k==='hen'); const khac=d.slice(0,7)!==th;
+      ${o.map(d=>{ const ms=mucNgay(d); const khac=d.slice(0,7)!==th;
         return `<div class="lich-o ${d===hn?'hn':''} ${d===chon?'chon':''} ${khac?'khac':''}" onclick="UI.lichNgay='${d}';${khac?`UI.lichThang='${d.slice(0,7)}';`:''}ve()">
           <span class="so-ngay">${+d.slice(8)}</span>
-          <div class="ten-o">${hen.slice(0,2).map(m=>`<span class="${m.e.quanTrong?'qt':''}">${m.e.gio&&!m.e.caNgay?m.e.gio+' ':''}${esc(m.e.ten)}</span>`).join('')}${ms.length>2?`<span>+${ms.length-2}</span>`:''}</div>
-          <div class="cham-o">${ms.slice(0,4).map(m=>`<i class="${m.k==='hen'?(m.e.quanTrong?'do':''):m.k==='viec'?'den':'xanh'}"></i>`).join('')}</div></div>`; }).join('')}</div>
-    <div class="lich-chu"><span><i></i> Lịch hẹn</span><span><i class="do"></i> Quan trọng</span><span><i class="den"></i> Hạn việc</span><span><i class="xanh"></i> Hạn KPI</span></div>
+          <div class="ten-o">${ms.slice(0,2).map(m=>`<span class="ml-${mauMuc(m)}">${m.k==='hen'?(m.e.gio&&!m.e.caNgay?m.e.gio+' ':'')+esc(m.e.ten):m.k==='viec'?'✅ '+esc(m.t.title):'🎯 '+esc(m.l.ten)}</span>`).join('')}${ms.length>2?`<span class="them">+${ms.length-2}</span>`:''}</div>
+          <div class="cham-o">${ms.slice(0,4).map(m=>`<i class="ml-${mauMuc(m)}"></i>`).join('')}</div></div>`; }).join('')}</div>
+    ${chuGiaiLich()}
   </div>
   <div class="lich-phai">
     <div class="the"><div class="dau-the"><h2>${chon===hn?'Hôm nay – ':''}${thuCua(chon)}, ${ngayVN(chon)}</h2><div class="phai"><span class="nhan trang">${dsChon.length} mục</span></div></div>
@@ -84,7 +90,7 @@ const dauTuan = d => congNgay(d,-((dNgay(d).getDay()+6)%7));
 function theLichTuan(){ const hn=homNay(), lech=UI.tuanLech||0, dau=congNgay(dauTuan(hn),7*lech), ngay=[...Array(7)].map((_,i)=>congNgay(dau,i));
   const chon=ngay.includes(UI.tuanChon)?UI.tuanChon:null;
   const ten=lech===0?'Lịch tuần này':lech===1?'Lịch tuần sau':lech===-1?'Lịch tuần trước':(lech>0?`Lịch ${lech} tuần tới`:`Lịch ${-lech} tuần trước`);
-  const dai=ngay.map((d,i)=>{ const n=mucNgay(d).length; return `<a class="tuan-o ${d===hn?'hn':''} ${d<hn?'qua':''} ${chon===d?'on':''}" onclick="UI.tuanChon=UI.tuanChon==='${d}'?null:'${d}';ve()" title="${thuCua(d)}, ${ngayVN(d)}"><span class="thu">${['T2','T3','T4','T5','T6','T7','CN'][i]}</span><b>${+d.slice(8,10)}</b><span class="dem ${n?'':'trong'}">${n||'·'}</span></a>`; }).join('');
+  const dai=ngay.map((d,i)=>{ const n=mucNgay(d).length; return `<a class="tuan-o ${d===hn?'hn':''} ${d<hn?'qua':''} ${chon===d?'on':''}" onclick="UI.tuanChon=UI.tuanChon==='${d}'?null:'${d}';ve()" title="${thuCua(d)}, ${ngayVN(d)}"><span class="thu">${['T2','T3','T4','T5','T6','T7','CN'][i]}</span><b>${+d.slice(8,10)}</b><span class="dem ${n?'':'trong'}">${n||'·'}</span><span class="cham-t">${mucNgay(d).slice(0,4).map(m=>`<i class="ml-${mauMuc(m)}"></i>`).join('')}</span></a>`; }).join('');
   const hien=chon?[chon]:ngay.filter(d=>lech!==0||d>hn);
   const ds=hien.map(d=>({d,ms:mucNgay(d)})).filter(x=>x.ms.length||chon);
   const than=ds.length?ds.map(x=>`<div class="nhom-viec">${thuCua(x.d)}, ${ngayVN(x.d)}${x.d===hn?' · hôm nay':''}</div>${x.ms.map(m=>dongMuc(m,true)).join('')||'<div class="lich-trong">Ngày này chưa có lịch.</div>'}`).join('')

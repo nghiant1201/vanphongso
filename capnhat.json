@@ -101,6 +101,23 @@
  },
  "ban": [
   {
+   "ban": 60,
+   "ngay": "2026-12-07",
+   "tom": "Lịch tô nhiều màu theo loại: quan trọng, chờ trả lời, trực tiếp, trực tuyến, giao ban, cá nhân, hạn việc, hạn KPI.",
+   "muc": [
+    {
+     "l": "lich",
+     "k": "sua",
+     "t": "Lịch tháng, lịch tuần, dòng lịch tô màu theo loại: đỏ quan trọng / bắt buộc · vàng chờ bạn trả lời · xanh dương họp trực tiếp · tím trực tuyến · nâu giao ban / định kỳ · cam cá nhân · xám đen hạn việc · xanh lá hạn KPI. Ô tháng hiện cả hạn việc / KPI; điện thoại thành chấm màu; chú giải đủ 8 màu.",
+     "anh": {
+      "chung": "Lịch tuần trên Hôm nay có thêm chấm màu dưới mỗi ngày."
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Mở trang Lịch: mỗi loại 1 màu đúng chú giải; điện thoại thấy chấm màu, iPad / máy tính thấy nhãn màu."
+    }
+   ]
+  },
+  {
    "ban": 59,
    "ngay": "2026-12-07",
    "tom": "Nút trả lời mời họp hiện ngay trên Hôm nay và dòng lịch, không phải mở chi tiết.",
