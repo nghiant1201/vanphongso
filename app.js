@@ -3,7 +3,11 @@ const KEY = 'vanphongso_banmau';
 /* PB_APP = số phiên bản app (khớp tên bộ nhớ đệm trong sw.js: vps-banmau-<PB_APP>). Cập nhật app KHÔNG xoá dữ liệu đang thử:
    chỉ tạo dữ liệu mẫu khi máy CHƯA có dữ liệu; phần mới thêm bằng các bước bổ sung trong taiDuLieu();
    trước mỗi lần lên bản mới, giữ 1 bản dữ liệu cũ ở KEY+'_truoc_capnhat' để khôi phục nếu cần. */
-const PB_APP = 55, PB_DL = 8;
+const PB_APP = 56, PB_DL = 8;
+/* bản 56: lời chào theo giới tính — u.gt (nam / nu) ghi ở Sửa tài khoản; người mẫu có sẵn bảng dưới */
+const GT_MAU = {u1:'nam',u2:'nu',u3:'nam',u4:'nam',u5:'nu',u6:'nam',u7:'nu',u8:'nam',u9:'nu',u10:'nam',u11:'nam',u12:'nu',u13:'nam',u14:'nu',u15:'nam',u16:'nu',u17:'nam',u18:'nu',u19:'nam',u20:'nu',
+                 u21:'nu',u22:'nu',u23:'nam',u24:'nam',u25:'nu',u26:'nu',u27:'nu'};
+const xungHo = u => { const g=u&&(u.gt!=null?u.gt:GT_MAU[u.id]); return g==='nu'?'Bà ':g==='nam'?'Ông ':''; };
 let S;
 const UI = {viecTab:'cuatoi', viecLoc:'tatca', viecXem:'ds', viecTim:'', moXong:false, chonNhan:[], kpiNode:'PT', kpiKy:'2027', chamCard:null, chatKenh:null, chatTraLoi:null, chatTim:'', chatMo:{}, keo:null};
 
@@ -33,6 +37,8 @@ function taiDuLieu(){ let goc=null; try{ goc=localStorage.getItem(KEY); S = JSON
     if(!S.vaiTro.some(v=>v.id==='btdv')) S.vaiTro.push({id:'btdv',ten:'Đăng bảng tin đơn vị',quyen:['bangTinDV'],he:true,dv:true});
     ['u7','u12','u14'].forEach(id=>{ const u=S.users.find(x=>x.id===id); if(u){ u.vai=u.vai||[]; if(!u.vai.includes('btdv')) u.vai.push('btdv'); } }); S.btV=1; }
   /* đăng nhập (bản 35): tài khoản admin thử nghiệm, mật khẩu mặc định 123456 cho tài khoản thử, email mẫu để thử Quên mật khẩu */
+  /* bản 56: giới tính để chào Ông / Bà – người mẫu gán sẵn; người khác tên có "Thị" ⇒ nữ, còn lại để quản trị ghi */
+  if(!S.gtV){ try{ (S.users||[]).forEach(u=>{ if(u.gt) return; if(GT_MAU[u.id]) u.gt=GT_MAU[u.id]; else if(/(^|\s)Thị(\s|$)/.test(u.name||'')) u.gt='nu'; }); }catch(e){ console.error('gtV',e); } S.gtV=1; }
   if(!S.dnV){ S.cheDoThu=true;
     if(!S.users.some(u=>u.tk==='admin')) S.users.push({id:'uadmin', name:'Quản trị hệ thống', title:'Tài khoản quản trị (thử nghiệm)', org:'CQ-CNTT', role:'nv', ma:'PT0000', tk:'admin', dt:'', email:'', trangThai:'hoatdong', vai:['qtht'], taoLuc:new Date().toISOString()});
     S.users.forEach(u=>{ if(!u.mk && !u.mkMacDinh) u.mkMacDinh=true; if(!u.email && u.tk) u.email=u.tk+'@mau.vanphongso.test'; });
@@ -335,7 +341,7 @@ function trangHomNay(){
   const cardToi=S.cards.find(c=>c.id===`u:${S.me}:2026-Q4`);
   const kq=cardToi?ketQuaCaNhan(cardToi):null;
   const dv=donViDungDau(S.me);
-  let h=`<div class="hang" style="margin-bottom:14px"><div><h1>Chào ${esc(u.name)}</h1><div>${esc(u.title)} · ${esc(tenNgan(O(u.org)))}</div></div>
+  let h=`<div class="hang" style="margin-bottom:14px"><div><h1>Chào ${xungHo(u)}${esc(u.name)}</h1><div>${esc(u.title)} · ${esc(tenNgan(O(u.org)))}</div></div>
     <div style="margin-left:auto" class="hang"><button class="nut to" onclick="moNhanToi()">💬 Nhắn tới…</button><button class="nut chinh to an-dt" onclick="moGiaoViec('')">＋ Giao việc</button></div></div>
   ${theCapNhatMoi()}
   <div class="luoi luoi-4">

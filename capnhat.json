@@ -1,0 +1,683 @@
+{
+ "ghi_chu": "Lịch sử cập nhật Văn phòng số – nguồn chung cho app (lời nhắc Hôm nay) và Quản trị máy chủ (Cockpit). Mỗi lần phát hành thêm 1 bản lên ĐẦU \"ban\". Mục: l = luồng chính, k = kiểu, t = nội dung, anh = luồng khác chịu tác động → tác động gì, dl = dữ liệu thay đổi / di trú, kt = cần kiểm tra sau khi lên bản.",
+ "luong": {
+  "chat": {
+   "bt": "💬",
+   "ten": "Chat",
+   "tep": [
+    "chat.js"
+   ]
+  },
+  "viec": {
+   "bt": "✅",
+   "ten": "Giao việc",
+   "tep": [
+    "app.js"
+   ]
+  },
+  "cv": {
+   "bt": "📄",
+   "ten": "Công văn",
+   "tep": [
+    "congvan.js",
+    "hieuluc.js"
+   ]
+  },
+  "ky": {
+   "bt": "✍️",
+   "ten": "Ký & ghi số vào PDF",
+   "tep": [
+    "kyso.js"
+   ]
+  },
+  "tt": {
+   "bt": "💰",
+   "ten": "Đề nghị thanh toán",
+   "tep": [
+    "thanhtoan.js"
+   ]
+  },
+  "ttr": {
+   "bt": "📑",
+   "ten": "Tờ trình",
+   "tep": [
+    "totrinh.js"
+   ]
+  },
+  "lich": {
+   "bt": "📅",
+   "ten": "Lịch",
+   "tep": [
+    "lich.js"
+   ]
+  },
+  "tb": {
+   "bt": "🔔",
+   "ten": "Thông báo",
+   "tep": [
+    "thongbao.js"
+   ]
+  },
+  "bt": {
+   "bt": "📰",
+   "ten": "Bảng tin",
+   "tep": [
+    "bangtin.js"
+   ]
+  },
+  "kpi": {
+   "bt": "🎯",
+   "ten": "KPI",
+   "tep": [
+    "kpi.js"
+   ]
+  },
+  "qt": {
+   "bt": "🛠️",
+   "ten": "Quản trị & phân quyền",
+   "tep": [
+    "taikhoan.js",
+    "capnhat.js"
+   ]
+  },
+  "chung": {
+   "bt": "⚙️",
+   "ten": "Chung (giao diện, đăng nhập, bảo mật)",
+   "tep": [
+    "app.js",
+    "style.css",
+    "index.html",
+    "dangnhap.js",
+    "sw.js",
+    "data.js",
+    "kho.js"
+   ]
+  }
+ },
+ "kieu": {
+  "moi": "🆕 Mới",
+  "sua": "🔧 Điều chỉnh",
+  "loi": "🐞 Sửa lỗi"
+ },
+ "ban": [
+  {
+   "ban": 56,
+   "ngay": "2026-12-07",
+   "tom": "Lịch sử cập nhật chuyển sang Quản trị máy chủ; màn Kiêm nhiệm riêng; chào Ông / Bà theo giới tính.",
+   "muc": [
+    {
+     "l": "qt",
+     "k": "moi",
+     "t": "Màn 🔁 Kiêm nhiệm riêng trong Tài khoản & phân quyền: xem toàn bộ ai đang kiêm Trưởng / Phó ở đâu trong phạm vi quản trị, tìm theo tên / đơn vị, thêm và thôi kiêm nhiệm ở 1 chỗ; ghi rõ kiêm nhiệm tác động luồng nào.",
+     "anh": {
+      "chat": "Kênh / nhóm của đơn vị kiêm đổi người thấy ngay khi thêm / thôi kiêm.",
+      "cv": "Lãnh đạo sổ công văn đơn vị kiêm đổi theo.",
+      "viec": "Phạm vi giao việc / Người tôi quản lý của người kiêm đổi theo.",
+      "tt": "Người duyệt bước trưởng đơn vị kiêm đổi theo.",
+      "ttr": "Người duyệt bước trưởng đơn vị kiêm đổi theo."
+     },
+     "dl": "Dùng chung dữ liệu kiêm nhiệm bản 55 (o.head / o.headTen / o.pho); không di trú.",
+     "kt": "Tài khoản & phân quyền → 🔁 Kiêm nhiệm: thêm 1 kiêm nhiệm, thấy trong danh sách và trong hộp Sửa tài khoản của người đó; bấm Thôi kiêm."
+    },
+    {
+     "l": "qt",
+     "k": "sua",
+     "t": "Lịch sử cập nhật chuyển sang trang Quản trị máy chủ (Cockpit → 🆕 Cập nhật phiên bản): mỗi đầu mục ghi luồng chịu tác động, dữ liệu thay đổi, việc cần kiểm tra sau khi lên bản; có bảng tác động bản × luồng và tệp mã đổi thật lấy từ git.",
+     "anh": {
+      "chung": "Thêm tệp capnhat.json – nguồn chung: app đọc để nhắc bản mới, máy chủ đọc để hiện lịch sử."
+     },
+     "dl": "Không đổi dữ liệu người dùng; mốc “đã xem tới bản nào” (cnXem) giữ nguyên.",
+     "kt": "Cockpit → 🆕 Cập nhật phiên bản hiện đủ các bản; Hôm nay của quản trị có lời nhắc bản 56."
+    },
+    {
+     "l": "chung",
+     "k": "moi",
+     "t": "Hôm nay chào theo giới tính: nam “Chào Ông …”, nữ “Chào Bà …”; chưa ghi giới tính thì chào tên.",
+     "anh": {
+      "qt": "Sửa tài khoản có ô Giới tính (Nam – Ông / Nữ – Bà); đổi giới tính ghi vào Nhật ký."
+     },
+     "dl": "Thêm u.gt (nam / nu). Di trú cờ gtV: người mẫu gán sẵn; người khác tên có “Thị” ⇒ nữ, còn lại để trống chờ quản trị ghi.",
+     "kt": "Đăng nhập 1 người nam và 1 người nữ xem lời chào; tài khoản chưa ghi giới tính chào bằng tên."
+    },
+    {
+     "l": "qt",
+     "k": "sua",
+     "t": "Trong app chỉ còn lời nhắc ngắn trên Hôm nay (bấm xem các đầu mục mới) và dòng phiên bản trong Quản trị hệ thống, trỏ sang Cockpit để xem chi tiết.",
+     "dl": "Không đổi dữ liệu."
+    }
+   ]
+  },
+  {
+   "ban": 55,
+   "ngay": "2026-12-07",
+   "tom": "Kiêm nhiệm: 1 người giữ thêm vị trí Trưởng / Phó ở đơn vị khác.",
+   "muc": [
+    {
+     "l": "qt",
+     "k": "moi",
+     "t": "Kiêm nhiệm: 1 người giữ thêm vị trí Trưởng / Phó ở đơn vị khác (VD Phó TGĐ kiêm Giám đốc công ty, phụ trách 1 ngành). Cấu hình ở Tài khoản → Sửa tài khoản → 🔁 Kiêm nhiệm hoặc Sơ đồ tổ chức → ✏️ Sửa.",
+     "anh": {
+      "chat": "Người kiêm thấy và gửi được kênh của đơn vị kiêm như trưởng / phó; có tên trong danh sách thành viên kênh.",
+      "cv": "Người kiêm là lãnh đạo sổ công văn của đơn vị kiêm: nhận công văn đến, bút phê, giao xử lý.",
+      "viec": "Giao việc được cho người trong đơn vị kiêm; nhân sự đơn vị kiêm hiện người kiêm với nhãn “Kiêm nhiệm”.",
+      "tt": "Bước duyệt của người đứng đầu đơn vị kiêm tự đến người kiêm.",
+      "ttr": "Bước duyệt của người đứng đầu đơn vị kiêm tự đến người kiêm."
+     },
+     "dl": "Thêm trên đơn vị: o.pho[] (phó kiêm nhiệm) và o.headTen (chức danh kiêm). Không di trú, dữ liệu cũ giữ nguyên.",
+     "kt": "Thêm thử 1 kiêm nhiệm → đăng nhập người đó: thấy kênh chat và sổ công văn đơn vị kiêm. Lưu ý: văn bản người kiêm SOẠN vẫn phát hành theo đơn vị chính."
+    },
+    {
+     "l": "chung",
+     "k": "sua",
+     "t": "Giao việc, duyệt, công văn, kênh chat, danh bạ, nhắn tin tự hiểu người kiêm nhiệm là lãnh đạo đơn vị kiêm.",
+     "anh": {
+      "chat": "Quyền nhắn và thêm người vào nhóm tính cả đơn vị kiêm."
+     },
+     "dl": "Không đổi dữ liệu."
+    }
+   ]
+  },
+  {
+   "ban": 54,
+   "ngay": "2026-12-07",
+   "tom": "Gom việc giao nhiều nơi thành 1 dòng, bấm xem từng nơi.",
+   "muc": [
+    {
+     "l": "viec",
+     "k": "moi",
+     "t": "Một việc giao cho nhiều đơn vị / người được gom thành 1 dòng “👥 Giao N nơi” có tiến độ chung (xong / quá hạn / chưa làm); bấm vào thấy danh sách từng nơi được giao, nhắc các nơi chưa xong 1 lần.",
+     "anh": {
+      "tb": "Nút nhắc các nơi chưa xong gửi thông báo việc tới từng nơi."
+     },
+     "dl": "Di trú cờ dotV: gom việc cũ cùng người giao + tên + hạn + phút tạo thành 1 đợt (t.dot). Không xoá, không sửa nội dung việc.",
+     "kt": "Trang Việc: việc giao nhiều nơi hiện 1 dòng 👥, bấm mở danh sách; việc quá hạn của 1 nơi đưa cả dòng vào nhóm Quá hạn."
+    }
+   ]
+  },
+  {
+   "ban": 53,
+   "ngay": "2026-12-07",
+   "tom": "Bấm “N người” xem thành viên kênh / nhóm chat.",
+   "muc": [
+    {
+     "l": "chat",
+     "k": "moi",
+     "t": "Bấm “N người” ở đầu kênh / nhóm để xem danh sách thành viên ở khung bên cạnh: nhóm theo phòng, ghi Trưởng / Phó, tìm theo tên, bấm tên để nhắn riêng.",
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Mở 1 kênh phòng và 1 nhóm, bấm “N người”; trên điện thoại bấm tên thì khung đóng và mở chat riêng."
+    }
+   ]
+  },
+  {
+   "ban": 52,
+   "ngay": "2026-12-07",
+   "tom": "Sửa chat không gửi được tệp, không ghim được tin.",
+   "muc": [
+    {
+     "l": "chat",
+     "k": "loi",
+     "t": "Chat gửi lại được tệp / ảnh (nút 📎 và dán ảnh). Lỗi có từ bản 37: luồng Đề nghị thanh toán khai báo trùng tên hàm chọn tệp, ghi đè hàm của Chat.",
+     "anh": {
+      "tt": "Gỡ hàm chọn tệp thừa trong thanhtoan.js; đính kèm hoá đơn / chứng từ dùng hàm riêng, không đổi."
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Chat: gửi 1 tệp + dán 1 ảnh. Đề nghị thanh toán: đính 1 hoá đơn."
+    },
+    {
+     "l": "chat",
+     "k": "loi",
+     "t": "Nút 📍 Ghim tin nhắn trong chat chạy lại (bị hàm ghim của Bảng tin ghi đè).",
+     "anh": {
+      "bt": "Hàm ghim bài của Bảng tin đổi tên (ghimTinBT), ghim bài vẫn như cũ."
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Ghim 1 tin chat và ghim 1 bài Bảng tin."
+    },
+    {
+     "l": "chung",
+     "k": "sua",
+     "t": "Thêm công cụ kiểm tra tên trùng giữa các luồng (congcu/kiemtra_trungten.js), chạy trước mỗi lần phát hành để không còn luồng này làm hỏng luồng khác.",
+     "dl": "Không đổi dữ liệu."
+    },
+    {
+     "l": "qt",
+     "k": "moi",
+     "t": "Lịch sử cập nhật theo luồng + lời nhắc trên Hôm nay cho quản trị khi app lên bản mới.",
+     "anh": {
+      "chung": "Hôm nay có dòng nhắc bản mới (chỉ quản trị)."
+     },
+     "dl": "Thêm S.cnXem: mỗi người đã xem lịch sử tới bản nào."
+    }
+   ]
+  },
+  {
+   "ban": 51,
+   "ngay": "2026-12-07",
+   "tom": "Chỉnh ai thấy kênh chat ngay trên Quản trị; khoá kênh Công ty.",
+   "muc": [
+    {
+     "l": "qt",
+     "k": "moi",
+     "t": "Quản trị → Tài khoản & phân quyền → 💬 Kênh chat: chọn ai thấy kênh của từng cấp (Khoá / Điều hành / Mọi người), xem danh sách người thấy.",
+     "anh": {
+      "chat": "Ai thấy / gửi được từng kênh đổi ngay theo cấu hình.",
+      "cv": "Tin báo công văn lên kênh bỏ qua kênh đã khoá."
+     },
+     "dl": "Thêm o.kenh, o.kenhDen trên đơn vị; không có thì dùng mặc định.",
+     "kt": "Đăng nhập 1 nhân viên: không thấy kênh Công ty; 1 trưởng phòng đơn vị: thấy kênh Ngành."
+    },
+    {
+     "l": "chat",
+     "k": "sua",
+     "t": "Mặc định: khoá kênh Công ty CP Phú Tài; kênh Ngành cho trưởng/phó phòng các đơn vị; kênh Cơ quan Công ty chỉ người trong Cơ quan Công ty.",
+     "anh": {
+      "viec": "Chỉ đạo đăng nhiều kênh bỏ qua kênh khoá.",
+      "tb": "Kênh khoá không tính tin chưa đọc."
+     },
+     "dl": "Không đổi dữ liệu."
+    }
+   ]
+  },
+  {
+   "ban": 50,
+   "ngay": "2026-12-07",
+   "tom": "Kênh chat cấp trên thành kênh điều hành.",
+   "muc": [
+    {
+     "l": "chat",
+     "k": "sua",
+     "t": "Kênh chat cấp trên thành kênh điều hành – nhân viên không còn thấy tin của Công ty.",
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Đăng nhập 1 nhân viên: chỉ thấy kênh phòng / đơn vị mình."
+    }
+   ]
+  },
+  {
+   "ban": 49,
+   "ngay": "2026-12-07",
+   "tom": "Màn Vai trò dễ dùng; thêm quyền Kế toán thanh toán.",
+   "muc": [
+    {
+     "l": "qt",
+     "k": "moi",
+     "t": "Màn Vai trò dễ dùng: theo vai trò, tra quyền theo người, bảng tổng; thêm quyền Kế toán thanh toán.",
+     "anh": {
+      "tt": "Quyền mới Kế toán thanh toán: ghi “Đã chi” cho đề nghị thanh toán."
+     }
+    }
+   ]
+  },
+  {
+   "ban": 48,
+   "ngay": "2026-12-07",
+   "tom": "Lưu trữ đề nghị thanh toán đã chi, xuất Excel bảng kê.",
+   "muc": [
+    {
+     "l": "tt",
+     "k": "moi",
+     "t": "Lưu trữ đề nghị đã chi: lọc năm / tháng / ngày chi / loại, xuất Excel bảng kê đối chiếu.",
+     "dl": "Đọc ngày chi kế toán đã ghi; không đổi dữ liệu.",
+     "kt": "Đề nghị thanh toán → Đã chi – lưu trữ → Xuất Excel."
+    }
+   ]
+  },
+  {
+   "ban": 47,
+   "ngay": "2026-12-05",
+   "tom": "Tự dò ngày ban hành trong PDF.",
+   "muc": [
+    {
+     "l": "ky",
+     "k": "moi",
+     "t": "Bước ghi ngày ban hành tự dò ngày có sẵn trong PDF; cho tự nhập dòng ngày.",
+     "anh": {
+      "cv": "Bước 2/2 phát hành công văn: giữ ngày có sẵn hoặc tự đặt dòng ngày.",
+      "ttr": "Quyết định theo tờ trình dùng chung bước ghi ngày."
+     },
+     "dl": "Không đổi dữ liệu."
+    }
+   ]
+  },
+  {
+   "ban": 46,
+   "ngay": "2026-12-05",
+   "tom": "Diễn giải cho công văn, đề nghị thanh toán, tờ trình.",
+   "muc": [
+    {
+     "l": "cv",
+     "k": "moi",
+     "t": "Ô Diễn giải cho công văn và vào sổ công văn đến.",
+     "anh": {
+      "ky": "Màn ký hiện diễn giải cho người ký."
+     },
+     "dl": "Thêm trường dienGiai (không in vào văn bản)."
+    },
+    {
+     "l": "tt",
+     "k": "moi",
+     "t": "Ô Diễn giải cho đề nghị thanh toán.",
+     "anh": {
+      "ky": "Màn ký hiện diễn giải cho người duyệt."
+     },
+     "dl": "Thêm trường dienGiai."
+    },
+    {
+     "l": "ttr",
+     "k": "sua",
+     "t": "Đổi nhãn ô tóm tắt thành Diễn giải – tóm tắt nội dung.",
+     "dl": "Không đổi dữ liệu."
+    }
+   ]
+  },
+  {
+   "ban": 45,
+   "ngay": "2026-12-05",
+   "tom": "Tìm việc đã xong theo tên, lọc theo ngày.",
+   "muc": [
+    {
+     "l": "viec",
+     "k": "moi",
+     "t": "Việc đã xong / huỷ: tìm theo tên, lọc năm / tháng / khoảng ngày.",
+     "dl": "Từ bản này việc huỷ ghi thêm ngày huỷ (huyAt)."
+    }
+   ]
+  },
+  {
+   "ban": 44,
+   "ngay": "2026-12-05",
+   "tom": "Rời / giải tán nhóm chat; lưu trữ bản gốc công văn.",
+   "muc": [
+    {
+     "l": "chat",
+     "k": "moi",
+     "t": "Rời nhóm, giải tán nhóm chat.",
+     "dl": "Không đổi dữ liệu."
+    },
+    {
+     "l": "cv",
+     "k": "moi",
+     "t": "Lưu trữ bản gốc khi vào sổ (nơi lưu, thời hạn bảo quản); tìm công văn trên cả sổ.",
+     "dl": "Thêm trường noiLuu, hanLuu."
+    }
+   ]
+  },
+  {
+   "ban": 43,
+   "ngay": "2026-12-05",
+   "tom": "Văn thư cấp số quyết định theo tờ trình.",
+   "muc": [
+    {
+     "l": "ttr",
+     "k": "sua",
+     "t": "Văn thư cấp số quyết định theo tờ trình dùng chung luồng văn thư công văn nội bộ.",
+     "anh": {
+      "cv": "Quyết định theo tờ trình vào sổ đi và hàng chờ văn thư như công văn nội bộ."
+     }
+    }
+   ]
+  },
+  {
+   "ban": 42,
+   "ngay": "2026-12-05",
+   "tom": "Ghi số, ngày ban hành vào PDF.",
+   "muc": [
+    {
+     "l": "ky",
+     "k": "moi",
+     "t": "Ghi số và ngày ban hành có dấu vào PDF bằng phông Unicode.",
+     "anh": {
+      "cv": "Số + ngày ghi thẳng vào PDF công văn phát hành.",
+      "ttr": "Số + ngày ghi vào PDF quyết định."
+     }
+    }
+   ]
+  },
+  {
+   "ban": 41,
+   "ngay": "2026-12-05",
+   "tom": "Văn thư cấp số công văn, ghi số vào PDF.",
+   "muc": [
+    {
+     "l": "cv",
+     "k": "moi",
+     "t": "Văn thư cấp số và ghi số vào PDF, quy tắc số theo loại văn bản, thanh giai đoạn.",
+     "anh": {
+      "ky": "Màn ký dùng thêm để đặt số lên PDF."
+     }
+    }
+   ]
+  },
+  {
+   "ban": 40,
+   "ngay": "2026-12-05",
+   "tom": "Sửa nút “Tất cả đơn vị thành viên”.",
+   "muc": [
+    {
+     "l": "chung",
+     "k": "loi",
+     "t": "Sửa nút \"Tất cả đơn vị thành viên\"; bấm nút trong hộp không nhảy về đầu.",
+     "anh": {
+      "cv": "Chọn nơi nhận “Tất cả đơn vị thành viên”."
+     }
+    }
+   ]
+  },
+  {
+   "ban": 39,
+   "ngay": "2026-12-05",
+   "tom": "Tờ trình 2 loại (TGĐ / Chủ tịch).",
+   "muc": [
+    {
+     "l": "ttr",
+     "k": "moi",
+     "t": "Tờ trình 2 loại (TGĐ / Chủ tịch), phòng tham mưu chủ trì, trả lại cấp trước, văn thư cấp số ban hành.",
+     "anh": {
+      "cv": "Văn thư cấp số ban hành quyết định.",
+      "qt": "Quyền tờ trình theo đơn vị."
+     }
+    }
+   ]
+  },
+  {
+   "ban": 38,
+   "ngay": "2026-12-05",
+   "tom": "Phòng thuộc Cơ quan Công ty soạn được tờ trình.",
+   "muc": [
+    {
+     "l": "ttr",
+     "k": "sua",
+     "t": "Phòng thuộc Cơ quan Công ty soạn được tờ trình."
+    }
+   ]
+  },
+  {
+   "ban": 37,
+   "ngay": "2026-12-05",
+   "tom": "Đề nghị thanh toán và tờ trình từ đơn vị thành viên.",
+   "muc": [
+    {
+     "l": "tt",
+     "k": "moi",
+     "t": "Đề nghị thanh toán từ đơn vị thành viên."
+    },
+    {
+     "l": "ttr",
+     "k": "moi",
+     "t": "Tờ trình từ đơn vị thành viên."
+    }
+   ]
+  },
+  {
+   "ban": 36,
+   "ngay": "2026-12-05",
+   "tom": "Thư viện Excel tự phục vụ.",
+   "muc": [
+    {
+     "l": "chung",
+     "k": "sua",
+     "t": "Thư viện Excel tự phục vụ (SheetJS 0.20.3), không tải từ ngoài.",
+     "anh": {
+      "tt": "Xuất Excel đề nghị thanh toán.",
+      "qt": "Xuất / nhập Excel tài khoản."
+     }
+    }
+   ]
+  },
+  {
+   "ban": 35,
+   "ngay": "2026-12-05",
+   "tom": "Màn hình đăng nhập, vá bảo mật.",
+   "muc": [
+    {
+     "l": "chung",
+     "k": "moi",
+     "t": "Màn hình đăng nhập + vá bảo mật.",
+     "anh": {
+      "qt": "Tài khoản đăng nhập bằng mật khẩu."
+     }
+    }
+   ]
+  },
+  {
+   "ban": 34,
+   "ngay": "2026-12-04",
+   "tom": "Công văn nội bộ Đến / Đi theo sổ từng đơn vị.",
+   "muc": [
+    {
+     "l": "cv",
+     "k": "moi",
+     "t": "Công văn nội bộ Đến / Đi theo sổ từng đơn vị, số đi / số đến riêng, trả lời bằng công văn.",
+     "anh": {
+      "viec": "Bút phê / giao xử lý công văn tự sinh việc.",
+      "tb": "Thông báo công văn đến theo sổ từng đơn vị."
+     },
+     "dl": "Di trú cờ cvSoV: chia công văn cũ vào sổ từng đơn vị."
+    }
+   ]
+  },
+  {
+   "ban": 33,
+   "ngay": "2026-12-04",
+   "tom": "Trang Thông báo; Quản trị gộp 3 tab; Lịch tuần trên Hôm nay.",
+   "muc": [
+    {
+     "l": "tb",
+     "k": "moi",
+     "t": "Trang Thông báo tìm theo tháng / năm / khoảng ngày."
+    },
+    {
+     "l": "qt",
+     "k": "sua",
+     "t": "Quản trị gộp 1 mục, 3 tab."
+    },
+    {
+     "l": "chung",
+     "k": "sua",
+     "t": "Hôm nay có Lịch tuần này.",
+     "anh": {
+      "lich": "Lịch tuần hiện trên Hôm nay."
+     }
+    }
+   ]
+  },
+  {
+   "ban": 32,
+   "ngay": "2026-12-04",
+   "tom": "Hộp xác nhận luôn hỏi lại.",
+   "muc": [
+    {
+     "l": "chung",
+     "k": "loi",
+     "t": "Hộp xác nhận luôn hỏi lại, không bỏ qua ở lần bấm sau (mọi luồng dùng hộp xác nhận)."
+    }
+   ]
+  },
+  {
+   "ban": 31,
+   "ngay": "2026-12-04",
+   "tom": "Liên hệ làm việc trong chat.",
+   "muc": [
+    {
+     "l": "chat",
+     "k": "moi",
+     "t": "Liên hệ làm việc – kết nối người đơn vị khác như kết bạn.",
+     "dl": "Thêm S.lienHe, S.loiMoi (cờ lhV)."
+    }
+   ]
+  },
+  {
+   "ban": 30,
+   "ngay": "2026-12-04",
+   "tom": "Tìm tin chat, mời họp bằng @, lịch sử thông báo.",
+   "muc": [
+    {
+     "l": "chat",
+     "k": "moi",
+     "t": "Tìm tin, kho lưu trữ trong chat."
+    },
+    {
+     "l": "lich",
+     "k": "moi",
+     "t": "Mời người bằng tìm @ / đơn vị; họp trực tiếp / trực tuyến."
+    },
+    {
+     "l": "tb",
+     "k": "sua",
+     "t": "Thông báo có lịch sử."
+    }
+   ]
+  },
+  {
+   "ban": "1–29",
+   "ngay": "2026-12-04",
+   "tom": "Bản mẫu đầu tiên: chat, giao việc, công văn, bảng tin, lịch, KPI, phân quyền.",
+   "muc": [
+    {
+     "l": "chung",
+     "k": "moi",
+     "t": "Bản mẫu đầu tiên: menu, Hôm nay, điện thoại / iPad, logo."
+    },
+    {
+     "l": "chat",
+     "k": "moi",
+     "t": "Chat công việc theo sơ đồ tổ chức, chỉ đạo, theo dõi chỉ đạo."
+    },
+    {
+     "l": "viec",
+     "k": "moi",
+     "t": "Giao việc nhiều người (chủ trì + phối hợp), Người tôi quản lý."
+    },
+    {
+     "l": "cv",
+     "k": "moi",
+     "t": "Công văn: lọc năm / tháng, hiệu lực văn bản."
+    },
+    {
+     "l": "bt",
+     "k": "moi",
+     "t": "Bảng tin nội bộ."
+    },
+    {
+     "l": "lich",
+     "k": "moi",
+     "t": "Lịch của tôi."
+    },
+    {
+     "l": "qt",
+     "k": "moi",
+     "t": "Tài khoản & phân quyền."
+    },
+    {
+     "l": "ky",
+     "k": "moi",
+     "t": "Ký văn bản PDF."
+    },
+    {
+     "l": "kpi",
+     "k": "moi",
+     "t": "KPI rã theo BrainMark."
+    }
+   ]
+  }
+ ]
+}
