@@ -16,7 +16,7 @@ const loaiLich = e => e.loai || ((e.moi||[]).length?'hop':'canhan');
    cá nhân → trực tuyến → định kỳ (giao ban) → họp trực tiếp; việc / KPI riêng. Chữ vẫn đen, màu nằm ở nền nhạt + vạch trái + chấm. */
 /* bản 65 (anh chốt 07/12/2026): CHỈ 4 MÀU — đỏ quan trọng / bắt buộc · cam cá nhân · xám bận việc riêng (giờ chặn, lịch riêng tư) ·
    xanh mọi lịch còn lại (họp trực tiếp / trực tuyến, giao ban, chờ trả lời, hạn việc, hạn KPI). Ô lịch tháng tô nền cả ô mục. */
-const MAU_LICH = {qt:'Quan trọng / bắt buộc', canhan:'Cá nhân', chan:'Bận việc riêng', hop:'Họp & công việc khác'};
+const MAU_LICH = {qt:'Quan trọng / bắt buộc', canhan:'Cá nhân', chan:'Bận việc riêng (tô xám cả ngày)', hop:'Họp & công việc khác'};
 function mauMuc(m){ if(m.k!=='hen') return 'hop'; const e=m.e; if(e.chan||laAn(e)) return 'chan';
   if(e.quanTrong||e.batBuoc) return 'qt'; if(loaiLich(e)!=='hop') return 'canhan'; return 'hop'; }
 const chuGiaiLich = () => `<div class="lich-chu">${Object.entries(MAU_LICH).map(([k,t])=>`<span class="ml-${k}"><i></i> ${t}</span>`).join('')}</div>`;
@@ -71,8 +71,8 @@ function trangLich(){ S.lichHen=S.lichHen||[]; const hn=homNay(); const chon=UI.
     ${thanhLichCua()}<div class="lich-dau"><button class="nut" onclick="UI.lichThang='${thangTruoc}';ve()" title="Tháng trước">‹</button><b>Tháng ${mo}/${y}</b><button class="nut" onclick="UI.lichThang='${thangSau}';ve()" title="Tháng sau">›</button>
       <button class="nut" onclick="UI.lichNgay='${hn}';UI.lichThang='${hn.slice(0,7)}';ve()">Hôm nay</button>${gop?`<button class="nut chinh" style="margin-left:auto" onclick="chonSepDat('${chon}')">＋ Đặt lịch cho…</button>`:datDuoc?`<button class="nut chinh" style="margin-left:auto" onclick="UI.lichCuaMo='';moLich(null,'${chon}')">＋ Đặt lịch</button>`:''}</div>
     <div class="lich-luoi">${['T2','T3','T4','T5','T6','T7','CN'].map(t=>`<div class="lich-thu">${t}</div>`).join('')}
-      ${o.map(d=>{ const ms=mucLich(d); const khac=d.slice(0,7)!==th;
-        return `<div class="lich-o ${d===hn?'hn':''} ${d===chon?'chon':''} ${khac?'khac':''}" onclick="UI.lichNgay='${d}';${khac?`UI.lichThang='${d.slice(0,7)}';`:''}ve()">
+      ${o.map(d=>{ const ms=mucLich(d); const khac=d.slice(0,7)!==th, ban=ms.some(m=>quaChu(m,()=>mauMuc(m))==='chan');   /* bản 66: có bận việc riêng ⇒ tô xám cả ô ngày */
+        return `<div class="lich-o ${d===hn?'hn':''} ${d===chon?'chon':''} ${khac?'khac':''} ${ban?'ban-rieng':''}" onclick="UI.lichNgay='${d}';${khac?`UI.lichThang='${d.slice(0,7)}';`:''}ve()">
           <span class="so-ngay">${+d.slice(8)}</span>
           <div class="ten-o">${ms.slice(0,2).map(m=>quaChu(m,()=>`<span class="ml-${mauMuc(m)}">${m.k==='hen'?(m.e.gio&&!m.e.caNgay?m.e.gio+' ':'')+(laAn(m.e)?'🔒 Bận':(gop?esc(tenNganU(m.chu))+': ':'')+esc(m.e.ten)):m.k==='viec'?'✅ '+esc(m.t.title):'🎯 '+esc(m.l.ten)}</span>`)).join('')}${ms.length>2?`<span class="them">+${ms.length-2}</span>`:''}</div>
           <div class="cham-o">${ms.slice(0,4).map(m=>quaChu(m,()=>`<i class="ml-${mauMuc(m)}"></i>`)).join('')}</div></div>`; }).join('')}</div>

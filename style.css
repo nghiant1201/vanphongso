@@ -1123,3 +1123,8 @@ a.so-tv{color:inherit;text-decoration:underline dotted;text-underline-offset:3px
 /* bản 64: dòng giờ chặn định kỳ ở khung ngày */
 .chan-dk{margin-top:8px;padding:7px 9px;border-radius:8px;background:#f4f6f8;font-size:14px;line-height:1.5}
 .chan-dk a{cursor:pointer;text-decoration:underline;color:#000}
+
+/* bản 66: ngày có bận việc riêng — tô xám cả ô ngày; mục bận trong ô đậm hơn để còn đọc được */
+.lich-o.ban-rieng{background:#dedede}
+.lich-o.chon.ban-rieng{background:#d2d2d2}
+.lich-o.ban-rieng .ten-o span.ml-chan{background:#bdbdbd}
