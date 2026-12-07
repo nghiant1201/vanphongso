@@ -102,6 +102,19 @@
  },
  "ban": [
   {
+   "ban": 64,
+   "ngay": "2026-12-07",
+   "tom": "Giờ chặn lặp lại (VD Nghỉ trưa) không hiện từng ô trên lịch cho đỡ rối.",
+   "muc": [
+    {
+     "l": "lich",
+     "k": "sua",
+     "t": "Giờ chặn có lặp lại (VD Nghỉ trưa mỗi ngày làm việc) không còn hiện ở từng ô lịch tháng, khung ngày, 7 ngày tới và Hôm nay; vẫn chặn xếp lịch trùng giờ. Khung ngày đang chọn có 1 dòng gọn “⛔ Giờ chặn định kỳ” để xem / sửa.",
+     "kt": "Lịch tháng không còn dòng 11:30 Nghỉ trưa; đặt lịch 12:00 vẫn báo trùng giờ chặn."
+    }
+   ]
+  },
+  {
    "ban": 63,
    "ngay": "2026-12-07",
    "tom": "Chat: nhóm / chat riêng đang mở được tô nền như kênh phòng.",

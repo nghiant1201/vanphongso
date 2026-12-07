@@ -1117,3 +1117,7 @@ a.so-tv{color:inherit;text-decoration:underline dotted;text-underline-offset:3px
   .db-con{margin-left:4px;padding-left:7px}
   .db-dau,.db-dau+.db-dau{margin-left:0;flex-basis:100%;padding-left:22px}
 }
+
+/* bản 64: dòng giờ chặn định kỳ ở khung ngày */
+.chan-dk{margin-top:8px;padding:7px 9px;border-radius:8px;background:#f4f6f8;font-size:14px;line-height:1.5}
+.chan-dk a{cursor:pointer;text-decoration:underline;color:#000}

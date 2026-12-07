@@ -30,11 +30,16 @@ const gioLich = e => e.caNgay||!e.gio?'Cả ngày':e.gio+(e.den?'–'+e.den:'');
 const xongNgay = (e,d) => (e.xong||[]).includes(d);
 
 /* mọi mục của 1 ngày cho người u */
+/* bản 64: giờ chặn LẶP LẠI (VD Nghỉ trưa mỗi ngày làm việc) không hiện từng ô trên lịch / Hôm nay cho đỡ rối —
+   vẫn chặn xếp lịch trùng (trungLich đọc thẳng S.lichHen); xem / sửa ở dòng “⛔ Giờ chặn định kỳ” của ngày đang chọn. */
+const chanDinhKy = e => !!(e.chan && e.lap);
 function mucNgay(d,u=S.me){ const r=[];
-  (S.lichHen||[]).filter(e=>cuaToiLich(e,u)&&coNgay(e,d)).forEach(e=>r.push({k:'hen',e,d,gio:e.caNgay||!e.gio?'':e.gio}));
+  (S.lichHen||[]).filter(e=>cuaToiLich(e,u)&&coNgay(e,d)&&!chanDinhKy(e)).forEach(e=>r.push({k:'hen',e,d,gio:e.caNgay||!e.gio?'':e.gio}));
   S.tasks.filter(t=>t.due===d&&laNguoiLam(t,u)&&!['xong','huy'].includes(t.status)).forEach(t=>r.push({k:'viec',t,d,gio:''}));
   (S.lich||[]).filter(l=>l.ngay===d).forEach(l=>r.push({k:'kpi',l,d,gio:''}));
   return r.sort((a,b)=>(a.gio||'').localeCompare(b.gio||'')||({hen:0,kpi:1,viec:2}[a.k]-{hen:0,kpi:1,viec:2}[b.k])); }
+function veChanDK(d){ if(UI.lichCua==='*') return ''; const u=chuLich0(), ds=(S.lichHen||[]).filter(e=>chanDinhKy(e)&&e.u===u&&coNgay(e,d)&&(!e.riengTu||u===S.me||quyenLich(u,'dat')));
+  return ds.length?`<div class="chan-dk">⛔ <b>Giờ chặn định kỳ</b> (không hiện trên lịch cho đỡ rối, vẫn chặn xếp lịch trùng): ${ds.map(e=>`<a onclick="UI.lichCuaMo='${e.u}';moLich('${e.id}','${d}')">${esc(e.ten)} ${gioLich(e)} · ${esc(LAP_LICH[e.lap]||'')}</a>`).join(' · ')}</div>`:''; }
 /* "còn 25 phút" / "đang diễn ra" / "đã qua" cho lịch hôm nay */
 function conLai(e,d){ if(d!==homNay()||e.caNgay||!e.gio) return ''; const now=Date.now(), a=batDau(e,d).getTime(), b=ketThuc(e,d).getTime();
   if(now>=b) return '<span class="nhan trang">đã qua</span>'; if(now>=a) return '<span class="nhan xanh">đang diễn ra</span>';
@@ -74,7 +79,7 @@ function trangLich(){ S.lichHen=S.lichHen||[]; const hn=homNay(); const chon=UI.
   <div class="lich-phai">
     <div class="the"><div class="dau-the"><h2>${chon===hn?'Hôm nay – ':''}${thuCua(chon)}, ${ngayVN(chon)}</h2><div class="phai"><span class="nhan trang">${dsChon.length} mục</span></div></div>
       ${datDuoc?`<div class="ghi-nhanh"><input id="ghi-nhanh" placeholder="📝 Ghi chú nhanh cho ngày này rồi Enter…" onkeydown="if(event.key==='Enter')ghiNhanh('${chon}')"><button class="nut" onclick="UI.lichCuaMo='';ghiNhanh('${chon}')">Thêm</button></div>`:''}
-      ${dsChon.map(m=>dongMuc(m)).join('')||`<div class="lich-trong">Chưa có lịch ngày này. ${datDuoc?`<a onclick="UI.lichCuaMo='';moLich(null,'${chon}')">＋ Đặt lịch</a>`:''}</div>`}</div>
+      ${dsChon.map(m=>dongMuc(m)).join('')||`<div class="lich-trong">Chưa có lịch ngày này. ${datDuoc?`<a onclick="UI.lichCuaMo='';moLich(null,'${chon}')">＋ Đặt lịch</a>`:''}</div>`}${veChanDK(chon)}</div>
     <div class="the"><div class="dau-the"><h2>7 ngày tới</h2></div>
       ${sap.length?sap.map((m,i)=>`${i===0||sap[i-1].d!==m.d?`<div class="nhom-viec">${thuCua(m.d)}, ${ngayVN(m.d)}</div>`:''}${dongMuc(m,true)}`).join(''):'<div>Không có lịch trong 7 ngày tới.</div>'}</div>
   </div></div>`; }
