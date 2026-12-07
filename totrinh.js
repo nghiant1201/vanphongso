@@ -280,7 +280,7 @@ function moLapTTr(id){ const cu=id?TR(id):null, me=toi(), dv=soToi();
   LR.phoiHop=LR.phoiHop||[]; if(LR.dv==='PT'&&!LR.qd) LR.qd={trich:'',files:[]}; veLapTTr(); }
 function docLapTTr(){ const g=k=>$('#lr-'+k); if(g('trich')) LR.trich=g('trich').value; if(g('nd')) LR.noiDung=g('nd').value; if(g('kp')) LR.kinhPhi=docSo(g('kp').value); if(g('ky')) LR.nguoiKy=g('ky').value; if(g('qd')&&LR.qd) LR.qd.trich=g('qd').value; }
 function veLapTTr(){ const pt=LR.dv==='PT', l=luongTTr(LR);
-  const tep=(k,ten)=>`<label class="nhan-o">${ten}</label><div class="hang">${(LR.files[k]||[]).map((f,i)=>`<span class="nhan den">📎 ${esc(f.ten)} <a onclick="docLapTTr();LR.files.${k}.splice(${i},1);veLapTTr()">✕</a></span>`).join('')}
+  const tep=(k,ten)=>`${ten?`<label class="nhan-o">${ten}</label>`:''}<div class="hang">${(LR.files[k]||[]).map((f,i)=>`<span class="nhan den">📎 ${esc(f.ten)} <a onclick="docLapTTr();LR.files.${k}.splice(${i},1);veLapTTr()">✕</a></span>`).join('')}
     <label class="nut">📎 Chọn tệp<input type="file" multiple class="an" onchange="docLapTTr();LR.files.${k}=LR.files.${k}.concat([...this.files].map(ganTep));veLapTTr()"></label></div>`;
   moHop(`<div class="dau"><h2 style="margin:0">${LR.id?'Sửa':'Soạn'} tờ trình – ${esc(tenTr(LR))}</h2><button class="nut" style="margin-left:auto" onclick="dongHop()">Đóng</button></div><div class="than">
     <label class="nhan-o">1. Trình lên</label><div class="hang">${Object.entries(LOAI_TR).map(([k,[ic,t]])=>`<button class="nut ${LR.loai===k?'chinh':''}" onclick="docLapTTr();LR.loai='${k}';veLapTTr()">${ic} ${t}</button>`).join('')}</div>
@@ -296,7 +296,7 @@ function veLapTTr(){ const pt=LR.dv==='PT', l=luongTTr(LR);
       <div class="tk-vai-chon">${phongThamMuu().map(o=>`<label class="${LR.chuTri===o.id?'':'mo'}"><input type="radio" name="lr-ct" ${LR.chuTri===o.id?'checked':''} onchange="docLapTTr();LR.chuTri='${o.id}';LR.phoiHop=LR.phoiHop.filter(x=>x!=='${o.id}');veLapTTr()"> <b>${esc(o.name)}</b><span>${esc(U(o.head).name)}${GOI_Y_PHONG[o.id]?' · '+esc(GOI_Y_PHONG[o.id]):''}</span></label>`).join('')}</div>
       <label class="nhan-o">Phòng phối hợp cho ý kiến (nếu cần)</label>
       <div class="hang">${phongThamMuu().filter(o=>o.id!==LR.chuTri).map(o=>`<label class="nut"><input type="checkbox" ${LR.phoiHop.includes(o.id)?'checked':''} onchange="docLapTTr();LR.phoiHop=this.checked?LR.phoiHop.concat(['${o.id}']):LR.phoiHop.filter(x=>x!=='${o.id}');veLapTTr()"> ${esc(o.name.replace(/^Phòng /,''))}</label>`).join('')}</div>`}
-    ${tep('toTrinh','8. File tờ trình (bắt buộc) – PDF thì chữ ký đóng thẳng vào file')}
+    <label class="nhan-o">8. File tờ trình (bắt buộc) – <b>tải file PDF</b></label>${nutMau('docLapTTr();taiMauTTr()','tờ trình')}${tep('toTrinh','')}${ghiChuPdf(LR.files.toTrinh,'tờ trình')}
     ${tep('kem','9. Hồ sơ kèm (phương án, báo giá, biên bản…)')}
     <div class="ghi-chu" style="margin-top:10px"><b>Luồng:</b> ${l.map(b=>esc(tenBuocDai(b))+` <i>(${esc(b.vai==='tm'?'chủ trì':b.vai==='vt'?'cấp số, ban hành':BUOC_TR[b.vai])})</i>`).join(' › ')}. Cấp nào cũng trả lại được cấp trước.</div></div>
     <div class="chan"><button class="nut to" onclick="luuLapTTr(false)">Lưu nháp</button><button class="nut chinh to" onclick="luuLapTTr(true)">${LR.nguoiKy===S.me?'✍️ Ký & trình':'📨 Trình ký'}</button></div>`); }

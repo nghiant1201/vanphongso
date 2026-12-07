@@ -109,6 +109,30 @@
  },
  "ban": [
   {
+   "ban": 80,
+   "ngay": "2026-12-07",
+   "tom": "Nút tải mẫu giấy đề nghị (Word) theo từng nghiệp vụ; ghi chú tải file PDF để ký thẳng vào file, không tạo phiếu ký riêng.",
+   "muc": [
+    {
+     "l": "tt",
+     "k": "moi",
+     "t": "Nút “⬇ Tải mẫu … (Word)” ngay ở mục File đề nghị: thanh toán = Mẫu 05-TT, tạm ứng = Mẫu 03-TT, hoàn ứng = Mẫu 04-TT (Thông tư 99/2025/TT-BTC). Mẫu điền sẵn người đề nghị, bộ phận, nội dung, số tiền và số tiền bằng chữ. Cách làm 3 bước: tải mẫu → hoàn chỉnh trong Word → Lưu thành PDF rồi tải file PDF lên.",
+     "anh": {
+      "ttr": "Tờ trình có nút tải mẫu tờ trình (thể thức NĐ 30) điền sẵn trích yếu, nội dung, kinh phí.",
+      "dx": "Mỗi loại đề xuất có nút tải mẫu Word riêng; quản trị tải được file mẫu của đơn vị lên cho từng loại (Quản trị → Loại đề xuất)."
+     }
+    },
+    {
+     "l": "tt",
+     "k": "sua",
+     "t": "Ghi chú tải file PDF: có PDF thì chữ ký của mọi người đóng thẳng vào file đó, không tạo phiếu ký riêng; chỉ có Word / Excel / ảnh thì app báo trước là phải ký trên phiếu trình duyệt riêng. Đề nghị đã có PDF thì ẩn nút “Phiếu trình duyệt”, chỉ còn “Bản PDF đã ký mới nhất”.",
+     "anh": {
+      "ttr": "Mục File tờ trình có cùng ghi chú tải PDF."
+     }
+    }
+   ]
+  },
+  {
    "ban": 79,
    "ngay": "2026-12-07",
    "tom": "Nhóm mới “Đề nghị, Đề xuất”: một nút tạo mọi loại đề nghị; đơn vị thành viên chỉ cần tải file lên; duyệt theo luồng vị trí.",

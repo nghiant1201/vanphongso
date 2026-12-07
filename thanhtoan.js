@@ -17,6 +17,12 @@ const tien = n => n==null||isNaN(n)||n===''?'—':so(n)+' đ';
 /* mọi tệp (có kho) trong 1 hồ sơ – để xem tệp tìm được tên / loại */
 function tepHoSo(x, r=[]){ if(Array.isArray(x)) x.forEach(y=>tepHoSo(y,r)); else if(x&&typeof x==='object'){ if(x.kho&&x.ten) r.push(x); else Object.values(x).forEach(y=>tepHoSo(y,r)); } return r; }
 const pdfDau = ds => (ds||[]).find(f=>f.kho&&laPdf(f));
+/* bản 80 (anh dặn 07/12/2026): ghi chú TẢI FILE PDF – có PDF thì chữ ký đóng thẳng vào file (không tạo phiếu ký riêng);
+   chỉ có Word / Excel / ảnh thì app phải ký trên phiếu trình duyệt riêng. ten = 'giấy đề nghị' | 'tờ trình' */
+function ghiChuPdf(ds, ten){ ds=ds||[]; const p=pdfDau(ds);
+  if(p) return `<div class="kiem">✅ Chữ ký của mọi người sẽ đóng thẳng vào <b>${esc(p.ten)}</b> – không tạo phiếu ký riêng.</div>`;
+  if(ds.length) return `<div class="kiem cam">⚠️ <b>Chưa có file PDF.</b> Word / Excel / ảnh không đóng chữ ký vào được ⇒ app sẽ ký trên <b>phiếu trình duyệt riêng</b>, không nằm trên ${ten} của anh/chị. Nên lưu file thành PDF (Word / Excel: Tệp → Lưu thành → PDF) rồi tải lên.</div>`;
+  return `<div class="kiem">📄 Tải lên <b>file PDF</b> ${ten} – chữ ký của mọi người đóng thẳng vào file đó. Chỉ có Word / Excel / ảnh thì app phải ký trên phiếu trình duyệt riêng.</div>`; }
 function oKyHtml(tieuDe, u, ky, laO){ const anhKy=ky&&urlAnToan(ky.anh);
   return `<div class="vb-o"><b>${esc(tieuDe.toUpperCase())}</b>
     <div class="o-ky ${ky?'da':laO?'':'cho'}" ${laO?'id="o-ky"':''}>${ky?(anhKy?`<img src="${anhKy}" alt="">`:'<span class="vb-da">✓ Đã ký duyệt</span>'):`<span>${laO?'Khu vực ký':''}</span>`}</div>
@@ -188,7 +194,7 @@ function moTT(id){ const d=DN(id); if(!d) return; docTBTheo(x=>x.k==='tt'&&x.id=
         ${d.chi?r(d.loai==='hu'?'Quyết toán':'Đã chi',`${ngayVN(d.chi.ngay)} – ${esc(d.chi.cach)} – ${esc(U(d.chi.u).name)}${d.chi.gc?' · '+esc(d.chi.gc):''}`):''}${choHU(d)?r('Hạn hoàn ứng',ngayVN(d.hanHU)):''}</div>
       ${d.loai==='hu'&&tu?chenhHU(d,tu):''}
       <h3 style="margin-top:14px">Luồng ký duyệt</h3>${luongHtml(d)}
-      <div class="hang" style="margin-top:6px"><button class="nut" onclick="xemPhieuTT('${d.id}')">👁 Phiếu trình duyệt</button>${d.tepKy?`<button class="nut" onclick="moTep('${d.tepKy.kho}')">📄 Bản PDF đã ký mới nhất</button>`:''}</div>
+      <div class="hang" style="margin-top:6px">${d.tepKy||pdfDau(f.deNghi)?'':`<button class="nut" onclick="xemPhieuTT('${d.id}')">👁 Phiếu trình duyệt</button>`}${d.tepKy?`<button class="nut" onclick="moTep('${d.tepKy.kho}')">📄 Bản PDF đã ký mới nhất</button>`:''}</div>
       <h3 style="margin-top:14px">Hoá đơn</h3>${bangHD(d)}${(f.hoaDon||[]).length?`<div style="margin-top:6px"><b>Tệp hoá đơn (PDF / ảnh):</b></div>${f.hoaDon.map(tepHtml).join('')}`:''}
       <h3 style="margin-top:14px">File đề nghị</h3>${(f.deNghi||[]).map(tepHtml).join('')||'<div>Không có.</div>'}
       ${(f.daKy||[]).length?`<h3 style="margin-top:14px">Bản đã ký (${f.daKy.length})</h3>${f.daKy.map(tepHtml).join('')}`:''}
@@ -270,7 +276,7 @@ function moLapTT(pre,id){ const cu=id?DN(id):null, me=toi();
   veLapTT(); }
 function docLapTT(){ const g=k=>$('#lt-'+k); if(g('nd')) LT.noiDung=g('nd').value; if(g('dg')) LT.dienGiai=g('dg').value; if(g('tien')) LT.soTien=docSo(g('tien').value); if(g('ncc')) LT.ncc=g('ncc').value; if(g('han')) LT.hanTT=g('han').value; if(g('tu')) LT.tuUng=g('tu').value||null; }
 function veLapTT(){ const tuDS=(S.dntt||[]).filter(d=>d.nguoiTao===S.me&&choHU(d)), l=luongTT(LT);
-  const tep=(k,ten,accept,goi)=>`<label class="nhan-o">${ten}</label><div class="hang">${(LT.files[k]||[]).map((f,i)=>`<span class="nhan den">📎 ${esc(f.ten)} <a onclick="docLapTT();LT.files.${k}.splice(${i},1);veLapTT()">✕</a></span>`).join('')}
+  const tep=(k,ten,accept,goi)=>`${ten?`<label class="nhan-o">${ten}</label>`:''}<div class="hang">${(LT.files[k]||[]).map((f,i)=>`<span class="nhan den">📎 ${esc(f.ten)} <a onclick="docLapTT();LT.files.${k}.splice(${i},1);veLapTT()">✕</a></span>`).join('')}
     <label class="nut">📎 Chọn tệp<input type="file" multiple ${accept?`accept="${accept}"`:''} class="an" onchange="docLapTT();${goi||`LT.files.${k}=LT.files.${k}.concat([...this.files].map(ganTep));veLapTT()`}"></label></div>`;
   moHop(`<div class="dau"><h2 style="margin:0">${LT.id?'Sửa':'Lập'} đề nghị thanh toán</h2><button class="nut" style="margin-left:auto" onclick="dongHop()">Đóng</button></div><div class="than">
     <label class="nhan-o">1. Loại</label><div class="hang">${Object.entries(LOAI_TT).map(([k,[ic,t]])=>`<button class="nut ${LT.loai===k?'chinh':''}" onclick="docLapTT();LT.loai='${k}';veLapTT()">${ic} ${t}</button>`).join('')}</div>
@@ -280,7 +286,7 @@ function veLapTT(){ const tuDS=(S.dntt||[]).filter(d=>d.nguoiTao===S.me&&choHU(d
     <div class="luoi luoi-2" style="gap:10px"><div><label class="nhan-o">3. Số tiền (đ)</label><input id="lt-tien" class="o-nhap" inputmode="decimal" value="${LT.soTien?so(LT.soTien):''}" oninput="const n=docSo(this.value);$('#lt-tien-chu').textContent=n?tien(n):''" placeholder="38.500.000"><div id="lt-tien-chu" class="tt-tien"></div></div>
       <div><label class="nhan-o">4. Cần thanh toán trước ngày</label><input id="lt-han" type="date" class="o-nhap" value="${LT.hanTT||''}"></div></div>
     <label class="nhan-o">5. Người nhận tiền / nhà cung cấp</label><input id="lt-ncc" class="o-nhap" value="${esc(LT.ncc)}" placeholder="Ví dụ: Cty TNHH Vận tải …">
-    ${tep('deNghi','6. File đề nghị (bắt buộc) – Word, Excel, PDF, ảnh. PDF thì chữ ký đóng thẳng vào file','')}
+    <label class="nhan-o">6. File đề nghị (bắt buộc) – <b>tải file PDF</b></label>${nutMau('docLapTT();taiMauTT()',TEN_MAU_TT[LT.loai])}${tep('deNghi','','')}${ghiChuPdf(LT.files.deNghi,'giấy đề nghị')}
     <label class="nhan-o">7. Hoá đơn ${LT.loai==='tu'?'(tạm ứng: chưa cần)':''} – hoá đơn điện tử tải tệp <b>.xml</b> để tự đọc số, MST, tiền và kiểm tra trùng</label>
     <div style="margin-bottom:6px">${bangHD(LT,'xoaHDLap')}</div>
     <div class="hang">${(LT.files.hoaDon||[]).map((f,i)=>`<span class="nhan den">📎 ${esc(f.ten)} <a onclick="docLapTT();LT.files.hoaDon.splice(${i},1);veLapTT()">✕</a></span>`).join('')}

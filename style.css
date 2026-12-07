@@ -1191,3 +1191,7 @@ a.so-tv{color:inherit;text-decoration:underline dotted;text-underline-offset:3px
 .dx-tep{border:1px dashed var(--chinh);border-radius:8px;padding:10px;margin:10px 0 4px;background:var(--chinh-nhat)}
 .dx-tep.co{border-style:solid;background:#fff}
 .dx-tai{width:100%;margin:4px 0 6px;border-color:var(--chinh)}
+/* bản 80: nút tải mẫu giấy đề nghị (Word) + 3 bước */
+.mau-dn{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:4px 0 6px}
+.mau-dn span{font-size:14px}
+.mau-dn .nut{white-space:normal;text-align:left;max-width:100%;height:auto}
