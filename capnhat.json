@@ -102,6 +102,29 @@
  },
  "ban": [
   {
+   "ban": 70,
+   "ngay": "2026-12-07",
+   "tom": "Công việc chuẩn lại luồng: việc đã Xong / đã Huỷ bị khoá, chỉ người giao bấm Mở lại (ghi lý do); nút trạng thái theo đúng vai.",
+   "muc": [
+    {
+     "l": "viec",
+     "k": "sua",
+     "t": "Bỏ hàng 5 nút trạng thái bấm tuỳ ý. Chi tiết việc chỉ hiện thanh tiến trình Chưa làm › Đang làm › Chờ duyệt › Xong và nút đúng vai: người làm – Bắt đầu làm, Báo hoàn thành, Về chưa làm, Rút lại báo xong; người giao – Duyệt hoàn thành, Trả lại, Xác nhận xong, Huỷ việc."
+    },
+    {
+     "l": "viec",
+     "k": "loi",
+     "t": "Việc đã Xong / đã Huỷ không còn sửa tên, hạn, mô tả, người phối hợp, tệp, việc con, không kéo thả và không đổi / huỷ được nữa. Cần làm lại thì người giao bấm “↺ Mở lại” và ghi lý do (vào trao đổi + nhật ký, báo người làm). Trao đổi vẫn viết được."
+    },
+    {
+     "l": "viec",
+     "k": "moi",
+     "t": "Huỷ việc bắt buộc ghi lý do, chỉ người giao (hoặc quản trị) huỷ được; việc con chưa xong huỷ theo. Báo hoàn thành khi còn việc con chưa xong sẽ hỏi lại. Trả lại có báo cho người làm.",
+     "dl": "Thêm trường huyLy, moLai trên việc khi huỷ / mở lại; không đổi dữ liệu cũ."
+    }
+   ]
+  },
+  {
    "ban": 69,
    "ngay": "2026-12-07",
    "tom": "Hôm nay: thêm thẻ Việc của tôi sắp tới, Phòng tôi hôm nay; mỗi người tự tuỳ chỉnh thẻ hiện và thứ tự.",

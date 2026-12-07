@@ -1149,3 +1149,11 @@ a.so-tv{color:inherit;text-decoration:underline dotted;text-underline-offset:3px
 .tuy-dong input{margin-top:3px}
 .tuy-nut{display:flex;gap:4px;flex:none}
 @media (max-width:700px){ .tuy-luoi{grid-template-columns:1fr} }
+/* bản 70: thanh trạng thái việc (chỉ hiển thị, không bấm) */
+.tt-buoc{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin:0 0 10px}
+.tt-buoc span{padding:3px 10px;border-radius:12px;border:1px solid var(--vien);background:#fff;color:#000;font-size:.92em;white-space:nowrap}
+.tt-buoc span.qua{border-color:#1b7f3b;color:#1b7f3b}
+.tt-buoc span.on{background:var(--chinh);border-color:var(--chinh);color:#fff;font-weight:700}
+.tt-buoc span.on.huy{background:#c62828;border-color:#c62828}
+.tt-buoc i{font-style:normal;color:#000}
+.nut.do-chu{color:#c62828;border-color:#c62828}
