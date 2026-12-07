@@ -145,9 +145,13 @@ function theThuKyHomNay(){ const ss=sepCua(); if(!ss.length) return ''; const hn
 const LD_TAB = [['dk','📥','Đăng ký làm việc'],['tuan','📋','Lịch công tác tuần'],['cb','🧰','Chuẩn bị họp'],['tk','🗂️','Thư ký & uỷ quyền']];
 const xuLyDKDuoc = x => quyenLich(x.sep,'dat');
 const soDKCho = () => (S.dkGap||[]).filter(x=>(xuLyDKDuoc(x)&&x.tt==='cho'&&(x.sep!==S.me||!coThuKy(S.me)))||(x.sep===S.me&&x.tt==='trinh')||(x.nguoi===S.me&&x.tt==='doi')).length;
-const laLanhDao = u => coThuKy(u.id)||/Tổng Giám đốc|Chủ tịch|Phó TGĐ/i.test(u.title||'');
+/* bản 75 (anh chốt 07/12/2026): “LÃNH ĐẠO” trong Lịch lãnh đạo = CHỦ TỊCH HĐQT + BAN TỔNG GIÁM ĐỐC (TGĐ, Phó TGĐ) — theo hangCD 0 / 3 / 4.
+   Mục menu Lịch lãnh đạo chỉ hiện cho lãnh đạo đó và thư ký được họ uỷ quyền; người khác đăng ký làm việc từ Lịch của tôi
+   (vào #lichld chỉ thấy phần đăng ký của mình). */
+const laLanhDao = u => !!u && [0,3,4].includes(hangCD(u));
+const xemLichLD = (u=toi()) => laLanhDao(u) || sepCua(u.id).some(s=>laLanhDao(U(s)));
 const dsLanhDao = (caToi) => S.users.filter(u=>u.trangThai!=='khoa'&&laLanhDao(u)&&(caToi||u.id!==S.me));
-function trangLichLD(){ const tab=LD_TAB.some(t=>t[0]===UI.ldTab)?UI.ldTab:'dk', n=soDKCho();
+function trangLichLD(){ if(!xemLichLD()) return tabDKCuaToi(); const tab=LD_TAB.some(t=>t[0]===UI.ldTab)?UI.ldTab:'dk', n=soDKCho();
   return `<div class="tab-lon" style="margin-bottom:10px">${LD_TAB.map(([k,ic,t])=>`<button class="${tab===k?'on':''}" onclick="UI.ldTab='${k}';ve()">${ic} ${t}${k==='dk'&&n?`<span class="dem">${n}</span>`:''}</button>`).join('')}</div>`
     +({dk:tabDK,tuan:tabLichTuan,cb:tabChuanBi,tk:()=>tabThuKy(false)}[tab])(); }
 
@@ -161,6 +165,16 @@ function tabDK(){ const ds=S.dkGap||[], xl=ds.filter(x=>xuLyDKDuoc(x)&&x.nguoi!=
     <div class="hang" style="margin-bottom:10px"><button class="nut chinh to" onclick="moDangKy()">＋ Đăng ký làm việc với lãnh đạo</button></div>
     ${xl.length?`<div class="the"><div class="dau-the"><h2>Chờ bạn xử lý <span class="nhan ${dang.length?'do':'trang'}">${dang.length}</span></h2></div>${dang.map(dongDK).join('')||'<div>Không có đăng ký chờ xử lý.</div>'}${xong.length?`<div class="nhom-viec">Đã xử lý gần đây</div>${xong.map(dongDK).join('')}`:''}</div>`:''}
     <div class="the"><div class="dau-the"><h2>Đăng ký của tôi</h2></div>${cua.slice().reverse().map(dongDK).join('')||'<div>Bạn chưa đăng ký làm việc với lãnh đạo nào.</div>'}</div>`; }
+/* người không phải lãnh đạo / thư ký: chỉ đăng ký và theo dõi đăng ký của mình */
+function tabDKCuaToi(){ const cua=(S.dkGap||[]).filter(x=>x.nguoi===S.me);
+  return `<div class="kiem" style="margin-bottom:10px">📥 Muốn làm việc với Chủ tịch / Ban Tổng Giám đốc: bấm <b>＋ Đăng ký làm việc</b>, ghi nội dung, thời lượng, người cùng dự, tài liệu, giờ mong muốn. Thư ký (hoặc lãnh đạo) xếp giờ – bạn nhận thông báo từng bước.</div>
+    <div class="hang" style="margin-bottom:10px"><button class="nut chinh to" onclick="moDangKy()">＋ Đăng ký làm việc với lãnh đạo</button><a class="nut to" href="#lich">📅 Về Lịch của tôi</a></div>
+    <div class="the"><div class="dau-the"><h2>Đăng ký của tôi</h2></div>${cua.slice().reverse().map(dongDK).join('')||'<div>Bạn chưa đăng ký làm việc với lãnh đạo nào.</div>'}</div>`; }
+/* thẻ nhỏ trong Lịch của tôi cho người không vào Lịch lãnh đạo */
+function theDKLich(){ if(xemLichLD()) return ''; const cua=(S.dkGap||[]).filter(x=>x.nguoi===S.me), dang=cua.filter(x=>['cho','trinh','doi','xep'].includes(x.tt)&&(x.tt!=='xep'||(x.ngay||'')>=homNay()));
+  return `<div class="the"><div class="dau-the"><h2>📥 Làm việc với Ban TGĐ</h2><div class="phai"><button class="nut nho" onclick="moDangKy()">＋ Đăng ký</button></div></div>
+    ${dang.length?dang.slice(-3).reverse().map(dongDK).join(''):'<div>Cần gặp Chủ tịch / Ban Tổng Giám đốc thì bấm <b>＋ Đăng ký</b>.</div>'}
+    ${cua.length?`<div style="padding-top:6px"><a onclick="UI.ldTab='dk';location.hash='#lichld'">Tất cả đăng ký của tôi (${cua.length}) →</a></div>`:''}</div>`; }
 function dongDK(x){ const t=TT_DK[x.tt]||['','trang'], gio=x.tt==='xep'||x.tt==='doi'?`${x.tt==='doi'?'đề nghị ':''}${thuCua(x.ngay)} ${ngayVN(x.ngay)} ${x.gio}${x.den?'–'+x.den:''}`:`mong muốn ${ngayVN(x.ngayMM)}${x.gioMM?' '+x.gioMM:''}`;
   return `<div class="dong-lich ml-${x.tt==='xep'?'kpi':x.tt==='tuchoi'?'qt':x.tt==='huy'?'chan':'cho'}" onclick="moDK('${x.id}')"><span class="ic-l">📥</span><div class="ten"><div class="t">${esc(x.nd)}</div>
     <div class="phu"><span class="nhan ${t[1]}">${t[0]}</span> ${esc(tenU(x.nguoi))} → <b>${esc(tenDayDu(x.sep))}</b> · ${x.phut} phút · ${gio}</div></div><span class="mui-phai">›</span></div>`; }

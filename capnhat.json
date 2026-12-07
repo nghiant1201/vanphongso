@@ -102,6 +102,26 @@
  },
  "ban": [
   {
+   "ban": 75,
+   "ngay": "2026-12-07",
+   "tom": "Lịch lãnh đạo chỉ dành cho Chủ tịch, Ban Tổng Giám đốc và thư ký của họ; người khác đăng ký làm việc ngay trong Lịch của tôi.",
+   "muc": [
+    {
+     "l": "lich",
+     "k": "sua",
+     "t": "“Lãnh đạo” trong Lịch lãnh đạo nay là Chủ tịch HĐQT và Ban Tổng Giám đốc (TGĐ, các Phó TGĐ). Mục menu Lịch lãnh đạo chỉ hiện cho các vị này và thư ký được uỷ quyền; trưởng phòng, giám đốc đơn vị, nhân viên không còn thấy."
+    },
+    {
+     "l": "lich",
+     "k": "moi",
+     "t": "Lịch của tôi có thẻ “📥 Làm việc với Ban TGĐ”: bấm ＋ Đăng ký để xin gặp Chủ tịch / Ban TGĐ, xem các đăng ký đang chờ hoặc đã xếp lịch.",
+     "anh": {
+      "chung": "Danh sách chọn lãnh đạo khi đăng ký chỉ còn Chủ tịch và Ban TGĐ."
+     }
+    }
+   ]
+  },
+  {
    "ban": 74,
    "ngay": "2026-12-07",
    "tom": "Ngày nghỉ phép không phát sinh công việc (có gì nhắn chat); hộp đang nhập không còn mất khi bấm ra ngoài.",
