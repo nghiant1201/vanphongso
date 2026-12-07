@@ -81,7 +81,7 @@ function trangLich(){ S.lichHen=S.lichHen||[]; const hn=homNay(); const chon=UI.
     ${chuGiaiLich()}
   </div>
   <div class="lich-phai">
-    <div class="the"><div class="dau-the"><h2>${chon===hn?'Hôm nay – ':''}${thuCua(chon)}, ${ngayVN(chon)}</h2><div class="phai">${datDuoc&&chuLich0()===S.me&&chon>=hn?`<button class="nut nho" onclick="moXinNghi('${chon}')">🌴 Xin nghỉ</button>`:''}<span class="nhan trang">${dsChon.length} mục</span></div></div>
+    <div class="the"><div class="dau-the"><h2>${chon===hn?'Hôm nay – ':''}${thuCua(chon)}, ${ngayVN(chon)}</h2><div class="phai">${datDuoc&&chuLich0()===S.me&&chon>=hn?`<button class="nut nho" onclick="moXinNghi('${chon}')">📝 Đơn xin nghỉ phép</button>`:''}<span class="nhan trang">${dsChon.length} mục</span></div></div>
       ${datDuoc?`<div class="ghi-nhanh"><input id="ghi-nhanh" placeholder="📝 Ghi chú nhanh cho ngày này rồi Enter…" onkeydown="if(event.key==='Enter')ghiNhanh('${chon}')"><button class="nut" onclick="UI.lichCuaMo='';ghiNhanh('${chon}')">Thêm</button></div>`:''}
       ${dsChon.map(m=>dongMuc(m)).join('')||`<div class="lich-trong">Chưa có lịch ngày này. ${datDuoc?`<a onclick="UI.lichCuaMo='';moLich(null,'${chon}')">＋ Đặt lịch</a>`:''}</div>`}${veChanDK(chon)}</div>
     ${!gop&&chuLich0()===S.me&&typeof theNghiLich==='function'?theNghiLich():''}

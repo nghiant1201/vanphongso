@@ -102,6 +102,18 @@
  },
  "ban": [
   {
+   "ban": 72,
+   "ngay": "2026-12-07",
+   "tom": "Đổi tên nút và hộp thành “Đơn xin nghỉ phép”.",
+   "muc": [
+    {
+     "l": "lich",
+     "k": "sua",
+     "t": "Nút trong Lịch của tôi ghi rõ “📝 Đơn xin nghỉ phép”; hộp tạo / xem đơn, danh sách “Đơn xin nghỉ phép của tôi” và dòng “Duyệt đơn xin nghỉ phép” trong Chờ tôi xử lý dùng cùng tên."
+    }
+   ]
+  },
+  {
    "ban": 71,
    "ngay": "2026-12-07",
    "tom": "Lịch của tôi: xin nghỉ ngay trên lịch (việc gia đình, cá nhân, phép năm, ốm…), có người duyệt.",

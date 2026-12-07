@@ -32,17 +32,17 @@ function dongNghi(m){ const n=m.n;
 
 /* đơn nghỉ đang chờ tôi duyệt (Chờ tôi xử lý ở app.js) */
 const nghiChoToi = () => (S.nghi||[]).filter(n=>n.tt==='cho'&&n.duyet===S.me);
-function dongNghiCho(n,D=''){ return `<div class="dong-viec" onclick="${D}moNghi('${n.id}')"><span>🌴</span><div class="ten"><div class="t">Duyệt nghỉ: ${esc(U(n.u).name)} – ${esc(tenNghi(n))}</div><div class="phu">${khoangNghi(n)} · ${so(soNgayNghi(n),1)} ngày</div></div>
+function dongNghiCho(n,D=''){ return `<div class="dong-viec" onclick="${D}moNghi('${n.id}')"><span>🌴</span><div class="ten"><div class="t">Duyệt đơn xin nghỉ phép: ${esc(U(n.u).name)} – ${esc(tenNghi(n))}</div><div class="phu">${khoangNghi(n)} · ${so(soNgayNghi(n),1)} ngày</div></div>
   <button class="nut xanh nho" onclick="event.stopPropagation();duyetNghi('${n.id}');if($('#man-hop'))moChoXuLy()">Duyệt</button></div>`; }
 
 /* thẻ trong trang Lịch */
 function theNghiLich(){ S.nghi=S.nghi||[]; const cho=nghiChoToi(), cua=S.nghi.filter(n=>n.u===S.me).sort((a,b)=>b.tu.localeCompare(a.tu)).slice(0,4);
   const nam=homNay().slice(0,4), daNghi=S.nghi.filter(n=>n.u===S.me&&n.tt==='duyet'&&n.tu.startsWith(nam)).reduce((s,n)=>s+soNgayNghi(n),0);
-  return `<div class="the"><div class="dau-the"><h2>🌴 Nghỉ phép</h2><div class="phai"><button class="nut chinh nho" onclick="moXinNghi('${UI.lichNgay||homNay()}')">＋ Xin nghỉ</button></div></div>
+  return `<div class="the"><div class="dau-the"><h2>🌴 Nghỉ phép</h2><div class="phai"><button class="nut chinh nho" onclick="moXinNghi('${UI.lichNgay||homNay()}')">📝 Đơn xin nghỉ phép</button></div></div>
     <div class="dv-tom">Năm ${nam} đã nghỉ (đã duyệt): <b>${so(daNghi,1)} ngày</b></div>
     ${cho.length?`<div class="nhom-viec">Chờ tôi duyệt (${cho.length})</div>${cho.map(n=>dongNghiCho(n)).join('')}`:''}
-    ${cua.length?`<div class="nhom-viec">Đơn của tôi</div>${cua.map(n=>`<div class="dong-viec" onclick="moNghi('${n.id}')"><span>🌴</span><div class="ten"><div class="t">${esc(tenNghi(n))} · ${khoangNghi(n)}</div><div class="phu">${nhanTTNghi(n)} ${so(soNgayNghi(n),1)} ngày · người duyệt ${esc(U(n.duyet)?.name||'—')}</div></div></div>`).join('')}`
-      :'<div>Chưa có đơn xin nghỉ. Chọn ngày trên lịch rồi bấm <b>＋ Xin nghỉ</b>.</div>'}</div>`; }
+    ${cua.length?`<div class="nhom-viec">Đơn xin nghỉ phép của tôi</div>${cua.map(n=>`<div class="dong-viec" onclick="moNghi('${n.id}')"><span>🌴</span><div class="ten"><div class="t">${esc(tenNghi(n))} · ${khoangNghi(n)}</div><div class="phu">${nhanTTNghi(n)} ${so(soNgayNghi(n),1)} ngày · người duyệt ${esc(U(n.duyet)?.name||'—')}</div></div></div>`).join('')}`
+      :'<div>Chưa có đơn xin nghỉ. Chọn ngày trên lịch rồi bấm <b>📝 Đơn xin nghỉ phép</b>.</div>'}</div>`; }
 
 /* ---- tạo đơn ---- */
 let XN=null;
@@ -52,7 +52,7 @@ function docXinNghi(){ const v=s=>$(s)?.value; if(!$('#xn-tu')) return; Object.a
 function veXinNghi(){ const ds=nguoiDuyetNghi(), mot=XN.tu===XN.den, sn=soNgayNghi(XN);
   const trung=[]; for(let d=XN.tu; d<=XN.den&&trung.length<6; d=congNgay(d,1)) (S.lichHen||[]).filter(e=>cuaToiLich(e)&&coNgay(e,d)&&!e.chan).forEach(e=>trung.push({e,d}));
   const daCo=(S.nghi||[]).filter(n=>n.u===S.me&&conHieuLucNghi(n)&&n.tu<=XN.den&&n.den>=XN.tu);
-  moHop(`<div class="dau"><h2 style="margin:0">🌴 Đơn xin nghỉ</h2><button class="nut" style="margin-left:auto" onclick="dongHop()">✕</button></div>
+  moHop(`<div class="dau"><h2 style="margin:0">🌴 Đơn xin nghỉ phép</h2><button class="nut" style="margin-left:auto" onclick="dongHop()">✕</button></div>
   <div class="than"><div class="truong">
     <label>Loại nghỉ</label><select id="xn-loai" onchange="docXinNghi()">${Object.entries(LOAI_NGHI).map(([k,t])=>`<option value="${k}" ${XN.loai===k?'selected':''}>${t}</option>`).join('')}</select>
     <label>Từ ngày</label><input type="date" id="xn-tu" value="${XN.tu}" min="${homNay()}" onchange="docXinNghi();veXinNghi()">
@@ -80,7 +80,7 @@ function guiXinNghi(){ docXinNghi(); const ly=(XN.lyDo||'').trim(); if(!ly){ toa
 /* ---- xem / duyệt / từ chối / huỷ ---- */
 function moNghi(id){ const n=DNg(id); if(!n) return; const laDuyet=n.duyet===S.me&&n.tt==='cho', laToi=n.u===S.me;
   const huyDuoc=laToi&&(n.tt==='cho'||(n.tt==='duyet'&&n.tu>homNay()));
-  moHop(`<div class="dau"><h2 style="margin:0">🌴 ${esc(tenNghi(n))}</h2><button class="nut" style="margin-left:auto" onclick="dongHop()">✕</button></div>
+  moHop(`<div class="dau"><h2 style="margin:0">🌴 Đơn xin nghỉ phép – ${esc(tenNghi(n))}</h2><button class="nut" style="margin-left:auto" onclick="dongHop()">✕</button></div>
   <div class="than"><div class="truong">
     <label>Người xin</label><div>${anh(U(n.u),20)} <b>${esc(U(n.u).name)}</b> · ${esc(U(n.u).title||'')}</div>
     <label>Thời gian</label><div><b>${khoangNghi(n)}</b> · ${so(soNgayNghi(n),1)} ngày</div>
