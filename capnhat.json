@@ -109,6 +109,23 @@
  },
  "ban": [
   {
+   "ban": 85,
+   "ngay": "2026-12-07",
+   "tom": "Bản trình diễn trợ lý AI hỏi đáp nội bộ (chỉ trong bản claude.ai); hộp / màn hình con không còn tắt khi bấm ra ngoài.",
+   "muc": [
+    {
+     "l": "chung",
+     "k": "moi",
+     "t": "Nút “💬 Hỏi trợ lý” góc dưới phải (chỉ có ở bản trình diễn trên claude.ai): hỏi bằng lời thường về hồ sơ của mình (đề nghị thanh toán, tạm ứng còn nợ, tờ trình, đề xuất, công văn), việc đang chờ xử lý, lịch, cách dùng app. Trợ lý chỉ đọc dữ liệu người hỏi được quyền xem; số hồ sơ trong câu trả lời bấm được để mở hồ sơ. Chưa tra quy chế / văn bản nội bộ (làm khi lên máy chủ)."
+    },
+    {
+     "l": "chung",
+     "k": "sua",
+     "t": "Hộp lập / sửa, hộp hỏi nhỏ và ngăn chi tiết KHÔNG còn tắt khi lỡ bấm ra ngoài hay bấm Esc – chỉ nút Huỷ / Đóng / ✕ mới tắt (hộp rung nhẹ, nhắc bấm Đóng). Màn nào cũng có nút thoát."
+    }
+   ]
+  },
+  {
    "ban": 84,
    "ngay": "2026-12-07",
    "tom": "Trả lại đề nghị thanh toán theo lý do: sai hoá đơn / chứng từ thì chỉ bổ sung rồi gửi lại, giữ chữ ký; chọn được trả về người lập hay cấp trước; bản đã ký bị huỷ gắn nhãn “Đã huỷ”, không mở được.",

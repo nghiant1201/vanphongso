@@ -1,0 +1,96 @@
+/* ===== TRỢ LÝ AI – BẢN TRÌNH DIỄN (bản 85, anh chốt 07/12/2026) =====
+   Anh: "phần nội bộ có con chatbox tương tự AI để hỏi được không" ⇒ tư vấn xong anh chọn LÀM BẢN TRÌNH DIỄN trước, chưa đưa dữ liệu thật.
+   • Chỉ chạy trong artifact claude.ai (có quyền gọi Claude – capability `sample`). GitHub Pages / VPS không có ⇒ KHÔNG hiện nút
+     (bản thật sẽ gọi AI qua máy chủ Công ty, có khoá riêng + phân quyền ở máy chủ – làm khi lên VPS).
+   • Phạm vi bước 1: hồ sơ của tôi (đề nghị TT, tạm ứng, tờ trình, đề xuất, công văn), việc chờ tôi, lịch, cách dùng app.
+     Chưa có: quy chế / văn bản nội bộ (bước 2, cần kho văn bản + máy chủ).
+   • AI KHÔNG thấy toàn bộ dữ liệu: chỉ gọi các hàm tra cứu dưới đây, mỗi hàm lọc theo quyền xem của người đang đăng nhập (thayTT, thayTTr, thayDX, thayCV).
+   • Trả lời có mã [[tt:id|số]] ⇒ thành liên kết mở đúng hồ sơ. */
+const TL_AI = {s:null, ds:[], dang:false, ab:null, u:null};
+const TL_GOI_Y = ['Hôm nay tôi cần xử lý gì?', 'Đề nghị thanh toán của tôi đang ở đâu?', 'Tôi còn nợ tạm ứng bao nhiêu?', 'Trả lại đề nghị thanh toán thế nào?', 'Lịch họp tuần này của tôi'];
+if(window.claude&&typeof claude.use==='function') claude.use('sample').then(s=>{ if(s){ TL_AI.s=s; veNutTL(); } }).catch(()=>{});
+
+function veNutTL(){ if(!TL_AI.s||$('#tl-nut')) return; const b=document.createElement('button'); b.id='tl-nut'; b.className='tl-nut'; b.type='button';
+  b.innerHTML='💬 <span>Hỏi trợ lý</span>'; b.setAttribute('aria-label','Hỏi trợ lý AI'); b.onclick=moTL; document.body.appendChild(b); }
+function moTL(){ if(TL_AI.u!==S.me){ TL_AI.ds=[]; TL_AI.u=S.me; } $('#tl-hop')?.remove(); const m=document.createElement('div'); m.id='tl-hop'; m.className='tl-hop';
+  m.innerHTML=`<div class="tl-dau"><div style="flex:1;min-width:0"><b>💬 Trợ lý Văn phòng số</b><div class="tl-phu">Bản trình diễn – dữ liệu giả. Trả lời có thể sai, bấm vào hồ sơ để kiểm tra lại.</div></div>
+      <button class="nut" onclick="lamMoiTL()" title="Hỏi lại từ đầu">↺ Mới</button><button class="nut" onclick="dongTL()" aria-label="Đóng">✕</button></div>
+    <div class="tl-ds" id="tl-ds"></div>
+    <div class="tl-duoi"><textarea id="tl-o" rows="1" placeholder="Nhập câu hỏi…" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();guiTL()}"></textarea><button class="nut chinh" id="tl-gui" onclick="guiTL()">${TL_AI.dang?'■ Dừng':'Gửi'}</button></div>`;
+  document.body.appendChild(m); $('#tl-nut')?.classList.add('an'); veDsTL(); setTimeout(()=>$('#tl-o')?.focus(),50); }
+function dongTL(){ $('#tl-hop')?.remove(); $('#tl-nut')?.classList.remove('an'); }
+function lamMoiTL(){ if(TL_AI.ab) TL_AI.ab.abort(); TL_AI.ds=[]; TL_AI.dang=false; moTL(); }
+
+/* hiển thị: thoát HTML, **đậm**, xuống dòng, [[loại:id|nhãn]] thành liên kết mở hồ sơ */
+function dinhDangTL(t){ return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')
+  .replace(/\[\[(tt|tr|dx|cv):([A-Za-z0-9_-]{1,40})\|([^\]]{1,80})\]\]/g,(_,k,id,nh)=>`<a class="tl-lk" onclick="moHoSoTL('${k}','${id}')">${nh}</a>`).replace(/\n/g,'<br>'); }
+function veDsTL(){ const ds=$('#tl-ds'); if(!ds) return; const me=U(S.me);
+  ds.innerHTML = TL_AI.ds.length ? TL_AI.ds.map(x=>`<div class="tl-tin ${x.role==='user'?'toi':''}">${x.role==='user'?esc(x.content):dinhDangTL(x.content||'…')}</div>`).join('')
+    : `<div class="tl-chao">Chào <b>${esc(me?me.name:'')}</b>. Em trả lời từ dữ liệu anh/chị <b>được quyền xem</b> trong app: đề nghị thanh toán, tạm ứng, tờ trình, đề xuất, công văn, việc chờ xử lý, lịch, và cách dùng app.<br>Chưa tra quy chế / văn bản nội bộ (sẽ làm khi lên máy chủ).</div>
+       <div class="tl-goiy">${TL_GOI_Y.map(g=>`<button class="nut" onclick="guiTL(${esc(JSON.stringify(g))})">${esc(g)}</button>`).join('')}</div>`;
+  ds.scrollTop=ds.scrollHeight; const g=$('#tl-gui'); if(g) g.textContent=TL_AI.dang?'■ Dừng':'Gửi'; }
+function moHoSoTL(k,id){ const ok=k==='tt'?DN(id)&&thayTT(DN(id)):k==='tr'?TR(id)&&thayTTr(TR(id)):k==='dx'?(S.dx||[]).find(x=>x.id===id)&&thayDX((S.dx||[]).find(x=>x.id===id)):k==='cv'?CVv(id)&&thayCV(CVv(id)):false;
+  if(!ok){ toast('Không tìm thấy hồ sơ này hoặc anh/chị không có quyền xem'); return; } if(innerWidth<768) dongTL(); diToi({k,id}); }
+
+/* ---------- các hàm AI được gọi – đều lọc theo quyền người đang đăng nhập ---------- */
+const tlTen = u => (U(u)||{}).name||'';
+const tlTT = d => ({ma:`tt:${d.id}`, so:d.so||'(nháp)', loai:LOAI_TT[d.loai][1], noi_dung:d.noiDung, so_tien:+d.soTien||0, nguoi_lap:tlTen(d.nguoiTao),
+  trang_thai:(gdTT(d)||{}).ghi||d.status, buoc_dang_cho:buocHT(d)?tlTen(buocHT(d).u)+' – '+BUOC_TT[buocHT(d).vai]:null, tra_lai:d.traLai?d.traLai.ly:null,
+  con_no_tam_ung:d.loai==='tu'&&d.status==='dachi'?conNoTU(d):undefined, han_hoan_ung:d.loai==='tu'&&d.status==='dachi'?d.hanHU:undefined});
+const tlTTr = d => ({ma:`tr:${d.id}`, so:d.so||'(chưa số)', trich_yeu:d.trich, nguoi_soan:tlTen(d.nguoiTao), trang_thai:(gdTTr(d)||{}).ghi||d.status, kinh_phi:+d.kinhPhi||0});
+const tlDX = d => ({ma:`dx:${d.id}`, so:d.so||'(nháp)', loai:(LDX(d.loai)||{}).ten||d.loai, tieu_de:d.tieuDe, nguoi_lap:tlTen(d.nguoiTao), trang_thai:(TT_DX[d.status]||[d.status])[0], dang_cho:buocDX(d)?tlTen(buocDX(d).u):null});
+const tlCV = c => ({ma:`cv:${c.id}`, so:c.so||'(chưa số)', loai:c.loai, trich_yeu:c.trich, nhanh:{den:'Đến (bên ngoài)',di:'Đi (bên ngoài)',noibo:'Nội bộ'}[c.kind]||c.kind, trang_thai:TL_CV[c.status]||c.status, ngay:c.ngay||null});
+const tlCat = (a,n=25) => a.slice(0,n);
+const TL_VIEC = {chua:'Chưa làm', dang:'Đang làm', duyet:'Đã báo xong – chờ người giao duyệt', xong:'Xong'};
+const TL_CV = {nhap:'Nháp', trinh:'Đang trình ký', chocapso:'Đã ký – chờ văn thư cấp số', phathanh:'Đã phát hành', dagiao:'Đã giao xử lý', xong:'Đã xong'};
+const tlNgay = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;   /* ngày giờ máy (không lệch múi giờ như toISOString) */
+const TL_CONG_CU = [
+  {name:'viec_cho_toi', description:'Mọi việc đang chờ người dùng xử lý: công văn chờ ký / xử lý, đề nghị thanh toán chờ ký, tờ trình chờ ký, đề xuất chờ duyệt, việc được giao chưa xong (kèm hạn).', inputSchema:{type:'object',properties:{}},
+   execute:()=>({cong_van:viecCV().map(x=>({viec:x.ten,...tlCV(x.c)})), de_nghi_tt:viecTT().map(x=>({viec:x.ten,...tlTT(x.d)})), to_trinh:viecTTr().map(x=>({viec:x.ten,...tlTTr(x.d)})),
+     de_xuat:(typeof viecDX==='function'?viecDX():[]).map(x=>({viec:x.ten,...tlDX(x.d)})),
+     viec_giao:tlCat(S.tasks.filter(t=>laNguoiLam(t)&&t.status!=='xong'&&t.status!=='huy').sort((a,b)=>(a.due||'9').localeCompare(b.due||'9')).map(t=>({ten:t.title,han:t.due||null,qua_han:!!(t.due&&t.due<homNay()),nguoi_giao:tlTen(t.creator),trang_thai:TL_VIEC[t.status]||t.status})))})},
+  {name:'ho_so_cua_toi', description:'Hồ sơ do người dùng lập: đề nghị thanh toán / tạm ứng / hoàn ứng, tờ trình, đề xuất – trạng thái, đang chờ ai, lý do bị trả lại.', inputSchema:{type:'object',properties:{loai:{type:'string',enum:['tat_ca','thanh_toan','to_trinh','de_xuat'],description:'Lọc theo loại'}}},
+   execute:({loai}={})=>{ const r={}, me=S.me, k=loai||'tat_ca';
+     if(k==='tat_ca'||k==='thanh_toan') r.de_nghi_tt=tlCat((S.dntt||[]).filter(d=>d.nguoiTao===me&&d.status!=='huy').sort((a,b)=>(b.capNhat||'').localeCompare(a.capNhat||'')).map(tlTT));
+     if(k==='tat_ca'||k==='to_trinh') r.to_trinh=tlCat((S.ttr||[]).filter(d=>d.nguoiTao===me&&d.status!=='huy').map(tlTTr));
+     if(k==='tat_ca'||k==='de_xuat') r.de_xuat=tlCat((S.dx||[]).filter(d=>d.nguoiTao===me&&d.status!=='huy').map(tlDX));
+     return r; }},
+  {name:'tam_ung_cua_toi', description:'Các khoản tạm ứng người dùng còn nợ Công ty: số đã ứng, còn nợ, hạn hoàn ứng, quá hạn chưa.', inputSchema:{type:'object',properties:{}},
+   execute:()=>{ const ds=tuCuaToi(); return {tong_con_no:ds.reduce((s,d)=>s+conNoTU(d),0), khoan:ds.map(d=>({...tlTT(d),da_ung:+d.soTien||0,qua_han:quaHanHU(d)}))}; }},
+  {name:'tim_ho_so', description:'Tìm hồ sơ người dùng ĐƯỢC QUYỀN XEM theo từ khoá (số hoặc nội dung): đề nghị thanh toán, tờ trình, đề xuất, công văn.', inputSchema:{type:'object',properties:{tu_khoa:{type:'string'}},required:['tu_khoa']},
+   execute:({tu_khoa})=>{ const q=String(tu_khoa||'').slice(0,80); if(!q.trim()) throw new Error('Thiếu từ khoá');
+     return {de_nghi_tt:tlCat((S.dntt||[]).filter(d=>thayTT(d)&&khopTim([d.so,d.noiDung,d.dienGiai,d.ncc,tlTen(d.nguoiTao)].join(' '),q)).map(tlTT),10),
+       to_trinh:tlCat((S.ttr||[]).filter(d=>thayTTr(d)&&khopTim([d.so,d.trich,d.noiDung,tlTen(d.nguoiTao)].join(' '),q)).map(tlTTr),10),
+       de_xuat:tlCat((S.dx||[]).filter(d=>thayDX(d)&&khopTim([d.so,d.tieuDe,tlTen(d.nguoiTao)].join(' '),q)).map(tlDX),10),
+       cong_van:tlCat(S.cv.filter(c=>thayCV(c)&&khopTim([c.so,c.trich].join(' '),q)).map(tlCV),10)}; }},
+  {name:'lich_cua_toi', description:'Lịch họp / lịch cá nhân của người dùng trong khoảng ngày (mặc định hôm nay đến 6 ngày sau).', inputSchema:{type:'object',properties:{tu_ngay:{type:'string',description:'YYYY-MM-DD'},so_ngay:{type:'integer',minimum:1,maximum:14}}},
+   execute:({tu_ngay,so_ngay}={})=>{ if(typeof mucNgay!=='function') return {lich:[]}; const d0=/^\d{4}-\d{2}-\d{2}$/.test(tu_ngay||'')?tu_ngay:homNay(), n=Math.min(14,Math.max(1,+so_ngay||7)), r=[];
+     for(let i=0;i<n;i++){ const d=new Date(d0+'T00:00:00'); d.setDate(d.getDate()+i); const ng=tlNgay(d);
+       mucNgay(ng).filter(m=>m.k==='hen').forEach(m=>r.push({ngay:ng,gio:gioLich(m.e),ten:m.e.ten,noi:m.e.noi||null,truc_tuyen:!!m.e.link})); }
+     return {lich:tlCat(r,40)}; }},
+  {name:'huong_dan_app', description:'Tra cách dùng app Văn phòng số (các tính năng, cách làm từng việc) từ nhật ký cập nhật của app.', inputSchema:{type:'object',properties:{tu_khoa:{type:'string'}},required:['tu_khoa']},
+   execute:async({tu_khoa})=>{ const cn=await fetch('capnhat.json').then(r=>r.json()).catch(()=>null); if(!cn) return {ket_qua:[]};
+     const ds=(cn.ban||cn.ds||cn||[]), muc=[]; (Array.isArray(ds)?ds:[]).forEach(b=>(b.muc||[]).forEach(m=>muc.push({ban:b.ban,nd:m.nd||m.t||'',them:m.anh?Object.values(m.anh).join(' '):''})));
+     const tu=String(tu_khoa||'').split(/\s+/).filter(w=>w.length>1); const diem=m=>tu.filter(w=>khopTim(m.nd+' '+m.them,w)).length;
+     return {ket_qua:muc.map(m=>({...m,d:diem(m)})).filter(m=>m.d>0).sort((a,b)=>b.d-a.d||b.ban-a.ban).slice(0,8).map(({d,...m})=>m)}; }},
+];
+function nhacTL(){ const me=U(S.me)||{};
+  return `Bạn là "Trợ lý Văn phòng số" của Công ty Cổ phần Phú Tài, trả lời nhân viên trong app văn phòng nội bộ.
+Người đang hỏi: ${me.name||''} – ${me.title||''} – ${tenNgan(O(me.org))}. Hôm nay: ${homNay()}.
+Quy tắc:
+- Trả lời TIẾNG VIỆT, ngắn gọn, đi thẳng vào việc; xưng "em", gọi "anh/chị".
+- Chỉ dùng dữ liệu lấy từ các công cụ. Không có dữ liệu thì nói không tìm thấy – TUYỆT ĐỐI không bịa số hồ sơ, số tiền, tên người, hạn.
+- Khi nhắc tới một hồ sơ, viết đúng mẫu [[ma|số hồ sơ]] lấy từ trường "ma" và "so" của công cụ, ví dụ [[tt:tt1|1/ĐNTT-XNTL]] – app sẽ biến thành liên kết mở hồ sơ.
+- Số tiền viết kiểu 38.500.000 đ. Ngày viết dd/mm/yyyy. Dùng **đậm** cho ý chính; danh sách thì mỗi ý một dòng bắt đầu bằng "• ".
+- Câu hỏi về quy chế, chế độ, định mức, văn bản pháp luật: nói rõ bản trình diễn CHƯA tra được kho quy chế (sẽ có khi lên máy chủ), không tự đoán.
+- Không làm thay thao tác (ký, duyệt, gửi…): chỉ hướng dẫn bấm ở đâu.`; }
+async function guiTL(cau){ if(TL_AI.dang){ if(TL_AI.ab) TL_AI.ab.abort(); return; }
+  const o=$('#tl-o'), q=String(cau||(o&&o.value)||'').trim().slice(0,1000); if(!q||!TL_AI.s) return; if(o) o.value='';
+  TL_AI.ds.push({role:'user',content:q}); const tra={role:'assistant',content:''}; TL_AI.ds.push(tra); TL_AI.dang=true; TL_AI.ab=new AbortController(); veDsTL();
+  const lich=TL_AI.ds.slice(0,-1).slice(-12).map(x=>({role:x.role,content:x.content||'…'})); while(lich.length&&lich[0].role!=='user') lich.shift();
+  lich[0]={role:'user',content:nhacTL()+'\n\n---\nCâu hỏi: '+lich[0].content};
+  try{ const r=await TL_AI.s(lich,{tools:TL_CONG_CU, cache:false, signal:TL_AI.ab.signal, modelTier:'default', onText:({text})=>{ tra.content=text; capNhatTinTL(tra); }});
+    tra.content=(r&&r.text)||tra.content||'(không có trả lời)'; }
+  catch(e){ tra.content = e&&e.name==='AbortError'||e&&e.code==='aborted' ? (tra.content||'')+'\n(đã dừng)' : e&&e.code==='rate_limited' ? 'Đang hỏi quá nhiều – anh/chị chờ một chút rồi hỏi lại.' : e&&e.code==='not_granted' ? 'Chưa được cho phép dùng trợ lý AI trong trang này.' : 'Không trả lời được: '+((e&&e.message)||'lỗi'); }
+  TL_AI.dang=false; TL_AI.ab=null; veDsTL(); }
+function capNhatTinTL(tra){ const ds=$('#tl-ds'); if(!ds) return; const el=ds.lastElementChild; if(el&&!el.classList.contains('toi')){ el.innerHTML=dinhDangTL(tra.content||'…'); ds.scrollTop=ds.scrollHeight; } }
