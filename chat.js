@@ -62,7 +62,7 @@ function trangChat(){
   const thanh=ch.startsWith('k:')?thanhVienDV(ch.slice(2)).length:ch.startsWith('n:')?NH(ch.slice(2)).tv.length:2;
   const phuDe=ch.startsWith('k:')?(khoaK?['🔒 Kênh đã khoá – không nhắn tin','🔒 Đã khoá']:laDH?[`🔐 Kênh điều hành · ${thanh} người`,`🔐 Điều hành · ${thanh} người`]:[`${thanh} người · kênh của phòng, tự có theo sơ đồ tổ chức`,thanh+' người']):ch.startsWith('n:')?[`${thanh} người · nhóm do ${U(NH(ch.slice(2)).tao).name} lập`,thanh+' người']:['Chat riêng','Chat riêng'];
   return `<div class="chat-khung ${UI.chatXem==='tin'?'xem-tin':'xem-ds'}">
-  <div class="chat-ben the">
+  <div class="chat-ben the">${bangAnhDD()}
     <button class="nut chinh to" style="width:100%" onclick="moNhanToi()">🔍 Tìm người, đơn vị để nhắn</button>
     ${ghim.length?`<div class="chat-nhom">⭐ Hay vào</div><div class="cay">${ghim.map(c=>muc(c,icKenh(c),tenKenh(c))).join('')}</div>`:''}
     ${veLienHeBen()}

@@ -43,8 +43,13 @@ function luuBangVe(){ const c=$('#bang-ve'); if(!c._co){ toast('Hãy ký vào kh
 
 /* ---------- trang "Chữ ký của tôi" ---------- */
 function trangChuKy(){ const ck=chuKyCua(S.me); setTimeout(ganBangVe,30);
+  const u=toi();
   return `<div class="the" style="max-width:720px">
-    <h3 style="margin-top:0">Chữ ký đang dùng</h3>
+    <h3 style="margin-top:0">📷 Ảnh đại diện</h3>
+    <div class="add-hien">${anh(u,96)}<div><div>${u.anhDD?'Đang dùng ảnh khuôn mặt – mọi người thấy ảnh này khi chat.':'<b>Chưa có ảnh đại diện.</b> Bắt buộc ảnh chụp khuôn mặt để đồng nghiệp nhận ra khi chat.'}</div>
+      <button class="nut chinh to" style="margin-top:8px" onclick="moAnhDD()">📷 ${u.anhDD?'Đổi ảnh':'Thêm ảnh khuôn mặt'}</button></div></div></div>
+  <div class="the" style="max-width:720px;margin-top:14px">
+    <h3 style="margin-top:0">✍️ Chữ ký đang dùng</h3>
     <div class="khung-ky">${ck?`<img src="${ck}" alt="Chữ ký">`:'<b>Chưa có chữ ký.</b> Tải ảnh hoặc vẽ ở dưới.'}</div>
     ${ck?`<div class="hang" style="margin-top:8px"><button class="nut" onclick="xoaChuKy()">🗑 Xoá chữ ký</button></div>`:''}
     <h3>1. Tải ảnh chữ ký lên</h3>

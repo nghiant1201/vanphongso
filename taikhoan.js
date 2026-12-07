@@ -110,6 +110,7 @@ function veTK(){ const me=toi(), pv=phamViQT(me), x=TK.id?U(TK.id):null, dangTru
   moHop(`<div class="dau"><h2 style="margin:0">${x?'Sửa tài khoản':'Tạo tài khoản mới'}</h2><button class="nut" style="margin-left:auto" onclick="dongHop()">✕</button></div><div class="than">
     ${x&&x.trangThai==='khoa'?`<div class="kiem do">Tài khoản đang <b>bị khoá</b> từ ${gioVN(x.khoaLuc||x.taoLuc)}${x.khoaLyDo?' – lý do: '+esc(x.khoaLyDo):''}.</div>`:''}
     <div class="luoi-tk">
+      ${TK.id&&TK.anhDD?`<div class="hang add-qt">${anh(TK,44)}<span>Ảnh đại diện</span><button class="nut" onclick="goAnhDD('${TK.id}')">🗑 Gỡ ảnh không phù hợp</button></div>`:''}
       <label>Họ và tên *<input class="o" id="tk-name" value="${esc(TK.name)}" onblur="goiYTK()"></label>
       <label>Mã nhân viên<input class="o" id="tk-ma" value="${esc(TK.ma||'')}" placeholder="VD PT1021"></label>
       <label>Tên đăng nhập *<input class="o" id="tk-tk" value="${esc(TK.tk||'')}" placeholder="tự gợi ý từ họ tên"></label>

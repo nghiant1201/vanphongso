@@ -109,6 +109,31 @@
  },
  "ban": [
   {
+   "ban": 86,
+   "ngay": "2026-12-07",
+   "tom": "Ảnh đại diện bắt buộc là ảnh chụp khuôn mặt – app tự kiểm tra trên máy, chat và mọi chỗ hiện mặt người.",
+   "muc": [
+    {
+     "l": "chat",
+     "k": "moi",
+     "t": "Thêm ảnh đại diện ở “📷 Ảnh & chữ ký của tôi” (hoặc bấm “Thêm ảnh” trên băng nhắc): 📷 Chụp bằng camera hoặc 🖼 Chọn ảnh có sẵn. App kiểm tra ngay trên máy – phải có ĐÚNG 1 khuôn mặt rõ, đủ to; ảnh phong cảnh, logo, ảnh nhóm, mặt quá nhỏ đều không nhận. Đạt thì app tự cắt vuông quanh khuôn mặt, xem trước rồi bấm “Dùng ảnh này”.",
+     "anh": {
+      "chung": "Ảnh hiện ở chat, danh sách người, việc, nút tên trên đầu trang… thay cho chữ cái đầu."
+     }
+    },
+    {
+     "l": "chung",
+     "k": "moi",
+     "t": "Chưa có ảnh đại diện thì trang Hôm nay và Chat có băng nhắc “Bắt buộc ảnh chụp khuôn mặt”."
+    },
+    {
+     "l": "qt",
+     "k": "moi",
+     "t": "Quản trị gỡ được ảnh đại diện không phù hợp (Tài khoản → sửa người dùng → “Gỡ ảnh không phù hợp”); người đó sẽ được nhắc thêm lại."
+    }
+   ]
+  },
+  {
    "ban": 85,
    "ngay": "2026-12-07",
    "tom": "Bản trình diễn trợ lý AI hỏi đáp nội bộ (chỉ trong bản claude.ai); hộp / màn hình con không còn tắt khi bấm ra ngoài.",

@@ -3,7 +3,7 @@ const KEY = 'vanphongso_banmau';
 /* PB_APP = số phiên bản app (khớp tên bộ nhớ đệm trong sw.js: vps-banmau-<PB_APP>). Cập nhật app KHÔNG xoá dữ liệu đang thử:
    chỉ tạo dữ liệu mẫu khi máy CHƯA có dữ liệu; phần mới thêm bằng các bước bổ sung trong taiDuLieu();
    trước mỗi lần lên bản mới, giữ 1 bản dữ liệu cũ ở KEY+'_truoc_capnhat' để khôi phục nếu cần. */
-const PB_APP = 85, PB_DL = 8;
+const PB_APP = 86, PB_DL = 8;
 /* bản 56: lời chào theo giới tính — u.gt (nam / nu) ghi ở Sửa tài khoản; người mẫu có sẵn bảng dưới */
 const GT_MAU = {u1:'nam',u2:'nu',u3:'nam',u4:'nam',u5:'nu',u6:'nam',u7:'nu',u8:'nam',u9:'nu',u10:'nam',u11:'nam',u12:'nu',u13:'nam',u14:'nu',u15:'nam',u16:'nu',u17:'nam',u18:'nu',u19:'nam',u20:'nu',
                  u21:'nu',u22:'nu',u23:'nam',u24:'nam',u25:'nu',u26:'nu',u27:'nu',u28:'nu'};
@@ -110,6 +110,7 @@ function viTat(o){ return o.vt || ({'XNTL':'XN Thắng Lợi','NS':'Nhôm sắt'
 function toast(t){ const d=document.createElement('div'); d.className='toast'; d.textContent=t; document.body.appendChild(d); setTimeout(()=>d.remove(),2200); }
 function chuCai(n){ const p=n.split(' '); return (p[p.length-1][0]||'').toUpperCase(); }
 function anh(u,size=26){ const mau='#0b6e99';
+  const a=u&&urlAnToan(u.anhDD); if(a) return `<img class="anh-dd" src="${a}" alt="" title="${esc(u.name)}" style="width:${size}px;height:${size}px">`;   /* bản 86: ảnh khuôn mặt */
   return `<span title="${esc(u.name)}" style="display:inline-grid;place-items:center;width:${size}px;height:${size}px;border-radius:50%;background:${mau};color:#fff;font-weight:700;font-size:${Math.round(size*.45)}px;flex:none">${chuCai(u.name)}</span>`; }
 
 /* ---------- hộp thoại / ngăn kéo ---------- */
@@ -202,7 +203,7 @@ const TRANG = {
   loaidx:{ten:'Loại đề xuất', fn:()=>trangLoaiDX()},
   totrinh:{ten:'Tờ trình', fn:()=>trangToTrinh()},
   thamso:{ten:'Tham số KPI', fn:()=>giaiThich('thamso')+trangThamSo()},
-  chuky:{ten:'Chữ ký của tôi', fn:()=>trangChuKy()},
+  chuky:{ten:'Ảnh & chữ ký của tôi', fn:()=>trangChuKy()},
   bangtin:{ten:'Bảng tin nội bộ', fn:()=>trangBangTin()},
   lich:{ten:'Lịch của tôi', fn:()=>trangLich()},
   lichld:{ten:'Lịch lãnh đạo', fn:()=>trangLichLD()},
@@ -255,7 +256,7 @@ function moThem(){ const l=(h,ic,ten)=>`<a href="${h}" onclick="dongHop()"><span
   moHop(`<div class="dau"><h2 style="margin:0">Thêm</h2><button class="nut" style="margin-left:auto" onclick="dongHop()">Đóng</button></div><div class="than">
   <div class="the" style="margin-bottom:12px"><div>👤 Đăng nhập: <b>${esc(nguoiDN().name)}</b></div>${duocDoiVai()?`<b style="display:block;margin-top:8px">Xem với vai (chế độ kiểm thử):</b><select class="vaitro" style="width:100%;max-width:none;margin-top:6px;font-size:16px;padding:8px" onchange="dongHop();doiVaiTro(this.value)">${S.users.map(u=>`<option value="${u.id}" ${u.id===S.me?'selected':''}>${esc(u.name)} — ${esc(u.title)}${u.trangThai==='khoa'?' (đã khoá)':''}</option>`).join('')}</select>`:''}
     <div class="hang" style="margin-top:10px"><button class="nut to" onclick="moDoiMK()">🔑 Đổi mật khẩu</button><button class="nut to" onclick="dangXuat()">🚪 Đăng xuất</button></div></div>
-  <div class="them-ds">${l('#'+(UI.dxTab||'dexuat'),'📝','Đề nghị, Đề xuất'+(soDXTT()?' ('+soDXTT()+' chờ tôi)':''))}${l('#totrinh','📑','Tờ trình'+(viecTTr().length?' ('+viecTTr().length+' chờ tôi)':''))}${l('#thongbao','🔔','Thông báo'+(soTB()?' ('+soTB()+' chưa đọc)':''))}${l('#lich','📅','Lịch của tôi'+(soLichConLai()?' ('+soLichConLai()+' hôm nay)':''))}${typeof xemLichLD==='function'&&xemLichLD()?l('#lichld','🗓️','Lịch lãnh đạo'+(typeof soDKCho==='function'&&soDKCho()?' ('+soDKCho()+' chờ)':'')):''}${l('#bangtin','📰','Bảng tin nội bộ'+(tinChuaXem()?' ('+tinChuaXem()+' mới)':''))}${l('#nhansu','👥','Danh bạ & tổ chức')}${l('#chuky','✍️','Chữ ký của tôi')}${l('#chidao','📌','Theo dõi chỉ đạo')}${l('#'+(UI.kpiTab||'kpi-cham'),'🎯','KPI')}${l('#'+(UI.qtTab||'quantri'),'🛠️','Quản trị hệ thống')}</div>
+  <div class="them-ds">${l('#'+(UI.dxTab||'dexuat'),'📝','Đề nghị, Đề xuất'+(soDXTT()?' ('+soDXTT()+' chờ tôi)':''))}${l('#totrinh','📑','Tờ trình'+(viecTTr().length?' ('+viecTTr().length+' chờ tôi)':''))}${l('#thongbao','🔔','Thông báo'+(soTB()?' ('+soTB()+' chưa đọc)':''))}${l('#lich','📅','Lịch của tôi'+(soLichConLai()?' ('+soLichConLai()+' hôm nay)':''))}${typeof xemLichLD==='function'&&xemLichLD()?l('#lichld','🗓️','Lịch lãnh đạo'+(typeof soDKCho==='function'&&soDKCho()?' ('+soDKCho()+' chờ)':'')):''}${l('#bangtin','📰','Bảng tin nội bộ'+(tinChuaXem()?' ('+tinChuaXem()+' mới)':''))}${l('#nhansu','👥','Danh bạ & tổ chức')}${l('#chuky','📷','Ảnh & chữ ký của tôi'+(toi().anhDD?'':' (chưa có ảnh)'))}${l('#chidao','📌','Theo dõi chỉ đạo')}${l('#'+(UI.kpiTab||'kpi-cham'),'🎯','KPI')}${l('#'+(UI.qtTab||'quantri'),'🛠️','Quản trị hệ thống')}</div>
   <div class="hang" style="margin-top:14px"><b>Cỡ chữ:</b><button class="nut to" onclick="coChu(-1)">A−</button><button class="nut to" onclick="coChu(1)">A+</button></div>
   <div class="ghi-chu" style="margin-top:14px"><b>Cài lên màn hình điện thoại:</b> mở bằng Chrome (Android) → ⋮ → <b>Thêm vào màn hình chính</b>; iPhone mở bằng Safari → nút Chia sẻ → <b>Thêm vào MH chính</b>. Biểu tượng logo Phú Tài hiện như một app.</div><div style="margin-top:10px;font-size:14px">Phiên bản <b>${PB_APP}</b> · cập nhật không xoá dữ liệu đang thử</div></div>`); }
 function veMenu(t){
@@ -271,7 +272,7 @@ function veMenu(t){
    + a('chidao','Theo dõi chỉ đạo','📌')
    + `<div class="nhom">Văn phòng</div>`
    + a('thongbao','Thông báo','🔔', soTB()?`<span class="sap" style="background:#c62828">${soTB()}</span>`:'')
-   + a('bangtin','Bảng tin nội bộ','📰', (typeof tinChuaXem==='function'&&tinChuaXem())?`<span class="sap" style="background:#c62828">${tinChuaXem()}</span>`:'') + a('lich','Lịch của tôi','📅', (typeof mucNgay==='function'&&soLichConLai())?`<span class="sap" style="background:#0b6e99">${soLichConLai()}</span>`:'') + (typeof xemLichLD==='function'&&xemLichLD()?a('lichld','Lịch lãnh đạo','🗓️', (typeof soDKCho==='function'&&soDKCho())?`<span class="sap" style="background:#c62828">${soDKCho()}</span>`:''):'') + a('nhansu','Danh bạ & tổ chức','👥') + a('chuky','Chữ ký của tôi','✍️')
+   + a('bangtin','Bảng tin nội bộ','📰', (typeof tinChuaXem==='function'&&tinChuaXem())?`<span class="sap" style="background:#c62828">${tinChuaXem()}</span>`:'') + a('lich','Lịch của tôi','📅', (typeof mucNgay==='function'&&soLichConLai())?`<span class="sap" style="background:#0b6e99">${soLichConLai()}</span>`:'') + (typeof xemLichLD==='function'&&xemLichLD()?a('lichld','Lịch lãnh đạo','🗓️', (typeof soDKCho==='function'&&soDKCho())?`<span class="sap" style="background:#c62828">${soDKCho()}</span>`:''):'') + a('nhansu','Danh bạ & tổ chức','👥') + a('chuky','Ảnh & chữ ký của tôi','📷')
    + `<div class="nhom">KPI</div>`
    + `<a href="#${UI.kpiTab||'kpi-cham'}" class="${laKpi(t)?'on':''}"><span>🎯</span>KPI${(()=>{ const n=typeof nguoiXuLyBuoc==='function'?S.cards.filter(c=>c.ky==='2026-Q4'&&nguoiXuLyBuoc(c).includes(S.me)).length:0; return n?`<span class="sap" style="background:#c62828" title="Thẻ KPI chờ tôi xử lý">${n}</span>`:''; })()}</a>`
    + `<div class="nhom">Quản trị</div>`
@@ -435,7 +436,7 @@ function trangHomNay(){
   const ttin=bat('ttin')?`${theLoiMoiHop()}${theSepHomNay()}${theThuKyHomNay()}`:'';
   const ctx={viecToi, ttin, daChinh:!!tuy.daChinh}, cot=c=>tuy.thu.filter(k=>HN_THE[k]&&HN_THE[k].cot===c&&bat(k)).map(k=>HN_THE[k].ve(ctx)).join('');
   const cardToi=bat('oKpi')?S.cards.find(c=>c.id===`u:${S.me}:2026-Q4`):null, kq=cardToi?ketQuaCaNhan(cardToi):null;
-  return `<div class="hang" style="margin-bottom:14px"><div><h1>Chào ${xungHo(u)}${esc(u.name)}</h1><div>${esc(u.title)} · ${esc(tenNgan(O(u.org)))}</div></div>
+  return `${bangAnhDD()}<div class="hang" style="margin-bottom:14px"><div><h1>Chào ${xungHo(u)}${esc(u.name)}</h1><div>${esc(u.title)} · ${esc(tenNgan(O(u.org)))}</div></div>
     <div style="margin-left:auto" class="hang"><button class="nut to" onclick="moTuyHN()" title="Chọn thẻ hiện trên trang Hôm nay của bạn">⚙️ Tuỳ chỉnh</button><button class="nut to" onclick="moNhanToi()">💬 Nhắn tới…</button><button class="nut chinh to an-dt" onclick="moGiaoViec('')">＋ Giao việc</button></div></div>
   <div class="luoi ${bat('oKpi')?'luoi-4':'luoi-3'} hn-so">
     <div class="the o-so do" onclick="UI.viecTab='cuatoi';UI.viecLoc='quahan';location.hash='#viec'"><span class="ten">Việc quá hạn của tôi</span><span class="so-lon">${qh.length}</span><span class="mo-ta">Bấm để xem</span></div>

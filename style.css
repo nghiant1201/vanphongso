@@ -1224,3 +1224,11 @@ a.so-tv{color:inherit;text-decoration:underline dotted;text-underline-offset:3px
 @media (max-width:900px){ .tl-nut{bottom:calc(74px + env(safe-area-inset-bottom))} .tl-hop{bottom:calc(74px + env(safe-area-inset-bottom));height:min(640px,calc(100vh - 160px))} }   /* có thanh dưới (điện thoại + iPad) */
 @media (max-width:767px){ .tl-nut{right:12px;padding:12px 14px} .tl-nut span{display:none}
   .tl-hop{inset:0;width:auto;height:auto;border-radius:0} }
+/* bản 86: ảnh đại diện khuôn mặt */
+img.anh-dd{display:inline-block;border-radius:50%;object-fit:cover;flex:none;background:#e4e8eb}
+.add-hien{display:flex;align-items:center;gap:14px;margin:4px 0 10px}
+.add-nut{margin-top:10px}
+.add-cho{padding:30px 10px;text-align:center;font-weight:700}.add-cho div{font-weight:400;margin-top:6px}
+.add-xem{text-align:center}.add-xem img{width:200px;height:200px;border-radius:50%;object-fit:cover;display:block;margin:6px auto 12px;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+.bang-add{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.bang-add span{flex:1 1 220px}
+.add-qt{gap:10px;margin-bottom:8px}
