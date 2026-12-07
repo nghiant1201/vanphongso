@@ -974,3 +974,8 @@ body:not(.doi-vai) #vaitro,body:not(.doi-vai) label[for=vaitro]{display:none!imp
 .kc-so{flex:none;display:flex;gap:4px;align-items:center}
 @media (min-width:701px){ .kc-chon{flex:0 0 min(600px,58%)} .kc-so{flex:0 0 130px} }
 @media (max-width:700px){ .kc-dong{flex-wrap:wrap;padding-left:calc(8px + var(--thut) / 2)} .kc-chon{flex:1 1 100%} .kc-chon{min-width:0} .kc-chon select.o-nhap{flex:1 1 100%;width:100%;min-width:0} }
+/* bản 52: lịch sử cập nhật theo luồng */
+.cn-loc{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.cn-ban{border-top:1px solid var(--vien);padding:8px 0}.cn-ban.cn-moi{border-left:4px solid #0b6e99;padding-left:8px}
+.cn-dau{margin-bottom:4px}.cn-muc{margin:3px 0;overflow-wrap:anywhere}
+.cn-nhac{margin-bottom:12px}

@@ -71,10 +71,10 @@ function guiBL(id){ const o=$('#bl-'+id), t=o.value.trim(); if(!t) return; const
   baoTin([p.u,...p.bl.map(b=>b.u)],'tin',`${U(S.me).name} bình luận tin “${(p.tieuDe||p.noi).slice(0,50)}”: ${t.slice(0,60)}`,{k:'tin',id}); luu(); ve(); setTimeout(()=>$('#bl-'+id)?.focus(),30); }
 function menuTin(id){ const p=TIN(id);
   hopNho(`<div class="hoi-noi"><b>${esc(p.tieuDe||'Tin')}</b></div><div style="display:flex;flex-direction:column;gap:6px">
-    <button class="nut to" onclick="dongHopNho();ghimTin('${id}')">${p.ghim?'📌 Bỏ ghim':'📌 Ghim lên đầu'}</button>
+    <button class="nut to" onclick="dongHopNho();ghimTinBT('${id}')">${p.ghim?'📌 Bỏ ghim':'📌 Ghim lên đầu'}</button>
     ${p.u===S.me||laQuanTri(toi())?`<button class="nut to" onclick="dongHopNho();moDangTin('${id}')">✏️ Sửa tin</button>`:''}
     <button class="nut to" onclick="dongHopNho();xoaTin('${id}')">🗑 Gỡ tin</button><button class="nut to" onclick="dongHopNho()">Đóng</button></div>`); }
-function ghimTin(id){ const p=TIN(id); p.ghim=!p.ghim; luu(); ve(); toast(p.ghim?'Đã ghim lên đầu bảng tin':'Đã bỏ ghim'); }
+function ghimTinBT(id){ const p=TIN(id); p.ghim=!p.ghim; luu(); ve(); toast(p.ghim?'Đã ghim lên đầu bảng tin':'Đã bỏ ghim'); }
 function xoaTin(id){ hoi('Gỡ tin này khỏi bảng tin?', ()=>{ S.tin=S.tin.filter(p=>p.id!==id); luu(); ve(); toast('Đã gỡ tin'); }); }
 
 /* đăng / sửa tin */

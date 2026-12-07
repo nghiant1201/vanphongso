@@ -17,7 +17,6 @@ const tien = n => n==null||isNaN(n)||n===''?'—':so(n)+' đ';
 /* mọi tệp (có kho) trong 1 hồ sơ – để xem tệp tìm được tên / loại */
 function tepHoSo(x, r=[]){ if(Array.isArray(x)) x.forEach(y=>tepHoSo(y,r)); else if(x&&typeof x==='object'){ if(x.kho&&x.ten) r.push(x); else Object.values(x).forEach(y=>tepHoSo(y,r)); } return r; }
 const pdfDau = ds => (ds||[]).find(f=>f.kho&&laPdf(f));
-function chonTep(files, xong){ [...files].forEach(f=>xong(ganTep(f), f)); }
 function oKyHtml(tieuDe, u, ky, laO){ const anhKy=ky&&urlAnToan(ky.anh);
   return `<div class="vb-o"><b>${esc(tieuDe.toUpperCase())}</b>
     <div class="o-ky ${ky?'da':laO?'':'cho'}" ${laO?'id="o-ky"':''}>${ky?(anhKy?`<img src="${anhKy}" alt="">`:'<span class="vb-da">✓ Đã ký duyệt</span>'):`<span>${laO?'Khu vực ký':''}</span>`}</div>

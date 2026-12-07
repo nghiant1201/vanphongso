@@ -3,7 +3,7 @@ const KEY = 'vanphongso_banmau';
 /* PB_APP = số phiên bản app (khớp tên bộ nhớ đệm trong sw.js: vps-banmau-<PB_APP>). Cập nhật app KHÔNG xoá dữ liệu đang thử:
    chỉ tạo dữ liệu mẫu khi máy CHƯA có dữ liệu; phần mới thêm bằng các bước bổ sung trong taiDuLieu();
    trước mỗi lần lên bản mới, giữ 1 bản dữ liệu cũ ở KEY+'_truoc_capnhat' để khôi phục nếu cần. */
-const PB_APP = 51, PB_DL = 8;
+const PB_APP = 52, PB_DL = 8;
 let S;
 const UI = {viecTab:'cuatoi', viecLoc:'tatca', viecXem:'ds', viecTim:'', moXong:false, chonNhan:[], kpiNode:'PT', kpiKy:'2027', chamCard:null, chatKenh:null, chatTraLoi:null, chatTim:'', chatMo:{}, keo:null};
 
@@ -322,6 +322,7 @@ function trangHomNay(){
   const dv=donViDungDau(S.me);
   let h=`<div class="hang" style="margin-bottom:14px"><div><h1>Chào ${esc(u.name)}</h1><div>${esc(u.title)} · ${esc(tenNgan(O(u.org)))}</div></div>
     <div style="margin-left:auto" class="hang"><button class="nut to" onclick="moNhanToi()">💬 Nhắn tới…</button><button class="nut chinh to an-dt" onclick="moGiaoViec('')">＋ Giao việc</button></div></div>
+  ${theCapNhatMoi()}
   <div class="luoi luoi-4">
     <div class="the o-so do" onclick="UI.viecTab='cuatoi';UI.viecLoc='quahan';location.hash='#viec'"><span class="ten">Việc quá hạn của tôi</span><span class="so-lon">${qh.length}</span><span class="mo-ta">Bấm để xem</span></div>
     <div class="the o-so cam" onclick="UI.viecTab='cuatoi';UI.viecLoc='homnay';location.hash='#viec'"><span class="ten">Việc hạn hôm nay</span><span class="so-lon">${homnay.length}</span><span class="mo-ta">${viecToi.length} việc đang mở</span></div>
@@ -542,9 +543,7 @@ function trangQuanTri(){ const qt=coQuyen(toi(),'saoLuu');
   <div class="the"><div class="dau-the"><h2>Sao lưu & khôi phục</h2><div class="phai"><button class="nut chinh" ${qt?'':'disabled'} onclick="saoLuuNgay()">Sao lưu ngay</button></div></div>
     <div class="ghi-chu" style="margin-bottom:8px">Tự sao lưu <b>23:00 mỗi đêm</b>, giữ <b>30 bản</b> gần nhất, có bản sao đẩy lên OneDrive / Google Drive của công ty.</div>
     <table class="bang"><tr><th>Bản sao lưu</th><th>Dung lượng</th><th></th></tr>${S.saoluu.map(b=>`<tr><td>${esc(b.ten)}</td><td>${b.co}</td><td><button class="nut nho" ${qt?'':'disabled'} onclick="hoi('Khôi phục về ${esc(b.ten)}? Dữ liệu hiện tại sẽ được sao lưu trước.',()=>toast('Bản thật: tự sao lưu hiện trạng rồi khôi phục'))">Khôi phục</button></td></tr>`).join('')}</table></div>
-  <div class="the"><h2>Cập nhật phiên bản</h2><div>Đang chạy: <b>Văn phòng số 0.1 (bản mẫu)</b></div>
-    <div class="ghi-chu">Bấm <b>Kiểm tra cập nhật</b> → có bản mới thì bấm <b>Cập nhật</b>. Hệ thống tự sao lưu trước; cập nhật lỗi thì tự quay về bản cũ.</div>
-    <div class="cach"></div><button class="nut" ${qt?'':'disabled'} onclick="toast('Đang là bản mới nhất')">Kiểm tra cập nhật</button></div>
+  ${theCapNhat()}
   <div class="the"><h2>Dữ liệu của bản mẫu</h2><div class="ghi-chu">Bản mẫu lưu trong trình duyệt của máy này. Có thể xuất ra tệp để gửi người khác xem cùng dữ liệu.</div><div class="cach"></div>
     <div class="hang"><button class="nut" onclick="xuatJson()">⬇ Xuất dữ liệu (.json)</button><label class="nut">⬆ Nhập dữ liệu<input type="file" accept=".json" class="an" onchange="nhapJson(this)"></label>${localStorage.getItem(KEY+'_truoc_capnhat')?'<button class="nut" onclick="khoiPhucTruocCapNhat()">↩ Khôi phục dữ liệu trước lần cập nhật</button>':''}<button class="nut do" onclick="hoi('Đặt lại toàn bộ dữ liệu mẫu ban đầu?',()=>{S=DU_LIEU_MAU();luu();ve();toast('Đã đặt lại dữ liệu mẫu')})">Đặt lại dữ liệu mẫu</button></div></div>
   </div><div class="luoi">
