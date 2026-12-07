@@ -196,7 +196,7 @@ function guiChiDao(){ const noi=(CD.noi||'').trim(); if(!noi){ toast('Nhập n�
   const cb=$('#chat-o'); if(cb) cb.value=''; if(CD.tuSoan) UI.chatTep=[]; luu(); dongHop(); toast(ids.length>1?`Đã gửi chỉ đạo tới ${ids.length} nơi`:CD.ds.length>1?`Đã giao 1 việc chung cho ${CD.ds.length} người`:'Đã gửi chỉ đạo'); ve(); }
 
 /* ---------- Nhắn tới… (Ctrl+K) ---------- */
-function moNhanToi(){ moHop(`<div class="than"><input id="nt-o" class="o-lon" placeholder="Gõ tên đơn vị, phòng hoặc người — ví dụ: thắng lợi kế toán" oninput="veNhanToi()" onkeydown="if(event.key==='Enter'){const a=$('#nt-ds .muc-nt');a&&a.click()}">
+function moNhanToi(){ moHop(`<div class="dau"><h2 style="margin:0">💬 Nhắn tới…</h2><button class="nut" style="margin-left:auto" onclick="dongHop()">✕ Đóng</button></div><div class="than"><input id="nt-o" class="o-lon" placeholder="Gõ tên đơn vị, phòng hoặc người — ví dụ: thắng lợi kế toán" oninput="veNhanToi()" onkeydown="if(event.key==='Enter'){const a=$('#nt-ds .muc-nt');a&&a.click()}">
   <div id="nt-ds" style="margin-top:10px"></div></div>`,'min(640px,96vw)'); veNhanToi(); setTimeout(()=>$('#nt-o')?.focus(),30); }
 function veNhanToi(){ const q=$('#nt-o').value; const kq=[];
   S.org.forEach(o=>{ if(!thayKenh('k:'+o.id)) return; const cha=O(o.parent); const ten=o.name+' '+(cha?cha.name+' '+viTat(cha):''); if(khopTim(ten,q)) kq.push({ic:'🏢',ten:o.name,phu:(cha?cha.name+' · ':'')+o.loai, go:`moKenh('k:${o.id}')`, n:soChuaDoc('k:'+o.id)}); });

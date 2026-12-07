@@ -102,6 +102,23 @@
  },
  "ban": [
   {
+   "ban": 78,
+   "ngay": "2026-12-07",
+   "tom": "Mọi hộp thoại đều có nút ✕ Đóng; bấm ra ngoài chỉ giữ hộp khi anh/chị đã gõ nội dung thật.",
+   "muc": [
+    {
+     "l": "chung",
+     "k": "loi",
+     "t": "Hộp “💬 Nhắn tới…” có nút ✕ Đóng ở đầu hộp. Hộp nào còn thiếu nút đóng (hộp nhỏ, hộp thoại, ngăn trượt) nay tự thêm thanh ✕ Đóng ở trên cùng."
+    },
+    {
+     "l": "chung",
+     "k": "sua",
+     "t": "Bấm ra ngoài / phím Esc: chỉ giữ hộp lại khi đã gõ nội dung (tiêu đề, ghi chú, lý do…). Ô tìm kiếm không tính — gõ chữ tìm rồi bấm ra ngoài vẫn đóng được."
+    }
+   ]
+  },
+  {
    "ban": 77,
    "ngay": "2026-12-07",
    "tom": "Thư ký Ban TGĐ và văn thư Công ty chuyển về Phòng Hành chính – Nhân sự.",

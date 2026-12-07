@@ -3,7 +3,7 @@ const KEY = 'vanphongso_banmau';
 /* PB_APP = số phiên bản app (khớp tên bộ nhớ đệm trong sw.js: vps-banmau-<PB_APP>). Cập nhật app KHÔNG xoá dữ liệu đang thử:
    chỉ tạo dữ liệu mẫu khi máy CHƯA có dữ liệu; phần mới thêm bằng các bước bổ sung trong taiDuLieu();
    trước mỗi lần lên bản mới, giữ 1 bản dữ liệu cũ ở KEY+'_truoc_capnhat' để khôi phục nếu cần. */
-const PB_APP = 77, PB_DL = 8;
+const PB_APP = 78, PB_DL = 8;
 /* bản 56: lời chào theo giới tính — u.gt (nam / nu) ghi ở Sửa tài khoản; người mẫu có sẵn bảng dưới */
 const GT_MAU = {u1:'nam',u2:'nu',u3:'nam',u4:'nam',u5:'nu',u6:'nam',u7:'nu',u8:'nam',u9:'nu',u10:'nam',u11:'nam',u12:'nu',u13:'nam',u14:'nu',u15:'nam',u16:'nu',u17:'nam',u18:'nu',u19:'nam',u20:'nu',
                  u21:'nu',u22:'nu',u23:'nam',u24:'nam',u25:'nu',u26:'nu',u27:'nu',u28:'nu'};
@@ -158,18 +158,24 @@ function traCuon(goc,c){ if(!goc||!c||tieuDeCuon(goc)!==c.td) return; const dem=
 /* bản 74 (anh báo 07/12/2026: đang giao việc bấm ra ngoài là mất màn hình): hộp có Ô NHẬP LIỆU (giao việc, đặt lịch, đơn nghỉ, lý do…)
    KHÔNG đóng khi bấm ra ngoài / Esc — rung nhẹ + nhắc bấm Đóng / ✕ / Huỷ. Hộp chỉ để xem vẫn bấm ngoài là đóng.
    Ngăn chi tiết (việc) chỉ giữ lại khi đang gõ dở (ô chữ khác giá trị ban đầu, VD trao đổi chưa gửi). */
-const oNhapLieu = el => !!el && [...el.querySelectorAll('textarea,select,input')].some(i=>!i.disabled&&!i.readOnly&&!/^(checkbox|radio|file|hidden|button|submit|range|color)$/.test(i.type||'')&&!i.closest('.an'));
+/* bản 78: chỉ giữ hộp khi ĐÃ GÕ chữ vào ô nhập (ô chữ / ô nhiều dòng có nội dung); ô tìm kiếm, ô ngày giờ, ô chọn không tính.
+   Mọi hộp / ngăn luôn có nút đóng: hộp nào chưa có nút gọi dongHop / dongHopNho / dongNgan thì tự thêm thanh “✕ Đóng” ở đầu. */
+const laOTim = i => i.type==='search'||i.hasAttribute('data-tim')||/^(gõ|tìm|🔍)/i.test((i.placeholder||'').trim());
+const oNhapLieu = el => !!el && [...el.querySelectorAll('textarea,input')].some(i=>!i.disabled&&!i.readOnly&&(i.tagName==='TEXTAREA'||/^(text|email|tel|url)$/.test(i.type))&&!laOTim(i)&&i.value.trim()!==''&&!i.closest('.an'));
+function themNutDong(h, fn){ if(!h) return;   /* 'dongHop(' không khớp nhầm 'dongHopNho(' */
+  if([...h.querySelectorAll('[onclick]')].some(e=>(e.getAttribute('onclick')||'').includes(fn+'('))) return;
+  const d=document.createElement('div'); d.className='dau dau-dong'; d.innerHTML=`<button class="nut" style="margin-left:auto" onclick="${fn}()">✕ Đóng</button>`; h.prepend(d); }
 const goDo = el => !!el && [...el.querySelectorAll('textarea,input')].some(i=>!i.disabled&&!/^(checkbox|radio|file|hidden|button|submit|range|color)$/.test(i.type||'')&&i.value!==i.defaultValue);
 function giuHop(h){ toast('Đang nhập dở – bấm Đóng / ✕ / Huỷ nếu muốn thoát'); h.classList.remove('rung'); void h.offsetWidth; h.classList.add('rung'); }
 function bamNgoai(id, dong, chiKhiGoDo){ const h=$('#'+id); if(h&&(chiKhiGoDo?goDo(h):oNhapLieu(h))){ giuHop(h); return; } dong(); }
 function hopNho(html){ const cu=chupCuon($('#hop-nho')); dongHopNho(); const m=document.createElement('div'); m.className='man'; m.id='man-nho'; m.style.zIndex=40; m.onclick=()=>bamNgoai('hop-nho',dongHopNho);
-  const h=document.createElement('div'); h.className='hopthoai hop-nho'; h.id='hop-nho'; h.innerHTML=html; document.body.append(m,h); traCuon(h,cu); }
+  const h=document.createElement('div'); h.className='hopthoai hop-nho'; h.id='hop-nho'; h.innerHTML=html; document.body.append(m,h); themNutDong(h,'dongHopNho'); traCuon(h,cu); }
 function dongHopNho(){ $('#man-nho')?.remove(); $('#hop-nho')?.remove(); }
 function moHop(html, rong){ const cu=chupCuon($('#hop')); dongHop(); const m=document.createElement('div'); m.className='man tren'; m.id='man-hop'; m.onclick=()=>bamNgoai('hop',dongHop);
-  const h=document.createElement('div'); h.className='hopthoai'; h.id='hop'; if(rong) h.style.width=rong; h.innerHTML=html; document.body.append(m,h); traCuon(h,cu); }
+  const h=document.createElement('div'); h.className='hopthoai'; h.id='hop'; if(rong) h.style.width=rong; h.innerHTML=html; document.body.append(m,h); themNutDong(h,'dongHop'); traCuon(h,cu); }
 function dongHop(){ $('#man-hop')?.remove(); $('#hop')?.remove(); }
 function moNgan(html){ const cu=chupCuon($('#ngan')); dongNgan(); const m=document.createElement('div'); m.className='man'; m.id='man-ngan'; m.onclick=()=>bamNgoai('ngan',dongNgan,true);
-  const n=document.createElement('div'); n.className='ngan'; n.id='ngan'; n.innerHTML=html; document.body.append(m,n); traCuon(n,cu); }
+  const n=document.createElement('div'); n.className='ngan'; n.id='ngan'; n.innerHTML=html; document.body.append(m,n); themNutDong(n,'dongNgan'); traCuon(n,cu); }
 function dongNgan(){ $('#man-ngan')?.remove(); $('#ngan')?.remove(); }
 
 /* ---------- định tuyến ---------- */
