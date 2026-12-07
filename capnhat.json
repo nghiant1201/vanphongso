@@ -102,6 +102,27 @@
  },
  "ban": [
   {
+   "ban": 69,
+   "ngay": "2026-12-07",
+   "tom": "Hôm nay: thêm thẻ Việc của tôi sắp tới, Phòng tôi hôm nay; mỗi người tự tuỳ chỉnh thẻ hiện và thứ tự.",
+   "muc": [
+    {
+     "l": "chung",
+     "k": "moi",
+     "t": "Trang Hôm nay có nút ⚙️ Tuỳ chỉnh: mỗi người tự tích thẻ muốn hiện và đổi thứ tự (↑ ↓) cho riêng mình – Lịch hôm nay, Chat, Việc của tôi, Lịch tuần, danh sách Chờ tôi xử lý, thẻ cần trả lời, Phòng tôi hôm nay, Bảng tin, KPI của tôi, Hạn KPI, ô số KPI; có nút Về mặc định.",
+     "dl": "Thêm S.hnTuy[người dùng]={bat,thu} khi người đó tuỳ chỉnh; chưa chỉnh thì theo mặc định."
+    },
+    {
+     "l": "chung",
+     "k": "moi",
+     "t": "Thẻ “✅ Việc của tôi sắp tới” (5 việc gần hạn, quá hạn lên đầu) và “👥 Phòng tôi hôm nay” cho trưởng đơn vị / người phụ trách (mỗi người: việc đang làm, quá hạn, ai chưa có việc) – trang Hôm nay của vai thường không còn trống.",
+     "anh": {
+      "viec": "Bấm 1 người trong thẻ Phòng tôi hôm nay mở thẳng việc của người đó (Người tôi quản lý)."
+     }
+    }
+   ]
+  },
+  {
    "ban": 68,
    "ngay": "2026-12-07",
    "tom": "Hôm nay gọn lại: bỏ Lịch tuần, bỏ KPI (tạm), Chat tin chưa đọc lên dưới Lịch hôm nay; ô Chờ tôi xử lý bấm là mở danh sách để xử lý.",

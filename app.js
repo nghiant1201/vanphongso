@@ -3,7 +3,7 @@ const KEY = 'vanphongso_banmau';
 /* PB_APP = số phiên bản app (khớp tên bộ nhớ đệm trong sw.js: vps-banmau-<PB_APP>). Cập nhật app KHÔNG xoá dữ liệu đang thử:
    chỉ tạo dữ liệu mẫu khi máy CHƯA có dữ liệu; phần mới thêm bằng các bước bổ sung trong taiDuLieu();
    trước mỗi lần lên bản mới, giữ 1 bản dữ liệu cũ ở KEY+'_truoc_capnhat' để khôi phục nếu cần. */
-const PB_APP = 68, PB_DL = 8;
+const PB_APP = 69, PB_DL = 8;
 /* bản 56: lời chào theo giới tính — u.gt (nam / nu) ghi ở Sửa tài khoản; người mẫu có sẵn bảng dưới */
 const GT_MAU = {u1:'nam',u2:'nu',u3:'nam',u4:'nam',u5:'nu',u6:'nam',u7:'nu',u8:'nam',u9:'nu',u10:'nam',u11:'nam',u12:'nu',u13:'nam',u14:'nu',u15:'nam',u16:'nu',u17:'nam',u18:'nu',u19:'nam',u20:'nu',
                  u21:'nu',u22:'nu',u23:'nam',u24:'nam',u25:'nu',u26:'nu',u27:'nu',u28:'nu'};
@@ -345,28 +345,75 @@ function trangHomNay(){
   const u=toi(), hn=homNay();
   const viecToi=S.tasks.filter(t=>laNguoiLam(t) && !['xong','huy'].includes(t.status));
   const qh=viecToi.filter(quaHan), homnay=viecToi.filter(t=>t.due===hn);
-  const cxl=dsChoXuLy();
-  /* bản 68 (anh chốt 07/12/2026): Hôm nay gọn — 3 ô số (bỏ KPI tạm thời); bỏ Lịch tuần; bỏ danh sách Chờ tôi xử lý (bấm ô số mở hộp để xử lý);
-     2 cột: TRÁI Lịch hôm nay + Chat – tin chưa đọc · PHẢI thẻ cần trả lời (lời mời họp, thư ký) + Bảng tin.
+  const cxl=dsChoXuLy(), tuy=hnTuy(), bat=k=>tuy.bat[k];
+  /* bản 68–69: 3 ô số; 2 cột TRÁI (Lịch hôm nay, Chat, Việc của tôi…) · PHẢI (thẻ cần trả lời, Phòng tôi, Bảng tin…).
+     Bản 69: MỖI NGƯỜI TỰ CHỌN thẻ hiện + thứ tự (⚙️ Tuỳ chỉnh) — lưu S.hnTuy[uid]; chưa chỉnh thì theo mặc định HN_THE.
      Điện thoại / iPad (1 cột): thẻ cần trả lời ngay dưới ô số. */
-  const ttin=`${theLoiMoiHop()}${theSepHomNay()}${theThuKyHomNay()}`;
+  const ttin=bat('ttin')?`${theLoiMoiHop()}${theSepHomNay()}${theThuKyHomNay()}`:'';
+  const ctx={viecToi, ttin, daChinh:!!tuy.daChinh}, cot=c=>tuy.thu.filter(k=>HN_THE[k]&&HN_THE[k].cot===c&&bat(k)).map(k=>HN_THE[k].ve(ctx)).join('');
+  const cardToi=bat('oKpi')?S.cards.find(c=>c.id===`u:${S.me}:2026-Q4`):null, kq=cardToi?ketQuaCaNhan(cardToi):null;
   return `<div class="hang" style="margin-bottom:14px"><div><h1>Chào ${xungHo(u)}${esc(u.name)}</h1><div>${esc(u.title)} · ${esc(tenNgan(O(u.org)))}</div></div>
-    <div style="margin-left:auto" class="hang"><button class="nut to" onclick="moNhanToi()">💬 Nhắn tới…</button><button class="nut chinh to an-dt" onclick="moGiaoViec('')">＋ Giao việc</button></div></div>
-  <div class="luoi luoi-3 hn-so">
+    <div style="margin-left:auto" class="hang"><button class="nut to" onclick="moTuyHN()" title="Chọn thẻ hiện trên trang Hôm nay của bạn">⚙️ Tuỳ chỉnh</button><button class="nut to" onclick="moNhanToi()">💬 Nhắn tới…</button><button class="nut chinh to an-dt" onclick="moGiaoViec('')">＋ Giao việc</button></div></div>
+  <div class="luoi ${bat('oKpi')?'luoi-4':'luoi-3'} hn-so">
     <div class="the o-so do" onclick="UI.viecTab='cuatoi';UI.viecLoc='quahan';location.hash='#viec'"><span class="ten">Việc quá hạn của tôi</span><span class="so-lon">${qh.length}</span><span class="mo-ta">Bấm để xem</span></div>
     <div class="the o-so cam" onclick="UI.viecTab='cuatoi';UI.viecLoc='homnay';location.hash='#viec'"><span class="ten">Việc hạn hôm nay</span><span class="so-lon">${homnay.length}</span><span class="mo-ta">${viecToi.length} việc đang mở</span></div>
     <div class="the o-so tim" onclick="moChoXuLy()"><span class="ten">Chờ tôi xử lý</span><span class="so-lon">${cxl.n}</span><span class="mo-ta">${cxl.n?'Bấm để xử lý':'Không có gì chờ'}</span></div>
+    ${bat('oKpi')?`<div class="the o-so xanh" onclick="UI.chamCard='u:${S.me}:2026-Q4';location.hash='#kpi-cham'"><span class="ten">KPI Quý IV (dự kiến)</span><span class="so-lon">${kq?so(kq.tong,1)+'%':'—'}</span><span class="mo-ta">${kq?`<b>${kq.xepLoai}</b>`:'Chưa có thẻ KPI cá nhân'}</span></div>`:''}
   </div>
   ${theCapNhatMoi()}<div class="cach"></div>
   ${ttin?`<div class="chi-dt hn-ttin">${ttin}</div>`:''}
-  <div class="luoi luoi-2"><div class="luoi" id="cot-trai">
-    ${theLichHomNay()}
-    <div class="the"><div class="dau-the"><h2>💬 Chat – tin chưa đọc</h2><div class="phai"><a href="#chat">Mở chat →</a></div></div>${tomTatChat()}</div>
-  </div><div class="luoi">
-    ${ttin?`<div class="an-dt luoi">${ttin}</div>`:''}
-    ${theBangTinHomNay()}
-  </div></div>`;
+  <div class="luoi luoi-2"><div class="luoi" id="cot-trai">${cot('trai')||'<div class="the">Cột này trống – bấm <b>⚙️ Tuỳ chỉnh</b> để thêm thẻ.</div>'}</div>
+    <div class="luoi">${cot('phai')}</div></div>`;
 }
+/* bản 69: TUỲ CHỈNH TRANG HÔM NAY — danh mục thẻ; mac = bật mặc định; chi = chỉ ai dùng được (ẩn khỏi danh sách nếu không) */
+const HN_THE = {
+  lich:   {ten:'📅 Lịch hôm nay', cot:'trai', mac:1, ve:()=>theLichHomNay()},
+  chat:   {ten:'💬 Chat – tin chưa đọc', cot:'trai', mac:1, ve:()=>`<div class="the"><div class="dau-the"><h2>💬 Chat – tin chưa đọc</h2><div class="phai"><a href="#chat">Mở chat →</a></div></div>${tomTatChat()}</div>`},
+  viec:   {ten:'✅ Việc của tôi sắp tới', cot:'trai', mac:1, ve:c=>theViecSapToi(c.viecToi)},
+  tuan:   {ten:'📆 Lịch tuần này', cot:'trai', mac:0, ve:()=>theLichTuan()},
+  cxl:    {ten:'📥 Danh sách Chờ tôi xử lý', cot:'trai', mac:0, ve:()=>{ const x=dsChoXuLy(); return `<div class="the"><div class="dau-the"><h2>📥 Chờ tôi xử lý (${x.n})</h2></div>${x.h||'<div>Không có gì chờ xử lý.</div>'}</div>`; }},
+  ttin:   {ten:'📩 Thẻ cần trả lời (lời mời họp, thư ký xếp lịch) – chỉ hiện khi có', cot:'phai', mac:1, ve:c=>c.ttin?`<div class="an-dt luoi">${c.ttin}</div>`:''},
+  donvi:  {ten:'👥 Phòng tôi hôm nay (người tôi quản lý)', cot:'phai', mac:1, chi:()=>donViDungDau(S.me).length||phuTrachCua(S.me).length, ve:c=>c.ttin&&!c.daChinh?'':theDonViHomNay()},
+  bangtin:{ten:'📰 Bảng tin nội bộ', cot:'phai', mac:1, ve:()=>theBangTinHomNay()},
+  kpi:    {ten:'🎯 KPI của tôi – Quý IV', cot:'phai', mac:0, ve:()=>{ const c=S.cards.find(c=>c.id===`u:${S.me}:2026-Q4`); return c&&c.rows.length?`<div class="the"><div class="dau-the"><h2>🎯 KPI của tôi – Quý IV/2026</h2><div class="phai"><a onclick="UI.chamCard='${c.id}';location.hash='#kpi-cham'">Chi tiết →</a></div></div>
+      ${c.rows.map(r=>{const k=K(r.code); const d=diemDong(c,r); return `<div style="margin-bottom:8px"><div class="hang"><b style="flex:1">${esc(k.name)}</b><span>${d==null?'—':so(d,1)+'%'}</span></div><div class="thanh"><i class="${d==null?'':d>=100?'xanh':d>=80?'':'do'}" style="width:${Math.min(100,d||0)}%"></i></div></div>`;}).join('')}</div>`:`<div class="the"><h2 style="margin-top:0">🎯 KPI của tôi</h2><div>Chưa có thẻ KPI cá nhân quý này.</div></div>`; }},
+  hankpi: {ten:'🗓️ Hạn KPI sắp tới', cot:'phai', mac:0, ve:()=>{ const hn=homNay(); return `<div class="the"><div class="dau-the"><h2>🗓️ Hạn KPI sắp tới</h2></div>
+      ${(S.lich||[]).filter(l=>l.ngay>=hn).slice(0,6).map(l=>{const n=soNgay(hn,l.ngay); return `<div class="hang" style="padding:6px 0;border-bottom:1px solid #eef1f4"><span class="nhan ${n<=7?'cam':'trang'}" style="min-width:86px;text-align:center">${ngayVN(l.ngay)}</span><div style="flex:1"><b>${esc(l.ten)}</b><div class="mo-ta">${esc(l.ai)} · còn ${n} ngày</div></div></div>`;}).join('')||'<div>Không có hạn KPI sắp tới.</div>'}</div>`; }},
+};
+const HN_O_KPI = '🎯 Ô số KPI Quý (dự kiến) cạnh 3 ô số';
+function hnTuy(uid=S.me){ const g=(S.hnTuy||{})[uid], bat={}, thu=Object.keys(HN_THE).slice();
+  Object.entries(HN_THE).forEach(([k,v])=>bat[k]=!!v.mac); bat.oKpi=false;
+  if(!g) return {bat,thu,daChinh:false};
+  Object.assign(bat,g.bat||{}); const t=(g.thu||[]).filter(k=>HN_THE[k]); return {bat, thu:[...t,...thu.filter(k=>!t.includes(k))], daChinh:true}; }
+function luuTuyHN(f){ S.hnTuy=S.hnTuy||{}; const t=hnTuy(); f(t); S.hnTuy[S.me]={bat:t.bat,thu:t.thu}; luu(); ve(); moTuyHN(); }
+const batTatHN = k => luuTuyHN(t=>t.bat[k]=!t.bat[k]);
+function doiThuHN(k,b){ luuTuyHN(t=>{ const c=HN_THE[k].cot, cung=t.thu.filter(x=>HN_THE[x].cot===c), i=cung.indexOf(k), j=i+b; if(j<0||j>=cung.length) return;
+  const a=t.thu.indexOf(cung[i]), z=t.thu.indexOf(cung[j]); [t.thu[a],t.thu[z]]=[t.thu[z],t.thu[a]]; }); }
+function macDinhHN(){ if(S.hnTuy) delete S.hnTuy[S.me]; luu(); ve(); moTuyHN(); toast('Đã về bố cục mặc định'); }
+function moTuyHN(){ const t=hnTuy(), dsCot=c=>t.thu.filter(k=>HN_THE[k].cot===c&&(!HN_THE[k].chi||HN_THE[k].chi()));
+  const dong=(k,i,n)=>`<div class="tuy-dong"><label><input type="checkbox" ${t.bat[k]?'checked':''} onchange="batTatHN('${k}')"> ${esc(HN_THE[k].ten)}</label>
+    <span class="tuy-nut"><button class="nut nho" ${i?'':'disabled'} onclick="doiThuHN('${k}',-1)" title="Lên">↑</button><button class="nut nho" ${i<n-1?'':'disabled'} onclick="doiThuHN('${k}',1)" title="Xuống">↓</button></span></div>`;
+  const khoi=(c,ten)=>{ const a=dsCot(c); return `<div class="tuy-cot"><h3>${ten}</h3>${a.map((k,i)=>dong(k,i,a.length)).join('')}</div>`; };
+  moHop(`<div class="dau"><h2 style="margin:0">⚙️ Tuỳ chỉnh trang Hôm nay của bạn</h2><button class="nut" style="margin-left:auto" onclick="dongHop()">Xong</button></div>
+    <div class="than"><div style="margin-bottom:8px">Tích thẻ muốn hiện, bấm ↑ ↓ để đổi thứ tự. Chỉ áp cho <b>riêng bạn</b>, người khác không đổi. Trên điện thoại: cột trái hiện trước, cột phải sau.</div>
+      <div class="tuy-dong"><label><input type="checkbox" ${t.bat.oKpi?'checked':''} onchange="batTatHN('oKpi')"> ${HN_O_KPI}</label></div>
+      <div class="tuy-luoi">${khoi('trai','Cột trái')}${khoi('phai','Cột phải')}</div>
+      <div style="margin-top:10px"><button class="nut" onclick="macDinhHN()">↺ Về mặc định</button></div></div>`); }
+/* bản 69: 2 thẻ cho Hôm nay khỏi trống với vai thường —
+   ✅ Việc của tôi sắp tới (mọi người): tối đa 5 việc đang mở, quá hạn lên đầu rồi theo hạn gần nhất.
+   👥 Phòng tôi hôm nay (người đứng đầu / phụ trách): mỗi người 1 dòng – việc đang làm, quá hạn, ai chưa có việc; chỉ hiện khi không có thẻ lời mời / thư ký. */
+function theViecSapToi(viecToi){ const hn=homNay(), k=t=>quaHan(t)?0:t.due?1:2;
+  const ds=viecToi.slice().sort((a,b)=>k(a)-k(b)||(a.due||'').localeCompare(b.due||'')).slice(0,5);
+  return `<div class="the"><div class="dau-the"><h2>✅ Việc của tôi sắp tới</h2><div class="phai"><a onclick="UI.viecTab='cuatoi';UI.viecLoc='tatca';location.hash='#viec'">Tất cả ${viecToi.length} việc →</a></div></div>
+    ${ds.map(t=>`<div class="dong-viec" onclick="moViec('${t.id}')"><span>${quaHan(t)?'⏰':t.due===hn?'📌':'✅'}</span><div class="ten"><div class="t mot-dong">${esc(t.title)}</div><div class="phu">${hanHtml(t)||'Chưa đặt hạn'}${t.creator&&t.creator!==S.me&&U(t.creator)?' · giao bởi '+esc(U(t.creator).name):''}</div></div></div>`).join('')||'<div style="padding:6px 0">Không có việc nào đang mở. 👍</div>'}</div>`; }
+function theDonViHomNay(){ const dv=donViDungDau(S.me).concat(phuTrachCua(S.me)); if(!dv.length) return '';
+  const tat=nguoiQuanLy(); if(!tat.length) return ''; const qh=tat.reduce((s,r)=>s+r.qh,0), trong=tat.filter(r=>!r.mo).length;
+  const ten=dv.length===1?tenNgan(dv[0]):'Người tôi quản lý', moi=`UI.viecTab='phamvi';UI.viecNguoi=null;location.hash='#viec'`;
+  return `<div class="the"><div class="dau-the"><h2>👥 ${esc(ten)} hôm nay</h2><div class="phai"><a onclick="${moi}">Xem tất cả →</a></div></div>
+    <div class="dv-tom"><b>${tat.length}</b> người · ${qh?`<b class="chu-do">${qh} việc quá hạn</b>`:'không ai quá hạn'}${trong?` · <b>${trong}</b> người chưa có việc`:''}</div>
+    ${tat.slice(0,5).map(r=>`<div class="dong-viec" onclick="UI.viecTab='phamvi';UI.viecNguoi='${r.u.id}';location.hash='#viec'">${anh(r.u,26)}<div class="ten"><div class="t mot-dong">${esc(r.u.name)}</div><div class="phu mot-dong">${esc(r.u.title||'')}</div></div>
+      <div class="dv-so">${r.qh?`<span class="nhan do">${r.qh} quá hạn</span>`:''}${r.mo?`<span class="nhan trang">${r.mo} đang làm</span>`:'<span class="nhan trang">chưa có việc</span>'}</div></div>`).join('')}
+    ${tat.length>5?`<div style="padding-top:6px"><a onclick="${moi}">+ ${tat.length-5} người nữa →</a></div>`:''}</div>`; }
 /* bản 68: CHỜ TÔI XỬ LÝ — gom công văn, đề nghị thanh toán, tờ trình, chỉ đạo chưa nhận, việc chờ duyệt / phân công, KPI; mở trong hộp từ ô số */
 function dsChoXuLy(){
   const choDuyet=S.tasks.filter(t=>t.status==='duyet'&&t.creator===S.me);
