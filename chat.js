@@ -183,6 +183,7 @@ function veChiDao(){ moHop(`<div class="dau"><h2 style="margin:0">📌 Gửi ch�
     <label class="nhan-o">5. Tuỳ chọn</label><div class="hang"><label><input type="checkbox" ${CD.gap?'checked':''} onchange="CD.gap=this.checked"> Gấp</label><label><input type="checkbox" ${CD.canNhan?'checked':''} onchange="CD.canNhan=this.checked"> Bắt buộc bấm “Đã nhận”</label></div>
   </div><div class="chan"><button class="nut to" onclick="dongHop()">Huỷ</button><button class="nut chinh to" onclick="guiChiDao()">📌 Gửi chỉ đạo</button></div>`,'min(720px,96vw)'); }
 function guiChiDao(){ const noi=(CD.noi||'').trim(); if(!noi){ toast('Nhập nội dung chỉ đạo'); return; } if(!CD.ds.length){ toast('Chọn người hoặc đơn vị nhận'); return; } const loi=loiNoiNhan(CD.ds); if(loi){ toast(loi); return; }
+  if(typeof choGiaoNghi==='function'&&!choGiaoNghi(uidsNhan(CD.ds),CD.han,guiChiDao)) return;   /* bản 74: ngày nghỉ phép không giao việc */
   const ch=UI.chatKenh, now=new Date().toISOString(); let goc=CD.tuTin?S.msgs.find(m=>m.id===CD.tuTin):null;
   const nhom=ch.startsWith('n:'), nguoiNhan=[...new Set(CD.ds.flatMap(n=>n.t==='u'?[n.id]:[O(n.id).head]).filter(Boolean))];
   const theoDoi=ch.startsWith('k:')?truongPho(ch.slice(2)).filter(u=>u!==S.me&&!nguoiNhan.includes(u)):[];

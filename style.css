@@ -1157,3 +1157,6 @@ a.so-tv{color:inherit;text-decoration:underline dotted;text-underline-offset:3px
 .tt-buoc span.on.huy{background:#c62828;border-color:#c62828}
 .tt-buoc i{font-style:normal;color:#000}
 .nut.do-chu{color:#c62828;border-color:#c62828}
+/* bản 74: hộp đang nhập liệu – bấm ra ngoài thì rung nhẹ thay vì đóng */
+@keyframes rung{0%,100%{translate:0}20%{translate:-8px 0}40%{translate:8px 0}60%{translate:-5px 0}80%{translate:5px 0}}
+.hopthoai.rung,.ngan.rung{animation:rung .35s}

@@ -75,6 +75,7 @@ function veXinNghi(){ const ds=nguoiDuyetNghi(), mot=XN.tu===XN.den, sn=soNgayNg
     <label>Người duyệt</label>${ds.length?`<select id="xn-duyet" onchange="docXinNghi()">${ds.map((u,i)=>`<option value="${u}" ${XN.duyet===u?'selected':''}>${esc(U(u).name)} – ${esc(U(u).title||'')}${i===0?' (cấp trên trực tiếp)':''}</option>`).join('')}</select>`:'<div><b>Không cần duyệt</b> (anh/chị là cấp cao nhất) – đơn tự ghi nhận.</div>'}
   </div>
   ${daCo.length?`<div class="kiem cam">⚠️ Đã có đơn nghỉ trùng ngày: ${daCo.map(n=>`${esc(tenNghi(n))} ${khoangNghi(n)} (${TT_NGHI[n.tt][0].toLowerCase()})`).join('; ')}</div>`:''}
+  ${(()=>{ const v=viecTrongNghi({...XN,u:S.me}); return v.length?`<div class="kiem cam">✅ Anh/chị có ${v.length} việc hạn trong những ngày nghỉ – nhớ bàn giao hoặc xin người giao đổi hạn:<div>${v.slice(0,6).map(t=>`· ${ngayVN(t.due)}: <b>${esc(t.title)}</b> (giao bởi ${esc(U(t.creator).name)})`).join('<br>')}</div></div>`:''; })()}
   ${trung.length?`<div class="kiem cam">📅 Trong những ngày nghỉ anh/chị đang có lịch – nhớ báo hoặc trả lời “Không tham gia”:<div>${trung.map(x=>`· ${thuCua(x.d)} ${ngayVN(x.d)} ${gioLich(x.e)}: <b>${esc(x.e.ten)}</b>`).join('<br>')}</div></div>`:''}
   <div class="hang phai-hang" style="margin-top:12px"><button class="nut to" onclick="dongHop()">Huỷ</button><button class="nut to chinh" onclick="guiXinNghi()">📨 Gửi đơn</button></div></div>`); }
 function guiXinNghi(){ docXinNghi(); const ly=(XN.lyDo||'').trim(); if(!ly){ toast('Cần ghi lý do nghỉ'); $('#xn-ly')?.focus(); return; }
@@ -108,7 +109,8 @@ function moNghi(id){ const n=DNg(id); if(!n) return; if(!xemDuocNghi(n)){ toast(
   <h3>Nhật ký</h3>${(n.log||[]).slice().reverse().map(l=>`<div class="nhat-ky">${gioVN(l.at)} · <b>${esc(U(l.u).name)}</b>: ${esc(l.t)}</div>`).join('')}</div>`); }
 function duyetNghi(id){ const n=DNg(id); if(!n||n.tt!=='cho'||n.duyet!==S.me){ toast('Chỉ người duyệt được duyệt đơn đang chờ'); return; }
   n.tt='duyet'; n.xl={u:S.me,at:new Date().toISOString()}; ghiNghi(n,'Duyệt đơn nghỉ');
-  baoTin([n.u],'lich',`${U(S.me).name} đã duyệt đơn nghỉ ${khoangNghi(n)} của bạn`,{k:'nghi',id}); baoThuKyNghi(n,`🌴 Đơn nghỉ ${khoangNghi(n)} của ${tenDayDu(n.u)} đã được duyệt`); luu(); toast('Đã duyệt đơn nghỉ'); if($('#hop')&&!$('#hop .dong-viec')) dongHop(); ve(); }
+  baoTin([n.u],'lich',`${U(S.me).name} đã duyệt đơn nghỉ ${khoangNghi(n)} của bạn`,{k:'nghi',id}); baoThuKyNghi(n,`🌴 Đơn nghỉ ${khoangNghi(n)} của ${tenDayDu(n.u)} đã được duyệt`);
+  viecTrongNghi(n).filter(t=>t.creator!==n.u).forEach(t=>{ baoTin([t.creator],'viec',`🌴 ${U(n.u).name} nghỉ phép ${khoangNghi(n)} – việc “${t.title}” hạn ${ngayVN(t.due)} rơi vào ngày nghỉ, cân nhắc đổi hạn / giao người khác`,{k:'viec',id:t.id}); ghiNhatKy(t,`Người làm nghỉ phép ${khoangNghi(n)} (đơn đã duyệt)`); }); luu(); toast('Đã duyệt đơn nghỉ'); if($('#hop')&&!$('#hop .dong-viec')) dongHop(); ve(); }
 function tuChoiNghi(id){ const n=DNg(id); if(!n||n.tt!=='cho'||n.duyet!==S.me) return;
   hoiLyDo('Lý do không duyệt?', ly=>{ n.tt='tuchoi'; n.xl={u:S.me,at:new Date().toISOString(),ly}; ghiNghi(n,'Từ chối: '+ly);
     baoTin([n.u],'lich',`${U(S.me).name} không duyệt đơn nghỉ ${khoangNghi(n)}: ${ly}`,{k:'nghi',id}); baoThuKyNghi(n,`Đơn nghỉ ${khoangNghi(n)} của ${tenDayDu(n.u)} không được duyệt – lịch giữ nguyên`); luu(); dongHop(); toast('Đã từ chối'); ve(); }); }
@@ -117,3 +119,36 @@ function huyNghi(id){ const n=DNg(id); if(!n||n.u!==S.me) return; if(!(n.tt==='c
     if(n.duyet) baoTin([n.duyet],'lich',`${U(S.me).name} đã huỷ đơn nghỉ ${khoangNghi(n)}${daDuyet?' (đơn đã duyệt)':''}`,{k:'nghi',id}); baoThuKyNghi(n,`${tenDayDu(n.u)} đã huỷ đơn nghỉ ${khoangNghi(n)}`); luu(); dongHop(); toast('Đã huỷ đơn'); ve(); }); }
 function diToiNghi(id){ const n=DNg(id); if(!n) return; UI.lichCua=laThuKyCuaNghi(n)?n.u:''; UI.lichNgay=n.tu; UI.lichThang=n.tu.slice(0,7);
   if(location.hash!=='#lich'){ location.hash='#lich'; setTimeout(()=>moNghi(id),80); } else { ve(); moNghi(id); } }
+
+/* ===== bản 74 (anh chốt 07/12/2026): NGÀY NGHỈ PHÉP KHÔNG PHÁT SINH CÔNG VIỆC — có gì thì nhắn chat hỏi =====
+   CHẶN giao việc (giao mới, việc con, chỉ đạo trong chat, phân công, công văn, thêm phối hợp, đổi hạn) cho người
+     · đang nghỉ phép cả ngày (đơn ĐÃ DUYỆT) hôm nay, hoặc · hạn việc rơi đúng ngày nghỉ cả ngày đã duyệt.
+   HỎI LẠI: đơn còn chờ duyệt, hoặc nghỉ nửa ngày đúng hôm nay / ngày hạn. Tự giao cho mình không chặn.
+   Duyệt đơn: báo người giao các việc có hạn rơi vào ngày nghỉ để đổi hạn / giao người khác. */
+const uidsNhan = ds => [...new Set((ds||[]).flatMap(n=>n.t==='u'?[n.id,...(n.ph||[])]:[]))];
+const nghiCaNgay = n => !(n.tu===n.den && n.buoi && n.buoi!=='ca');
+function kiemNghiGiao(us, han){ const hn=homNay(), chan=[], hoiL=[];
+  [...new Set(us)].filter(u=>u&&u!==S.me&&U(u)).forEach(u=>{ const ds=(S.nghi||[]).filter(n=>n.u===u&&conHieuLucNghi(n));
+    const nay=ds.find(n=>n.tt==='duyet'&&nghiCaNgay(n)&&nghiCo(n,hn)), ngHan=han?ds.find(n=>n.tt==='duyet'&&nghiCaNgay(n)&&nghiCo(n,han)):null;
+    if(nay) chan.push({u,n:nay,ly:'đang nghỉ phép hôm nay'+(nay.den>hn?` (đến hết ${ngayVN(nay.den)})`:'')});
+    else if(ngHan) chan.push({u,n:ngHan,ly:'nghỉ phép đúng ngày hạn '+ngayVN(han)});
+    else { const m=ds.find(n=>nghiCo(n,hn)||(han&&nghiCo(n,han))); if(m) hoiL.push({u,n:m}); } });
+  return {chan, hoi:hoiL}; }
+let NGHI_BO=0;
+/* true = giao tiếp được ngay. tiep=null ⇒ chế độ gọn (đang trong hộp nhỏ): chặn bằng thông báo, ca hỏi lại chỉ nhắc rồi cho qua */
+function choGiaoNghi(us, han, tiep){ if(NGHI_BO) return true; const k=kiemNghiGiao(us,han);
+  const moTa=x=>`${U(x.u).name} ${tenNghi(x.n).toLowerCase()} ${khoangNghi(x.n)}${x.n.tt==='cho'?' (đơn chờ duyệt)':''}`;
+  if(!tiep){ if(k.chan.length){ toast(`🌴 ${k.chan.map(x=>U(x.u).name+' '+x.ly).join('; ')} – không giao việc ngày nghỉ phép, có gì nhắn chat`); return false; }
+    if(k.hoi.length) toast('🌴 Lưu ý: '+k.hoi.map(moTa).join('; ')); return true; }
+  if(k.chan.length){ hopChanNghi(k.chan); return false; }
+  if(k.hoi.length){ hoi(`🌴 ${k.hoi.map(moTa).join('; ')}. Ngày nghỉ phép không nên phát sinh việc – vẫn giao?`, ()=>{ NGHI_BO=1; try{ tiep(); } finally{ NGHI_BO=0; } }); return false; }
+  return true; }
+function hopChanNghi(ds){ hopNho(`<div class="hoi-noi"><b>🌴 Không giao việc vào ngày nghỉ phép</b></div>
+  ${ds.map(x=>`<div class="dong-viec">${anh(U(x.u),26)}<div class="ten"><div class="t">${esc(U(x.u).name)}</div><div class="phu">${esc(x.ly)} · ${esc(tenNghi(x.n))} ${khoangNghi(x.n)}</div></div><button class="nut nho" onclick="dongHopNho();dongHop();dongNgan();moChatRieng('${x.u}')">💬 Nhắn</button></div>`).join('')}
+  <div style="margin:8px 0">Ngày nghỉ phép không phát sinh công việc – có gì cần thì <b>nhắn chat</b> hỏi. Hoặc đổi hạn sang ngày người đó đi làm lại, hay giao người khác.</div>
+  <div class="hang phai-hang"><button class="nut to chinh" onclick="dongHopNho()">Đã hiểu</button></div>`); }
+/* dòng nhắc trong hộp giao việc: người được chọn có ngày nghỉ từ hôm nay tới hạn */
+function htmlNghiGiao(us, han){ const hn=homNay(), ds=[]; [...new Set(us)].filter(u=>u!==S.me).forEach(u=>(S.nghi||[]).filter(n=>n.u===u&&conHieuLucNghi(n)&&n.den>=hn&&n.tu<=(han&&han>hn?han:hn)).forEach(n=>ds.push(n)));
+  return ds.length?`<div class="kiem cam">🌴 ${ds.map(n=>`<b>${esc(U(n.u).name)}</b> ${esc(tenNghi(n).toLowerCase())} ${khoangNghi(n)}${n.tt==='cho'?' (chờ duyệt)':''}`).join('; ')} – ngày nghỉ phép không giao việc, có gì nhắn chat.</div>`:''; }
+/* việc của u có hạn rơi vào khoảng nghỉ */
+const viecTrongNghi = n => S.tasks.filter(t=>laNguoiLam(t,n.u)&&!khoaViec(t)&&t.due&&nghiCo(n,t.due));

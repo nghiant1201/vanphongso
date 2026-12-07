@@ -3,7 +3,7 @@ const KEY = 'vanphongso_banmau';
 /* PB_APP = số phiên bản app (khớp tên bộ nhớ đệm trong sw.js: vps-banmau-<PB_APP>). Cập nhật app KHÔNG xoá dữ liệu đang thử:
    chỉ tạo dữ liệu mẫu khi máy CHƯA có dữ liệu; phần mới thêm bằng các bước bổ sung trong taiDuLieu();
    trước mỗi lần lên bản mới, giữ 1 bản dữ liệu cũ ở KEY+'_truoc_capnhat' để khôi phục nếu cần. */
-const PB_APP = 73, PB_DL = 8;
+const PB_APP = 74, PB_DL = 8;
 /* bản 56: lời chào theo giới tính — u.gt (nam / nu) ghi ở Sửa tài khoản; người mẫu có sẵn bảng dưới */
 const GT_MAU = {u1:'nam',u2:'nu',u3:'nam',u4:'nam',u5:'nu',u6:'nam',u7:'nu',u8:'nam',u9:'nu',u10:'nam',u11:'nam',u12:'nu',u13:'nam',u14:'nu',u15:'nam',u16:'nu',u17:'nam',u18:'nu',u19:'nam',u20:'nu',
                  u21:'nu',u22:'nu',u23:'nam',u24:'nam',u25:'nu',u26:'nu',u27:'nu',u28:'nu'};
@@ -152,13 +152,20 @@ function chupCuon(goc){ if(!goc) return null; const dem={}, r=[];
 function traCuon(goc,c){ if(!goc||!c||tieuDeCuon(goc)!==c.td) return; const dem={}, map={};
   [goc,...goc.querySelectorAll('*')].forEach(e=>{ const k=khoaCuon(e,goc), i=dem[k]=(dem[k]||0)+1; map[k+'|'+i]=e; });
   c.r.forEach(([k,i,t,l])=>{ const e=map[k+'|'+i]; if(e){ e.scrollTop=t; e.scrollLeft=l; } }); }
-function hopNho(html){ const cu=chupCuon($('#hop-nho')); dongHopNho(); const m=document.createElement('div'); m.className='man'; m.id='man-nho'; m.style.zIndex=40; m.onclick=dongHopNho;
+/* bản 74 (anh báo 07/12/2026: đang giao việc bấm ra ngoài là mất màn hình): hộp có Ô NHẬP LIỆU (giao việc, đặt lịch, đơn nghỉ, lý do…)
+   KHÔNG đóng khi bấm ra ngoài / Esc — rung nhẹ + nhắc bấm Đóng / ✕ / Huỷ. Hộp chỉ để xem vẫn bấm ngoài là đóng.
+   Ngăn chi tiết (việc) chỉ giữ lại khi đang gõ dở (ô chữ khác giá trị ban đầu, VD trao đổi chưa gửi). */
+const oNhapLieu = el => !!el && [...el.querySelectorAll('textarea,select,input')].some(i=>!i.disabled&&!i.readOnly&&!/^(checkbox|radio|file|hidden|button|submit|range|color)$/.test(i.type||'')&&!i.closest('.an'));
+const goDo = el => !!el && [...el.querySelectorAll('textarea,input')].some(i=>!i.disabled&&!/^(checkbox|radio|file|hidden|button|submit|range|color)$/.test(i.type||'')&&i.value!==i.defaultValue);
+function giuHop(h){ toast('Đang nhập dở – bấm Đóng / ✕ / Huỷ nếu muốn thoát'); h.classList.remove('rung'); void h.offsetWidth; h.classList.add('rung'); }
+function bamNgoai(id, dong, chiKhiGoDo){ const h=$('#'+id); if(h&&(chiKhiGoDo?goDo(h):oNhapLieu(h))){ giuHop(h); return; } dong(); }
+function hopNho(html){ const cu=chupCuon($('#hop-nho')); dongHopNho(); const m=document.createElement('div'); m.className='man'; m.id='man-nho'; m.style.zIndex=40; m.onclick=()=>bamNgoai('hop-nho',dongHopNho);
   const h=document.createElement('div'); h.className='hopthoai hop-nho'; h.id='hop-nho'; h.innerHTML=html; document.body.append(m,h); traCuon(h,cu); }
 function dongHopNho(){ $('#man-nho')?.remove(); $('#hop-nho')?.remove(); }
-function moHop(html, rong){ const cu=chupCuon($('#hop')); dongHop(); const m=document.createElement('div'); m.className='man tren'; m.id='man-hop'; m.onclick=dongHop;
+function moHop(html, rong){ const cu=chupCuon($('#hop')); dongHop(); const m=document.createElement('div'); m.className='man tren'; m.id='man-hop'; m.onclick=()=>bamNgoai('hop',dongHop);
   const h=document.createElement('div'); h.className='hopthoai'; h.id='hop'; if(rong) h.style.width=rong; h.innerHTML=html; document.body.append(m,h); traCuon(h,cu); }
 function dongHop(){ $('#man-hop')?.remove(); $('#hop')?.remove(); }
-function moNgan(html){ const cu=chupCuon($('#ngan')); dongNgan(); const m=document.createElement('div'); m.className='man'; m.id='man-ngan'; m.onclick=dongNgan;
+function moNgan(html){ const cu=chupCuon($('#ngan')); dongNgan(); const m=document.createElement('div'); m.className='man'; m.id='man-ngan'; m.onclick=()=>bamNgoai('ngan',dongNgan,true);
   const n=document.createElement('div'); n.className='ngan'; n.id='ngan'; n.innerHTML=html; document.body.append(m,n); traCuon(n,cu); }
 function dongNgan(){ $('#man-ngan')?.remove(); $('#ngan')?.remove(); }
 
@@ -604,7 +611,8 @@ function veGiaoViec(){ const ngayN=n=>{ const d=new Date(); d.setDate(d.getDate(
     ${goiY.length?`<div class="chon-nhanh">${goiY.map(u=>`<button class="nut ${GV.ds.length===1&&GV.ds[0].id===u?'chinh':''}" onclick="GV.ten=$('#gv-ten').value;GV.ds=[{t:'u',id:'${u}'}];veGiaoViec()">${anh(U(u),22)} ${esc(U(u).name)}</button>`).join('')}</div>`:''}
     <div class="buoc-lon"><i>3</i>Hạn khi nào?</div>
     <div class="chon-nhanh">${[[0,'Hôm nay'],[1,'Ngày mai'],[3,'3 ngày'],[7,'1 tuần']].map(([n,l])=>`<button class="nut to ${GV.han===ngayN(n)?'chinh':''}" onclick="GV.ten=$('#gv-ten').value;GV.han='${ngayN(n)}';veGiaoViec()">${l}</button>`).join('')}</div>
-    <div class="hang"><span>Hoặc chọn ngày:</span><input type="date" value="${GV.han}" onchange="GV.han=this.value" style="border:1px solid #9aa7b2;border-radius:8px;padding:8px;font-size:16px"></div>
+    <div class="hang"><span>Hoặc chọn ngày:</span><input type="date" value="${GV.han}" onchange="GV.ten=$('#gv-ten').value;GV.han=this.value;veGiaoViec()" style="border:1px solid #9aa7b2;border-radius:8px;padding:8px;font-size:16px"></div>
+    ${typeof htmlNghiGiao==='function'?htmlNghiGiao(uidsNhan(GV.ds),GV.han):''}
     <div class="buoc-lon"><i>4</i>Tệp kèm theo <span style="font-weight:400">(nếu có)</span></div>
     <div class="hang" style="flex-wrap:wrap">${(GV.files||[]).map((f,i)=>`<span class="nhan den">📎 ${esc(f.ten)} <a onclick="GV.ten=$('#gv-ten').value;GV.files.splice(${i},1);veGiaoViec()">✕</a></span>`).join('')}<label class="nut">📎 Đính kèm tệp<input type="file" multiple class="an" onchange="GV.ten=$('#gv-ten').value;GV.files=(GV.files||[]).concat([...this.files].map(ganTep));veGiaoViec()"></label></div>
     <div class="hang"><label style="font-size:17px"><input type="checkbox" ${GV.gap?'checked':''} onchange="GV.gap=this.checked" style="width:20px;height:20px"> Gấp</label>
@@ -623,9 +631,10 @@ function htmlCachGiao(k){ const o=hopGV(k); const ng=o.ds.filter(n=>n.t==='u'); 
    :`<div class="ghi-chu">Mỗi người nhận 1 việc riêng, theo dõi được từng người.</div>`}`; }
 function suaPhoiHop(id){ const t=S.tasks.find(x=>x.id===id); if(!t||khoaViec(t)){ toast(t?loiDoiTT(t,'dang'):'Không thấy việc'); return; }
   chonNguoiNhan((t.phoiHop||[]).map(x=>({t:'u',id:x})), ds=>{ const moi=ds.filter(n=>n.t==='u'&&n.id!==t.assignee).map(n=>n.id);
-    const them=moi.filter(x=>!(t.phoiHop||[]).includes(x)); t.phoiHop=moi; ghiNhatKy(t,'Người phối hợp: '+(moi.map(x=>U(x).name).join(', ')||'không còn ai'));
+    const them=moi.filter(x=>!(t.phoiHop||[]).includes(x)); if(typeof choGiaoNghi==='function'&&!choGiaoNghi(them,t.due,null)) return; t.phoiHop=moi; ghiNhatKy(t,'Người phối hợp: '+(moi.map(x=>U(x).name).join(', ')||'không còn ai'));
     if(them.length) baoTin(them,'viec',`${U(S.me).name} mời bạn phối hợp: ${t.title}`,{k:'viec',id}); luu(); veLai(); }, 'Người phối hợp (chỉ chọn người)'); }
 function xongGiaoViec(){ const ten=(GV.ten||'').trim(); if(!ten){ $('#gv-ten').focus(); toast('Nhập việc cần giao'); return; } const loi=loiNoiNhan(GV.ds); if(loi){ toast(loi); return; }
+  if(typeof choGiaoNghi==='function'&&!choGiaoNghi(uidsNhan(GV.ds),GV.han,xongGiaoViec)) return;   /* bản 74: không giao việc ngày nghỉ phép */
   const ids=taoViec(ten, GV.ds, GV.han, GV.gap?'cao':'tb', {repeat:GV.lap||null, files:GV.files||[], chung:GV.chung}); dongHop();
   toast(ids.length>1?`Đã giao ${ids.length} việc (mỗi nơi một việc)`:GV.ds.length>1?`Đã giao 1 việc chung cho ${GV.ds.length} người`:'Đã giao việc'); UI.chonNhan=[];
   UI.viecTab=ids.length===1&&S.tasks.find(t=>t.id===ids[0]).assignee===S.me?'cuatoi':'toigiao'; if(location.hash!=='#viec') location.hash='#viec'; else ve(); }
@@ -671,11 +680,14 @@ function moViec(id){ const t=S.tasks.find(x=>x.id===id); if(!t) return; if(!VC||
     <div class="hang" style="margin:8px 0 14px"><input id="viec-bl" placeholder="Viết trao đổi… (mọi trao đổi về việc này nằm ở đây, không trôi)" style="flex:1;border:1px solid var(--vien);border-radius:6px;padding:6px 8px" onkeydown="if(event.key==='Enter')themBinhLuan('${id}')"><button class="nut chinh" onclick="themBinhLuan('${id}')">Gửi</button></div>
     <h3>Nhật ký</h3>${t.log.slice().reverse().map(l=>`<div class="nhat-ky">${gioVN(l.at)} · <b>${esc(U(l.u).name)}</b>: ${esc(l.t)}</div>`).join('')||'<div class="nhat-ky">—</div>'}
   </div>`); $('#ngan').dataset.viec=id; }
-function suaViec(id,f,v){ const t=S.tasks.find(x=>x.id===id); if(!t||khoaViec(t)){ toast(t?loiDoiTT(t,'dang'):'Không thấy việc'); veLai(); return; } t[f]=v; ghiNhatKy(t,'Sửa '+({title:'tên',due:'hạn',priority:'ưu tiên',desc:'mô tả',kpi:'gắn KPI',repeat:'lặp lại'}[f]||f)); luu(); veLai(); }
+function suaViec(id,f,v){ const t=S.tasks.find(x=>x.id===id); if(!t||khoaViec(t)){ toast(t?loiDoiTT(t,'dang'):'Không thấy việc'); veLai(); return; }
+  if(f==='due'&&v&&typeof choGiaoNghi==='function'){ const ds=nguoiLam(t).filter(u=>u!==t.creator); if(!choGiaoNghi(ds,v,()=>suaViec(id,f,v))){ veLai(); return; } } t[f]=v; ghiNhatKy(t,'Sửa '+({title:'tên',due:'hạn',priority:'ưu tiên',desc:'mô tả',kpi:'gắn KPI',repeat:'lặp lại'}[f]||f)); luu(); veLai(); }
 function themViecCon(id){ const v=$('#viec-con').value.trim(); if(!v){ toast('Nhập tên việc con'); return; } const t=S.tasks.find(x=>x.id===id); if(!t||khoaViec(t)){ toast('Việc đã khoá'); return; }
+  if(typeof choGiaoNghi==='function'&&!choGiaoNghi(uidsNhan(VC.ds),t.due,()=>themViecCon(id))) return;
   const ids=taoViec(v, VC.ds, t.due, 'tb', {parent:id, chung:VC.chung}); VC.ten=''; if(VC.ds.length>1) toast(ids.length>1?`Đã tạo ${ids.length} việc con (mỗi người 1 việc)`:`Đã tạo 1 việc con chung cho ${VC.ds.length} người`); veLai(); setTimeout(()=>$('#viec-con')?.focus(),30); }
 function themBinhLuan(id){ const v=$('#viec-bl').value.trim(); if(!v) return; const t=S.tasks.find(x=>x.id===id); t.comments.push({u:S.me,t:v,at:new Date().toISOString()}); baoTin(canBo(t),'viec',`${U(S.me).name} trao đổi trong việc: ${t.title}`,{k:'viec',id}); luu(); veLai(); setTimeout(()=>$('#viec-bl')?.focus(),30); }
-function phanCho(id){ const t=S.tasks.find(x=>x.id===id); if(!t||khoaViec(t)){ toast(t?loiDoiTT(t,'dang'):'Không thấy việc'); return; } const u=$('#phan-cho').value; t.assignee=u; ghiNhatKy(t,'Phân cho '+U(u).name); luu(); toast('Đã phân cho '+U(u).name); veLai(); }
+function phanCho(id){ const t=S.tasks.find(x=>x.id===id); if(!t||khoaViec(t)){ toast(t?loiDoiTT(t,'dang'):'Không thấy việc'); return; } const u=$('#phan-cho').value;
+  if(typeof choGiaoNghi==='function'&&!choGiaoNghi([u],t.due,()=>phanCho(id))) return; t.assignee=u; ghiNhatKy(t,'Phân cho '+U(u).name); luu(); toast('Đã phân cho '+U(u).name); veLai(); }
 function traLai(id){ const t0=S.tasks.find(x=>x.id===id); if(!t0||t0.status!=='duyet'||!giaoViec(t0)){ toast('Chỉ người giao trả lại được việc đang chờ duyệt'); return; }
   hoiLyDo('Lý do trả lại?', ly=>{ const t=S.tasks.find(x=>x.id===id); t.status='dang'; baoTin(nguoiLam(t),'viec',`${U(S.me).name} trả lại việc “${t.title}”: ${ly}`,{k:'viec',id}); t.comments.push({u:S.me,t:'Trả lại: '+ly,at:new Date().toISOString()}); ghiNhatKy(t,'Trả lại'); luu(); veLai(); } ); }
 function nhanChiDao(id){ const t=S.tasks.find(x=>x.id===id); if(!t) return; t.nhan=new Date().toISOString(); if(t.status==='chua') t.status='dang'; ghiNhatKy(t,'Đã nhận chỉ đạo'); luu(); toast('Đã xác nhận nhận chỉ đạo'); veLai(); }
@@ -749,7 +761,7 @@ function nhapJson(inp){ const f=inp.files[0]; if(!f) return; f.text().then(t=>{ 
 
 /* ---------- khởi động ---------- */
 window.addEventListener('hashchange', ()=>{ dongNgan(); ve(); });
-document.addEventListener('keydown', e=>{ if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='k'){ e.preventDefault(); moNhanToi(); } if(e.key==='Escape'){ dongHop(); dongNgan(); } });
+document.addEventListener('keydown', e=>{ if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='k'){ e.preventDefault(); moNhanToi(); } if(e.key==='Escape'){ if($('#hop-nho')) bamNgoai('hop-nho',dongHopNho); else if($('#hop')) bamNgoai('hop',dongHop); else if($('#ngan')) bamNgoai('ngan',dongNgan,true); } });
 /* mở app / tải lại trang / đăng nhập → luôn về trang Hôm nay */
 window.addEventListener('DOMContentLoaded', ()=>{ taiDuLieu(); const cb=$('.chan-ben'); if(cb) cb.innerHTML=`Phiên bản ${PB_APP} · bản mẫu – dữ liệu giả<br>Công ty CP Phú Tài`; if(!batDauPhien()) return; if(location.hash!=='#homnay') history.replaceState(null,'',location.pathname+location.search+'#homnay'); ve(); setTimeout(kiemNhacLich,1500); });
 

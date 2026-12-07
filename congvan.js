@@ -351,7 +351,7 @@ function veGiaoXL(){ const c=CVv(GX.id); const ds=S.users.filter(u=>cayDuoi(GX.o
     <div style="margin-top:4px">Công ty cần phản hồi trước <b>${ngayVN(c.hanPH)}</b>.</div>
     <label class="nhan-o">3. Ý kiến chỉ đạo (không bắt buộc)</label><textarea id="gx-y" class="o-lon" rows="2" style="font-size:15px">${esc(GX.y)}</textarea>
     <div class="hang phai-hang"><button class="nut to" onclick="dongHopNho()">Huỷ</button><button class="nut to chinh" onclick="xongGiaoXL()">Giao</button></div>`); }
-function xongGiaoXL(){ if(!GX.nguoi){ toast('Chọn người soạn phản hồi'); return; } GX.y=$('#gx-y').value.trim(); const c=CVv(GX.id), x=c.xl[GX.o]; dongHopNho();
+function xongGiaoXL(){ if(!GX.nguoi){ toast('Chọn người soạn phản hồi'); return; } if(typeof choGiaoNghi==='function'&&!choGiaoNghi([GX.nguoi],GX.han,null)) return; GX.y=$('#gx-y').value.trim(); const c=CVv(GX.id), x=c.xl[GX.o]; dongHopNho();
   x.buoc='dangxl'; x.giao=[GX.nguoi]; x.han=GX.han; x.traLai=null; if(GX.y) x.butPhe={u:S.me,y:GX.y,at:bayGio()};
   const [tid]=taoViec(`Phản hồi CV ${c.so}: ${c.trich}`.slice(0,140),[{t:'u',id:GX.nguoi}],GX.han,c.khan!=='thuong'?'cao':'tb',{desc:(GX.y?'Ý kiến: '+GX.y+'\n':'')+'Mở công văn để soạn phản hồi.'});
   S.tasks.find(t=>t.id===tid).cv=c.id; x.task=tid;
@@ -381,7 +381,7 @@ function veButPhe(){ const c=CVv(BP.id); const ds0=S.users.filter(u=>['gd','tp']
     <label class="nhan-o">3. Hạn xử lý</label><div class="hang">${chip(1,'Ngày mai')}${chip(3,'3 ngày')}${chip(7,'1 tuần')}<input type="date" value="${BP.han}" onchange="BP.han=this.value" style="border:1px solid var(--vien);border-radius:6px;padding:6px"></div>
     ${c.hanTL?`<div style="margin-top:4px">Nơi gửi yêu cầu trả lời trước <b>${ngayVN(c.hanTL)}</b>.</div>`:''}
     <div class="hang phai-hang"><button class="nut to" onclick="dongHopNho()">Huỷ</button><button class="nut to chinh" onclick="xongButPhe()">Giao xử lý</button></div>`); }
-function xongButPhe(){ BP.y=$('#bp-y').value.trim(); if(!BP.nguoi){ toast('Chọn người chủ trì'); return; } if(!BP.y){ toast('Ghi ý kiến bút phê'); return; }
+function xongButPhe(){ BP.y=$('#bp-y').value.trim(); if(!BP.nguoi){ toast('Chọn người chủ trì'); return; } if(typeof choGiaoNghi==='function'&&!choGiaoNghi([BP.nguoi],BP.han,null)) return; if(!BP.y){ toast('Ghi ý kiến bút phê'); return; }
   const c=CVv(BP.id); dongHopNho(); c.butPhe={u:S.me,y:BP.y,at:bayGio()}; c.chuTri=BP.nguoi; c.han=BP.han; c.status='dagiao';
   const [tid]=taoViec(`Xử lý CV đến ${c.soGoc}: ${c.trich}`.slice(0,140),[{t:'u',id:BP.nguoi}],BP.han,c.khan!=='thuong'?'cao':'tb',{desc:'Bút phê: '+BP.y});
   S.tasks.find(t=>t.id===tid).cv=c.id; c.task=tid; ghiCV(c,`Bút phê, giao ${U(BP.nguoi).name} chủ trì, hạn ${ngayVN(BP.han)}`); lamMoiCV(c.id); toast('Đã giao '+U(BP.nguoi).name); }

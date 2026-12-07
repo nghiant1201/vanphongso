@@ -102,6 +102,31 @@
  },
  "ban": [
   {
+   "ban": 74,
+   "ngay": "2026-12-07",
+   "tom": "Ngày nghỉ phép không phát sinh công việc (có gì nhắn chat); hộp đang nhập không còn mất khi bấm ra ngoài.",
+   "muc": [
+    {
+     "l": "viec",
+     "k": "loi",
+     "t": "Hộp Giao việc (và mọi hộp có ô nhập: đặt lịch, đơn nghỉ, lý do…) không còn đóng mất khi lỡ bấm ra ngoài hay bấm Esc – hộp rung nhẹ và nhắc bấm Đóng / ✕ / Huỷ. Hộp chỉ để xem vẫn bấm ngoài là đóng; ngăn chi tiết việc chỉ giữ lại khi đang gõ dở trao đổi."
+    },
+    {
+     "l": "viec",
+     "k": "moi",
+     "t": "Không giao việc cho người đang nghỉ phép (đơn đã duyệt) hôm nay, hoặc hạn rơi đúng ngày nghỉ – áp cho giao việc, việc con, chỉ đạo trong chat, phân công, giao xử lý công văn, thêm người phối hợp, đổi hạn. Hộp báo có nút 💬 Nhắn để hỏi qua chat. Đơn còn chờ duyệt hoặc nghỉ nửa ngày thì hỏi lại trước khi giao.",
+     "anh": {
+      "lich": "Hộp Giao việc hiện dòng nhắc người được chọn có ngày nghỉ từ hôm nay tới hạn."
+     }
+    },
+    {
+     "l": "lich",
+     "k": "moi",
+     "t": "Đơn xin nghỉ phép nhắc các việc của mình có hạn trong những ngày nghỉ để bàn giao; khi đơn được duyệt, người giao các việc đó được báo để đổi hạn / giao người khác."
+    }
+   ]
+  },
+  {
    "ban": 73,
    "ngay": "2026-12-07",
    "tom": "Thư ký chỉ thấy ngày nghỉ của lãnh đạo đã uỷ quyền cho mình, được báo để nắm; ngày nghỉ tính là bận khi xếp lịch.",
