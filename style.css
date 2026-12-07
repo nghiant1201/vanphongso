@@ -1195,3 +1195,5 @@ a.so-tv{color:inherit;text-decoration:underline dotted;text-underline-offset:3px
 .mau-dn{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:4px 0 6px}
 .mau-dn span{font-size:14px}
 .mau-dn .nut{white-space:normal;text-align:left;max-width:100%;height:auto}
+/* bản 81: thẻ tạm ứng còn nợ quá hạn */
+.the.the-do{border-color:#f3b4ae;border-left:4px solid var(--do)}

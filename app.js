@@ -3,7 +3,7 @@ const KEY = 'vanphongso_banmau';
 /* PB_APP = số phiên bản app (khớp tên bộ nhớ đệm trong sw.js: vps-banmau-<PB_APP>). Cập nhật app KHÔNG xoá dữ liệu đang thử:
    chỉ tạo dữ liệu mẫu khi máy CHƯA có dữ liệu; phần mới thêm bằng các bước bổ sung trong taiDuLieu();
    trước mỗi lần lên bản mới, giữ 1 bản dữ liệu cũ ở KEY+'_truoc_capnhat' để khôi phục nếu cần. */
-const PB_APP = 80, PB_DL = 8;
+const PB_APP = 81, PB_DL = 8;
 /* bản 56: lời chào theo giới tính — u.gt (nam / nu) ghi ở Sửa tài khoản; người mẫu có sẵn bảng dưới */
 const GT_MAU = {u1:'nam',u2:'nu',u3:'nam',u4:'nam',u5:'nu',u6:'nam',u7:'nu',u8:'nam',u9:'nu',u10:'nam',u11:'nam',u12:'nu',u13:'nam',u14:'nu',u15:'nam',u16:'nu',u17:'nam',u18:'nu',u19:'nam',u20:'nu',
                  u21:'nu',u22:'nu',u23:'nam',u24:'nam',u25:'nu',u26:'nu',u27:'nu',u28:'nu'};
@@ -445,6 +445,7 @@ function trangHomNay(){
 /* bản 69: TUỲ CHỈNH TRANG HÔM NAY — danh mục thẻ; mac = bật mặc định; chi = chỉ ai dùng được (ẩn khỏi danh sách nếu không) */
 const HN_THE = {
   lich:   {ten:'📅 Lịch hôm nay', cot:'trai', mac:1, ve:()=>theLichHomNay()},
+  tamung: {ten:'💼 Tạm ứng tôi còn nợ – chỉ hiện khi có', cot:'trai', mac:1, ve:()=>typeof theTamUngToi==='function'?theTamUngToi():''},   /* bản 81: ngay dưới Lịch hôm nay để điện thoại thấy sớm */
   chat:   {ten:'💬 Chat – tin chưa đọc', cot:'trai', mac:1, ve:()=>`<div class="the"><div class="dau-the"><h2>💬 Chat – tin chưa đọc</h2><div class="phai"><a href="#chat">Mở chat →</a></div></div>${tomTatChat()}</div>`},
   viec:   {ten:'✅ Việc của tôi sắp tới', cot:'trai', mac:1, ve:c=>theViecSapToi(c.viecToi)},
   tuan:   {ten:'📆 Lịch tuần này', cot:'trai', mac:0, ve:()=>theLichTuan()},

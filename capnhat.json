@@ -109,6 +109,39 @@
  },
  "ban": [
   {
+   "ban": 81,
+   "ngay": "2026-12-07",
+   "tom": "Theo dõi công nợ tạm ứng: biết mình còn nợ Công ty bao nhiêu, nhắc trước hạn hoàn ứng, hoàn ứng từng phần, kế toán ghi nộp lại tiền thừa.",
+   "muc": [
+    {
+     "l": "tt",
+     "k": "moi",
+     "t": "Thẻ “💼 Tạm ứng – tôi còn nợ Công ty …” trên Hôm nay (ngay dưới Lịch hôm nay, chỉ hiện khi đang nợ) và đầu trang Thanh toán – tạm ứng: từng khoản đã ứng / đã hoàn / còn nợ, hạn hoàn ứng (còn N ngày / quá hạn), nút ↩ Hoàn ứng.",
+     "anh": {
+      "chung": "Khoản sắp hạn (≤ 7 ngày) và quá hạn hiện trong “Chờ tôi xử lý”."
+     }
+    },
+    {
+     "l": "tt",
+     "k": "moi",
+     "t": "Tự nhắc hoàn ứng: trước hạn 7 ngày, ngày mai hết hạn / hôm nay là hạn, quá hạn (nhắc lại mỗi tuần, báo cả kế toán). Mỗi mốc nhắc 1 lần; đang có đề nghị hoàn ứng chờ duyệt thì chỉ nhắc khi quá hạn.",
+     "anh": {
+      "tb": "Thông báo nhắc hoàn ứng gửi tới chuông của người tạm ứng (và kế toán khi quá hạn)."
+     }
+    },
+    {
+     "l": "tt",
+     "k": "sua",
+     "t": "Hoàn ứng được nhiều lần (từng phần): còn nợ = số đã ứng − các lần hoàn ứng đã quyết toán − tiền thừa đã nộp lại. Chỉ khi hết nợ mới coi là “đã hoàn ứng đủ”. Kế toán có nút “💵 Ghi nhận nộp lại tiền” (tiền mặt / chuyển khoản / trừ lương). Lập tạm ứng mới khi còn nợ thì app nhắc nên hoàn ứng khoản cũ trước."
+    },
+    {
+     "l": "tt",
+     "k": "moi",
+     "t": "Bộ lọc “Tạm ứng chưa hoàn” có thêm “📒 Sổ theo dõi tạm ứng theo người”: số khoản, đã ứng, đã hoàn, còn nợ, số khoản quá hạn – cho kế toán và lãnh đạo."
+    }
+   ]
+  },
+  {
    "ban": 80,
    "ngay": "2026-12-07",
    "tom": "Nút tải mẫu giấy đề nghị (Word) theo từng nghiệp vụ; ghi chú tải file PDF để ký thẳng vào file, không tạo phiếu ký riêng.",

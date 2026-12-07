@@ -43,8 +43,57 @@ function luongTT(d){ const dv=d.dv, r=[]; const them=(vai,u)=>{ if(u&&U(u)&&!r.s
 const nguoiChiTT = d => [...new Set([(keToanTT(d.dv)||{}).id, ketoanTruong(d.dv)].filter(Boolean))];
 const laNguoiChi = (d,u=S.me) => nguoiChiTT(d).includes(u) || laQuanTri(U(u));
 const buocHT = d => d.status==='trinh' ? d.luong[d.buoc] : null;
-const choHU = d => d.loai==='tu' && d.status==='dachi' && !d.daHoan;
+/* bản 81 (anh dặn 07/12/2026): THEO DÕI CÔNG NỢ TẠM ỨNG – “tôi tạm ứng 20tr thì còn nợ Cty 20tr, nhắc để tôi nhớ hoàn ứng”.
+   Còn nợ = số đã chi tạm ứng − Σ hoàn ứng đã quyết toán − Σ tiền thừa đã nộp lại (kế toán ghi). Hoàn ứng được nhiều lần (từng phần).
+   Nhắc: trước hạn 7 ngày, trước hạn 1 ngày / đúng hạn, quá hạn (lặp mỗi tuần, báo cả kế toán). Thẻ “💼 Tạm ứng tôi còn nợ” trên Hôm nay. */
+const huCua = tu => (S.dntt||[]).filter(h=>h.loai==='hu'&&h.tuUng===tu.id&&h.status!=='huy');
+const daQTTU = (tu,boQua) => huCua(tu).filter(h=>h.status==='dachi'&&h.id!==boQua).reduce((s,h)=>s+(+h.soTien||0),0);
+const daNopTU = tu => (tu.nopLai||[]).reduce((s,x)=>s+(+x.soTien||0),0);
+const conNoTU = tu => tu.loai!=='tu'||tu.status!=='dachi' ? 0 : Math.max(0,(+tu.soTien||0)-daQTTU(tu)-daNopTU(tu));
+const dangHU = tu => huCua(tu).find(h=>['nhap','trinh','duyet','tralai'].includes(h.status));
+const choHU = d => d.loai==='tu' && d.status==='dachi' && conNoTU(d)>0;
 const quaHanHU = d => choHU(d) && d.hanHU && d.hanHU < homNay();
+const conNgayHU = d => d.hanHU ? soNgay(homNay(), d.hanHU) : 99;
+const tuCuaToi = (u=S.me) => (S.dntt||[]).filter(d=>d.nguoiTao===u&&choHU(d)).sort((a,b)=>(a.hanHU||'').localeCompare(b.hanHU||''));
+const nhanHanHU = d => quaHanHU(d)?`<span class="nhan do">Quá hạn ${soNgay(d.hanHU,homNay())} ngày</span>`:conNgayHU(d)<=7?`<span class="nhan cam">Còn ${conNgayHU(d)} ngày – hạn ${ngayVN(d.hanHU)}</span>`:`<span class="nhan lam">Hạn ${ngayVN(d.hanHU)}</span>`;
+function dongTUToi(d,D=''){ const hu=dangHU(d);
+  return `<div class="dong-viec" onclick="${D}location.hash='#thanhtoan';setTimeout(()=>moTT('${d.id}'),60)"><span>💼</span><div class="ten"><div class="t">${esc(d.noiDung)}</div>
+    <div class="phu"><b>${esc(d.so||'')}</b> · đã ứng ${tien(d.soTien)}${daQTTU(d)+daNopTU(d)?' · đã hoàn '+tien(daQTTU(d)+daNopTU(d)):''} · còn nợ <b>${tien(conNoTU(d))}</b> ${nhanHanHU(d)}${hu?` <span class="nhan lam">đang hoàn ứng ${esc(hu.so||'(nháp)')}</span>`:''}</div></div>
+    ${hu?'':`<button class="nut chinh nho" onclick="event.stopPropagation();${D}lapHoanUng('${d.id}')">↩ Hoàn ứng</button>`}</div>`; }
+/* thẻ Hôm nay / đầu trang Thanh toán – chỉ hiện khi đang nợ */
+function theTamUngToi(){ const ds=tuCuaToi(); if(!ds.length) return ''; const tong=ds.reduce((s,d)=>s+conNoTU(d),0), qh=ds.filter(quaHanHU).length;
+  return `<div class="the ${qh?'the-do':''}"><div class="dau-the"><h2>💼 Tạm ứng – tôi còn nợ Công ty <span class="${qh?'chu-do':''}">${tien(tong)}</span></h2></div>
+    ${qh?`<div class="kiem do">⚠️ <b>${qh} khoản quá hạn hoàn ứng</b> – lập hoàn ứng kèm hoá đơn hoặc nộp lại tiền thừa cho kế toán.</div>`:''}
+    ${ds.map(d=>dongTUToi(d)).join('')}<div class="ghi-chu">Hoàn ứng: lập đề nghị hoàn ứng kèm hoá đơn chi thực tế; tiền không dùng hết thì nộp lại kế toán. Hạn hoàn ứng ${hanHU()} ngày kể từ ngày nhận tiền.</div></div>`; }
+/* nhắc tự động (chạy khi mở app): mỗi mốc chỉ nhắc 1 lần – lưu ở d.nhacHU */
+function nhacHoanUng(){ let doi=false; const now=bayGio();
+  (S.dntt||[]).filter(choHU).forEach(d=>{ const n=conNgayHU(d), qh=n<0, dang=dangHU(d), cn=tien(conNoTU(d)); d.nhacHU=d.nhacHU||{};
+    const moc = qh ? 'qh'+Math.floor(-n/7) : n<=1 ? 'h1' : n<=7 ? 'h7' : null; if(!moc||d.nhacHU[moc]||(dang&&!qh)) return;
+    const t = qh ? `⚠️ Quá hạn hoàn ứng ${-n} ngày: tạm ứng ${d.so} còn nợ ${cn} – lập hoàn ứng hoặc nộp lại tiền` : n<=0 ? `💼 Hôm nay là hạn hoàn ứng tạm ứng ${d.so} – còn nợ ${cn}` : n===1 ? `💼 Ngày mai hết hạn hoàn ứng tạm ứng ${d.so} – còn nợ ${cn}` : `💼 Còn ${n} ngày đến hạn hoàn ứng (${ngayVN(d.hanHU)}): tạm ứng ${d.so} – còn nợ ${cn}`;
+    const nhan=[d.nguoiTao, ...(qh?nguoiChiTT(d):[])]; S.tb=S.tb||[];
+    [...new Set(nhan)].forEach(u=>S.tb.push({id:uid('tb'),u,loai:'tt',t:u===d.nguoiTao?t:`${U(d.nguoiTao).name} – ${t.replace(/^⚠️ /,'')}`,di:{k:'tt',id:d.id},at:now,doc:false,bao:false}));
+    d.nhacHU[moc]=now; doi=true; });
+  return doi; }
+window.addEventListener('load',()=>setTimeout(()=>{ try{ if(typeof S!=='undefined'&&S&&S.users&&nhacHoanUng()){ luu(); ve(); } }catch(e){ console.warn('nhacHoanUng',e); } },1500));
+/* sổ theo dõi tạm ứng theo người (kế toán / lãnh đạo xem ở bộ lọc “Tạm ứng chưa hoàn”) */
+function soTheoDoiTU(ds){ const g={}; ds.filter(choHU).forEach(d=>{ const x=g[d.nguoiTao]=g[d.nguoiTao]||{n:0,ung:0,hoan:0,no:0,qh:0}; x.n++; x.ung+=+d.soTien||0; x.hoan+=daQTTU(d)+daNopTU(d); x.no+=conNoTU(d); if(quaHanHU(d)) x.qh++; });
+  const rows=Object.entries(g).sort((a,b)=>b[1].qh-a[1].qh||b[1].no-a[1].no); if(!rows.length) return '';
+  return `<div class="the" style="margin-bottom:10px"><div class="dau-the"><h2>📒 Sổ theo dõi tạm ứng theo người</h2></div><table class="bang"><thead><tr><th>Người tạm ứng</th><th>Số khoản</th><th>Đã ứng</th><th>Đã hoàn</th><th>Còn nợ</th><th>Quá hạn</th></tr></thead><tbody>
+    ${rows.map(([u,x])=>`<tr><td data-n="Người"><b>${esc(U(u).name)}</b> · ${esc(tenNgan(O(U(u).org)))}</td><td data-n="Số khoản">${x.n}</td><td data-n="Đã ứng">${tien(x.ung)}</td><td data-n="Đã hoàn">${tien(x.hoan)}</td><td data-n="Còn nợ"><b>${tien(x.no)}</b></td><td data-n="Quá hạn">${x.qh?`<b class="chu-do">${x.qh} khoản</b>`:'—'}</td></tr>`).join('')}
+    <tr><td><b>Cộng</b></td><td>${rows.reduce((s,[,x])=>s+x.n,0)}</td><td>${tien(rows.reduce((s,[,x])=>s+x.ung,0))}</td><td>${tien(rows.reduce((s,[,x])=>s+x.hoan,0))}</td><td><b>${tien(rows.reduce((s,[,x])=>s+x.no,0))}</b></td><td></td></tr></tbody></table></div>`; }
+/* kế toán ghi nhận tiền thừa nộp lại */
+function moNopLaiTU(id){ const d=DN(id); if(!d||!choHU(d)||!laNguoiChi(d)) return;
+  hopNho(`<div class="hoi-noi"><b>💵 Ghi nhận nộp lại tiền tạm ứng – ${esc(d.so)}</b><div>${esc(U(d.nguoiTao).name)} còn nợ <b>${tien(conNoTU(d))}</b></div></div>
+    <label class="nhan-o">Số tiền nộp lại (đ)</label><input id="nl-tien" class="o-nhap" inputmode="decimal" value="${so(conNoTU(d))}">
+    <label class="nhan-o">Hình thức</label><select id="nl-cach" class="o-nhap"><option>Tiền mặt</option><option>Chuyển khoản</option><option>Trừ lương</option></select>
+    <label class="nhan-o">Ngày</label><input id="nl-ngay" type="date" class="o-nhap" value="${homNay()}">
+    <label class="nhan-o">Ghi chú (số phiếu thu…)</label><input id="nl-gc" class="o-nhap">
+    <div class="hang phai-hang"><button class="nut to" onclick="dongHopNho()">Huỷ</button><button class="nut to chinh" onclick="xongNopLaiTU('${id}')">Xác nhận</button></div>`); }
+function xongNopLaiTU(id){ const d=DN(id), st=docSo($('#nl-tien').value); if(!(st>0)){ toast('Nhập số tiền'); return; } if(st>conNoTU(d)){ toast('Lớn hơn số còn nợ '+tien(conNoTU(d))); return; }
+  const cach=$('#nl-cach').value, ngay=$('#nl-ngay').value||homNay(), gc=$('#nl-gc').value.trim().slice(0,120); dongHopNho();
+  (d.nopLai=d.nopLai||[]).push({soTien:st,cach,ngay,gc,u:S.me,at:bayGio()}); ghiTT(d,`Nộp lại ${tien(st)} – ${cach}, ngày ${ngayVN(ngay)}${gc?' · '+gc:''}`);
+  const con=conNoTU(d); if(con<=0){ d.daHoan={nop:true,at:bayGio()}; ghiTT(d,'Đã hoàn ứng đủ'); }
+  baoTin([d.nguoiTao],'tt',`Kế toán đã ghi nhận bạn nộp lại ${tien(st)} tạm ứng ${d.so}`+(con>0?` – còn nợ ${tien(con)}`:' – đã hoàn ứng đủ'),{k:'tt',id}); lamMoiTT(id); toast('Đã ghi nhận'); }
 
 function thayTT(d,u=S.me){ const nd=U(u);
   if(d.status==='nhap') return d.nguoiTao===u;
@@ -59,7 +108,8 @@ function viecTT(u=S.me){ const r=[];
     if(b&&b.u===u) r.push({d,ten:b.vai==='kt'?'Kiểm tra chứng từ':'Chờ bạn ký duyệt'});
     if(d.status==='duyet'&&nguoiChiTT(d).includes(u)) r.push({d,ten:d.loai==='hu'?'Quyết toán tạm ứng':'Chờ chi tiền'});
     if(d.status==='tralai'&&d.nguoiTao===u) r.push({d,ten:'Bị trả lại – sửa và trình lại'});
-    if(quaHanHU(d)&&d.nguoiTao===u) r.push({d,ten:'Quá hạn hoàn ứng'}); });
+    if(quaHanHU(d)&&d.nguoiTao===u) r.push({d,ten:'Quá hạn hoàn ứng – còn nợ '+tien(conNoTU(d))});
+    else if(choHU(d)&&d.nguoiTao===u&&conNgayHU(d)<=7&&!dangHU(d)) r.push({d,ten:'Sắp hạn hoàn ứng (còn '+conNgayHU(d)+' ngày) – còn nợ '+tien(conNoTU(d))}); });
   return r; }
 
 /* hoá đơn */
@@ -101,7 +151,7 @@ function nhanTT(d){ const b=buocHT(d);
   if(d.status==='huy') return '<span class="nhan trang">Đã huỷ</span>';
   if(b) return `<span class="nhan ${d.hanTT&&d.hanTT<homNay()?'do':'lam'}">Chờ ${esc(b.vai==='kt'?'kế toán kiểm tra':BUOC_TT[b.vai].toLowerCase())}: ${esc(U(b.u).name)}</span>`;
   if(d.status==='duyet') return `<span class="nhan lam">Đã duyệt – chờ ${d.loai==='hu'?'quyết toán':'chi'}</span>`;
-  if(choHU(d)) return quaHanHU(d)?`<span class="nhan do">Quá hạn hoàn ứng ${soNgay(d.hanHU,homNay())} ngày</span>`:`<span class="nhan lam">Chờ hoàn ứng – hạn ${ngayVN(d.hanHU)}</span>`;
+  if(choHU(d)) return `<span class="nhan ${quaHanHU(d)?'do':'lam'}">${quaHanHU(d)?'Quá hạn hoàn ứng '+soNgay(d.hanHU,homNay())+' ngày':'Chờ hoàn ứng – hạn '+ngayVN(d.hanHU)} · còn nợ ${tien(conNoTU(d))}</span>`;
   return `<span class="nhan xanh">${d.loai==='hu'?'Đã quyết toán':d.loai==='tu'?'Đã hoàn ứng':'Đã chi'}${d.chi&&d.chi.ngay?' '+ngayVN(d.chi.ngay):''}</span>`; }
 function dongTT(d){ return `<div class="dong-viec" onclick="moTT('${d.id}')"><span class="cv-ic">${LOAI_TT[d.loai][0]}</span>
   <div class="ten"><div class="t">${esc(d.noiDung)}</div><div class="phu"><b>${d.so?esc(d.so):'Chưa có số'}</b> · ${LOAI_TT[d.loai][1]} · ${esc(U(d.nguoiTao).name)} · ${esc(tenNgan(O(d.org)))} ${nhanTT(d)}</div>${thanhGD(gdTT(d))}</div>
@@ -128,12 +178,13 @@ function trangThanhToan(){
       <div class="the o-so tim" onclick="UI.ttLoc='cho';ve()"><span class="ten">Chờ tôi xử lý</span><span class="so-lon">${vc.filter(x=>x.d.dv===so).length}</span><span class="mo-ta">Ký duyệt · kiểm tra · chi</span></div>
       <div class="the o-so xanh" onclick="UI.ttLoc='dangtrinh';ve()"><span class="ten">Đang trình ký</span><span class="so-lon">${dt.length}</span><span class="mo-ta">${tong(dt)}</span></div>
       <div class="the o-so cam" onclick="UI.ttLoc='chochi';ve()"><span class="ten">Duyệt xong – chờ chi</span><span class="so-lon">${cc.length}</span><span class="mo-ta">${tong(cc)}</span></div>
-      <div class="the o-so ${qh.length?'do':'cam'}" onclick="UI.ttLoc='tamung';ve()"><span class="ten">Tạm ứng chưa hoàn ứng</span><span class="so-lon">${hu.length}</span><span class="mo-ta">${qh.length?`<b>${qh.length} quá hạn</b> · `:''}${tong(hu)}</span></div></div>
+      <div class="the o-so ${qh.length?'do':'cam'}" onclick="UI.ttLoc='tamung';ve()"><span class="ten">Tạm ứng chưa hoàn ứng</span><span class="so-lon">${hu.length}</span><span class="mo-ta">${qh.length?`<b>${qh.length} quá hạn</b> · `:''}còn nợ ${tien(hu.reduce((s,d)=>s+conNoTU(d),0))}</span></div></div>
+    ${theTamUngToi()}
     ${locGD(demGD(tat,khoaTT),[['lap','Lập / trả lại'],['tp','Trưởng phòng'],['kt','Kế toán kiểm tra'],['ktt','Kế toán trưởng'],['gd','Giám đốc'],['tct',`Ban TGĐ (từ ${tien(hanMucTT())})`],['chi','Chờ chi'],['hu','Chờ hoàn ứng'],['xong','Hoàn tất']],'ttGD')}
     <div class="ghi-chu" style="margin-top:6px">Đơn vị thành viên: đề nghị <b>từ ${tien(hanMucTT())}</b> trình tiếp Phó TGĐ phụ trách ngành (không có thì TGĐ). Tạm ứng phải hoàn ứng trong <b>${hanHU()} ngày</b> sau khi chi.${qt?` <a onclick="moCaiTT()">⚙️ Đổi hạn mức</a>`:''}</div>
     <div class="hang hang-loc" style="margin:10px 0 6px">${Object.entries(LOC).filter(([k])=>k!=='nhap'||tat.some(LOC.nhap[1])).map(([k,[t,f]])=>`<button class="nut nho ${UI.ttLoc===k&&!UI.ttGD?'chinh':''}" onclick="UI.ttLoc='${k}';UI.ttGD=null;ve()">${t} (${tat.filter(f).length})</button>`).join('')}
       <input placeholder="Tìm nội dung, số, người nhận…" value="${esc(UI.ttTim||'')}" data-tim oninput="UI.ttTim=this.value;clearTimeout(window._t);window._t=setTimeout(()=>{ve();const i=$('[data-tim]');i.focus();i.setSelectionRange(99,99)},250)" style="border:1px solid var(--vien);border-radius:6px;padding:6px 8px;margin-left:auto;min-width:0;flex:1 1 180px;max-width:320px"></div>
-    ${UI.ttLoc==='dachi'&&!UI.ttGD?veLuuTruTT(ds,so):`<div>${ds.map(dongTT).join('')||`<div class="the">${UI.ttLoc==='cho'?'Không có đề nghị nào chờ bạn. <a onclick="UI.ttLoc=\'tatca\';ve()">Xem tất cả →</a>':'Không có đề nghị nào.'}</div>`}</div>`}`; }
+    ${UI.ttLoc==='tamung'&&!UI.ttGD?soTheoDoiTU(tat):''}${UI.ttLoc==='dachi'&&!UI.ttGD?veLuuTruTT(ds,so):`<div>${ds.map(dongTT).join('')||`<div class="the">${UI.ttLoc==='cho'?'Không có đề nghị nào chờ bạn. <a onclick="UI.ttLoc=\'tatca\';ve()">Xem tất cả →</a>':'Không có đề nghị nào.'}</div>`}</div>`}`; }
 /* bản 48: LƯU TRỮ ĐỀ NGHỊ ĐÃ CHI — xem lại, đối chiếu: lọc năm / tháng / khoảng ngày chi + loại, nhóm theo tháng có cộng tiền,
    xuất Excel bảng kê (sheet Đề nghị + sheet Hoá đơn). Ngày tính theo ngày chi kế toán ghi (d.chi.ngay). */
 const ngayChiTT = d => (d.chi&&(d.chi.ngay||String(d.chi.at||'').slice(0,10)))||'';
@@ -193,6 +244,8 @@ function moTT(id){ const d=DN(id); if(!d) return; docTBTheo(x=>x.k==='tt'&&x.id=
         ${tu?r('Hoàn ứng cho',`<a onclick="moTT('${tu.id}')">Tạm ứng ${esc(tu.so)} – ${tien(tu.soTien)}</a>`):''}${hoan?r('Đã hoàn ứng bằng',`<a onclick="moTT('${hoan.id}')">${esc(hoan.so)}</a>`):''}
         ${d.chi?r(d.loai==='hu'?'Quyết toán':'Đã chi',`${ngayVN(d.chi.ngay)} – ${esc(d.chi.cach)} – ${esc(U(d.chi.u).name)}${d.chi.gc?' · '+esc(d.chi.gc):''}`):''}${choHU(d)?r('Hạn hoàn ứng',ngayVN(d.hanHU)):''}</div>
       ${d.loai==='hu'&&tu?chenhHU(d,tu):''}
+      ${d.loai==='tu'&&d.status==='dachi'?`<div class="kiem ${quaHanHU(d)?'do':''}" style="margin-top:8px"><b>💼 Theo dõi hoàn ứng</b><br>Đã tạm ứng <b>${tien(d.soTien)}</b>${huCua(d).map(h=>`<br>· Hoàn ứng <a onclick="moTT('${h.id}')">${esc(h.so||'(nháp)')}</a>: ${tien(h.soTien)} – ${h.status==='dachi'?'đã quyết toán':'đang '+(h.status==='nhap'?'soạn':h.status==='duyet'?'chờ quyết toán':'trình ký')}`).join('')}${(d.nopLai||[]).map(x=>`<br>· Nộp lại ${tien(x.soTien)} – ${esc(x.cach)}, ${ngayVN(x.ngay)}`).join('')}
+        <br>${conNoTU(d)>0?`<b>Còn nợ Công ty: ${tien(conNoTU(d))}</b> · ${nhanHanHU(d)}`:'<b>✅ Đã hoàn ứng đủ</b>'}</div>`:''}
       <h3 style="margin-top:14px">Luồng ký duyệt</h3>${luongHtml(d)}
       <div class="hang" style="margin-top:6px">${d.tepKy||pdfDau(f.deNghi)?'':`<button class="nut" onclick="xemPhieuTT('${d.id}')">👁 Phiếu trình duyệt</button>`}${d.tepKy?`<button class="nut" onclick="moTep('${d.tepKy.kho}')">📄 Bản PDF đã ký mới nhất</button>`:''}</div>
       <h3 style="margin-top:14px">Hoá đơn</h3>${bangHD(d)}${(f.hoaDon||[]).length?`<div style="margin-top:6px"><b>Tệp hoá đơn (PDF / ảnh):</b></div>${f.hoaDon.map(tepHtml).join('')}`:''}
@@ -200,8 +253,8 @@ function moTT(id){ const d=DN(id); if(!d) return; docTBTheo(x=>x.k==='tt'&&x.id=
       ${(f.daKy||[]).length?`<h3 style="margin-top:14px">Bản đã ký (${f.daKy.length})</h3>${f.daKy.map(tepHtml).join('')}`:''}
       <h3 style="margin-top:14px">Chứng từ kèm</h3>${(f.chungTu||[]).map(tepHtml).join('')||'<div>Không có.</div>'}
       <h3 style="margin-top:14px">Nhật ký</h3><div class="nhat-ky-cv">${d.log.map(l=>`<div>${gioVN(l.at)} · <b>${esc(U(l.u).name)}</b>: ${esc(l.t)}</div>`).join('')}</div></div>`); }
-function chenhHU(d,tu){ const c=(+d.soTien||0)-(+tu.soTien||0); if(!c) return '<div class="ghi-chu">Số hoàn ứng bằng số đã tạm ứng.</div>';
-  return `<div class="ghi-chu">Đã tạm ứng <b>${tien(tu.soTien)}</b>, chi thực tế <b>${tien(d.soTien)}</b> ⇒ ${c>0?`Công ty <b>chi thêm ${tien(c)}</b>`:`người tạm ứng <b>nộp lại ${tien(-c)}</b>`}.</div>`; }
+function chenhHU(d,tu){ const truoc=Math.max(0,(+tu.soTien||0)-daQTTU(tu,d.id)-daNopTU(tu)), c=(+d.soTien||0)-truoc; if(!c) return `<div class="ghi-chu">Số hoàn ứng bằng số còn nợ tạm ứng (${tien(truoc)}).</div>`;
+  return `<div class="ghi-chu">Còn nợ tạm ứng <b>${tien(truoc)}</b>${truoc!==(+tu.soTien||0)?` (đã ứng ${tien(tu.soTien)})`:''}, chi thực tế <b>${tien(d.soTien)}</b> ⇒ ${c>0?`Công ty <b>chi thêm ${tien(c)}</b>`:`người tạm ứng <b>nộp lại ${tien(-c)}</b> (hoặc hoàn ứng tiếp bằng hoá đơn khác)`}.</div>`; }
 function luongHtml(d){ const ds=d.status==='nhap'||!d.luong||!d.luong.length?luongTT(d):d.luong;
   return `<div class="luong-ky">${ds.map((b,i)=>{ const ht=d.status==='trinh'&&i===d.buoc, xong=!!b.ky;
     return `<div class="lk ${xong?'xong':ht?'dang':''}"><span class="lk-ic">${xong?'✓':ht?'⏳':i+1}</span><div style="min-width:0;flex:1"><b>${esc(U(b.u).name)}</b> – ${esc(BUOC_TT[b.vai])}
@@ -231,7 +284,8 @@ function hanhDongTT(d){ const h=[], me=S.me, b=buocHT(d), laND=d.nguoiTao===me;
   else if(b&&laND) h.push(`<div>Đang chờ <b>${esc(U(b.u).name)}</b> (${esc(BUOC_TT[b.vai])}).</div><button class="nut to" onclick="nhacTT('${d.id}')">🔔 Nhắc</button>`);
   if(d.status==='duyet'&&laNguoiChi(d)) h.push(`<div>Đã duyệt đủ. ${d.loai==='hu'?'Quyết toán tạm ứng':'Chi tiền'} cho <b>${esc(d.ncc||U(d.nguoiTao).name)}</b>: <b>${tien(d.soTien)}</b>.</div><button class="nut chinh to" onclick="moChiTT('${d.id}')">✅ ${d.loai==='hu'?'Quyết toán':'Đánh dấu đã chi'}</button>`);
   else if(d.status==='duyet'&&laND) h.push('<div>Đã duyệt đủ, chờ kế toán chi.</div>');
-  if(choHU(d)&&laND) h.push(`<div>${quaHanHU(d)?`<b class="chu-do">Quá hạn hoàn ứng ${soNgay(d.hanHU,homNay())} ngày.</b>`:`Hạn hoàn ứng <b>${ngayVN(d.hanHU)}</b>.`} Lập hoàn ứng kèm hoá đơn chi thực tế.</div><button class="nut chinh to" onclick="lapHoanUng('${d.id}')">↩ Lập hoàn ứng</button>`);
+  if(choHU(d)&&laND){ const hu=dangHU(d); h.push(`<div>Bạn còn nợ Công ty <b>${tien(conNoTU(d))}</b>. ${quaHanHU(d)?`<b class="chu-do">Quá hạn hoàn ứng ${soNgay(d.hanHU,homNay())} ngày.</b>`:`Hạn hoàn ứng <b>${ngayVN(d.hanHU)}</b>.`} ${hu?`Đang có đề nghị hoàn ứng <a onclick="moTT('${hu.id}')">${esc(hu.so||'(nháp)')}</a>.`:'Lập hoàn ứng kèm hoá đơn chi thực tế; tiền không dùng hết thì nộp lại kế toán.'}</div>${hu?'':`<button class="nut chinh to" onclick="lapHoanUng('${d.id}')">↩ Lập hoàn ứng</button>`}`); }
+  if(choHU(d)&&laNguoiChi(d)&&!laND) h.push(`<div>${esc(U(d.nguoiTao).name)} còn nợ <b>${tien(conNoTU(d))}</b> tạm ứng.</div><button class="nut to" onclick="moNopLaiTU('${d.id}')">💵 Ghi nhận nộp lại tiền</button>`);
   if(['trinh','duyet'].includes(d.status)&&(laND||(b&&b.u===me)||laNguoiChi(d))) h.push(`<div class="hang"><label class="nut to">🧾 Bổ sung hoá đơn<input type="file" multiple accept=".xml,.pdf,image/*" class="an" onchange="boSungTT('${d.id}','hoaDon',this.files)"></label><button class="nut to" onclick="boSungHDTay('${d.id}')">⌨️ Nhập tay hoá đơn</button><label class="nut to">📎 Bổ sung chứng từ<input type="file" multiple class="an" onchange="boSungTT('${d.id}','chungTu',this.files)"></label></div>`);
   return h.length?`<div class="cv-viec"><h3>Việc của bạn</h3>${h.join('<div class="cach"></div>')}</div>`:''; }
 
@@ -260,14 +314,14 @@ function moChiTT(id){ const d=DN(id); hopNho(`<div class="hoi-noi"><b>${d.loai==
     <div class="hang phai-hang"><button class="nut to" onclick="dongHopNho()">Huỷ</button><button class="nut to chinh" onclick="xongChiTT('${id}')">Xác nhận</button></div>`); }
 function xongChiTT(id){ const d=DN(id), cach=$('#chi-cach .chinh').textContent, ngay=$('#chi-ngay').value||homNay(), gc=$('#chi-gc').value.trim().slice(0,120); dongHopNho();
   d.status='dachi'; d.chi={u:S.me,at:bayGio(),cach,ngay,gc}; if(d.loai==='tu') d.hanHU=ngayCong(ngay,hanHU());
-  const tu=d.loai==='hu'&&DN(d.tuUng); if(tu){ tu.daHoan={id:d.id,at:bayGio()}; ghiTT(tu,'Đã hoàn ứng bằng đề nghị '+d.so); }
+  const tu=d.loai==='hu'&&DN(d.tuUng); if(tu){ const con=conNoTU(tu); if(con<=0){ tu.daHoan={id:d.id,at:bayGio()}; ghiTT(tu,'Đã hoàn ứng đủ bằng đề nghị '+d.so); } else { ghiTT(tu,`Hoàn ứng một phần bằng ${d.so} (${tien(d.soTien)}) – còn nợ ${tien(con)}`); baoTin([tu.nguoiTao],'tt',`Tạm ứng ${tu.so} còn nợ ${tien(con)} sau hoàn ứng ${d.so} – nộp lại tiền thừa hoặc hoàn ứng tiếp`,{k:'tt',id:tu.id}); } }
   baoTin([d.nguoiTao],'tt',`Đề nghị ${d.so} đã ${d.loai==='hu'?'quyết toán':'chi'} ${tien(d.soTien)} (${cach})`+(d.loai==='tu'?` – hạn hoàn ứng ${ngayVN(d.hanHU)}`:''),{k:'tt',id});
   ghiTT(d,(d.loai==='hu'?'Quyết toán':'Đã chi')+` – ${cach}, ngày ${ngayVN(ngay)}${gc?' · '+gc:''}`); lamMoiTT(id); toast('Đã ghi nhận'); }
 function boSungTT(id,loai,files){ const d=DN(id), n=files.length; if(!n) return;
   if(loai==='hoaDon') themTepHD(files,d,()=>{ ghiTT(d,`Bổ sung ${n} tệp hoá đơn`); lamMoiTT(id); });
   else { d.files.chungTu=(d.files.chungTu||[]).concat([...files].map(ganTep)); ghiTT(d,`Bổ sung ${n} chứng từ`); lamMoiTT(id); } }
 function boSungHDTay(id){ hopNhapHD(h=>{ const d=DN(id); d.hoaDon=(d.hoaDon||[]).concat([h]); const tr=trungHD(h,id); if(tr) toast('⚠️ Hoá đơn '+h.so+' đã có ở đề nghị '+tr.so); ghiTT(d,'Nhập tay hoá đơn số '+h.so); lamMoiTT(id); }); }
-function lapHoanUng(id){ const tu=DN(id); dongNgan(); moLapTT({loai:'hu', tuUng:id, noiDung:'Hoàn ứng: '+tu.noiDung.replace(/^Tạm ứng[:\s]*/i,''), soTien:tu.soTien, ncc:tu.ncc}); }
+function lapHoanUng(id){ const tu=DN(id); dongNgan(); moLapTT({loai:'hu', tuUng:id, noiDung:'Hoàn ứng: '+tu.noiDung.replace(/^Tạm ứng[:\s]*/i,''), soTien:conNoTU(tu)||tu.soTien, ncc:tu.ncc}); }
 
 /* ---------- LẬP / SỬA ĐỀ NGHỊ ---------- */
 let LT={};
@@ -280,7 +334,8 @@ function veLapTT(){ const tuDS=(S.dntt||[]).filter(d=>d.nguoiTao===S.me&&choHU(d
     <label class="nut">📎 Chọn tệp<input type="file" multiple ${accept?`accept="${accept}"`:''} class="an" onchange="docLapTT();${goi||`LT.files.${k}=LT.files.${k}.concat([...this.files].map(ganTep));veLapTT()`}"></label></div>`;
   moHop(`<div class="dau"><h2 style="margin:0">${LT.id?'Sửa':'Lập'} đề nghị thanh toán</h2><button class="nut" style="margin-left:auto" onclick="dongHop()">Đóng</button></div><div class="than">
     <label class="nhan-o">1. Loại</label><div class="hang">${Object.entries(LOAI_TT).map(([k,[ic,t]])=>`<button class="nut ${LT.loai===k?'chinh':''}" onclick="docLapTT();LT.loai='${k}';veLapTT()">${ic} ${t}</button>`).join('')}</div>
-    ${LT.loai==='hu'?`<label class="nhan-o">Hoàn ứng cho khoản tạm ứng</label>${tuDS.length||LT.tuUng?`<select id="lt-tu" class="o-nhap"><option value="">— chọn khoản tạm ứng —</option>${[...new Set([...tuDS.map(d=>d.id),LT.tuUng].filter(Boolean))].map(DN).filter(Boolean).map(d=>`<option value="${d.id}" ${LT.tuUng===d.id?'selected':''}>${esc(d.so)} – ${esc(d.noiDung.slice(0,60))} – ${tien(d.soTien)}</option>`).join('')}</select>`:'<div class="chu-do">Bạn không có khoản tạm ứng nào chờ hoàn ứng.</div>'}`:''}
+    ${LT.loai==='tu'&&tuDS.length?`<div class="kiem ${tuDS.some(quaHanHU)?'do':'cam'}">💼 Anh/chị đang còn nợ <b>${tien(tuDS.reduce((s,d)=>s+conNoTU(d),0))}</b> tạm ứng (${tuDS.length} khoản${tuDS.some(quaHanHU)?`, <b>${tuDS.filter(quaHanHU).length} quá hạn</b>`:''}) – nên hoàn ứng khoản cũ trước khi tạm ứng mới.</div>`:''}
+    ${LT.loai==='hu'?`<label class="nhan-o">Hoàn ứng cho khoản tạm ứng</label>${tuDS.length||LT.tuUng?`<select id="lt-tu" class="o-nhap"><option value="">— chọn khoản tạm ứng —</option>${[...new Set([...tuDS.map(d=>d.id),LT.tuUng].filter(Boolean))].map(DN).filter(Boolean).map(d=>`<option value="${d.id}" ${LT.tuUng===d.id?'selected':''}>${esc(d.so)} – ${esc(d.noiDung.slice(0,60))} – còn nợ ${tien(conNoTU(d)||d.soTien)}</option>`).join('')}</select>`:'<div class="chu-do">Bạn không có khoản tạm ứng nào chờ hoàn ứng.</div>'}`:''}
     <label class="nhan-o">2. Nội dung</label><textarea id="lt-nd" class="o-nhap" rows="2" placeholder="Ví dụ: Thanh toán phí vận chuyển container tháng 11/2026">${esc(LT.noiDung)}</textarea>
     <label class="nhan-o">Diễn giải <span style="font-weight:400">– mục đích chi, căn cứ, ghi chú cho người duyệt</span></label><textarea id="lt-dg" class="o-nhap" rows="3" placeholder="Ví dụ: Theo hợp đồng số 12/2026/HĐVC, 4 container xuất đi Mỹ; đã trừ tạm ứng 10 triệu">${esc(LT.dienGiai||'')}</textarea>
     <div class="luoi luoi-2" style="gap:10px"><div><label class="nhan-o">3. Số tiền (đ)</label><input id="lt-tien" class="o-nhap" inputmode="decimal" value="${LT.soTien?so(LT.soTien):''}" oninput="const n=docSo(this.value);$('#lt-tien-chu').textContent=n?tien(n):''" placeholder="38.500.000"><div id="lt-tien-chu" class="tt-tien"></div></div>
