@@ -2,7 +2,7 @@
    Bản mẫu: chuông trong app + thông báo hệ thống của trình duyệt (khi đổi vai = giả lập người nhận mở máy).
    Bản thật trên VPS: Web Push qua service worker — điện thoại Android, máy tính (Chrome/Edge) nhận cả khi đã đóng app;
    iPhone cần iOS 16.4+ và đã "Thêm vào màn hình chính". */
-const LOAI_TB = {cv:['📄','Công văn'], viec:['✅','Việc được giao'], chat:['💬','Chat'], tin:['📰','Bảng tin'], lich:['📅','Lịch nhắc'], tt:['💰','Đề nghị thanh toán'], tr:['📑','Tờ trình']};
+const LOAI_TB = {cv:['📄','Công văn'], viec:['✅','Việc được giao'], chat:['💬','Chat'], tin:['📰','Bảng tin'], lich:['📅','Lịch nhắc'], tt:['💰','Đề nghị thanh toán'], tr:['📑','Tờ trình'], dx:['📝','Đề nghị, Đề xuất']};
 function caiDatTB(u=S.me){ S.caiTB=S.caiTB||{}; S.caiTB[u]=S.caiTB[u]||{cv:true,viec:true,chat:true}; if(S.caiTB[u].tin===undefined) S.caiTB[u].tin=true; if(S.caiTB[u].lich===undefined) S.caiTB[u].lich=true; return S.caiTB[u]; }
 function baoTin(ds,loai,t,di){ S.tb=S.tb||[]; const now=new Date().toISOString();
   [...new Set(ds)].filter(u=>u&&u!==S.me).forEach(u=>S.tb.push({id:uid('tb'),u,loai,t,di,at:now,doc:false,bao:false})); }
@@ -18,6 +18,7 @@ function diToi(d){ if(!d) return;
   if(d.k==='cv'){ if(location.hash!=='#congvan'){ location.hash='#congvan'; setTimeout(()=>moCV(d.id),80); } else { ve(); moCV(d.id); } }
   else if(d.k==='tt'||d.k==='tr'){ const h=d.k==='tt'?'#thanhtoan':'#totrinh', mo=()=>d.k==='tt'?moTT(d.id):moTTr(d.id); if(location.hash!==h){ location.hash=h; setTimeout(mo,80); } else { ve(); mo(); } }
   else if(d.k==='ketnoi'){ moLienHe('den'); }
+  else if(d.k==='dx'){ if(typeof diToiDX==='function') diToiDX(d.id); }
   else if(d.k==='nghi'){ if(typeof diToiNghi==='function') diToiNghi(d.id); }
   else if(d.k==='viec') moViec(d.id); else if(d.k==='chat') moKenh(d.ch);
   else if(d.k==='lich'){ UI.lichNgay=d.ngay; UI.lichThang=d.ngay.slice(0,7); if(location.hash!=='#lich') location.hash='#lich'; else ve();

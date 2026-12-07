@@ -30,6 +30,13 @@
     "kyso.js"
    ]
   },
+  "dx": {
+   "bt": "📝",
+   "ten": "Đề nghị, Đề xuất",
+   "tep": [
+    "dexuat.js"
+   ]
+  },
   "tt": {
    "bt": "💰",
    "ten": "Đề nghị thanh toán",
@@ -101,6 +108,41 @@
   "loi": "🐞 Sửa lỗi"
  },
  "ban": [
+  {
+   "ban": 79,
+   "ngay": "2026-12-07",
+   "tom": "Nhóm mới “Đề nghị, Đề xuất”: một nút tạo mọi loại đề nghị; đơn vị thành viên chỉ cần tải file lên; duyệt theo luồng vị trí.",
+   "muc": [
+    {
+     "l": "dx",
+     "k": "moi",
+     "t": "Menu “Đề nghị thanh toán” đổi thành nhóm “📝 Đề nghị, Đề xuất” với 2 tab: Các đề xuất · Thanh toán – tạm ứng. Nút “＋ Tạo đề xuất” mở danh sách mọi loại (có ô tìm): khen thưởng, kỷ luật, tuyển dụng, thanh lý HĐLĐ, làm thêm giờ, công tác, văn phòng phẩm, sửa chữa thiết bị, mua sắm, xe công tác, cấp quyền phần mềm, hỗ trợ CNTT, đề xuất khác. Chọn thanh toán / tạm ứng / hoàn ứng, tờ trình, nghỉ phép thì mở đúng màn hình cũ.",
+     "anh": {
+      "tt": "Trang Đề nghị thanh toán nay là tab “💰 Thanh toán – tạm ứng” trong nhóm Đề nghị, Đề xuất – luồng ký không đổi.",
+      "tb": "Thông báo loại mới “📝 Đề nghị, Đề xuất”, bấm vào mở thẳng đề xuất."
+     },
+     "dl": "Có thêm 2 đề xuất mẫu ở Xí nghiệp Thắng Lợi (mua văn phòng phẩm, sửa điều hoà). Đề nghị thanh toán, tờ trình, đơn nghỉ đang có giữ nguyên."
+    },
+    {
+     "l": "dx",
+     "k": "moi",
+     "t": "Đơn vị thành viên chỉ cần TẢI FILE đề xuất / đề nghị (mẫu Word, Excel, PDF riêng của đơn vị) lên: đã có file thì chỉ bắt buộc ghi tên đề xuất, các ô khác không bắt buộc."
+    },
+    {
+     "l": "dx",
+     "k": "moi",
+     "t": "Luồng duyệt cố định theo VỊ TRÍ (trưởng phòng › HC-NS › giám đốc…, tuỳ loại), tự tìm đúng người theo phòng / đơn vị người đề xuất – mọi đơn vị cùng một luồng; người tạo không tự đổi người duyệt, chỉ thêm người theo dõi. Đơn vị không có phòng HC-NS thì giám đốc đơn vị duyệt thay. Người duyệt: ✔ Đồng ý · ↩ Trả lại bổ sung · ✗ Không đồng ý; duyệt xong người thực hiện (HC-NS, CNTT…) bấm “Đã thực hiện xong”.",
+     "anh": {
+      "chung": "Đề xuất chờ duyệt / chờ thực hiện hiện trong “Chờ tôi xử lý” trên Hôm nay."
+     }
+    },
+    {
+     "l": "qt",
+     "k": "moi",
+     "t": "Quản trị hệ thống có tab mới “📝 Loại đề xuất”: thêm / sửa / tắt loại, đặt các trường cần nhập, luồng duyệt theo vị trí và người thực hiện – không cần sửa phần mềm."
+    }
+   ]
+  },
   {
    "ban": 78,
    "ngay": "2026-12-07",
