@@ -33,7 +33,7 @@ function laDenCua(c,so){ if(c.kind==='den') return (c.soDV||'PT')===so;
   if(c.kind!=='noibo'||c.status!=='phathanh'||!c.nhan.some(o=>soCua(o)===so)) return false;
   if(soCua(c.tuOrg)!==so) return true;
   return c.nhan.some(o=>soCua(o)===so&&cayDuoi(o).includes(U(S.me).org)); }   /* gửi trong cùng 1 đơn vị: phòng nhận thấy ở Đến */
-function lanhDaoSo(so){ const ds=S.users.filter(u=>u.trangThai!=='khoa'&&((['tgd','gd'].includes(u.role)&&soCua(u.org)===so)||kiemNhiem(u.id).some(k=>soCua(k.o.id)===so&&k.o.id===so))); return ds.length?ds:[U(O(so).head)].filter(Boolean); }
+function lanhDaoSo(so){ const ds=S.users.filter(u=>u.trangThai!=='khoa'&&((['tgd','gd'].includes(u.role)&&soCua(u.org)===so)||kiemNhiem(u.id).some(k=>k.vai!=='phutrach'&&soCua(k.o.id)===so&&k.o.id===so))); return ds.length?ds:[U(O(so).head)].filter(Boolean); }
 /* bản 41: ký hiệu số theo quy tắc từng loại văn bản (S.kyHieuCV, sửa ở ⚙️ Quy tắc số). Mặc định {so}/{loai}{dv} ⇒ 534/CVPT, 12/TBPT */
 const KH_MAC_DINH = '{so}/{loai}{dv}';
 const mauSo = loai => ((S.kyHieuCV||{})[loai]) || KH_MAC_DINH;

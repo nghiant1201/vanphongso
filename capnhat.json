@@ -102,6 +102,44 @@
  },
  "ban": [
   {
+   "ban": 62,
+   "ngay": "2026-12-07",
+   "tom": "Danh bạ dạng cây xếp theo chức danh (HĐQT → Ban TGĐ → Cơ quan Công ty | đơn vị); Phó TGĐ có mục Phụ trách; Cấp tự theo chức danh; thu quyền xem mọi tờ trình.",
+   "muc": [
+    {
+     "l": "chung",
+     "k": "sua",
+     "t": "Danh bạ & tổ chức: danh sách dạng cây bấm mở / thu – Hội đồng quản trị (Chủ tịch) ▸ Ban Tổng Giám đốc (TGĐ, các Phó TGĐ) ▸ Cơ quan Công ty và các Ngành / đơn vị cùng cấp; trong mỗi đơn vị trưởng → phó → nhân viên. Tài khoản đã khoá không hiện.",
+     "anh": {
+      "chat": "Danh sách chọn người trong chat / giao việc cũng xếp trưởng → phó → nhân viên.",
+      "qt": "Danh sách Tài khoản đưa Ban Giám đốc lên đầu theo chức danh."
+     },
+     "kt": "Mở Danh bạ: Chủ tịch ở đầu, bấm Ban Tổng Giám đốc mở xuống các đơn vị."
+    },
+    {
+     "l": "qt",
+     "k": "moi",
+     "t": "Kiêm nhiệm thêm vai “Phụ trách” (Phó TGĐ / BGĐ theo dõi phòng, đơn vị mà không làm trưởng): quản lý cả nhánh như trưởng, là cấp trên đánh giá KPI trưởng đơn vị; không thành lãnh đạo sổ công văn.",
+     "anh": {
+      "viec": "Người phụ trách thấy việc của nhánh trong Người tôi quản lý, giao việc được.",
+      "kpi": "Cấp trên đánh giá KPI của trưởng đơn vị có người phụ trách = người phụ trách."
+     },
+     "dl": "Thêm o.phuTrach=[{u,ten}] trên đơn vị (chỉ khi gán)."
+    },
+    {
+     "l": "qt",
+     "k": "sua",
+     "t": "Cấp tài khoản tự chọn theo chức danh khi gõ (Phó TGĐ → Giám đốc / Phó TGĐ, Trưởng phòng → Trưởng phòng / quản lý); danh sách Tài khoản báo tài khoản có Cấp thấp hơn chức danh, nút “Sửa Cấp theo chức danh” (hỏi trước)."
+    },
+    {
+     "l": "ttr",
+     "k": "sua",
+     "t": "Ở Cơ quan Công ty chỉ trưởng / phó phòng, văn thư Công ty, thư ký lãnh đạo thấy mọi tờ trình; nhân viên thường chỉ thấy tờ trình mình soạn hoặc có trong luồng.",
+     "kt": "Đổi vai nhân viên Cơ quan Công ty: trang Tờ trình chỉ còn tờ trình của mình."
+    }
+   ]
+  },
+  {
    "ban": 61,
    "ngay": "2026-12-07",
    "tom": "Thư ký lãnh đạo kiểm soát lịch sếp (9 phần); hộp thay người đứng đầu có chọn chức danh mới; thêm cấp Hội đồng quản trị trên TGĐ.",

@@ -245,7 +245,7 @@ function veNhom(){ const g=NM.id?NH(NM.id):null, laQT=(!g||g.qt.includes(S.me)||
     <div class="chan">${g?`<button class="nut to" style="margin-right:auto" onclick="moRoiNhom('${g.id}')">🚪 Rời / giải tán nhóm</button>`:''}${g&&g.giaiTan?`<button class="nut to" onclick="dongHop()">Đóng</button>`:`<button class="nut to" onclick="dongHop()">Huỷ</button><button class="nut chinh to" onclick="luuNhom()">${g?'Lưu':'Tạo nhóm'}</button>`}</div>`,'min(640px,96vw)');
   veDsThem(); }
 function veDsThem(){ const pv=phamViThem(), q=NM.tim||'';
-  const h=thuTuCay(GOC_TC()).filter(o=>pv.includes(o)).map(o=>{ const ds=thanhVien(o).filter(u=>!NM.tv.includes(u.id)&&khopTim(u.name+' '+u.title+' '+O(o).name,q)); if(!ds.length) return '';
+  const h=thuTuCay(GOC_TC()).filter(o=>pv.includes(o)).map(o=>{ const ds=xepCD(thanhVien(o),o).filter(u=>!NM.tv.includes(u.id)&&khopTim(u.name+' '+u.title+' '+O(o).name,q)); if(!ds.length) return '';
     return `<div class="nhom-them"><div class="hang"><b style="flex:1">🏢 ${esc(tenNgan(O(o)))}</b>${ds.length>1?`<button class="nut nho" onclick="themTV([${ds.map(u=>`'${u.id}'`).join(',')}])">＋ Cả ${ds.length} người</button>`:''}</div>
       ${ds.map(u=>`<div class="muc-tag" onclick="themTV(['${u.id}'])">${anh(u,26)}<div style="flex:1;min-width:0"><b>${esc(u.name)}</b><div>${esc(u.title)}</div></div><span class="nut nho">＋ Thêm</span></div>`).join('')}</div>`; }).join('');
   $('#nm-ds').innerHTML=h||'<div>Không còn ai trong phạm vi bạn được thêm.</div>'; }

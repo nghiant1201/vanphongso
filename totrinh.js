@@ -15,7 +15,8 @@ const GOI_Y_PHONG = {'CQ-KH':'kế hoạch, kinh doanh, giá bán, sản lượn
   'CQ-CNTT':'phần mềm, máy tính, mạng, dữ liệu', 'CQ-DTPT':'đầu tư, máy móc thiết bị, xây dựng, sửa chữa lớn'};
 const TR = id => (S.ttr||[]).find(d=>d.id===id);
 const laVTCty = (u=S.me) => laVTSo(u,'PT');
-const laVPTr = (u=S.me) => laVPCty(u) || laBGDCty(u);          /* VP Công ty: thấy mọi tờ trình */
+/* bản 62: thấy MỌI tờ trình = BGĐ Công ty + ở Cơ quan Công ty chỉ trưởng / phó phòng, văn thư Công ty, thư ký lãnh đạo (nhân viên thường chỉ thấy tờ trình mình soạn / có trong luồng) */
+const laVPTr = (u=S.me) => laBGDCty(u) || (laVPCty(u) && (donViDungDau(u).length>0 || truongPho(U(u).org).includes(u) || laVTSo(u,'PT') || (typeof sepCua==='function'&&sepCua(u).length>0)));
 const phongThamMuu = () => con('CQ').filter(o=>o.loai==='Phòng'&&o.head&&U(o.head));
 const thieuYK = d => (d.yKien||[]).filter(y=>!y.y);
 const chuTich = () => U(S.ttrChuTich) || S.users.find(u=>/chủ tịch/i.test(u.title||'')&&u.trangThai!=='khoa') || U(O('PT').head);

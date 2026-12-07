@@ -3,7 +3,7 @@ const KEY = 'vanphongso_banmau';
 /* PB_APP = số phiên bản app (khớp tên bộ nhớ đệm trong sw.js: vps-banmau-<PB_APP>). Cập nhật app KHÔNG xoá dữ liệu đang thử:
    chỉ tạo dữ liệu mẫu khi máy CHƯA có dữ liệu; phần mới thêm bằng các bước bổ sung trong taiDuLieu();
    trước mỗi lần lên bản mới, giữ 1 bản dữ liệu cũ ở KEY+'_truoc_capnhat' để khôi phục nếu cần. */
-const PB_APP = 61, PB_DL = 8;
+const PB_APP = 62, PB_DL = 8;
 /* bản 56: lời chào theo giới tính — u.gt (nam / nu) ghi ở Sửa tài khoản; người mẫu có sẵn bảng dưới */
 const GT_MAU = {u1:'nam',u2:'nu',u3:'nam',u4:'nam',u5:'nu',u6:'nam',u7:'nu',u8:'nam',u9:'nu',u10:'nam',u11:'nam',u12:'nu',u13:'nam',u14:'nu',u15:'nam',u16:'nu',u17:'nam',u18:'nu',u19:'nam',u20:'nu',
                  u21:'nu',u22:'nu',u23:'nam',u24:'nam',u25:'nu',u26:'nu',u27:'nu',u28:'nu'};
@@ -95,8 +95,12 @@ const thanhVien = id => S.users.filter(u=>u.org===id);
 const GOC_TC = () => O('HDQT')?'HDQT':'PT';
 function cayDuoi(id){ const r=[id]; con(id).forEach(c=>r.push(...cayDuoi(c.id))); return r; }
 const donViDungDau = uidv => S.org.filter(o=>o.head===uidv);
-function phamVi(uidv){ const u=U(uidv); if(laQuanTri(u)) return S.org.map(o=>o.id); const s=new Set(); donViDungDau(uidv).forEach(o=>cayDuoi(o.id).forEach(x=>s.add(x))); return [...s]; }
-function quanLyCua(uidv){ const u=U(uidv); const o=O(u.org); if(o.head!==uidv) return o.head; const cha=O(o.parent); return cha?cha.head:null; }
+/* bản 62: PHỤ TRÁCH — o.phuTrach=[{u,ten}] (VD Phó TGĐ phụ trách P.Kế toán, P.Đầu tư): người phụ trách quản lý cả nhánh như trưởng (xem / giao việc, KPI) */
+const phuTrachCua = uidv => S.org.filter(o=>(o.phuTrach||[]).some(x=>x.u===uidv));
+function phamVi(uidv){ const u=U(uidv); if(laQuanTri(u)) return S.org.map(o=>o.id); const s=new Set(); donViDungDau(uidv).concat(phuTrachCua(uidv)).forEach(o=>cayDuoi(o.id).forEach(x=>s.add(x))); return [...s]; }
+function quanLyCua(uidv){ const u=U(uidv); const o=O(u.org); if(o.head!==uidv) return o.head;
+  const pt=(o.phuTrach||[]).map(x=>x.u).find(id=>id!==uidv&&U(id)&&U(id).trangThai!=='khoa'); if(pt) return pt;   /* bản 62: trưởng đơn vị có người phụ trách ⇒ người phụ trách là cấp trên */
+  const cha=O(o.parent); return cha?cha.head:null; }
 function tenNgan(o){ if(!o) return ''; if(o.loai==='Phòng'){ const cha=O(o.parent); return o.name + (cha && cha.loai!=='Khối' ? ' – '+viTat(cha) : ''); } return o.name; }
 function viTat(o){ return o.vt || ({'XNTL':'XN Thắng Lợi','NS':'Nhôm sắt','DBD':'Đá Bình Định','CQ':'Cơ quan Cty'})[o.id] || o.name; }
 function toast(t){ const d=document.createElement('div'); d.className='toast'; d.textContent=t; document.body.appendChild(d); setTimeout(()=>d.remove(),2200); }
@@ -267,7 +271,9 @@ const chucKiemMD = (o,vai) => (CHUC_KIEM[vai][o.loai]||(vai==='truong'?'Trưởn
 const phoKiem = oid => ((O(oid)||{}).pho||[]).map(x=>x.u).filter(id=>U(id));
 function kiemNhiem(uid){ const u=U(uid); if(!u) return [];
   return S.org.filter(o=>o.head===uid&&o.id!==u.org&&o.loai!=='Khối').map(o=>({o,vai:'truong',ten:o.headTen||chucKiemMD(o,'truong')}))
-    .concat(S.org.filter(o=>(o.pho||[]).some(x=>x.u===uid)).map(o=>({o,vai:'pho',ten:(o.pho.find(x=>x.u===uid)||{}).ten||chucKiemMD(o,'pho')}))); }
+    .concat(S.org.filter(o=>(o.pho||[]).some(x=>x.u===uid)).map(o=>({o,vai:'pho',ten:(o.pho.find(x=>x.u===uid)||{}).ten||chucKiemMD(o,'pho')})))
+    .concat(S.org.filter(o=>(o.phuTrach||[]).some(x=>x.u===uid)).map(o=>({o,vai:'phutrach',ten:(o.phuTrach.find(x=>x.u===uid)||{}).ten||'Phụ trách '+tenNgan(o)}))); }
+const TEN_VKN = {truong:'Trưởng', pho:'Phó', phutrach:'Phụ trách'};
 const chuKiem = uid => kiemNhiem(uid).map(k=>k.ten).join('; ');
 const quaHan = t => t.due && t.due < homNay() && !['xong','huy'].includes(t.status);
 function thayViec(t, uidv){ uidv=uidv||S.me; if(laNguoiLam(t,uidv)||laTheoDoi(t,uidv)||t.creator===uidv) return true;
@@ -304,7 +310,7 @@ function khopTim(txt, q){ if(!q) return true; const bo=s=>s.normalize('NFD').rep
   const t=bo(txt); return bo(q).split(/\s+/).filter(Boolean).every(w=>t.includes(w)); }
 function veChon(){ const q=$('#chon-tim')?.value||''; const co=(t,id)=>_chonDs.some(x=>x.t===t&&x.id===id);
   let h=''; const duyet=(id,cap)=>{ const o=O(id); const ten=o.name+' '+(O(o.parent)?O(o.parent).name:'');
-    const mem=thanhVien(id); const hienDv=khopTim(ten,q); const memHien=mem.filter(u=>khopTim(u.name+' '+u.title+' '+ten,q));
+    const mem=xepCD(thanhVien(id),id); const hienDv=khopTim(ten,q); const memHien=mem.filter(u=>khopTim(u.name+' '+u.title+' '+ten,q));
     if(hienDv||memHien.length){ h+=`<div class="muc dv" style="padding-left:${6+cap*16}px"><input type="checkbox" ${co('o',id)?'checked':''} onchange="batChon('o','${id}')"> 🏢 ${esc(o.name)} <span class="loai nhan trang">${o.loai}</span>
       ${mem.length?`<button class="nut-chu" style="margin-left:auto" onclick="chonTungNguoi('${id}')">+ từng người</button>`:''}</div>`;
       (q?memHien:mem).forEach(u=>{ h+=`<div class="muc" style="padding-left:${30+cap*16}px"><input type="checkbox" ${co('u',u.id)?'checked':''} onchange="batChon('u','${u.id}')"> ${anh(u,20)} ${esc(u.name)} <span>– ${esc(u.title)}</span></div>`; }); }
@@ -575,21 +581,52 @@ function traLai(id){ hoiLyDo('Lý do trả lại?', ly=>{ const t=S.tasks.find(x
 function nhanChiDao(id){ const t=S.tasks.find(x=>x.id===id); t.nhan=new Date().toISOString(); if(t.status==='chua') t.status='dang'; ghiNhatKy(t,'Đã nhận chỉ đạo'); luu(); toast('Đã xác nhận nhận chỉ đạo'); veLai(); }
 
 /* ---------- TRANG: Danh bạ & tổ chức ---------- */
-function trangNhanSu(){ const sel=UI.nsNode&&O(UI.nsNode)?UI.nsNode:GOC_TC(); const o=O(sel);
-  const ds0=cayDuoi(sel).flatMap(id=>thanhVien(id)), kn=S.users.filter(u=>!ds0.includes(u)&&kiemNhiem(u.id).some(k=>cayDuoi(sel).includes(k.o.id))), ds=ds0.concat(kn);
-  const knCua=u=>kiemNhiem(u.id).filter(k=>cayDuoi(sel).includes(k.o.id));
+function trangNhanSu(){ const sel=UI.nsNode&&O(UI.nsNode)?UI.nsNode:GOC_TC(); const o=O(sel), cay=dbNhanh(sel,0,dbNguon(sel));
   return `<div class="luoi luoi-ben"><div class="the"><div class="dau-the"><h2>Sơ đồ tổ chức</h2></div><div class="cay">${cayHtml(GOC_TC(),id=>`UI.nsNode='${id}';ve()`,sel,false)}</div>
     <div class="cach"></div><button class="nut" onclick="toast('Bản thật: tải mẫu Excel → điền → nhập. Hệ thống tự kiểm trùng email, thiếu đơn vị.')">⬆ Nhập nhân sự từ Excel</button></div>
   <div class="the"><div class="dau-the"><h2>${esc(o.name)}</h2><span class="nhan trang">${o.loai}</span><div class="phai"><button class="nut" onclick="moKenh('k:${sel}')">💬 Nhắn ${esc(o.loai.toLowerCase())} này</button><button class="nut" onclick="UI.chonNhan=[{t:'o',id:'${sel}'}];moGiaoViec('')">✅ Giao việc cho ${esc(o.loai.toLowerCase())}</button></div></div>
-    <div style="margin-bottom:10px">Người đứng đầu: <b>${o.head?esc(U(o.head).name):'—'}</b> · ${ds.length} người</div>
-    <table class="bang"><tr><th>Họ tên</th><th>Chức danh</th><th>Đơn vị</th><th></th></tr>
-    ${ds.map(u=>{ const k=kn.includes(u)?knCua(u):[]; return `<tr><td>${anh(u,22)} <b>${esc(u.name)}</b>${!k.length&&O(u.org).head===u.id?' <span class="nhan lam">Trưởng</span>':''}${k.length?' <span class="nhan lam">Kiêm nhiệm</span>':''}</td><td>${k.length?esc(k.map(x=>x.ten).join('; '))+'<div style="font-size:13px">Chính: '+esc(u.title)+'</div>':esc(u.title)}</td><td>${esc(k.length?k.map(x=>tenNgan(x.o)).join('; '):tenNgan(O(u.org)))}</td><td style="white-space:nowrap">${u.id===S.me?'':`<button class="nut-chu" onclick="moChatRieng('${u.id}')">${nhanDuoc(S.me,u.id)?'💬 Nhắn':'🤝 Kết nối'}</button>`}<button class="nut-chu" onclick="UI.chonNhan=[{t:'u',id:'${u.id}'}];moGiaoViec('')">✅ Giao việc</button></td></tr>`; }).join('')}</table>
-    <div class="ghi-chu" style="margin-top:10px"><b>Quyền xem tự suy ra từ sơ đồ:</b> người đứng đầu thấy việc, chat và KPI của toàn bộ nhánh dưới mình; nhân viên chỉ thấy phần của mình. Điều chuyển nhân sự sang đơn vị khác thì quyền và kênh chat tự đổi theo.</div></div></div>`; }
+    <div class="hang" style="margin-bottom:6px;flex-wrap:wrap"><div>Người đứng đầu: <b>${o.head?esc(U(o.head).name):'—'}</b> · ${cay.n} người</div>
+      ${con(sel).length?`<div class="phai"><button class="nut nho" onclick="dbMoHet('${sel}',true)">▾ Mở hết</button><button class="nut nho" onclick="dbMoHet('${sel}',false)">▸ Thu gọn</button></div>`:''}</div>
+    <div class="db-cay">${cay.h}</div>
+    <div class="ghi-chu" style="margin-top:10px"><b>Xếp theo chức danh:</b> Hội đồng quản trị → Ban Tổng Giám đốc → Cơ quan Công ty và các đơn vị (cùng cấp); trong mỗi đơn vị trưởng đứng đầu, rồi phó, rồi nhân viên. Bấm dòng đơn vị để mở / thu.
+      <b>Quyền xem tự suy ra từ sơ đồ:</b> người đứng đầu (hoặc người <b>phụ trách</b>) thấy việc, chat và KPI của toàn bộ nhánh dưới; nhân viên chỉ thấy phần của mình.</div></div></div>`; }
+/* bản 62: DANH BẠ DẠNG CÂY — Chủ tịch (HĐQT) ▸ Ban Tổng Giám đốc (TGĐ + Phó TGĐ ở bất cứ đơn vị nào) ▸ Cơ quan Công ty | các Ngành / đơn vị cùng cấp.
+   Người đã đưa lên HĐQT / Ban TGĐ không lặp lại ở đơn vị chính (dòng đơn vị ghi "Đứng đầu: …"). Tài khoản đã khoá (nghỉ việc) không hiện. */
+function hangCD(u){ const t=(u.title||'').toLowerCase().trim(), hd=/hđqt|hội đồng quản trị/.test(t)||u.org==='HDQT';
+  if(/^chủ tịch/.test(t)&&hd) return 0; if(/^phó chủ tịch/.test(t)&&hd) return 1; if(/^thành viên/.test(t)&&hd) return 2;
+  if(/^tổng giám đốc/.test(t)||u.role==='tgd') return 3; if(/^phó (tổng giám đốc|tgđ)/.test(t)) return 4;
+  if(/^giám đốc/.test(t)) return 10; if(/^phó giám đốc/.test(t)) return 11; if(/^kế toán trưởng/.test(t)) return 12;
+  if(/^(trưởng|quản đốc)/.test(t)) return 13; if(/^phó/.test(t)) return 14; if(/^thư ký/.test(t)) return 15; return 20; }
+const hangTrong = (u,oid) => (O(oid)||{}).head===u.id ? -1 : hangCD(u);
+const xepCD = (ds,oid) => ds.map((u,i)=>[u,i]).sort((a,b)=>hangTrong(a[0],oid)-hangTrong(b[0],oid)||a[1]-b[1]).map(x=>x[0]);
+function dbNguon(sel){ const cay=cayDuoi(sel), song=u=>u&&u.trangThai!=='khoa', trong=S.users.filter(u=>song(u)&&cay.includes(u.org));
+  const dsHD=cay.includes('HDQT')?trong.filter(u=>u.org==='HDQT'||hangCD(u)<3):[];
+  const dsBG=cay.includes('PT')?trong.filter(u=>!dsHD.includes(u)&&(u.org==='PT'||(hangCD(u)>=3&&hangCD(u)<5))):[];
+  const da=new Set([...dsHD,...dsBG].map(u=>u.id));
+  return oid => oid==='HDQT'?dsHD : oid==='PT'?dsBG
+    : thanhVien(oid).filter(u=>song(u)&&!da.has(u.id)).concat(S.users.filter(u=>song(u)&&u.org!==oid&&!da.has(u.id)&&kiemNhiem(u.id).some(k=>k.o.id===oid))); }
+const dbMoCua = (oid,d) => { const m=(UI.dbMo||{})[oid]; return m===undefined ? (d===0||oid==='PT') : m; };
+function dbMo(oid,d){ UI.dbMo=UI.dbMo||{}; UI.dbMo[oid]=!dbMoCua(oid,d); ve(); }
+function dbMoHet(sel,v){ UI.dbMo=UI.dbMo||{}; cayDuoi(sel).forEach(id=>UI.dbMo[id]=v); UI.dbMo[sel]=true; ve(); }
+function dbDong(u,oid){ const k=u.org!==oid?kiemNhiem(u.id).find(x=>x.o.id===oid):null, ld=['HDQT','PT'].includes(oid);
+  const nhan=k?`<span class="nhan lam">${k.vai==='phutrach'?'Phụ trách':'Kiêm nhiệm'}</span>`:(!ld&&O(oid).head===u.id?'<span class="nhan lam">Trưởng</span>':'');
+  const dau=ld&&u.org!==oid?donViDungDau(u.id).map(o=>'Đứng đầu '+tenNgan(o)).join('; '):'';
+  return `<div class="db-nguoi"><div class="db-ten">${anh(u,22)} <b class="mot-dong">${esc(u.name)}</b>${nhan}</div>
+    <div class="db-cd">${k?esc(k.ten)+`<div class="db-phu">Chính: ${esc(u.title||'')}</div>`:esc(u.title||'')}${dau?`<div class="db-phu">${esc(dau)}</div>`:''}</div>
+    <div class="db-nut">${u.id===S.me?'':`<button class="nut-chu" onclick="moChatRieng('${u.id}')">${nhanDuoc(S.me,u.id)?'💬 Nhắn':'🤝 Kết nối'}</button>`}<button class="nut-chu" onclick="UI.chonNhan=[{t:'u',id:'${u.id}'}];moGiaoViec('')">✅ Giao việc</button></div></div>`; }
+function dbNhanh(oid,d,tvCua){ const o=O(oid), tv=xepCD(tvCua(oid),oid), nh=con(oid).map(c=>dbNhanh(c.id,d+1,tvCua));
+  const ids=new Set([...tv.map(u=>u.id),...nh.flatMap(x=>x.ids)]);
+  const than=tv.map(u=>dbDong(u,oid)).join('')+nh.map(x=>x.h).join('');
+  if(d===0) return {n:ids.size,ids:[...ids],h:than||'<div style="padding:8px 0">Chưa có ai.</div>'};
+  const mo=dbMoCua(oid,d), ten=oid==='HDQT'?'⚖️ Hội đồng quản trị':oid==='PT'?'👔 Ban Tổng Giám đốc':((typeof IC_DV!=='undefined'&&IC_DV[o.loai])||'🏢')+' '+esc(o.name);
+  const ptU=(o.phuTrach||[]).map(x=>U(x.u)).filter(u=>u&&u.trangThai!=='khoa'&&!tv.includes(u));
+  const dau=['HDQT','PT'].includes(oid)?'':[o.head&&U(o.head)&&!tv.some(u=>u.id===o.head)?`Đứng đầu: <b>${esc(U(o.head).name)}</b>`:'',ptU.length?`Phụ trách: <b>${ptU.map(u=>esc(u.name)).join(', ')}</b>`:''].filter(Boolean).map(x=>`<span class="db-dau">${x}</span>`).join('');
+  return {n:ids.size,ids:[...ids],h:`<div class="db-nhom" onclick="dbMo('${oid}',${d})"><span class="mui">${mo?'▾':'▸'}</span><b>${ten}</b><span class="db-dem">· ${ids.size} người</span>${dau}</div>${mo?`<div class="db-con">${than}</div>`:''}`}; }
 function cayHtml(id, onClickFn, sel, hienNguoi, dem){ const o=O(id); const cs=con(id);
   const mo = UI['cay_'+id]!==false;
   let h=`<div class="nut-cay ${sel===id?'on':''}" onclick="${onClickFn(id)}"><span class="mui" onclick="event.stopPropagation();UI['cay_${id}']=${!mo};ve()">${cs.length||hienNguoi?(mo?'▾':'▸'):'·'}</span><span class="ten-cay">${esc(o.name)}</span>${dem?dem(id):''}</div>`;
   if(mo && (cs.length||hienNguoi)){ h+=`<div class="con">`+cs.map(c=>cayHtml(c.id,onClickFn,sel,hienNguoi,dem)).join('');
-    if(hienNguoi) h+=thanhVien(id).map(u=>`<div class="nut-cay nguoi ${sel==='u:'+u.id?'on':''}" onclick="${onClickFn('u:'+u.id)}"><span class="mui">👤</span><span class="ten-cay">${esc(u.name)}</span>${dem?dem('u:'+u.id):''}</div>`).join('');
+    if(hienNguoi) h+=xepCD(thanhVien(id),id).map(u=>`<div class="nut-cay nguoi ${sel==='u:'+u.id?'on':''}" onclick="${onClickFn('u:'+u.id)}"><span class="mui">👤</span><span class="ten-cay">${esc(u.name)}</span>${dem?dem('u:'+u.id):''}</div>`).join('');
     h+='</div>'; }
   return h; }
 
