@@ -102,6 +102,18 @@
  },
  "ban": [
   {
+   "ban": 65,
+   "ngay": "2026-12-07",
+   "tom": "Lịch chỉ còn 4 màu: đỏ quan trọng, cam cá nhân, xám bận việc riêng, xanh còn lại; ô mục tô nền.",
+   "muc": [
+    {
+     "l": "lich",
+     "k": "sua",
+     "t": "Lịch rút về 4 màu: đỏ = quan trọng / bắt buộc, cam = cá nhân, xám = bận việc riêng (giờ chặn, lịch riêng tư), xanh = mọi lịch còn lại (họp trực tiếp / trực tuyến, giao ban, chờ trả lời, hạn việc, hạn KPI). Ô mục trong lịch tháng tô nền rõ cả ô; chú giải còn 4 dòng."
+    }
+   ]
+  },
+  {
    "ban": 64,
    "ngay": "2026-12-07",
    "tom": "Giờ chặn lặp lại (VD Nghỉ trưa) không hiện từng ô trên lịch cho đỡ rối.",

@@ -14,9 +14,11 @@ const nhacNgan = n => n==null?'':n===0?'đúng giờ':n<60?n+' phút':n<1440?(n/
 const loaiLich = e => e.loai || ((e.moi||[]).length?'hop':'canhan');
 /* bản 60: MÀU THEO LOẠI LỊCH (anh yêu cầu nhiều màu để dễ nhận biết) — thứ tự ưu tiên: quan trọng/bắt buộc → chờ tôi trả lời →
    cá nhân → trực tuyến → định kỳ (giao ban) → họp trực tiếp; việc / KPI riêng. Chữ vẫn đen, màu nằm ở nền nhạt + vạch trái + chấm. */
-const MAU_LICH = {qt:'Quan trọng / bắt buộc', cho:'Chờ bạn trả lời', hop:'Họp trực tiếp', on:'Họp trực tuyến', lap:'Giao ban / định kỳ', canhan:'Cá nhân', chan:'Giờ chặn / bận riêng', viec:'Hạn việc', kpi:'Hạn KPI'};
-function mauMuc(m){ if(m.k==='viec') return 'viec'; if(m.k==='kpi') return 'kpi'; const e=m.e; if(e.chan||laAn(e)) return 'chan';
-  if(e.quanTrong||e.batBuoc) return 'qt'; if(choTraLoi(e)) return 'cho'; if(loaiLich(e)!=='hop') return 'canhan'; if(e.hinhThuc==='on') return 'on'; if(e.lap) return 'lap'; return 'hop'; }
+/* bản 65 (anh chốt 07/12/2026): CHỈ 4 MÀU — đỏ quan trọng / bắt buộc · cam cá nhân · xám bận việc riêng (giờ chặn, lịch riêng tư) ·
+   xanh mọi lịch còn lại (họp trực tiếp / trực tuyến, giao ban, chờ trả lời, hạn việc, hạn KPI). Ô lịch tháng tô nền cả ô mục. */
+const MAU_LICH = {qt:'Quan trọng / bắt buộc', canhan:'Cá nhân', chan:'Bận việc riêng', hop:'Họp & công việc khác'};
+function mauMuc(m){ if(m.k!=='hen') return 'hop'; const e=m.e; if(e.chan||laAn(e)) return 'chan';
+  if(e.quanTrong||e.batBuoc) return 'qt'; if(loaiLich(e)!=='hop') return 'canhan'; return 'hop'; }
 const chuGiaiLich = () => `<div class="lich-chu">${Object.entries(MAU_LICH).map(([k,t])=>`<span class="ml-${k}"><i></i> ${t}</span>`).join('')}</div>`;
 const nhanLoai = e => loaiLich(e)==='hop' ? `<span class="nhan lam">👥 Họp · ${e.hinhThuc==='on'?'💻 trực tuyến':'🏢 trực tiếp'}</span>` : '<span class="nhan trang">🧑 Cá nhân</span>';
 const nutVaoHop = e => loaiLich(e)==='hop'&&e.hinhThuc==='on'&&e.link ? `<a class="nut nho chinh" href="${esc(linkAnToan(e.link))}" target="_blank" rel="noopener" onclick="event.stopPropagation()">💻 Vào họp</a>` : '';
@@ -55,8 +57,8 @@ function dongMuc0(m, gon){ const d=m.d;
       <div class="ten"><div class="t">${e.quanTrong?'<span class="nhan do">Quan trọng</span> ':''}${esc(e.ten)}</div>
         <div class="phu">${nhanLoai(e)} ${e.noi?`📍 ${esc(e.noi)} `:''}${e.nhac!=null?`<span class="nhan trang">⏰ nhắc ${nhacNgan(e.nhac)}</span> `:''}${e.lap?`<span class="nhan trang">🔁 ${LAP_LICH[e.lap].toLowerCase()}</span> `:''}${moi?`<span class="nhan trang">👥 ${moi+1} người</span> `:''}${e.u!==chuLich()?`<span class="nhan lam">mời bởi ${esc(U(e.u).name)}</span> `:''}${nhanPhanHoi(e)}${nhanThuKy(e,m)}${conLai(e,d)}</div>
         ${nutTraLoiNhanh(e,d)}${e.ghiChu&&!gon?`<div class="ghi-l">📝 ${esc(e.ghiChu)}</div>`:''}${nutVaoHop(e)?`<div class="vao-hop">${nutVaoHop(e)}</div>`:''}</div></div>`; }
-  if(m.k==='viec'){ const t=m.t; return `<div class="dong-lich ml-viec" onclick="moViec('${t.id}')"><span class="ic-l">✅</span><div class="gio-l">Hạn việc</div><div class="ten"><div class="t">${esc(t.title)}</div><div class="phu">${t.creator!==S.me?'giao bởi '+esc(U(t.creator).name)+' · ':''}<span class="nhan ${TT_MAU[t.status]}">${TT[t.status]}</span></div></div></div>`; }
-  const l=m.l; return `<div class="dong-lich ml-kpi"><span class="ic-l">🎯</span><div class="gio-l">Hạn KPI</div><div class="ten"><div class="t">${esc(l.ten)}</div><div class="phu">${esc(l.ai||'')}</div></div></div>`; }
+  if(m.k==='viec'){ const t=m.t; return `<div class="dong-lich ml-hop" onclick="moViec('${t.id}')"><span class="ic-l">✅</span><div class="gio-l">Hạn việc</div><div class="ten"><div class="t">${esc(t.title)}</div><div class="phu">${t.creator!==S.me?'giao bởi '+esc(U(t.creator).name)+' · ':''}<span class="nhan ${TT_MAU[t.status]}">${TT[t.status]}</span></div></div></div>`; }
+  const l=m.l; return `<div class="dong-lich ml-hop"><span class="ic-l">🎯</span><div class="gio-l">Hạn KPI</div><div class="ten"><div class="t">${esc(l.ten)}</div><div class="phu">${esc(l.ai||'')}</div></div></div>`; }
 
 /* ---------- TRANG LỊCH ---------- */
 function trangLich(){ S.lichHen=S.lichHen||[]; const hn=homNay(); const chon=UI.lichNgay||hn; const th=UI.lichThang||chon.slice(0,7);
