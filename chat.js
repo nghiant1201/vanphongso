@@ -4,7 +4,17 @@ const kenhRieng = (a,b) => 'r:'+[a,b].sort((x,y)=>+x.slice(1)-+y.slice(1)).join(
 const icKenh = ch => ch.startsWith('k:')?'🏢':ch.startsWith('n:')?'👥':'👤';
 function tenKenh(ch){ if(ch.startsWith('n:')){ const g=NH(ch.slice(2))||{}; return (g.ten||'Nhóm')+(g.giaiTan?' (đã giải tán)':''); } if(ch.startsWith('k:')) return tenNgan(O(ch.slice(2))); const [,a,b]=ch.split(':'); const kia=a===S.me?b:a; return U(kia)?U(kia).name:ch; }
 function thayKenh(ch, uidv){ uidv=uidv||S.me; if(ch.startsWith('n:')){ const g=NH(ch.slice(2)); return !!g&&g.tv.includes(uidv); } if(ch.startsWith('r:')) return ch.split(':').includes(uidv);
-  const id=ch.slice(2); return phamVi(uidv).includes(id) || cayDuoi(id).includes(U(uidv).org); }
+  const id=ch.slice(2); return phamVi(uidv).includes(id) || thanhVienDV(id).includes(uidv); }
+/* bản 50: KÊNH ĐƠN VỊ — phòng / phân xưởng (không có cấp dưới) = mọi người của phòng.
+   Kênh cấp trên (Công ty, Khối, Ngành, Đơn vị) = KÊNH ĐIỀU HÀNH: người thuộc thẳng cấp đó + trưởng/phó các cấp trực thuộc
+   (Khối tính xuyên qua) + trưởng/phó mọi Ngành / Đơn vị bên dưới. Nhân viên không thấy tin điều hành; thông báo toàn thể → Bảng tin.
+   Người đứng đầu cấp trên vẫn xem được kênh cấp dưới (phamVi). */
+const laKenhDH = id => con(id).length>0;
+function conDH(id){ return con(id).flatMap(c=>c.loai==='Khối'?[c,...conDH(c.id)]:[c]); }
+function thanhVienDV(id){ if(!laKenhDH(id)) return thanhVien(id).map(u=>u.id);
+  const s=new Set(thanhVien(id).map(u=>u.id)); conDH(id).forEach(c=>truongPho(c.id).forEach(x=>s.add(x)));
+  cayDuoi(id).filter(x=>x!==id&&['Công ty mẹ','Ngành','Đơn vị'].includes(O(x).loai)).forEach(x=>truongPho(x).forEach(u=>s.add(u)));
+  return [...s].filter(x=>U(x)); }
 /* tin chỉ đạo trong NHÓM chat: chỉ người giao + người được giao thấy (m.chiThay) */
 const thayTin = m => !m.chiThay || m.chiThay.includes(S.me);
 const tinKenh = ch => S.msgs.filter(m=>m.ch===ch&&thayTin(m)).sort((a,b)=>a.at.localeCompare(b.at));
@@ -34,8 +44,9 @@ function trangChat(){
   const gTan=ch.startsWith('n:')?(NH(ch.slice(2))||{}).giaiTan:null;
   const ds=tinKenh(ch);
   const ghimTin=ds.filter(m=>m.pin);
-  const thanh=ch.startsWith('k:')?cayDuoi(ch.slice(2)).flatMap(o=>thanhVien(o)).length:ch.startsWith('n:')?NH(ch.slice(2)).tv.length:2;
-  const phuDe=ch.startsWith('k:')?[`${thanh} người · kênh tự có theo sơ đồ tổ chức`,thanh+' người']:ch.startsWith('n:')?[`${thanh} người · nhóm do ${U(NH(ch.slice(2)).tao).name} lập`,thanh+' người']:['Chat riêng','Chat riêng'];
+  const laDH=ch.startsWith('k:')&&laKenhDH(ch.slice(2));
+  const thanh=ch.startsWith('k:')?thanhVienDV(ch.slice(2)).length:ch.startsWith('n:')?NH(ch.slice(2)).tv.length:2;
+  const phuDe=ch.startsWith('k:')?(laDH?[`🔒 Kênh điều hành · ${thanh} người: lãnh đạo & trưởng/phó các đơn vị trực thuộc`,`🔒 Điều hành · ${thanh} người`]:[`${thanh} người · kênh của phòng, tự có theo sơ đồ tổ chức`,thanh+' người']):ch.startsWith('n:')?[`${thanh} người · nhóm do ${U(NH(ch.slice(2)).tao).name} lập`,thanh+' người']:['Chat riêng','Chat riêng'];
   return `<div class="chat-khung ${UI.chatXem==='tin'?'xem-tin':'xem-ds'}">
   <div class="chat-ben the">
     <button class="nut chinh to" style="width:100%" onclick="moNhanToi()">🔍 Tìm người, đơn vị để nhắn</button>
@@ -51,6 +62,7 @@ function trangChat(){
       <button class="nut ${UI.chatKho==='tim'?'chinh':''}" onclick="moKhoChat('tim')" title="Tìm tin nhắn trong hội thoại">🔍<span class="an-dt"> Tìm tin</span></button><button class="nut ${UI.chatKho&&UI.chatKho!=='tim'?'chinh':''}" onclick="moKhoChat(UI.chatKho&&UI.chatKho!=='tim'?null:'file')" title="Ảnh, tệp, liên kết đã gửi">🗂️<span class="an-dt"> Kho lưu trữ</span></button>
       ${ch.startsWith('k:')?`<button class="nut an-rong" onclick="location.hash='#chidao'">📌 Theo dõi chỉ đạo</button>`:''}</div></div>
     <div class="chat-than"><div class="chat-chinh">
+    ${laDH?`<div class="chat-ghim">🔒 <b>Kênh điều hành</b> — chỉ lãnh đạo và trưởng/phó các đơn vị trực thuộc thấy, nhân viên không thấy. Thông báo cho toàn thể nhân viên: đăng ở <a href="#bangtin">📰 Bảng tin nội bộ</a>.</div>`:''}
     ${ghimTin.length?`<div class="chat-ghim">📍 <b>Tin đã ghim:</b> ${ghimTin.map(m=>`<a onclick="nhayTin('${m.id}')">${esc(m.t.slice(0,70))}${m.t.length>70?'…':''}</a>`).join(' · ')}</div>`:''}
     <div class="chat-tin" id="chat-tin">${ds.length?ds.map((m,i)=>tinHtml(m,ds[i-1])).join(''):'<div class="ghi-chu" style="padding:20px">Chưa có tin nhắn. Hãy gửi tin đầu tiên.</div>'}</div>
     ${gTan?`<div class="chat-soan"><div class="kiem">⛔ <b>Nhóm đã giải tán</b> ngày ${ngayVN(gTan.at.slice(0,10))} (${esc(U(gTan.u).name)}). Tin nhắn, tệp vẫn xem lại được nhưng không ai nhắn tiếp. <a onclick="moRoiNhom('${ch.slice(2)}')">Bỏ khỏi danh sách của tôi</a></div></div>`:''}
