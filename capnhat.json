@@ -109,6 +109,24 @@
  },
  "ban": [
   {
+   "ban": 110,
+   "ngay": "2026-12-08",
+   "tom": "Thông báo đẩy chạy được trên mọi trình duyệt: bấm Bật có phản hồi ngay; trình duyệt không hỏi / chặn / không hỗ trợ thì có hướng dẫn riêng.",
+   "muc": [
+    {
+     "l": "tb",
+     "k": "loi",
+     "t": "Nút Bật trên Samsung Internet bấm không thấy gì (trình duyệt không hiện câu hỏi) ⇒ bấm là báo “Đang hỏi quyền…”, không được thì mở hướng dẫn từng bước theo đúng trình duyệt: Chrome, Samsung Internet, Cốc Cốc, Edge, Opera, Firefox, Safari / iPhone. Mở trong Zalo / Facebook / Instagram / TikTok hoặc Safari chưa cài app ⇒ băng + Cài đặt chỉ rõ cách mở bằng trình duyệt / cài ra màn hình chính (trước báo nhầm “chỉ có ở bản máy chủ”). Trình duyệt từ chối đăng ký (Brave…) ⇒ báo lý do + Thử lại thay vì “Đang đăng ký…” mãi. Tên máy ghi kèm trình duyệt. Bấm thông báo trên Firefox / Safari vẫn mở đúng mục khi không cho focus. (Mã đã vào ở 8032895, phát hành lại số 110 vì phiên khác đã dùng 109.)",
+     "anh": {
+      "chat": "Băng nhắc ở Chat theo trình duyệt",
+      "chung": "Băng nhắc ở Hôm nay theo trình duyệt"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Thử từng trình duyệt điện thoại: bấm Bật → cho phép → máy có trong danh sách; khoá màn hình, tài khoản khác nhắn riêng ⇒ có thông báo."
+    }
+   ]
+  },
+  {
    "ban": 109,
    "ngay": "2026-12-08",
    "tom": "Đề xuất: người gửi ký lên file PDF đề xuất trước khi gửi duyệt; người duyệt ký nối tiếp trên bản đó.",
