@@ -109,6 +109,44 @@
  },
  "ban": [
   {
+   "ban": 95,
+   "ngay": "2026-12-08",
+   "tom": "Chế độ máy chủ: chat chịu được rất nhiều tin và tệp lớn – máy chỉ giữ tin gần đây, tin cũ tải dần khi cuộn lên; tệp tải theo khúc, mở lại không phải tải lại.",
+   "muc": [
+    {
+     "l": "chat",
+     "k": "sua",
+     "t": "Chế độ máy chủ: khi mở app chỉ tải tin chat gần đây của các hội thoại mình được xem (14 ngày gần nhất + 30 tin cuối mỗi hội thoại, tối đa 5.000 tin); tin cũ hơn tải 50 tin mỗi lần khi cuộn lên đầu khung. Tin chat không lưu vào bộ nhớ máy nữa, máy đầy bộ nhớ vẫn chat được.",
+     "anh": {
+      "chat": "Mở chat nhanh dù hệ thống có hàng trăm nghìn tin",
+      "chung": "Bộ nhớ máy chỉ còn khoảng 100 KB"
+     },
+     "dl": "Tin cũ giữ nguyên trên máy chủ, không mất tin nào.",
+     "kt": "200.000 tin: tải toàn bộ 0,12–0,24 giây, cuộn lên 20 trang 0,33 giây; nhân viên không đọc được hội thoại riêng của người khác."
+    },
+    {
+     "l": "chat",
+     "k": "sua",
+     "t": "Đánh dấu “Đã xem” không còn ghi cả tin vào nhật ký (chỉ ghi dòng ngắn: ai xem lúc nào) ⇒ cơ sở dữ liệu không phình. Tin chat chỉ người gửi (hoặc quản trị) được xoá.",
+     "anh": {
+      "chat": "Kênh đông người đọc không làm chậm máy chủ"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Đánh dấu đã xem: nhật ký đầy đủ tăng 0 dòng."
+    },
+    {
+     "l": "chung",
+     "k": "sua",
+     "t": "Tệp đính kèm (chế độ máy chủ): tải lên ghi thẳng ra đĩa theo khúc (tới 50 MB, RAM máy chủ không tăng); tải xuống theo khúc, xem dở được (Range), mở lại không tải lại (ETag, giữ 7 ngày).",
+     "anh": {
+      "chung": "Gửi / mở tệp lớn ổn định, đỡ tốn mạng điện thoại"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "20 người cùng gửi + tải tệp 50 MB: 1,1 giây, RAM máy chủ đỉnh 74 MB."
+    }
+   ]
+  },
+  {
    "ban": 94,
    "ngay": "2026-12-08",
    "tom": "Chat gửi ảnh nhẹ hơn nhiều (tin chỉ mang ảnh nhỏ, bấm mới mở ảnh đầy đủ); đang đọc tin cũ thì tin mới tới không kéo tuột xuống cuối.",
