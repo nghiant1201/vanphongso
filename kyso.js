@@ -42,9 +42,23 @@ function luuBangVe(){ const c=$('#bang-ve'); if(!c._co){ toast('Hãy ký vào kh
   luuChuKy(url); if(KY&&!KY.anh){ KY.anh=url; if(KY.cfg&&KY.cfg.pdfKho&&!KY.pdf) moKyChung(KY.cfg); else veManKy(); } else ve(); }   /* bản 109: vẽ chữ ký xong ⇒ nạp file PDF như khi tải ảnh chữ ký */
 
 /* ---------- trang "Chữ ký của tôi" ---------- */
+function luuHoSoCN(){ const v=($('#hs-dt')?.value||'').trim(); if(v&&!/^\+?[0-9 .\-]{8,20}$/.test(v)){ toast('Số điện thoại chưa đúng (8–15 chữ số)'); return; }
+  const u=toi(); if(!u||!u.id) return; u.dt=v; luu(); ve(); toast('Đã lưu hồ sơ'); }
 function trangChuKy(){ const ck=chuKyCua(S.me); setTimeout(ganBangVe,30);
-  const u=toi();
+  const u=toi(), dv=O(u.org);
+  /* bản 116 (UAT anh Vũ C06): HỒ SƠ CÁ NHÂN – họ tên, chức vụ, đơn vị do quản trị cập nhật; người dùng tự sửa số điện thoại.
+     Anh chốt 08/12/2026: KHÔNG lưu CCCD, địa chỉ thường trú (dữ liệu cá nhân nhạy cảm – để ở phần mềm nhân sự). */
   return `<div class="the" style="max-width:720px">
+    <h3 style="margin-top:0">👤 Hồ sơ cá nhân</h3>
+    <div class="ho-so-ca-nhan" style="display:grid;grid-template-columns:minmax(110px,auto) 1fr;gap:6px 12px;align-items:center">
+      <span>Họ và tên</span><b>${esc(u.name)}</b>
+      <span>Chức vụ</span><b>${esc(u.title||'—')}</b>
+      <span>Đơn vị công tác</span><b>${esc(dv?tenNgan(dv):'—')}</b>
+      ${u.email?`<span>Email</span><b style="word-break:break-all">${esc(u.email)}</b>`:''}
+      <span>Điện thoại</span><div class="hang" style="flex-wrap:nowrap"><input id="hs-dt" class="o-nhap" inputmode="tel" maxlength="20" value="${esc(u.dt||'')}" placeholder="VD 0905 123 456" style="flex:1;min-width:0"><button class="nut chinh" onclick="luuHoSoCN()">💾 Lưu</button></div>
+    </div>
+    <div class="ghi-chu" style="margin-top:8px">Họ tên, chức vụ, đơn vị do <b>Quản trị hệ thống</b> cập nhật. Số điện thoại hiện cho đồng nghiệp trong danh bạ.</div></div>
+  <div class="the" style="max-width:720px;margin-top:14px">
     <h3 style="margin-top:0">📷 Ảnh đại diện</h3>
     <div class="add-hien">${anh(u,96)}<div><div>${u.anhDD?'Đang dùng ảnh khuôn mặt – mọi người thấy ảnh này khi chat.':'<b>Chưa có ảnh đại diện.</b> Bắt buộc ảnh chụp khuôn mặt để đồng nghiệp nhận ra khi chat.'}</div>
       <button class="nut chinh to" style="margin-top:8px" onclick="moAnhDD()">📷 ${u.anhDD?'Đổi ảnh':'Thêm ảnh khuôn mặt'}</button></div></div></div>

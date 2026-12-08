@@ -117,6 +117,47 @@
  },
  "ban": [
   {
+   "ban": 116,
+   "ngay": "2026-12-08",
+   "tom": "Chỉ đạo chỉ cho cấp quản lý; luồng duyệt đề xuất linh động theo từng đơn vị (Phó TGĐ duyệt – TGĐ theo dõi); thêm hồ sơ cá nhân.",
+   "muc": [
+    {
+     "l": "chat",
+     "k": "sua",
+     "t": "Nút 📌 Chỉ đạo chỉ hiện cho người có cấp dưới (trưởng / phó / phụ trách đơn vị, lãnh đạo, quản trị). Nhân viên nhờ đồng nghiệp bằng ＋ Giao việc. Máy chủ cũng chặn chỉ đạo của người không có quyền.",
+     "anh": {
+      "viec": "Việc sinh từ chỉ đạo chỉ do cấp quản lý tạo"
+     },
+     "dl": "Không đổi dữ liệu cũ",
+     "kt": "Nhân viên không thấy nút 📌; trưởng phòng vẫn chỉ đạo được"
+    },
+    {
+     "l": "dx",
+     "k": "moi",
+     "t": "Luồng duyệt đề xuất linh động theo đơn vị: mỗi loại có luồng chung + luồng riêng từng đơn vị; bước duyệt chọn theo chức danh (thêm Phó TGĐ phụ trách, Tổng giám đốc) hoặc chỉ định 1 người; người theo dõi mặc định (VD Phó TGĐ duyệt, TGĐ theo dõi); ai được tạo từng loại; báo khi duyệt xong.",
+     "anh": {
+      "qt": "Quản trị hệ thống → 📝 Loại đề xuất có thêm bảng 👥 Người đảm nhận theo đơn vị (HC-NS, Kế toán trưởng, Phó TGĐ phụ trách, Đội xe) – VD Phòng Kế toán kiêm HC-NS"
+     },
+     "dl": "Thêm S.vaiDX; loại đề xuất thêm luongDV, theoDoi, theoDoiDV, aiTao, bao – loại cũ tự lấy giá trị gốc",
+     "kt": "Đơn vị có luồng riêng đi đúng người; tăng ca: Trưởng phòng → HC-NS → GĐ; cấp tài khoản SAP thêm GĐ đơn vị"
+    },
+    {
+     "l": "dx",
+     "k": "loi",
+     "t": "Máy chủ trước đây không gửi danh sách Loại đề xuất quản trị đã sửa cho người dùng – nay ai cũng nhận, chỉ quản trị sửa được.",
+     "dl": "Không đổi",
+     "kt": "Nhân viên thấy loại đề xuất quản trị vừa sửa"
+    },
+    {
+     "l": "chung",
+     "k": "moi",
+     "t": "Trang Hồ sơ & chữ ký của tôi thêm thẻ 👤 Hồ sơ cá nhân: họ tên, chức vụ, đơn vị (quản trị cập nhật), tự sửa số điện thoại. Không lưu CCCD, địa chỉ thường trú.",
+     "dl": "users.dt",
+     "kt": "Lưu số điện thoại; số sai bị chặn"
+    }
+   ]
+  },
+  {
    "ban": 115,
    "ngay": "2026-12-08",
    "tom": "Chat báo như Zalo: tin thường trong kênh phòng / đơn vị cũng báo mọi người trong kênh; mỗi người tự tắt báo từng hội thoại bằng nút 🔔 (vẫn báo khi bị @nhắc tên).",
