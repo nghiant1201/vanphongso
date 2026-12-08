@@ -109,6 +109,33 @@
  },
  "ban": [
   {
+   "ban": 93,
+   "ngay": "2026-12-08",
+   "tom": "Máy chủ chịu được nhiều người mở app cùng lúc hơn (thử 2.000 máy kết nối trong 2,5 giây); mở quá nhiều tab thì tab cũ tạm nhường kết nối. Bản GitHub không đổi.",
+   "muc": [
+    {
+     "l": "chung",
+     "k": "sua",
+     "t": "Chế độ máy chủ: mỗi tài khoản giữ tối đa 6 kết nối nhận cập nhật tức thì (tab / máy). Mở thêm thì tab cũ nhất nhường kết nối, tự thử lại sau 60 giây, không báo mất kết nối.",
+     "anh": {
+      "chung": "Chỉ khi chạy trên VPS; dùng 1–6 tab / máy như bình thường không thấy khác"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Máy chủ thử: mở 8 kết nối cùng tài khoản ⇒ 2 kết nối cũ nhận tín hiệu nhường."
+    },
+    {
+     "l": "qt",
+     "k": "sua",
+     "t": "Máy chủ đồng bộ: hàng chờ kết nối 1.024 (trước 5), mỗi kết nối ~0,2 MB RAM, nhịp giữ kết nối 15 giây để dọn kết nối chết nhanh; docker-compose cho mở 65.536 kết nối, kiemtra.sh kiểm giới hạn này.",
+     "anh": {
+      "qt": "Đầu giờ sáng nhiều người mở app cùng lúc không bị từ chối"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Thử 1.000 / 2.000 kết nối: mở đủ trong 1,9 / 2,5 giây."
+    }
+   ]
+  },
+  {
    "ban": 92,
    "ngay": "2026-12-08",
    "tom": "Thêm dữ liệu thử cho Thùng rác (16 mục đã xoá, 3 việc đã huỷ) để kiểm tra khôi phục; quản trị thấy việc đã huỷ của mọi người.",

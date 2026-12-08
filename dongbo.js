@@ -137,9 +137,11 @@ async function moSuKienDB(){ if(!DB.bat || !DB.token || DB.sk) return; const ctl
     datTTDB('ok');
     for(;;){ const {value, done} = await doc.read(); if(done) break; dem += giai.decode(value, {stream:true});
       let i; while((i = dem.indexOf('\n\n')) >= 0){ const khoi = dem.slice(0,i); dem = dem.slice(i+2);
+        if(/^event: du$/m.test(khoi)){ DB.skDu = true; continue; }   // tài khoản đã mở quá nhiều tab / máy: máy chủ nhường luồng cho tab mới
         const d = (khoi.match(/^data: (.*)$/m) || [])[1]; if(d && Number(d) > DB.seq) henDB(150); } } }
   catch(e){ if(ctl.signal.aborted) return; }
-  finally{ if(DB.sk===ctl){ DB.sk = null; if(DB.bat && DB.token){ datTTDB('mat'); setTimeout(()=>{ moSuKienDB(); henDB(0); }, 3000); } } } }
+  finally{ if(DB.sk===ctl){ DB.sk = null; if(DB.bat && DB.token){ const du = DB.skDu; DB.skDu = false; if(!du) datTTDB('mat');
+    setTimeout(()=>{ moSuKienDB(); henDB(0); }, du ? 60000 : 3000); } } } }
 function dongSuKienDB(){ if(DB.sk){ const c = DB.sk; DB.sk = null; c.abort(); } }
 
 /* ---------- tệp: cất trên máy + tải lên máy chủ; máy khác thiếu thì tải về ---------- */
