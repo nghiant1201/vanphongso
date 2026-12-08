@@ -1384,4 +1384,11 @@ img.anh-dd{display:inline-block;border-radius:50%;object-fit:cover;flex:none;bac
   .o-so .ten{font-size:12px}
   .o-so .so-lon{font-size:20px}
   #noidung h2{font-size:15.5px}
+  /* thẻ Hôm nay bớt dãn: liên kết "Mở … →" lên cùng hàng tiêu đề (anh góp ý 08/12/2026) */
+  .luoi{gap:8px}
+  .dau-the{margin-bottom:6px;row-gap:2px}
+  .dau-the:not(:has(select,input,button,.nut)){flex-wrap:nowrap;align-items:baseline}
+  .dau-the:not(:has(select,input,button,.nut)) h2{flex:1;min-width:0}
+  .dau-the .phai:not(:has(select,input,button,.nut)){width:auto;flex:none;flex-wrap:nowrap;font-size:13px;white-space:nowrap}
+  .the-lich h2 .phu-h{font-size:12.5px}
 }
