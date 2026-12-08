@@ -37,7 +37,7 @@ function kenhCuaToi(){ const ks=S.org.map(o=>'k:'+o.id).filter(ch=>thayKenh(ch))
 function soChuaDocTong(){ return kenhCuaToi().reduce((s,ch)=>s+soChuaDoc(ch),0); }
 function tomTatChat(){ const ds=kenhCuaToi().map(ch=>({ch,n:soChuaDoc(ch),q:chiDaoQuaHan(ch)})).filter(x=>x.n||x.q).sort((a,b)=>b.q-a.q||b.n-a.n).slice(0,6);
   if(!ds.length) return '<div>Không có tin chưa đọc.</div>';
-  return ds.map(x=>{ const cuoi=tinKenh(x.ch).slice(-1)[0]; return `<div class="dong-viec" onclick="moKenh('${x.ch}')"><span>${icKenh(x.ch)}</span><div class="ten"><div class="t">${esc(tenKenh(x.ch))}</div><div class="phu">${cuoi?esc(U(cuoi.u).name)+': '+esc(cuoi.t.slice(0,60)):''}</div></div>${x.q?`<span class="nhan do">${x.q} chỉ đạo quá hạn</span>`:''}${x.n?`<span class="nhan lam">${x.n} mới</span>`:''}</div>`; }).join(''); }
+  return ds.map(x=>{ const cuoi=tinKenh(x.ch).slice(-1)[0]; return `<div class="dong-viec dv-chat" onclick="moKenh('${x.ch}')"><span>${icKenh(x.ch)}</span><div class="ten"><div class="t">${esc(tenKenh(x.ch))}</div><div class="phu tt-chat">${cuoi?esc(U(cuoi.u).name)+': '+esc(cuoi.t.slice(0,60)):''}</div></div><span class="dv-nhan">${x.q?`<span class="nhan do">${x.q} chỉ đạo quá hạn</span>`:''}${x.n?`<span class="nhan lam">${x.n} mới</span>`:''}</span></div>`; }).join(''); }
 
 function moKenh(ch, msgId){ UI.chatXem='tin'; UI.chatKenh=ch; UI.chatNhay=msgId||null; UI.chatTraLoi=null; dongHop(); if(location.hash!=='#chat') location.hash='#chat'; else ve(); }
 function moChatRieng(u){ if(u===S.me){ toast('Đây là chính anh/chị'); return; } if(!nhanDuoc(S.me,u)){ moKetNoi(u); return; } moKenh(kenhRieng(S.me,u)); }

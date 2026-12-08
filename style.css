@@ -677,7 +677,7 @@ img,canvas,video{max-width:100%}
 .the-lich h2 .phu-h{font-size:14px;font-weight:600;margin-left:4px}
 .luoi-lich{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px}
 .luoi-lich.hai{grid-template-columns:1fr 1fr}
-@media (max-width:1100px){ .lich-khung{grid-template-columns:1fr} }
+@media (max-width:1100px){ .lich-khung{grid-template-columns:minmax(0,1fr)} }
 @media (max-width:700px){
   .lich-o{min-height:48px;padding:3px;align-items:center}
   .ten-o{display:none} .cham-o{display:flex}
@@ -1247,3 +1247,41 @@ img.anh-dd{display:inline-block;border-radius:50%;object-fit:cover;flex:none;bac
 .tr-ngay{display:inline-flex;align-items:center;gap:4px}
 .tr-nut{flex-wrap:wrap}
 @media(max-width:700px){.tr-dong{flex-wrap:wrap}.tr-noi{flex:1 1 calc(100% - 90px)}.tr-dong>.nut{margin-left:58px}.tr-ngay{flex:1 1 45%}.tr-ngay input{flex:1;min-width:0}}
+/* bản 89: biểu tượng đồng bộ máy chủ */
+.db-tt{font-size:18px;margin-right:6px;line-height:1}
+.db-tt:empty{display:none}
+/* ===== Bản 89: GỌN cho điện thoại / iPad (anh nhắc lần 2 – 08/12/2026: hiển thị nhiều quá) =====
+   Quy tắc: dòng danh sách trên màn hẹp = 1 cột chữ chiếm hết bề ngang; giờ / nhãn đi DÒNG RIÊNG,
+   nhãn phụ dồn thành 1 dòng chữ chạy liền (không mỗi nhãn 1 dòng); bớt nhãn phụ (an-gon). */
+.dong-viec .dv-nhan{display:flex;gap:6px;flex-wrap:wrap;flex:none;justify-content:flex-end}
+.dong-viec .dv-nhan:empty{display:none}
+@media (max-width:900px){
+  .dong-lich{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:10px;row-gap:2px;align-items:start}
+  .dong-lich>.hop,.dong-lich>.ic-l{grid-column:1;grid-row:1/span 2;margin-top:2px}
+  .dong-lich>.gio-l{grid-column:2;grid-row:1;min-width:0;padding:0;font-size:14px}
+  .dong-lich>.ten{grid-column:2}
+  .dong-lich>.mui-phai{grid-column:3;grid-row:1/span 2;align-self:center}
+  .dong-lich .phu{display:block;line-height:1.55;font-size:13.5px}
+  .dong-lich .phu .nhan{display:inline;white-space:normal;padding:0;border:0;background:none;font-weight:600;font-size:inherit;border-radius:0}
+  .dong-lich .phu .nhan+.nhan::before,.dong-lich .phu .noi-l+.nhan::before,.dong-lich .phu .nhan+.noi-l::before{content:" · "}
+  .dong-lich .phu .nhan.do{color:var(--do)} .dong-lich .phu .nhan.xanh{color:var(--xanh)} .dong-lich .phu .nhan.lam{color:var(--chinh)}
+  .dong-lich .t .nhan.do{padding:0 6px;border:1px solid #f3b4ae;background:var(--do-nhat)}
+}
+@media (max-width:700px){
+  .dong-lich .an-gon{display:none!important}
+  .dong-viec{flex-wrap:wrap;row-gap:4px}
+  .dong-viec>.ten{flex:1 1 calc(100% - 40px)}
+  .dv-chat .ten .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dong-viec .tt-chat{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .dong-viec .dv-nhan{flex:1 1 100%;justify-content:flex-start;padding-left:32px}
+}
+/* hộp thoại trên màn hẹp / chữ phóng to: nút không tràn, nút chọn nhanh nhỏ lại, chừa đáy để chữ cuối không bị chân hộp che */
+@media (max-width:700px){
+  #hop .than .nut{max-width:100%;white-space:normal;text-align:left;height:auto}
+  #hop .than .hang>.nut.to{padding:7px 12px;font-size:15px}
+  #hop .than input[type=date]{max-width:100%;min-width:0}
+  #hop .than{padding-bottom:18px}
+  .chu-to-hop .nhan-o{margin:12px 0 5px}
+}
+@media (max-width:400px){ .lich-dau b{min-width:0;flex:1 1 auto;font-size:16px} .lich-dau .nut{padding:6px 9px} .lich-thang{min-width:0} }
+@media (max-width:360px){ .thanh-duoi a{white-space:nowrap;font-size:11.5px;letter-spacing:-.2px} }

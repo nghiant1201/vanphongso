@@ -1,0 +1,270 @@
+/* =====================================================================
+   ĐỒNG BỘ MÁY CHỦ (bản 89, anh duyệt 08/12/2026 – bước "đồng bộ thử" trên VPS)
+   - Mở app trên VPS (có /api/trangthai) ⇒ chế độ đồng bộ: đăng nhập kiểm ở MÁY CHỦ, mọi máy dùng chung dữ liệu.
+     GitHub Pages / claude.ai (không có máy chủ) ⇒ chạy y như cũ, dữ liệu trên từng máy.
+   - Dữ liệu S tách thành "mục" (k, id): danh sách có id ⇒ từng bản ghi; đối tượng ⇒ từng khoá ('.khoá'); còn lại ⇒ cả giá trị ('$').
+     So mã băm từng mục với lần đồng bộ trước ⇒ chỉ gửi mục đổi. Máy chủ báo qua kênh sự kiện ⇒ máy khác kéo về ngay.
+   - Hai người sửa CÙNG một bản ghi cùng lúc ⇒ lần ghi sau thắng (bản trước vẫn nằm trong nhật ký máy chủ).
+   - Tệp (ảnh chat, PDF…) tải lên máy chủ; máy khác mở thì tự tải về và cất trong máy.
+   - Bộ nhớ trình duyệt đầy ⇒ KHÔNG bỏ tin như bản mẫu; dữ liệu vẫn nằm trên máy chủ.
+   - S.me / banApp / phienban là của riêng từng máy (vai đang xem), không đồng bộ.
+   Thêm danh sách dữ liệu mới vào S: không phải làm gì – tự đồng bộ theo quy tắc trên.
+   ===================================================================== */
+const DB = { bat:false, daKiem:false, token:null, seq:0, may:null, doi:null, bam:{}, dangChay:false, lai:false, tt:'', loiLan:0,
+             sk:null, choVe:false, day:false, ban:null, ss:null, hangTep:[] };
+const DB_TOKEN = 'vanphongso_token', DB_TT = 'vanphongso_dongbo', DB_TEP = 'vanphongso_tep_cho';
+const DB_RIENG = new Set(['me','banApp','phienban']);
+const DB_SEP = '\u0001';
+
+/* ---------- băm nhanh (cyrb53) ---------- */
+function bamDB(s){ let h1=0xdeadbeef, h2=0x41c6ce57;
+  for(let i=0;i<s.length;i++){ const c=s.charCodeAt(i); h1=Math.imul(h1^c,2654435761); h2=Math.imul(h2^c,1597334677); }
+  h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909); h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+  return (h2>>>0).toString(36)+(h1>>>0).toString(36); }
+const laDSid = v => Array.isArray(v) && v.length>0 && v.every(x => x && typeof x==='object' && !Array.isArray(x) && x.id!==undefined && x.id!==null);
+const laDT = v => v && typeof v==='object' && !Array.isArray(v);
+
+/* S ⇒ Map(khoá → {k,id,v,truoc,h}) – cùng quy tắc với tach_muc() ở máy chủ */
+function tachMucDB(src){ const m = new Map();
+  for(const k of Object.keys(src)){ if(DB_RIENG.has(k)) continue; const v = src[k]; if(v===undefined || typeof v==='function') continue;
+    if(laDSid(v)){ let truoc=null; for(const x of v){ const id=String(x.id), j=JSON.stringify(x); m.set(k+DB_SEP+id,{k,id,v:x,truoc,h:bamDB(j)}); truoc=id; } }
+    else if(laDT(v) && Object.keys(v).length){ for(const kk of Object.keys(v)){ const vv=v[kk]; if(vv===undefined) continue; const id='.'+kk; m.set(k+DB_SEP+id,{k,id,v:vv,truoc:null,h:bamDB(JSON.stringify(vv)??'null')}); } }
+    else { const j=JSON.stringify(v); m.set(k+DB_SEP+'$',{k,id:'$',v,truoc:null,h:bamDB(j??'null')}); } }
+  return m; }
+
+/* Dựng S từ danh sách mục (thứ tự danh sách theo "đứng sau mục nào") */
+function dungSDB(muc){ const nhom = {};
+  muc.forEach((m,i) => { (nhom[m.k] = nhom[m.k] || []).push({...m, i}); });
+  const S2 = {};
+  for(const [k, ds] of Object.entries(nhom)){
+    const ca = ds.find(m => m.id==='$'), dt = ds.filter(m => m.id.startsWith('.')), dsach = ds.filter(m => m.id!=='$' && !m.id.startsWith('.'));
+    if(dsach.length){ const co = new Map(dsach.map(m => [m.id, m])), con = new Map(), goc = [], mo = [];
+      dsach.forEach(m => { if(m.truoc===null || m.truoc===undefined) goc.push(m); else if(co.has(m.truoc)) { (con.get(m.truoc) || con.set(m.truoc,[]).get(m.truoc)).push(m); } else mo.push(m); });
+      const ra = [], da = new Set(), lui = m => { if(da.has(m.id)) return; da.add(m.id); ra.push(m.v); (con.get(m.id)||[]).sort((a,b)=>b.i-a.i).forEach(lui); };
+      goc.sort((a,b)=>b.i-a.i).forEach(lui); mo.sort((a,b)=>a.i-b.i).forEach(lui); dsach.forEach(lui);
+      S2[k] = ra; }
+    else if(dt.length){ S2[k] = {}; dt.forEach(m => { S2[k][m.id.slice(1)] = m.v; }); }
+    else if(ca) S2[k] = ca.v; }
+  return S2; }
+
+/* Áp 1 mục từ máy chủ vào S; trả true nếu S đổi */
+function apMucDB(m){ const {k, id, v} = m;
+  if(id==='$'){ if(v===null) return false; if(JSON.stringify(S[k])===JSON.stringify(v)) return false; S[k] = v; return true; }
+  if(id.startsWith('.')){ const kk = id.slice(1); if(!laDT(S[k])) S[k] = {};
+    if(v===null){ if(!(kk in S[k])) return false; delete S[k][kk]; return true; }
+    if(JSON.stringify(S[k][kk])===JSON.stringify(v)) return false; S[k][kk] = v; return true; }
+  if(!Array.isArray(S[k])) S[k] = [];
+  const a = S[k], i = a.findIndex(x => x && String(x.id)===id);
+  if(v===null){ if(i<0) return false; a.splice(i,1); return true; }
+  if(i>=0){ if(JSON.stringify(a[i])===JSON.stringify(v)) return false; a[i] = v; return true; }
+  if(m.truoc===null || m.truoc===undefined){ a.unshift(v); return true; }
+  const j = a.findIndex(x => x && String(x.id)===String(m.truoc)); if(j>=0) a.splice(j+1,0,v); else a.push(v); return true; }
+
+/* ---------- lưu trạng thái đồng bộ trên máy ---------- */
+function docTTDB(){ try{ const t = JSON.parse(localStorage.getItem(DB_TT) || 'null'); if(t){ DB.seq=t.seq||0; DB.may=t.may||null; DB.doi=t.doi||null; DB.bam=t.bam||{}; } }catch(e){} }
+function ghiTTDB(){ try{ localStorage.setItem(DB_TT, JSON.stringify({seq:DB.seq, may:DB.may, doi:DB.doi, bam:DB.bam})); }catch(e){} }
+function luuCucBoDB(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); DB.day=false; }catch(e){ if(!DB.day){ DB.day=true; toast('Bộ nhớ máy đầy – dữ liệu vẫn được lưu an toàn trên máy chủ'); } } }
+
+/* ---------- gọi máy chủ ---------- */
+async function apiDB(duong, tuyChon={}){ const h = Object.assign({}, tuyChon.headers||{});
+  if(DB.token && !tuyChon.khongTK) h.Authorization = 'Bearer ' + DB.token;
+  let than = tuyChon.body; if(tuyChon.json!==undefined){ h['Content-Type']='application/json'; than=JSON.stringify(tuyChon.json); }
+  const ctl = new AbortController(), hen = setTimeout(()=>ctl.abort(), tuyChon.han || 30000);
+  try{ const r = await fetch(duong, {method: tuyChon.method || (than!==undefined?'POST':'GET'), headers:h, body:than, signal:ctl.signal, cache:'no-store'});
+    if(r.status===401 && !tuyChon.khongTK){ hetPhienDB(); throw new Error('401'); }
+    const d = await r.json().catch(()=>({})); if(!r.ok && d.ok===undefined) d.ok=false; d._ma = r.status; return d; }
+  finally{ clearTimeout(hen); } }
+function datTTDB(t){ DB.tt = t; const e = document.getElementById('db-tt'); if(e){ e.textContent = t==='ok'?'☁️':t==='gui'?'⏳':t==='mat'?'⚠️':''; e.title = t==='ok'?'Đã đồng bộ với máy chủ':t==='gui'?'Đang đồng bộ…':t==='mat'?'Mất kết nối máy chủ – thay đổi đang chờ gửi lại':''; e.classList.toggle('mat', t==='mat'); } }
+
+/* ---------- vòng đồng bộ: gửi thay đổi của mình rồi kéo thay đổi người khác ---------- */
+function henDB(ms){ if(!DB.bat || !DB.token) return; clearTimeout(DB._hen); DB._hen = setTimeout(chuKyDB, ms===undefined?400:ms); }
+async function chuKyDB(){ if(!DB.bat || !DB.token) return; if(DB.dangChay){ DB.lai=true; return; } DB.dangChay=true;
+  try{ await guiDB(); await keoDB(); DB.loiLan=0; datTTDB('ok'); }
+  catch(e){ if(String(e.message)!=='401'){ DB.loiLan++; datTTDB('mat'); henDB(Math.min(30000, 2000*DB.loiLan)); } }
+  finally{ DB.dangChay=false; if(DB.lai){ DB.lai=false; henDB(50); } } }
+async function guiDB(){ const cur = tachMucDB(S), ds = [];
+  cur.forEach((m,key) => { if(DB.bam[key]!==m.h) ds.push({k:m.k, id:m.id, v:m.v, truoc:m.truoc}); });
+  Object.keys(DB.bam).forEach(key => { if(!cur.has(key)){ const [k,id] = key.split(DB_SEP); ds.push({k, id, v:null}); } });
+  if(!ds.length) return; datTTDB('gui');
+  for(let i=0;i<ds.length;i+=400){ const lo = ds.slice(i,i+400);
+    const r = await apiDB('/api/gui', {json:{muc:lo}}); if(!r.ok) throw new Error(r.loi || 'gửi lỗi');
+    lo.forEach(m => { const key = m.k+DB_SEP+m.id; if(m.v===null) delete DB.bam[key]; else DB.bam[key] = cur.get(key).h; }); }
+  ghiTTDB(); }
+async function keoDB(){ const r = await apiDB('/api/thaydoi?tu='+DB.seq); if(!r.ok) throw new Error(r.loi||'kéo lỗi');
+  if(r.doi!==DB.doi){ await keoToanBoDB(); lamMoiDB(); return; }   // máy chủ vừa khôi phục toàn bộ ⇒ lấy lại cả bộ
+  let doi = false;
+  (r.muc||[]).forEach(m => { const key = m.k+DB_SEP+m.id; if(m.v===null) delete DB.bam[key]; else DB.bam[key] = bamDB(JSON.stringify(m.v)??'null'); if(!DB_RIENG.has(m.k) && apMucDB(m)) doi = true; });
+  DB.seq = r.seq; ghiTTDB(); if(doi){ luuCucBoDB(); lamMoiDB(); } }
+async function keoToanBoDB(){ const r = await apiDB('/api/toanbo', {han:120000}); if(!r.ok) throw new Error(r.loi||'kéo lỗi');
+  const S2 = dungSDB(r.muc||[]), tt = await apiDB('/api/trangthai', {khongTK:true}).catch(()=>({}));
+  DB.bam = {}; tachMucDB(S2).forEach((m,key) => { DB.bam[key] = m.h; });
+  DB_RIENG.forEach(k => { if(S && S[k]!==undefined) S2[k] = S[k]; });
+  DB.seq = r.seq; DB.doi = r.doi; DB.may = tt.may || DB.may; ghiTTDB();
+  S = S2; luuCucBoDB();
+  taiDuLieu();   // chạy lại các bước di trú của bản app mới (chỉ thêm cái chưa có) – phần đổi tự gửi lên
+  if(DB.day){ S = S2; if(typeof donThungRac==='function') donThungRac(); }   // máy đầy bộ nhớ: taiDuLieu không đọc được ⇒ dùng thẳng bản vừa kéo
+  henDB(300); }
+
+/* vẽ lại khi có thay đổi từ máy khác – hoãn nếu người dùng đang gõ trong trang */
+function lamMoiDB(){ if(typeof nguoiDN!=='function' || !nguoiDN()) return;
+  const a = document.activeElement, noi = document.getElementById('noidung');
+  if(a && noi && noi.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type!=='checkbox'){ DB.choVe = true; clearTimeout(DB._ve); DB._ve = setTimeout(lamMoiDB, 1500); return; }
+  DB.choVe = false; try{ ve(); }catch(e){ console.error('ve', e); } }
+
+/* ---------- kênh sự kiện (fetch đọc luồng – token đi trong header, không lộ trong nhật ký) ---------- */
+async function moSuKienDB(){ if(!DB.bat || !DB.token || DB.sk) return; const ctl = new AbortController(); DB.sk = ctl;
+  try{ const r = await fetch('/api/sukien', {headers:{Authorization:'Bearer '+DB.token}, signal:ctl.signal, cache:'no-store'});
+    if(r.status===401){ hetPhienDB(); return; }
+    if(!r.ok || !r.body) throw new Error('sk');
+    const doc = r.body.getReader(), giai = new TextDecoder(); let dem = '';
+    datTTDB('ok');
+    for(;;){ const {value, done} = await doc.read(); if(done) break; dem += giai.decode(value, {stream:true});
+      let i; while((i = dem.indexOf('\n\n')) >= 0){ const khoi = dem.slice(0,i); dem = dem.slice(i+2);
+        const d = (khoi.match(/^data: (.*)$/m) || [])[1]; if(d && Number(d) > DB.seq) henDB(150); } } }
+  catch(e){ if(ctl.signal.aborted) return; }
+  finally{ if(DB.sk===ctl){ DB.sk = null; if(DB.bat && DB.token){ datTTDB('mat'); setTimeout(()=>{ moSuKienDB(); henDB(0); }, 3000); } } } }
+function dongSuKienDB(){ if(DB.sk){ const c = DB.sk; DB.sk = null; c.abort(); } }
+
+/* ---------- tệp: cất trên máy + tải lên máy chủ; máy khác thiếu thì tải về ---------- */
+function hangTepDB(){ try{ return JSON.parse(localStorage.getItem(DB_TEP) || '[]'); }catch(e){ return []; } }
+function ghiHangTepDB(a){ try{ localStorage.setItem(DB_TEP, JSON.stringify([...new Set(a)].slice(-500))); }catch(e){} }
+async function taiLenTepDB(id, blob){ if(!DB.bat || !DB.token || !blob) return false;
+  try{ const r = await fetch('/api/tep/'+encodeURIComponent(id), {method:'PUT', headers:{Authorization:'Bearer '+DB.token, 'Content-Type': blob.type || 'application/octet-stream', 'X-Ten-Tep': encodeURIComponent(blob.name || '')}, body:blob});
+    if(r.ok || r.status===409){ ghiHangTepDB(hangTepDB().filter(x => x!==id)); return true; } }catch(e){}
+  ghiHangTepDB(hangTepDB().concat([id])); return false; }
+async function guiTepChoDB(){ for(const id of hangTepDB()){ const b = await _layTepGoc(id); if(b) await taiLenTepDB(id, b); else ghiHangTepDB(hangTepDB().filter(x => x!==id)); } }
+async function guiMoiTepDB(){ try{ const db = await moKho(); const ks = await new Promise((ok,loi)=>{ const q = db.transaction('tep').objectStore('tep').getAllKeys(); q.onsuccess=()=>ok(q.result||[]); q.onerror=()=>loi(q.error); });
+    for(const id of ks){ const b = await _layTepGoc(id); if(b) await taiLenTepDB(String(id), b); } }catch(e){ console.warn('guiMoiTepDB', e); } }
+const _catTepGoc = catTep, _layTepGoc = layTep;
+catTep = async function(id, blob){ await _catTepGoc(id, blob); if(DB.bat) taiLenTepDB(id, blob); };
+layTep = async function(id){ const b = await _layTepGoc(id); if(b || !DB.bat || !DB.token) return b;
+  try{ const r = await fetch('/api/tep/'+encodeURIComponent(id), {headers:{Authorization:'Bearer '+DB.token}}); if(r.ok){ const x = await r.blob(); await _catTepGoc(id, x); return x; } }catch(e){}
+  return null; };
+
+/* ---------- lưu: không bỏ tin khi bộ nhớ đầy, hẹn gửi lên máy chủ ---------- */
+const _luuGocDB = luu;
+luu = function(){ if(!DB.bat) return _luuGocDB(); luuCucBoDB(); henDB(); return true; };
+
+/* ---------- khởi động: kiểm có máy chủ không ---------- */
+const _batDauGocDB = batDauPhien;
+batDauPhien = function(){ if(!DB.daKiem){ khoiDongDB(); return false; }
+  if(DB.bat && !DB.token){ xoaPhien(); veDN(); return false; }
+  return _batDauGocDB(); };
+function chayAppDB(){ if(!batDauPhien()) return; if(location.hash!=='#homnay') history.replaceState(null,'',location.pathname+location.search+'#homnay'); ve(); setTimeout(kiemNhacLich,1500); }
+async function khoiDongDB(){ let tt = null;
+  if(location.protocol.startsWith('http')){ try{ tt = await apiDB('/api/trangthai', {khongTK:true, han:4000}); }catch(e){ tt = null; } }
+  docTTDB(); DB.token = localStorage.getItem(DB_TOKEN);
+  if(!tt || !tt.dongbo){
+    if(!(DB.token && DB.may)){ DB.daKiem = true; chayAppDB(); return; }           // không có máy chủ ⇒ chạy như bản mẫu
+    DB.bat = true; DB.daKiem = true; datTTDB('mat'); chayAppDB(); henDB(5000); return; }   // từng đồng bộ, đang mất mạng ⇒ dùng bản trên máy, gửi sau
+  DB.bat = true; DB.ban = tt; document.body.classList.add('che-do-dongbo');
+  if(!DB.token){ DB.daKiem = true; xoaPhien(); veDN(); return; }
+  try{ if(DB.may!==tt.may || DB.doi!==tt.doi || !DB.seq) await keoToanBoDB(); else { await guiDB(); await keoDB(); } datTTDB('ok'); }
+  catch(e){ if(String(e.message)==='401'){ DB.daKiem = true; xoaPhien(); veDN(); return; } datTTDB('mat'); }
+  DB.daKiem = true; chayAppDB(); moSuKienDB(); guiTepChoDB(); }
+function hetPhienDB(){ DB.token = null; try{ localStorage.removeItem(DB_TOKEN); }catch(e){} dongSuKienDB(); if(typeof PHIEN!=='undefined' && PHIEN){ xoaPhien(); veDN(); setTimeout(()=>loiDN('Phiên đăng nhập đã hết hạn – đăng nhập lại'), 80); } }
+
+/* ---------- đăng nhập / đăng xuất qua máy chủ ---------- */
+const _xuLyDNGocDB = xuLyDN;
+xuLyDN = async function(){ if(!DB.bat) return _xuLyDNGocDB();
+  const tk = $('#dn-tk').value, mk = $('#dn-mk').value, nho = $('#dn-nho').checked, nut = $('#dn-nut');
+  nut.disabled = true; nut.textContent = 'Đang kiểm tra…';
+  let r; try{ r = await apiDB('/api/dangnhap', {json:{tk, mk, nho}, khongTK:true}); }catch(e){ r = {ok:false, loi:'Không kết nối được máy chủ – kiểm tra mạng'}; }
+  nut.disabled = false; nut.textContent = 'Đăng nhập';
+  if(r.khoiTao) return khoiTaoDB(tk, mk, nho);
+  if(!r.ok){ loiDN(r.loi || 'Không đăng nhập được'); return; }
+  DB.token = r.token; try{ localStorage.setItem(DB_TOKEN, r.token); }catch(e){}
+  try{ nut.disabled = true; nut.textContent = 'Đang tải dữ liệu…'; await keoToanBoDB(); }catch(e){ nut.disabled = false; nut.textContent = 'Đăng nhập'; loiDN('Tải dữ liệu lỗi – thử lại'); return; }
+  ghiPhien(r.uid, nho); moSuKienDB(); guiTepChoDB(); datTTDB('ok');
+  const u = nguoiDN(); if(u && u.doiMK){ veDoiMKBatBuoc(); return; }
+  vaoApp(); };
+/* Máy chủ còn trống: quản trị đưa bộ dữ liệu đang có trên máy này lên làm dữ liệu chung (1 lần) */
+async function khoiTaoDB(tk, mk, nho){ const u = timTK(tk);
+  if(!u || !(await khopMK(u, mk)) || !laQTHT(u)){ loiDN('Máy chủ chưa có dữ liệu – cần tài khoản Quản trị hệ thống đăng nhập lần đầu để khởi tạo'); return; }
+  if(!hoi('Máy chủ chưa có dữ liệu. Đưa toàn bộ dữ liệu đang có trên máy này lên làm DỮ LIỆU CHUNG cho mọi người?', ()=>khoiTaoDB2(tk, mk, nho))) return;
+  khoiTaoDB2(tk, mk, nho); }
+async function khoiTaoDB2(tk, mk, nho){ const S2 = {}; Object.keys(S).forEach(k => { if(!DB_RIENG.has(k)) S2[k] = S[k]; });
+  const r = await apiDB('/api/khoitao', {json:{tk, mk, S:S2}, khongTK:true, han:120000}).catch(()=>({ok:false, loi:'Không kết nối được máy chủ'}));
+  if(!r.ok){ loiDN(r.loi || 'Khởi tạo lỗi'); return; }
+  DB.token = r.token; try{ localStorage.setItem(DB_TOKEN, r.token); }catch(e){}
+  await keoToanBoDB(); ghiPhien(r.uid, nho); moSuKienDB(); guiMoiTepDB(); datTTDB('ok'); toast('Đã khởi tạo máy chủ – từ giờ mọi máy dùng chung dữ liệu'); vaoApp(); }
+const _xoaPhienGocDB = xoaPhien;
+xoaPhien = function(){ if(DB.bat && DB.token){ const t = DB.token; fetch('/api/dangxuat', {method:'POST', headers:{Authorization:'Bearer '+t}}).catch(()=>{});
+    DB.token = null; try{ localStorage.removeItem(DB_TOKEN); }catch(e){} dongSuKienDB(); }
+  return _xoaPhienGocDB(); };
+const _quenMKGocDB = veQuenMK;
+veQuenMK = function(){ if(!DB.bat) return _quenMKGocDB(); loiDN('Bản đồng bộ thử: nhờ Quản trị hệ thống đặt lại mật khẩu (Tài khoản & phân quyền → sửa tài khoản → Đặt lại mật khẩu).'); };
+
+/* ---------- chặn thao tác ghi đè dữ liệu chung ---------- */
+const _nhapJsonGocDB = nhapJson;
+nhapJson = function(inp){ if(!DB.bat) return _nhapJsonGocDB(inp);
+  if(!qtTR(toi())){ toast('Chỉ Quản trị hệ thống được nhập dữ liệu'); inp.value=''; return; }
+  if(!hoi('Nhập tệp này sẽ THAY dữ liệu chung của MỌI NGƯỜI trên máy chủ (bản cũ vẫn lấy lại được từ bản sao lưu). Tiếp tục?', ()=>_nhapJsonGocDB(inp))) return;
+  _nhapJsonGocDB(inp); };
+const _khoiPhucTCNGocDB = khoiPhucTruocCapNhat;
+khoiPhucTruocCapNhat = function(){ if(DB.bat){ toast('Bản đồng bộ: lấy lại dữ liệu bằng Thùng rác hoặc bản sao lưu máy chủ'); return; } return _khoiPhucTCNGocDB(); };
+
+/* ---------- Quản trị → Hệ thống: thẻ đồng bộ; bỏ nút "Đặt lại dữ liệu mẫu" ---------- */
+(function(){ const T = TRANG.quantri, goc = T.fn;
+  T.fn = () => { let h = goc(); if(!DB.bat) return h;
+    h = h.replace(/<button class="nut do" onclick="hoi\('Đặt lại toàn bộ dữ liệu mẫu[\s\S]*?<\/button>/, '');
+    h = h.replace(/<div class="the"><div class="dau-the"><h2>Sao lưu & khôi phục<\/h2>[\s\S]*?<\/table><\/div>/, '');   // thẻ minh hoạ của bản mẫu – bản máy chủ dùng phần ở Thùng rác
+    return theDongBoDB() + h; }; })();
+function theDongBoDB(){ const tep = hangTepDB().length;
+  return `<div class="the"><h2>☁️ Đồng bộ máy chủ</h2>
+    <div>Trạng thái: <b>${DB.tt==='ok'?'Đã đồng bộ':DB.tt==='gui'?'Đang gửi…':DB.tt==='mat'?'Mất kết nối – thay đổi chờ gửi lại':'—'}</b> · lần thay đổi số <b>${DB.seq}</b>${tep?` · <b>${tep} tệp chờ tải lên</b>`:''}${DB.day?' · <b>bộ nhớ máy đầy</b> (dữ liệu vẫn trên máy chủ)':''}</div>
+    <div class="ghi-chu" style="margin-top:6px">Mọi máy tính, điện thoại, iPad đăng nhập đều dùng chung dữ liệu này. <b>Bước thử: chỉ dùng dữ liệu giả</b> – máy chủ chưa lọc dữ liệu theo quyền.</div>
+    <div class="hang" style="margin-top:8px"><button class="nut" onclick="keoLaiDB()">🔄 Tải lại toàn bộ từ máy chủ</button><a class="nut" href="#thungrac">🗄️ Sao lưu & khôi phục</a></div></div>`; }
+async function keoLaiDB(){ try{ await guiDB(); await keoToanBoDB(); ve(); toast('Đã tải lại toàn bộ'); }catch(e){ toast('Không kết nối được máy chủ'); } }
+
+/* ---------- Thùng rác: thêm phần khôi phục từ bản sao lưu máy chủ (quản trị) ---------- */
+const TEN_K_DB = {tasks:'Việc', msgs:'Tin nhắn chat', cv:'Công văn', lichHen:'Lịch', tin:'Bảng tin', dntt:'Đề nghị thanh toán', ttr:'Tờ trình', dx:'Đề xuất',
+  users:'Tài khoản', org:'Đơn vị', vaiTro:'Vai trò', cards:'Thẻ KPI', nghi:'Đơn nghỉ phép', nhom:'Nhóm chat', loaiDX:'Loại đề xuất', chuKy:'Chữ ký', kpi:'Từ điển KPI',
+  dkGap:'Đăng ký làm việc', thuKy:'Uỷ quyền thư ký', lienHe:'Liên hệ', soDV:'Sổ công văn'};
+const tenKDB = k => TEN_K_DB[k] || k;
+(function(){ const T = TRANG.thungrac; if(!T) return; const goc = T.fn;
+  T.fn = () => goc() + (DB.bat && qtTR(toi()) ? theSaoLuuDB() : ''); })();
+function theSaoLuuDB(){ if(!DB.dsBan && !DB._taiBan){ DB._taiBan = true; apiDB('/api/saoluu').then(r => { DB._taiBan = false; DB.dsBan = r.ok ? r.ban : []; lamMoiDB(); }).catch(()=>{ DB._taiBan = false; DB.dsBan = []; }); }
+  const ss = DB.ss, chon = UI.ssChon || {}, loc = UI.ssLoc || '';
+  const ds = ss ? ss.muc.filter(m => (!loc || m.k===loc) && (!UI.ssLoai || m.loai===UI.ssLoai) && (!UI.ssTim || khopTim(m.ten+' '+tenKDB(m.k), UI.ssTim))) : [];
+  const nChon = Object.keys(chon).length, kCo = ss ? [...new Set(ss.muc.map(m => m.k))] : [];
+  return `<div class="the" style="margin-top:12px"><h3 style="margin:0 0 6px">🗄️ Khôi phục từ bản sao lưu máy chủ</h3>
+    <div class="ghi-chu">Máy chủ tự sao lưu mỗi giờ / mỗi đêm. Chọn 1 bản → <b>So sánh</b> để xem mục <b>đã bị xoá</b> hoặc <b>đã bị sửa</b> kể từ lúc đó → tích mục cần lấy lại → <b>Khôi phục</b>.
+    Chỉ những mục được chọn bị ghi lại; mọi người vẫn làm việc bình thường. Bản đang có trước khi khôi phục vẫn nằm trong nhật ký máy chủ.</div>
+    <div class="hang tr-loc" style="margin-top:10px">
+      <select class="o" id="ss-ban">${(DB.dsBan||[]).map(b => `<option value="${esc(b.ban)}" ${ss&&ss.ban===b.ban?'selected':''}>${esc(gioVN(b.luc))} · ${esc(b.ban.split('/')[0])} · ${Math.round(b.co/1024)} KB</option>`).join('') || '<option value="">(chưa có bản sao lưu)</option>'}</select>
+      <button class="nut chinh" onclick="soSanhDB($('#ss-ban').value)" ${(DB.dsBan||[]).length?'':'disabled'}>🔍 So sánh với dữ liệu đang chạy</button>
+      <button class="nut" onclick="saoLuuNgayDB()">💾 Sao lưu ngay</button></div>
+    ${ss ? `<div style="margin-top:10px"><b>${ss.tong}</b> mục khác so với bản ${esc(ss.ban)}${ss.tong>ss.muc.length?' (hiện '+ss.muc.length+')':''}.</div>
+      <div class="hang tr-loc" style="margin-top:8px">
+        <input class="o" type="search" data-tim placeholder="🔍 Tìm tên mục" value="${esc(UI.ssTim||'')}" onchange="UI.ssTim=this.value;ve()">
+        <select class="o" onchange="UI.ssLoc=this.value;ve()"><option value="">Mọi loại dữ liệu</option>${kCo.map(k => `<option value="${esc(k)}" ${loc===k?'selected':''}>${esc(tenKDB(k))} (${ss.muc.filter(m=>m.k===k).length})</option>`).join('')}</select>
+        <select class="o" onchange="UI.ssLoai=this.value;ve()"><option value="">Đã xoá + đã sửa</option><option value="daxoa" ${UI.ssLoai==='daxoa'?'selected':''}>Chỉ mục đã xoá</option><option value="dasua" ${UI.ssLoai==='dasua'?'selected':''}>Chỉ mục đã sửa</option></select></div>
+      <div class="hang tr-nut" style="margin-top:8px"><button class="nut chinh" onclick="khoiPhucDB()" ${nChon?'':'disabled'}>↩ Khôi phục mục đã chọn (${nChon})</button>
+        <button class="nut" onclick="UI.ssChon={};${ds.length?`${JSON.stringify(ds.slice(0,500).map(m=>m.k+DB_SEP+m.id)).replace(/"/g,'&quot;')}.forEach(x=>UI.ssChon[x]=1);`:''}ve()">☑ Chọn tất cả đang lọc</button>
+        <button class="nut" onclick="UI.ssChon={};ve()">☐ Bỏ chọn</button></div>
+      <div style="margin-top:8px">${ds.slice(0,500).map(m => { const key = m.k+DB_SEP+m.id;
+        return `<label class="tr-dong${chon[key]?' on':''}"><input type="checkbox" ${chon[key]?'checked':''} onchange="UI.ssChon=UI.ssChon||{};if(this.checked)UI.ssChon[this.dataset.k]=1;else delete UI.ssChon[this.dataset.k];ve()" data-k="${esc(key)}">
+          <span class="tr-ic">${m.loai==='daxoa'?'🗑️':'✏️'}</span><span class="tr-noi"><b class="tr-ten">${esc(m.ten||m.id)}</b>
+          <span>${esc(tenKDB(m.k))} · <b>${m.loai==='daxoa'?'đã bị xoá':'đã bị sửa'}</b>${m.luc?' lúc '+esc(gioVN(m.luc)):''}${m.boi&&U(m.boi)?' bởi '+esc(U(m.boi).name):''}</span></span></label>`; }).join('') || '<div class="ghi-chu">Không có mục khớp.</div>'}</div>` : ''}</div>`; }
+async function soSanhDB(ban){ if(!ban) return; toast('Đang so sánh…'); const r = await apiDB('/api/saoluu/sosanh?ban='+encodeURIComponent(ban)).catch(()=>({ok:false}));
+  if(!r.ok){ toast(r.loi || 'Không so sánh được'); return; } DB.ss = {ban, muc:r.muc, tong:r.tong}; UI.ssChon = {}; ve(); }
+function khoiPhucDB(){ const ds = Object.keys(UI.ssChon||{}).map(x => x.split(DB_SEP)); if(!ds.length || !DB.ss) return;
+  hoi(`Khôi phục ${ds.length} mục từ bản sao lưu ${DB.ss.ban}? Mục được chọn sẽ trở lại như lúc sao lưu; các dữ liệu khác giữ nguyên.`, async ()=>{
+    const r = await apiDB('/api/saoluu/khoiphuc', {json:{ban:DB.ss.ban, muc:ds}}).catch(()=>({ok:false}));
+    if(!r.ok){ toast(r.loi || 'Khôi phục lỗi'); return; }
+    if(typeof ghiNK==='function') ghiNK(`Khôi phục ${r.so} mục từ bản sao lưu ${DB.ss.ban}`);
+    UI.ssChon = {}; await chuKyDB(); await soSanhDB(DB.ss.ban); toast(`↩ Đã khôi phục ${r.so} mục`); }); }
+async function saoLuuNgayDB(){ const r = await apiDB('/api/saoluu/ngay', {json:{}}).catch(()=>({ok:false}));
+  if(!r.ok){ toast(r.loi || 'Không sao lưu được'); return; } DB.dsBan = null; toast('Đã sao lưu: '+r.ban); ve(); }
+
+/* ---------- chạy nền ---------- */
+/* 4 giây/lần: gửi thay đổi không đi qua luu() (VD nén ảnh). Kênh sự kiện đang mở ⇒ chỉ gửi, không kéo (máy chủ báo khi có mới);
+   mất kênh sự kiện ⇒ kéo định kỳ 12 giây/lần. Giữ số lần gọi thấp để Fail2ban không chặn nhầm. */
+setInterval(async () => { if(!DB.bat || !DB.token || DB.dangChay) return;
+  if(DB.sk && DB.tt!=='mat'){ DB.dangChay = true; try{ await guiDB(); }catch(e){ if(String(e.message)!=='401') datTTDB('mat'); } finally{ DB.dangChay = false; } }
+  else if(Date.now() - (DB._keoLuc||0) > 12000){ DB._keoLuc = Date.now(); henDB(0); } }, 4000);
+document.addEventListener('visibilitychange', () => { if(document.visibilityState==='visible' && DB.bat && DB.token){ henDB(0); if(!DB.sk) moSuKienDB(); } });
+window.addEventListener('online', () => { if(DB.bat && DB.token){ henDB(0); if(!DB.sk) moSuKienDB(); guiTepChoDB(); } });
+window.addEventListener('DOMContentLoaded', () => { const tb = document.getElementById('nut-tb');
+  if(tb && !document.getElementById('db-tt')){ const s = document.createElement('span'); s.id = 'db-tt'; s.className = 'db-tt'; tb.parentNode.insertBefore(s, tb); } });

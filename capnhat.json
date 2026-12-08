@@ -109,6 +109,46 @@
  },
  "ban": [
   {
+   "ban": 89,
+   "ngay": "2026-12-08",
+   "tom": "Chuẩn bị chạy trên máy chủ: đồng bộ dữ liệu giữa máy tính, điện thoại, iPad; sao lưu tự động + khôi phục từng mục; điện thoại / iPad hiển thị gọn hơn.",
+   "muc": [
+    {
+     "l": "chung",
+     "k": "moi",
+     "t": "Chế độ máy chủ (dongbo.js): khi app chạy trên VPS có máy chủ đồng bộ, đăng nhập kiểm tra trên máy chủ, dữ liệu gửi / nhận từng mục, tin chat tới ngay (kênh sự kiện), tệp lưu trên máy chủ. Mở thẳng tệp / GitHub Pages vẫn chạy như bản mẫu cũ.",
+     "anh": {
+      "chat": "tin mới hiện ngay trên các máy khác; bộ nhớ trình duyệt đầy không còn bỏ tin cũ",
+      "qt": "thẻ ☁️ Đồng bộ máy chủ ở Quản trị → Hệ thống; bỏ nút Đặt lại dữ liệu mẫu khi chạy máy chủ",
+      "tb": "biểu tượng ☁️ / ⚠️ cạnh chuông báo trạng thái đồng bộ"
+     },
+     "dl": "Không đổi dữ liệu đang có. Máy chủ giữ SQLite (bảng mục + nhật ký thay đổi); trình duyệt chỉ còn là bản đệm.",
+     "kt": "Đăng nhập 2 máy, nhắn tin qua lại, xoá / khôi phục 1 lịch, gửi 1 ảnh: máy kia thấy trong vài giây."
+    },
+    {
+     "l": "qt",
+     "k": "moi",
+     "t": "Sao lưu trên máy chủ: mỗi giờ (giữ 48 giờ), mỗi đêm (giữ 30 ngày) kèm tệp, bản mã hoá chép ra ngoài (Drive / máy IT); Thùng rác có thêm mục Khôi phục từ bản sao lưu – so sánh, chọn đúng mục đã xoá / đã sửa để trả lại, không đụng dữ liệu khác.",
+     "anh": {
+      "chung": "khôi phục từng mục, không quay lui cả hệ thống"
+     },
+     "dl": "Khôi phục từng mục ghi thành thay đổi mới; khôi phục toàn bộ chỉ làm bằng khoiphuc.sh trên máy chủ.",
+     "kt": "Sao lưu ngay → xoá 1 tin → So sánh thấy đúng 1 mục → Khôi phục."
+    },
+    {
+     "l": "chung",
+     "k": "sua",
+     "t": "Điện thoại / iPad gọn hơn: dòng lịch đưa giờ lên dòng riêng, tên lịch dùng hết bề ngang, nhãn phụ chạy liền 1 dòng (ẩn nhắc / lặp / số người trên điện thoại); thẻ Chat – tin chưa đọc đưa nhãn xuống dưới tên; hộp thoại không tràn khi để chữ to.",
+     "anh": {
+      "lich": "Lịch của tôi + Lịch hôm nay",
+      "chat": "thẻ Chat – tin chưa đọc ở Hôm nay"
+     },
+     "dl": "Chỉ giao diện.",
+     "kt": "Điện thoại để cỡ chữ lớn: Hôm nay, Lịch của tôi, hộp Gửi chỉ đạo không còn mỗi nhãn 1 dòng, không tràn ngang."
+    }
+   ]
+  },
+  {
    "ban": 88,
    "ngay": "2026-12-08",
    "tom": "Thùng rác: mục lỡ xoá giữ 30 ngày, chọn trong danh sách để khôi phục; có nút Hoàn tác ngay sau khi xoá.",
