@@ -23,6 +23,6 @@ function xemCapNhatMoi(){ const ds=CAP_NHAT.filter(b=>banSo(b.ban)>xemCapNhatDen
     <div class="ghi-chu" style="margin:8px 0">Chi tiết: <b>Quản trị máy chủ → 🆕 Cập nhật phiên bản</b>.</div>
     <div class="hang phai-hang"><button class="nut to" onclick="dongHopNho()">Đóng</button><button class="nut to chinh" onclick="dongHopNho();daXemCapNhat()">✓ Đã xem</button></div>`); }
 function daXemCapNhat(){ S.cnXem=S.cnXem||{}; S.cnXem[S.me]=PB_APP; luu(); ve(); toast('Đã đánh dấu xem bản '+PB_APP); }
-/* Hôm nay: nhắc quản trị khi app vừa lên bản mới mà chưa xem */
-function theCapNhatMoi(){ if(!laQTCapNhat(toi())) return ''; const ds=CAP_NHAT.filter(b=>banSo(b.ban)>xemCapNhatDen()); if(!ds.length) return '';
+/* Hôm nay: nhắc quản trị khi app vừa lên bản mới mà chưa xem – BỎ từ bản 100 (anh chốt 08/12/2026); xem bản mới ở Quản trị hệ thống → Phiên bản app */
+function theCapNhatMoi(){ return ''; if(!laQTCapNhat(toi())) return ''; const ds=CAP_NHAT.filter(b=>banSo(b.ban)>xemCapNhatDen()); if(!ds.length) return '';
   return `<div class="kiem cn-nhac">🆕 <b>App đã lên bản ${PB_APP}</b>${ds.length>1?` (${ds.length} bản bạn chưa xem)`:` — ${esc(ds[0].tom||'')}`} <a onclick="xemCapNhatMoi()">Xem có gì mới →</a> · <a onclick="daXemCapNhat()">Đã xem</a></div>`; }

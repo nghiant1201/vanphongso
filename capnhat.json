@@ -109,6 +109,23 @@
  },
  "ban": [
   {
+   "ban": 100,
+   "ngay": "2026-12-08",
+   "tom": "Bỏ dòng “App đã lên bản …” ở trang Hôm nay – xem bản mới ở Quản trị hệ thống.",
+   "muc": [
+    {
+     "l": "chung",
+     "k": "sua",
+     "t": "Trang Hôm nay không còn dòng nhắc “🆕 App đã lên bản … · Xem có gì mới · Đã xem” (trước chỉ quản trị thấy). Xem các bản mới ở Quản trị hệ thống → Hệ thống → thẻ Phiên bản app, chi tiết ở Quản trị máy chủ → 🆕 Cập nhật phiên bản.",
+     "anh": {
+      "chung": "Trang Hôm nay gọn hơn"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Đăng nhập admin: Hôm nay không còn dòng App đã lên bản; Quản trị hệ thống vẫn có thẻ Phiên bản app."
+    }
+   ]
+  },
+  {
    "ban": 99,
    "ngay": "2026-12-08",
    "tom": "Bản máy chủ: bỏ “Xem với vai” – mỗi tab đăng nhập 1 tài khoản (mật khẩu mặc định 123456); đăng nhập luôn xoá bộ nhớ đệm cũ để khỏi lỗi.",
