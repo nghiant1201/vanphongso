@@ -253,20 +253,22 @@ function moTT(id){ const d=DN(id); if(!d) return; docTBTheo(x=>x.k==='tt'&&x.id=
   const r=(k,v)=>v?`<div>${k}</div><div><b>${v}</b></div>`:'';
   moNgan(`<div class="dau"><div style="flex:1;min-width:0"><div class="hang" style="gap:6px"><b>${LOAI_TT[d.loai][0]} Đề nghị ${LOAI_TT[d.loai][1].toLowerCase()} · ${d.so?esc(d.so):'chưa có số'}</b>${nhanTT(d)}</div>
       <h2 style="margin:6px 0 0;font-size:17px">${esc(d.noiDung)}</h2><div class="tt-tien lon">${tien(d.soTien)}</div></div><button class="nut" onclick="dongNgan()">✕</button></div>
-    <div class="than">${hanhDongTT(d)}${hopDG(d,'tt')}
+    <div class="than">${d.status!=='huy'?`<div class="lt-luong ct">${chuoiLuongTT(d.status==='nhap'||!d.luong||!d.luong.length?luongTT(d):d.luong,d,true)}<a class="lb-xem" onclick="document.getElementById('tt-luong-ct')?.scrollIntoView({block:'start',behavior:'smooth'})">Xem ý kiến, chữ ký ▾</a></div>`:''}${hanhDongTT(d)}${hopDG(d,'tt')}
       <div class="cv-tt">${r('Người đề nghị',esc(U(d.nguoiTao).name)+' – '+esc(tenNgan(O(d.org))))}${r('Đơn vị',esc(O(d.dv).name))}${r('Người nhận tiền',esc(d.ncc))}${r('Cần thanh toán trước',d.hanTT?ngayVN(d.hanTT):'')}
         ${tu?r('Hoàn ứng cho',`<a onclick="moTT('${tu.id}')">Tạm ứng ${esc(tu.so)} – ${tien(tu.soTien)}</a>`):''}${hoan?r('Đã hoàn ứng bằng',`<a onclick="moTT('${hoan.id}')">${esc(hoan.so)}</a>`):''}
         ${d.chi?r(d.loai==='hu'?'Quyết toán':'Đã chi',`${ngayVN(d.chi.ngay)} – ${esc(d.chi.cach)} – ${esc(U(d.chi.u).name)}${d.chi.gc?' · '+esc(d.chi.gc):''}`):''}${choHU(d)?r('Hạn hoàn ứng',ngayVN(d.hanHU)):''}</div>
       ${d.loai==='hu'&&tu?chenhHU(d,tu):''}
       ${d.loai==='tu'&&d.status==='dachi'?`<div class="kiem ${quaHanHU(d)?'do':''}" style="margin-top:8px"><b>💼 Theo dõi hoàn ứng</b><br>Đã tạm ứng <b>${tien(d.soTien)}</b>${huCua(d).map(h=>`<br>· Hoàn ứng <a onclick="moTT('${h.id}')">${esc(h.so||'(nháp)')}</a>: ${tien(h.soTien)} – ${h.status==='dachi'?'đã quyết toán':'đang '+(h.status==='nhap'?'soạn':h.status==='duyet'?'chờ quyết toán':'trình ký')}`).join('')}${(d.nopLai||[]).map(x=>`<br>· Nộp lại ${tien(x.soTien)} – ${esc(x.cach)}, ${ngayVN(x.ngay)}`).join('')}
         <br>${conNoTU(d)>0?`<b>Còn nợ Công ty: ${tien(conNoTU(d))}</b> · ${nhanHanHU(d)}`:'<b>✅ Đã hoàn ứng đủ</b>'}</div>`:''}
-      <h3 style="margin-top:14px">Luồng ký duyệt</h3>${luongHtml(d)}
+      <h3 id="tt-luong-ct" style="margin-top:14px">Luồng ký duyệt</h3>${luongHtml(d)}
       ${d.tepKy?`<div class="hang" style="margin-top:6px"><button class="nut" onclick="moTep('${d.tepKy.kho}')">📄 Bản PDF đã ký mới nhất</button></div>`:['trinh','tralai'].includes(d.status)&&!pdfTen(f.deNghi)?'<div class="kiem cam" style="margin-top:6px">⚠️ Đề nghị này <b>chưa có file PDF</b> nên không có chỗ ký – trả lại người lập để tải file PDF lên.</div>':''}
       <h3 style="margin-top:14px">Hoá đơn</h3>${bangHD(d)}${(f.hoaDon||[]).length?`<div style="margin-top:6px"><b>Tệp hoá đơn (PDF / ảnh):</b></div>${f.hoaDon.map(tepHtml).join('')}`:''}
       <h3 style="margin-top:14px">File đề nghị</h3>${(f.deNghi||[]).map(tepHtml).join('')||'<div>Không có.</div>'}
       ${dsBanKy(f.daKy)}
       <h3 style="margin-top:14px">Chứng từ kèm</h3>${(f.chungTu||[]).map(tepHtml).join('')||'<div>Không có.</div>'}
-      <h3 style="margin-top:14px">Nhật ký</h3><div class="nhat-ky-cv">${d.log.map(l=>`<div>${gioVN(l.at)} · <b>${esc(U(l.u).name)}</b>: ${esc(l.t)}</div>`).join('')}</div></div>`); }
+      <h3 style="margin-top:14px">Nhật ký</h3><div class="nhat-ky-cv">${d.log.map(l=>`<div>${gioVN(l.at)} · <b>${esc(U(l.u).name)}</b>: ${esc(l.t)}</div>`).join('')}</div></div>`); setTimeout(cuonLuongTT,60); }
+/* bản 118: điện thoại – hàng luồng vuốt ngang, tự cuộn tới người đang giữ hồ sơ */
+function cuonLuongTT(){ document.querySelectorAll('.lb-ds').forEach(ds=>{ const a=ds.querySelector('.lb.dang'); if(a&&ds.scrollWidth>ds.clientWidth) ds.scrollLeft=a.offsetLeft-ds.offsetLeft-(ds.clientWidth-a.offsetWidth)/2; }); }
 function chenhHU(d,tu){ const truoc=Math.max(0,(+tu.soTien||0)-daQTTU(tu,d.id)-daNopTU(tu)), c=(+d.soTien||0)-truoc; if(!c) return `<div class="ghi-chu">Số hoàn ứng bằng số còn nợ tạm ứng (${tien(truoc)}).</div>`;
   return `<div class="ghi-chu">Còn nợ tạm ứng <b>${tien(truoc)}</b>${truoc!==(+tu.soTien||0)?` (đã ứng ${tien(tu.soTien)})`:''}, chi thực tế <b>${tien(d.soTien)}</b> ⇒ ${c>0?`Công ty <b>chi thêm ${tien(c)}</b>`:`người tạm ứng <b>nộp lại ${tien(-c)}</b> (hoặc hoàn ứng tiếp bằng hoá đơn khác)`}.</div>`; }
 function luongHtml(d){ const ds=d.status==='nhap'||!d.luong||!d.luong.length?luongTT(d):d.luong;
@@ -388,25 +390,43 @@ function moLapTT(pre,id){ const cu=id?DN(id):null, me=toi();
   LT=cu?JSON.parse(JSON.stringify(cu)):Object.assign({id:null,loai:'tt',noiDung:'',soTien:null,ncc:'',hanTT:'',tuUng:null,org:me.org,dv:soToi(),nguoiTao:S.me,files:{deNghi:[],hoaDon:[],chungTu:[]},hoaDon:[]},pre||{});
   veLapTT(); }
 function docLapTT(){ const g=k=>$('#lt-'+k); if(g('nd')) LT.noiDung=g('nd').value; if(g('dg')) LT.dienGiai=g('dg').value; if(g('tien')) LT.soTien=docSo(g('tien').value); if(g('ncc')) LT.ncc=g('ncc').value; if(g('han')) LT.hanTT=g('han').value; if(g('tu')) LT.tuUng=g('tu').value||null; }
+/* bản 118 (anh góp ý 08/12/2026: "chữ nhiều quá rối, thấy được luôn luồng duyệt"): hộp Lập gom 2 khối, luồng duyệt lên ĐẦU hộp (tự đổi khi gõ số tiền),
+   chuỗi luồng dùng chung cho ngăn chi tiết (có ✓ đã ký / ⏳ đang chờ). Lời dặn rút còn 1 dòng ngắn. */
+const VAI_NGAN_TT = {nd:'Người đề nghị', tp:'Trưởng phòng', kt:'Kế toán', ktt:'KT trưởng', gd:'Giám đốc', tct:'Ban TGĐ'};
+const tenLB = u => { const n=(U(u)||{}).name||''; return n.split(' ').slice(-2).join(' '); };
+function chuoiLuongTT(l,d,xem){ const st=d.status;
+  const o=(cls,so,ten,vai,title)=>`<span class="lb ${cls}" title="${esc(title)}"><span class="lb-so">${so}</span><span class="lb-chu"><b>${esc(ten)}</b><span>${esc(vai)}</span></span></span>`;
+  const ds=l.map((b,i)=>{ const xong=xem&&!!b.ky, dang=xem&&st==='trinh'&&i===d.buoc;
+    return o(xong?'xong':dang?'dang':'', xong?'✓':dang?'⏳':i+1, tenLB(b.u), VAI_NGAN_TT[b.vai]||b.vai, ((U(b.u)||{}).name||'')+' – '+(BUOC_TT[b.vai]||'')+(xong?' · đã ký '+gioVN(b.ky.at):dang?' · đang chờ ký':'')); });
+  const chi = xem&&st==='dachi' ? 'xong' : xem&&st==='duyet' ? 'dang' : '';
+  ds.push(o(chi, chi==='xong'?'✓':chi==='dang'?'⏳':'💵', 'Kế toán', d.loai==='hu'?'quyết toán':'chi tiền', 'Kế toán '+(d.loai==='hu'?'quyết toán tạm ứng':'chi tiền')));
+  const hm=hanMucTT(), them = !xem&&d.dv!=='PT'&&!l.some(b=>b.vai==='tct') ? ` <span class="lb-ghi">· từ ${hm%1e6?tien(hm):(hm/1e6).toLocaleString('vi-VN')+' triệu'} thêm Ban TGĐ</span>` : '';
+  return `<div class="lb-dau"><b>🔀 Luồng duyệt</b>${them}</div><div class="lb-ds">${ds.join('<span class="lb-mui">›</span>')}</div>`; }
+function doiTienLapTT(el){ const n=docSo(el.value); $('#lt-tien-chu').textContent=n?tien(n):''; LT.soTien=n; const b=$('#lt-luong'); if(b) b.innerHTML=chuoiLuongTT(luongTT(LT),LT); }
 function veLapTT(){ const tuDS=(S.dntt||[]).filter(d=>d.nguoiTao===S.me&&choHU(d)), l=luongTT(LT);
-  const tep=(k,ten,accept,goi)=>`${ten?`<label class="nhan-o">${ten}</label>`:''}<div class="hang">${(LT.files[k]||[]).map((f,i)=>`<span class="nhan den">📎 ${esc(f.ten)} <a onclick="docLapTT();LT.files.${k}.splice(${i},1);veLapTT()">✕</a></span>`).join('')}
-    <label class="nut">📎 Chọn tệp<input type="file" multiple ${accept?`accept="${accept}"`:''} class="an" onchange="docLapTT();${goi||`LT.files.${k}=LT.files.${k}.concat([...this.files].map(ganTep));veLapTT()`}"></label></div>`;
-  moHop(`<div class="dau"><h2 style="margin:0">${LT.id?'Sửa':'Lập'} đề nghị thanh toán</h2><button class="nut" style="margin-left:auto" onclick="dongHop()">Đóng</button></div><div class="than">
-    <label class="nhan-o">1. Loại</label><div class="hang">${Object.entries(LOAI_TT).map(([k,[ic,t]])=>`<button class="nut ${LT.loai===k?'chinh':''}" onclick="docLapTT();LT.loai='${k}';veLapTT()">${ic} ${t}</button>`).join('')}</div>
+  const chip=(k,i,f)=>`<span class="nhan den">📎 ${esc(f.ten)} <a onclick="docLapTT();LT.files.${k}.splice(${i},1);veLapTT()" title="Bỏ tệp">✕</a></span>`;
+  const pdf=pdfTen(LT.files.deNghi), hd=(LT.hoaDon||[]).length;
+  moHop(`<div class="dau"><h2 style="margin:0">${LT.id?'Sửa':'Lập'} đề nghị thanh toán</h2><button class="nut" style="margin-left:auto" onclick="dongHop()">Đóng</button></div><div class="than lt-gon">
+    <div class="lt-luong" id="lt-luong">${chuoiLuongTT(l,LT)}</div>
+    <div class="lt-khoi"><div class="lt-dau">Thông tin đề nghị</div>
+    <div class="hang">${Object.entries(LOAI_TT).map(([k,[ic,t]])=>`<button class="nut ${LT.loai===k?'chinh':''}" onclick="docLapTT();LT.loai='${k}';veLapTT()">${ic} ${t}</button>`).join('')}</div>
     ${LT.loai==='tu'&&tuDS.length?`<div class="kiem ${tuDS.some(quaHanHU)?'do':'cam'}">💼 Anh/chị đang còn nợ <b>${tien(tuDS.reduce((s,d)=>s+conNoTU(d),0))}</b> tạm ứng (${tuDS.length} khoản${tuDS.some(quaHanHU)?`, <b>${tuDS.filter(quaHanHU).length} quá hạn</b>`:''}) – nên hoàn ứng khoản cũ trước khi tạm ứng mới.</div>`:''}
     ${LT.loai==='hu'?`<label class="nhan-o">Hoàn ứng cho khoản tạm ứng</label>${tuDS.length||LT.tuUng?`<select id="lt-tu" class="o-nhap"><option value="">— chọn khoản tạm ứng —</option>${[...new Set([...tuDS.map(d=>d.id),LT.tuUng].filter(Boolean))].map(DN).filter(Boolean).map(d=>`<option value="${d.id}" ${LT.tuUng===d.id?'selected':''}>${esc(d.so)} – ${esc(d.noiDung.slice(0,60))} – còn nợ ${tien(conNoTU(d)||d.soTien)}</option>`).join('')}</select>`:'<div class="chu-do">Bạn không có khoản tạm ứng nào chờ hoàn ứng.</div>'}`:''}
-    <label class="nhan-o">2. Nội dung</label><textarea id="lt-nd" class="o-nhap" rows="2" placeholder="Ví dụ: Thanh toán phí vận chuyển container tháng 11/2026">${esc(LT.noiDung)}</textarea>
-    <label class="nhan-o">Diễn giải <span style="font-weight:400">– mục đích chi, căn cứ, ghi chú cho người duyệt</span></label><textarea id="lt-dg" class="o-nhap" rows="3" placeholder="Ví dụ: Theo hợp đồng số 12/2026/HĐVC, 4 container xuất đi Mỹ; đã trừ tạm ứng 10 triệu">${esc(LT.dienGiai||'')}</textarea>
-    <div class="luoi luoi-2" style="gap:10px"><div><label class="nhan-o">3. Số tiền (đ)</label><input id="lt-tien" class="o-nhap" inputmode="decimal" value="${LT.soTien?so(LT.soTien):''}" oninput="const n=docSo(this.value);$('#lt-tien-chu').textContent=n?tien(n):''" placeholder="38.500.000"><div id="lt-tien-chu" class="tt-tien"></div></div>
-      <div><label class="nhan-o">4. Cần thanh toán trước ngày</label><input id="lt-han" type="date" class="o-nhap" value="${LT.hanTT||''}"></div></div>
-    <label class="nhan-o">5. Người nhận tiền / nhà cung cấp</label><input id="lt-ncc" class="o-nhap" value="${esc(LT.ncc)}" placeholder="Ví dụ: Cty TNHH Vận tải …">
-    <label class="nhan-o">6. File đề nghị (bắt buộc) – <b>tải file PDF</b></label>${nutMau('docLapTT();taiMauTT()',TEN_MAU_TT[LT.loai])}${tep('deNghi','','application/pdf,.pdf','LT.files.deNghi=LT.files.deNghi.concat(locPdf(this.files));veLapTT()')}${ghiChuPdf(LT.files.deNghi,'giấy đề nghị')}
-    <label class="nhan-o">7. Hoá đơn ${LT.loai==='tu'?'(tạm ứng: chưa cần)':''} – hoá đơn điện tử tải tệp <b>.xml</b> để tự đọc số, MST, tiền và kiểm tra trùng</label>
-    <div style="margin-bottom:6px">${bangHD(LT,'xoaHDLap')}</div>
-    <div class="hang">${(LT.files.hoaDon||[]).map((f,i)=>`<span class="nhan den">📎 ${esc(f.ten)} <a onclick="docLapTT();LT.files.hoaDon.splice(${i},1);veLapTT()">✕</a></span>`).join('')}
-      <label class="nut">🧾 Tải hoá đơn (.xml, PDF, ảnh)<input type="file" multiple accept=".xml,.pdf,image/*" class="an" onchange="docLapTT();themTepHD(this.files,LT,veLapTT)"></label><button class="nut" onclick="docLapTT();hopNhapHD(h=>{LT.hoaDon.push(h);veLapTT()})">⌨️ Nhập tay</button></div>
-    ${tep('chungTu','8. Chứng từ kèm (hợp đồng, biên bản nghiệm thu, báo giá…)','')}
-    <div class="ghi-chu" style="margin-top:10px"><b>Luồng ký:</b> ${l.map(b=>`${esc(U(b.u).name)} <i>(${esc(BUOC_TT[b.vai])})</i>`).join(' › ')} › Kế toán chi.${LT.dv!=='PT'?` Từ <b>${tien(hanMucTT())}</b> trình thêm Ban TGĐ.`:''}</div></div>
+    <label class="nhan-o">Nội dung <span class="bb">*</span></label><textarea id="lt-nd" class="o-nhap" rows="2" placeholder="VD: Thanh toán phí vận chuyển container T11/2026">${esc(LT.noiDung)}</textarea>
+    <div class="luoi luoi-2 lt-2"><div><label class="nhan-o">Số tiền (đ) <span class="bb">*</span></label><input id="lt-tien" class="o-nhap" inputmode="decimal" value="${LT.soTien?so(LT.soTien):''}" oninput="doiTienLapTT(this)" placeholder="38.500.000"><div id="lt-tien-chu" class="tt-tien"></div></div>
+      <div><label class="nhan-o">Thanh toán trước ngày</label><input id="lt-han" type="date" class="o-nhap" value="${LT.hanTT||''}"></div></div>
+    <label class="nhan-o">Người nhận tiền / nhà cung cấp</label><input id="lt-ncc" class="o-nhap" value="${esc(LT.ncc)}" placeholder="VD: Cty TNHH Vận tải …">
+    <details class="lt-them" ${(LT.dienGiai||'').trim()?'open':''}><summary>＋ Diễn giải cho người duyệt <span class="lb-ghi">(không bắt buộc)</span></summary><textarea id="lt-dg" class="o-nhap" rows="3" placeholder="Mục đích chi, căn cứ (hợp đồng, nghiệm thu…), ghi chú">${esc(LT.dienGiai||'')}</textarea></details>
+    </div>
+    <div class="lt-khoi"><div class="lt-dau">Hồ sơ đính kèm</div>
+    <div class="lt-dong"><div class="lt-ten"><b>File đề nghị (PDF) <span class="bb">*</span></b><span>${pdf?`✅ Mọi người ký thẳng lên file này`:`Tải mẫu → hoàn chỉnh trong Word → Lưu thành PDF → tải lên`}</span></div>
+      <div class="hang">${(LT.files.deNghi||[]).map((f,i)=>chip('deNghi',i,f)).join('')}<button class="nut" onclick="docLapTT();taiMauTT()" title="Tải ${esc(TEN_MAU_TT[LT.loai])} (Word, đã điền sẵn)">⬇ ${esc((TEN_MAU_TT[LT.loai].match(/Mẫu [\w-]+/)||['Mẫu Word'])[0])}</button><label class="nut ${pdf?'':'chinh'}">📎 Chọn PDF<input type="file" multiple accept="application/pdf,.pdf" class="an" onchange="docLapTT();LT.files.deNghi=LT.files.deNghi.concat(locPdf(this.files));veLapTT()"></label></div></div>
+    <div class="lt-dong"><div class="lt-ten"><b>Hoá đơn</b><span>${LT.loai==='tu'?'Tạm ứng: chưa cần. ':''}Tải .xml – app tự đọc số, MST, tiền và báo trùng</span></div>
+      ${hd?`<div style="margin-bottom:6px">${bangHD(LT,'xoaHDLap')}</div>`:''}
+      <div class="hang">${(LT.files.hoaDon||[]).map((f,i)=>chip('hoaDon',i,f)).join('')}<label class="nut">🧾 Tải hoá đơn<input type="file" multiple accept=".xml,.pdf,image/*" class="an" onchange="docLapTT();themTepHD(this.files,LT,veLapTT)"></label><button class="nut" onclick="docLapTT();hopNhapHD(h=>{LT.hoaDon.push(h);veLapTT()})">⌨️ Nhập tay</button></div></div>
+    <div class="lt-dong"><div class="lt-ten"><b>Chứng từ kèm</b><span>Hợp đồng, biên bản nghiệm thu, báo giá…</span></div>
+      <div class="hang">${(LT.files.chungTu||[]).map((f,i)=>chip('chungTu',i,f)).join('')}<label class="nut">📎 Chọn tệp<input type="file" multiple class="an" onchange="docLapTT();LT.files.chungTu=LT.files.chungTu.concat([...this.files].map(ganTep));veLapTT()"></label></div></div>
+    </div></div>
     <div class="chan"><button class="nut to" onclick="luuLapTT(false)">Lưu nháp</button><button class="nut chinh to" onclick="luuLapTT(true)">✍️ Ký & trình</button></div>`);
   if(LT.soTien) $('#lt-tien-chu').textContent=tien(LT.soTien); UI.tuLuu=tuLuuTT; }
 /* bản 82: tự lưu nháp đề nghị đang lập */

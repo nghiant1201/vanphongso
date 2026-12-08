@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 118,
+   "ngay": "2026-12-08",
+   "tom": "Lập đề nghị thanh toán gọn hơn: luồng duyệt hiện ngay đầu hộp và đầu ngăn chi tiết.",
+   "muc": [
+    {
+     "l": "tt",
+     "k": "giaodien",
+     "t": "Hộp Lập đề nghị: luồng duyệt (người › người › Kế toán chi) lên ĐẦU hộp, tự thêm Ban TGĐ khi gõ số tiền vượt hạn mức; gom 2 khối Thông tin đề nghị / Hồ sơ đính kèm, bỏ đánh số 1–8, lời dặn còn 1 dòng ngắn, Diễn giải thu gọn bấm mở. Ngăn chi tiết: chuỗi luồng ngay dưới tên đề nghị (✓ đã ký, ⏳ đang giữ hồ sơ) + liên kết “Xem ý kiến, chữ ký”. Điện thoại: hàng luồng vuốt ngang, tự cuộn tới người đang giữ.",
+     "anh": {
+      "hd": "Bài Đề nghị thanh toán ghi chỗ xem luồng duyệt"
+     },
+     "dl": "Không đổi dữ liệu",
+     "kt": "Lập đề nghị gõ 60.000.000 ⇒ luồng thêm Ban TGĐ; mở đề nghị đang trình thấy ⏳ đúng người; điện thoại 280px vuốt ngang hàng luồng"
+    }
+   ]
+  },
+  {
    "ban": 117,
    "ngay": "2026-12-08",
    "tom": "Chat có @Tất cả: báo mọi thành viên hội thoại, kể cả người đã tắt báo hội thoại đó.",
