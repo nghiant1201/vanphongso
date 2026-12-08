@@ -109,6 +109,53 @@
  },
  "ban": [
   {
+   "ban": 91,
+   "ngay": "2026-12-08",
+   "tom": "Chuẩn bị chạy trên máy chủ (giai đoạn 2): máy chủ lọc dữ liệu theo quyền, chống ghi đè khi hai người cùng sửa, cấp số văn bản tập trung, đổi / quên mật khẩu qua máy chủ. Bản GitHub không đổi.",
+   "muc": [
+    {
+     "l": "chung",
+     "k": "moi",
+     "t": "Chế độ máy chủ: mỗi người chỉ nhận phần dữ liệu mình được thấy (công văn, việc, chat, đề nghị, tờ trình, lịch – lịch người khác chỉ hiện “Bận”). Mật khẩu băm không còn gửi xuống máy.",
+     "anh": {
+      "chung": "Chỉ khi chạy trên VPS có máy chủ đồng bộ; bản GitHub Pages giữ nguyên để thử luồng"
+     },
+     "dl": "Không đổi dữ liệu đang thử.",
+     "kt": "Đăng nhập 2 tài khoản khác đơn vị trên máy chủ thử: mỗi người chỉ thấy công văn / chat của mình."
+    },
+    {
+     "l": "chung",
+     "k": "moi",
+     "t": "Hai người sửa cùng một mục cùng lúc: người lưu sau được báo “Có người vừa cập nhật mục này trước bạn” và nhận bản mới nhất (tin chat thì gộp “đã xem”, không mất). Giờ gửi tin do máy chủ đóng dấu.",
+     "anh": {
+      "chat": "Đã xem không bị mất khi nhiều người cùng mở kênh"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Hai máy cùng sửa 1 việc: máy lưu sau thấy cảnh báo và nội dung của máy trước."
+    },
+    {
+     "l": "cv",
+     "k": "moi",
+     "t": "Cấp số văn bản / số đề nghị / tờ trình ở máy chủ: hai người bấm cùng lúc không bị trùng số; văn thư nhập số tay thì số đó được giữ riêng cho văn bản.",
+     "anh": {
+      "cv": "Cần có mạng khi cấp số"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Hai văn thư cấp số cùng lúc trên máy chủ thử: số khác nhau."
+    },
+    {
+     "l": "chung",
+     "k": "moi",
+     "t": "Đổi mật khẩu, quên mật khẩu (mã 6 số gửi email) làm ở máy chủ; đổi mật khẩu thì các máy khác đang đăng nhập tài khoản đó phải đăng nhập lại.",
+     "anh": {
+      "chung": "Máy chủ chưa cấu hình email thì mã in ở nhật ký máy chủ – P.CNTT cấp mã"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Máy chủ thử: Quên mật khẩu → nhập mã → đăng nhập mật khẩu mới."
+    }
+   ]
+  },
+  {
    "ban": 90,
    "ngay": "2026-12-08",
    "tom": "Thùng rác và khôi phục sao lưu: quản trị lọc theo người / tài khoản để biết cần khôi phục cho ai; điện thoại hiển thị gọn.",
