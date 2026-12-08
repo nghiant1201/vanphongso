@@ -109,6 +109,23 @@
  },
  "ban": [
   {
+   "ban": 97,
+   "ngay": "2026-12-08",
+   "tom": "Bỏ nút Xuất dữ liệu (.json): dữ liệu không được xuất ra tệp.",
+   "muc": [
+    {
+     "l": "chung",
+     "k": "sua",
+     "t": "Quản trị hệ thống → Hệ thống: bỏ nút “⬇ Xuất dữ liệu (.json)”; phần Dữ liệu của bản mẫu chỉ để thử luồng.",
+     "anh": {
+      "chung": "Không ai xuất được toàn bộ dữ liệu ra tệp"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Trang Quản trị không còn nút xuất; gọi xuatJson() chỉ báo không cho xuất."
+    }
+   ]
+  },
+  {
    "ban": 96,
    "ngay": "2026-12-08",
    "tom": "Sửa theo kiểm thử UAT: hộp thoại không bị cắt khi phóng chữ, duyệt đề xuất ký thẳng vào file PDF, đơn nghỉ phép hiện trong danh sách Đề xuất, luồng duyệt ghi đúng chức danh; khung chat nhẹ hơn với kênh nhiều tin.",
