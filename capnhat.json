@@ -109,6 +109,23 @@
  },
  "ban": [
   {
+   "ban": 107,
+   "ngay": "2026-12-08",
+   "tom": "Thông báo đẩy: Cài đặt có danh sách máy đang nhận thông báo, gỡ được máy cũ; app tự đăng ký khi máy chủ bật chức năng đẩy.",
+   "muc": [
+    {
+     "l": "tb",
+     "k": "moi",
+     "t": "Thông báo → Cài đặt: danh sách máy đang nhận thông báo đẩy của tài khoản (tối đa 10 máy, đánh dấu “máy này”, ngày đăng ký, máy gửi lỗi) và nút Gỡ cho máy cũ / máy mất. Khi máy chủ chưa bật đẩy, app tự thử lại mỗi 5 phút, không cần tải lại trang.",
+     "anh": {
+      "tb": "Gỡ máy không còn dùng để khỏi báo nhầm máy"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Khổ 280 / 375 / 768 / 1440 không tràn ngang; cần máy chủ bản 4 (/api/push/may)."
+    }
+   ]
+  },
+  {
    "ban": 106,
    "ngay": "2026-12-08",
    "tom": "Điện thoại: thẻ Hôm nay bớt dãn – “Mở chat →”, “Tất cả … việc →” lên cùng hàng tiêu đề.",

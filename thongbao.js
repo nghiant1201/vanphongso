@@ -125,7 +125,7 @@ function hienPopTB(moi){ $('#pop-tb')?.remove(); const d=document.createElement(
    - Máy chủ đẩy khi có thông báo mới cho mình (tin riêng / nhóm / @nhắc, công văn, việc, đề xuất…) kể cả khi app đã tắt; đang mở app thì không đẩy.
    - Tắt: Thông báo → ⚙️ Cài đặt → "Nhận thông báo đẩy" (caiTB.tatDay, theo tài khoản) · tắt từng loại · "Ẩn nội dung trên màn hình khoá" (caiTB.anNoiDung).
    - iPhone / iPad: phải "Thêm vào MH chính" (iOS 16.4+) mới nhận được. Máy chủ chưa có chức năng đẩy ⇒ app im lặng bỏ qua. */
-const DAY = { bat:false, daHoi:false, daDK:false, khongCo:false };
+const DAY = { bat:false, daHoi:false, daDK:false, khongCo:false, ep:'', dsMay:null };
 const coDayTB = () => typeof DB!=='undefined' && DB.bat && !!DB.token && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 const laIOSTB = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const caiDNTB = () => { const dn=typeof nguoiDN==='function'&&nguoiDN(); return dn ? caiDatTB(dn.id) : {}; };
@@ -137,11 +137,22 @@ async function dangKyDayTB(){ if(!coDayTB()||DAY.khongCo||Notification.permissio
     const reg=await navigator.serviceWorker.ready, khoa=b64uTB(r.khoa); let sub=await reg.pushManager.getSubscription();
     if(sub&&sub.options&&sub.options.applicationServerKey){ const cu=new Uint8Array(sub.options.applicationServerKey); if(cu.length!==khoa.length||cu.some((x,i)=>x!==khoa[i])){ await sub.unsubscribe(); sub=null; } }   /* máy chủ đổi khoá ⇒ đăng ký lại */
     if(!sub) sub=await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:khoa});
-    const k=await apiDB('/api/push/dangky',{json:{sub:sub.toJSON(), may:tenMayTB()}}); DAY.bat=!!k.ok; DAY.daDK=true; return DAY.bat; }
+    const k=await apiDB('/api/push/dangky',{json:{sub:sub.toJSON(), may:tenMayTB()}}); DAY.bat=!!k.ok; DAY.daDK=true; DAY.ep=sub.endpoint||''; if(DAY.bat) taiMayTB(); return DAY.bat; }
   catch(e){ console.warn('dangKyDayTB',e); return false; } }
 async function huyDayTB(){ try{ const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration(), sub=reg&&reg.pushManager&&await reg.pushManager.getSubscription();
     if(sub){ if(typeof DB!=='undefined'&&DB.token) await apiDB('/api/push/huy',{json:{endpoint:sub.endpoint}}).catch(()=>{}); await sub.unsubscribe(); } }catch(e){}
-  DAY.bat=false; DAY.daDK=false; }
+  DAY.bat=false; DAY.daDK=false; DAY.ep=''; DAY.dsMay=null; }
+/* bản 107: danh sách máy đang nhận thông báo của tài khoản (tối đa 10 máy, máy chủ chỉ trả 12 ký tự cuối của địa chỉ) – gỡ máy cũ / máy đã mất */
+async function taiMayTB(){ if(!coDayTB()||DAY.khongCo) return; const r=await apiDB('/api/push/may').catch(()=>null); if(!r||!r.ok) return;
+  DAY.dsMay=Array.isArray(r.may)?r.may:[]; try{ if(typeof ve==='function'&&document.querySelector('.day-may')) { ve(); if(typeof veHopTB==='function') veHopTB(); } }catch(e){} }
+const laMayNayTB = m => !!(DAY.ep&&m&&m.endpoint_cuoi&&DAY.ep.endsWith(String(m.endpoint_cuoi).replace(/^…/,'')));
+function goMayTB(i){ const m=DAY.dsMay&&DAY.dsMay[i]; if(!m) return; if(laMayNayTB(m)){ batTatDayTB(); return; }
+  if(!confirm('Gỡ "'+(m.may||'máy')+'" khỏi danh sách nhận thông báo?')) return;
+  apiDB('/api/push/huy',{json:{endpoint_cuoi:m.endpoint_cuoi}}).then(r=>{ toast(r&&r.ok?'Đã gỡ máy':'Chưa gỡ được'+(r&&r.loi?': '+r.loi:'')); taiMayTB(); }).catch(()=>toast('Chưa gỡ được')); }
+function veMayTB(){ const ds=DAY.dsMay; if(!ds||!ds.length) return '';
+  return '<div class="day-may" style="margin-top:10px"><b>Máy đang nhận thông báo ('+ds.length+'/10)</b>'+ds.map((m,i)=>{ const nay=laMayNayTB(m);
+    return '<div class="hang" style="margin-top:6px;gap:8px;flex-wrap:wrap;align-items:center"><div style="flex:1;min-width:0"><div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(nay?'📱 <b>'+esc(m.may||'Máy này')+' – máy này</b>':'💻 '+esc(m.may||'Máy khác'))+'</div>'
+      +'<div>'+(m.at?'Đăng ký '+esc(String(m.at).slice(0,10).split('-').reverse().join('/')):'')+(m.loi?' · <b class="chu-do">gửi lỗi – nên gỡ</b>':'')+'</div></div><button class="nut" onclick="goMayTB('+i+')">🗑 Gỡ</button></div>'; }).join('')+'</div>'; }
 /* lần chạm đầu sau khi đăng nhập: xin quyền (mặc định bật) rồi đăng ký; đã cho phép thì chỉ đăng ký lại 1 lần mỗi phiên */
 function chamDauTB(){ if(!coDayTB()||DAY.khongCo||caiDNTB().tatDay) return; if(laIOSTB()&&typeof laAppCai==='function'&&!laAppCai()) return;
   if(Notification.permission==='granted'){ if(!DAY.daDK){ DAY.daDK=true; dangKyDayTB(); } return; }
@@ -152,6 +163,8 @@ function hienAppTB(){ const hien=document.visibilityState==='visible';
   try{ if(hien&&navigator.setAppBadge&&typeof soTB==='function'&&typeof nguoiDN==='function'&&nguoiDN()){ const n=soTB(); n?navigator.setAppBadge(n).catch(()=>{}):navigator.clearAppBadge&&navigator.clearAppBadge().catch(()=>{}); } }catch(e){}
   if(!coDayTB()||DAY.khongCo||!DAY.bat) return; apiDB('/api/push/hien',{json:{hien}}).then(r=>{ if(r&&r._ma===404) DAY.khongCo=true; }).catch(()=>{}); }
 if(typeof document!=='undefined'&&document.addEventListener){ document.addEventListener('visibilitychange', hienAppTB); setInterval(()=>{ if(document.visibilityState==='visible') hienAppTB(); }, 30000); }
+/* máy chủ chưa có chức năng đẩy (404) ⇒ 5 phút thử lại 1 lần: máy chủ cập nhật xong thì máy đang mở app tự đăng ký ở lần chạm kế tiếp */
+if(typeof setInterval!=='undefined'&&typeof document!=='undefined') setInterval(()=>{ if(DAY.khongCo&&!DAY.bat){ DAY.khongCo=false; DAY.daDK=false; } }, 300000);
 /* bấm thông báo ⇒ mở đúng mục: app đang mở nhận tin từ sw; app đang tắt thì sw mở ./?mo=… */
 if(typeof navigator!=='undefined'&&navigator.serviceWorker&&navigator.serviceWorker.addEventListener) navigator.serviceWorker.addEventListener('message', e=>{ const d=e.data&&e.data.mo; if(d&&typeof nguoiDN==='function'&&nguoiDN()) try{ diToi(d); }catch(x){} });
 (function moTuThongBaoTB(){ if(typeof location==='undefined'||typeof history==='undefined') return; let d=null; try{ const q=new URLSearchParams(location.search).get('mo'); if(q) d=JSON.parse(q); }catch(e){} if(!d) return;
@@ -176,4 +189,5 @@ function veDayTB(){ if(!coDayTB()) return quyenTB()+'<div class="ghi-chu" style=
     <div class="hang" style="margin-top:8px;flex-wrap:wrap"><button class="nut ${c.tatDay?'':'chinh'}" onclick="batTatDayTB()">${c.tatDay?'✕ Đang tắt – bấm để bật':'✓ Nhận thông báo đẩy'}</button>
       <button class="nut ${c.anNoiDung?'chinh':''}" onclick="anNoiDungTB()">${c.anNoiDung?'✓':'✕'} Ẩn nội dung trên màn hình khoá</button>
       ${DAY.bat&&!c.tatDay?'<button class="nut" onclick="guiThuDayTB()">📨 Gửi thử</button>':''}</div>
+    ${veMayTB()}
     <div class="ghi-chu" style="margin-top:6px">Tắt / bật từng loại ở hàng nút phía trên. Đang mở app thì không đẩy, chỉ hiện khung nổi trong app.</div>`; }
