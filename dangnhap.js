@@ -159,7 +159,8 @@ async function datLaiQuaMa(){ const u = PHIEN_QUEN && S.users.find(x=>x.id===PHI
   const me = S.me; S.me = u.id; if(typeof ghiNK === 'function') ghiNK('Đặt lại mật khẩu qua email: ' + u.name); S.me = me; luu();
   veDN(); const t = $('#dn-tk'); if(t) t.value = u.tk; const e = document.getElementById('dn-loi'); if(e){ e.className = 'dn-ok'; e.textContent = 'Đã đặt lại mật khẩu – đăng nhập bằng mật khẩu mới.'; } }
 
-function dangXuat(){ dongHop && dongHop(); hoi('Đăng xuất khỏi máy này?', ()=>{ xoaPhien(); veDN(); }); }
+function dangXuat(){ dongHop && dongHop(); hoi('Đăng xuất khỏi máy này?', async ()=>{ if(typeof huyDayTB==='function') await huyDayTB();   /* bản 104: đăng xuất ⇒ máy này thôi nhận thông báo đẩy của tài khoản */
+  xoaPhien(); veDN(); }); }
 
 /* gọi lúc mở app: true = đã đăng nhập (vẽ app), false = đang hiện màn đăng nhập */
 function batDauPhien(){ PHIEN = docPhien(); const u = nguoiDN();

@@ -109,6 +109,36 @@
  },
  "ban": [
   {
+   "ban": 105,
+   "ngay": "2026-12-08",
+   "tom": "Thông báo đẩy như Zalo (bản chạy máy chủ): mặc định bật, báo cả khi đã tắt app, bấm mở đúng mục, số đỏ trên biểu tượng; ai không muốn vào Thông báo → Cài đặt để tắt.",
+   "muc": [
+    {
+     "l": "tb",
+     "k": "moi",
+     "t": "Thông báo đẩy (Web Push) ở bản chạy máy chủ: đăng nhập xong, lần chạm đầu app xin quyền thông báo (mặc định bật); có tin riêng / nhóm / @nhắc, công văn, việc, đề xuất, thanh toán, tờ trình, lịch thì báo ra màn hình khoá kể cả khi đã tắt app; bấm mở đúng mục; số đỏ trên biểu tượng app; đang mở app thì không đẩy trùng; đăng xuất thì máy thôi nhận. Cài đặt: Nhận thông báo đẩy (tắt / bật), Ẩn nội dung trên màn hình khoá, Gửi thử.",
+     "anh": {
+      "chat": "Tin riêng, nhóm, @nhắc tên báo như Zalo",
+      "cv": "Công văn đến / chờ xử lý báo ngay",
+      "dx": "Đề xuất chờ duyệt báo ngay",
+      "chung": "iPhone / iPad phải cài app ra màn hình chính (iOS 16.4+)"
+     },
+     "dl": "Thêm cờ caiTB.tatDay, caiTB.anNoiDung theo tài khoản; chỉ thêm, không đổi dữ liệu cũ.",
+     "kt": "Máy chủ chưa có chức năng đẩy ⇒ app im lặng bỏ qua; bộ lọc quyền máy chủ nạp app OK."
+    },
+    {
+     "l": "tb",
+     "k": "sua",
+     "t": "Cài đặt loại thông báo: Đề nghị thanh toán, Tờ trình, Đề nghị, Đề xuất mặc định ✓ (trước hiện ✕ dù vẫn báo).",
+     "anh": {
+      "tb": "Đúng với thực tế đang báo"
+     },
+     "dl": "Loại chưa chọn được ghi là bật.",
+     "kt": "Mở Cài đặt: cả 8 loại ✓."
+    }
+   ]
+  },
+  {
    "ban": 104,
    "ngay": "2026-12-08",
    "tom": "Điện thoại: chữ nhỏ hơn (15px), nút Hôm nay chỉ còn biểu tượng, nút Giao việc thành nút tròn ＋.",
