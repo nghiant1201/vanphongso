@@ -1392,3 +1392,39 @@ img.anh-dd{display:inline-block;border-radius:50%;object-fit:cover;flex:none;bac
   .dau-the .phai:not(:has(select,input,button,.nut)){width:auto;flex:none;flex-wrap:nowrap;font-size:13px;white-space:nowrap}
   .the-lich h2 .phu-h{font-size:12.5px}
 }
+
+/* ===== bản 114: 📘 Hướng dẫn (huongdan.js) ===== */
+.nut-hd{border:1px solid #9aa7b2;background:#fff;border-radius:8px;width:38px;height:34px;font-size:16px;display:inline-grid;place-items:center;padding:0;flex:none;cursor:pointer}
+.tab-hd a{cursor:pointer}
+.hd-tim{margin:10px 0}
+.hd-tim input{width:100%;box-sizing:border-box;font-size:16px;padding:9px 12px;border:1px solid #9aa7b2;border-radius:8px}
+.hd-them:empty{display:none}
+.hd-may,.hd-bm{margin-bottom:10px}
+.hd-ds{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.hd-bai{padding:0}
+.hd-bai>summary{list-style:none;display:flex;gap:10px;align-items:flex-start;padding:12px 14px;cursor:pointer}
+.hd-bai>summary::-webkit-details-marker{display:none}
+.hd-bai>summary::after{content:'▸';margin-left:auto;font-weight:700;flex:none}
+.hd-bai[open]>summary::after{content:'▾'}
+.hd-ic{font-size:20px;line-height:1.2;flex:none}
+.hd-tieu{min-width:0;flex:1}
+.hd-tom{display:block;margin-top:2px;font-size:14px}
+.hd-thuoc{display:none;margin-top:3px;font-size:12.5px;font-weight:700;color:var(--chinh)}
+.hd-ds.dang-tim .hd-thuoc{display:block}
+.hd-buoc{margin:0 14px 10px 44px;padding:0 0 0 18px}
+.hd-buoc li{margin-bottom:6px;line-height:1.5}
+.hd-luu{margin:0 14px 12px 44px;padding:8px 12px;background:var(--chinh-nhat);border-radius:8px}
+.hd-luu ul{margin:4px 0 0;padding-left:18px}
+.hd-luu li{margin-bottom:4px;line-height:1.45}
+.hd-ma{font-family:Consolas,monospace;font-size:13px;background:#eef2f5;padding:1px 5px;border-radius:4px;word-break:break-all}
+.hd-bm-ds{display:grid;gap:6px;margin-top:8px}
+.hd-bm-dong{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid #e3e8ec}
+.hd-bm-ten{flex:1;min-width:0}
+.hd-bm-ten span{display:block;font-size:13px}
+@media (max-width:900px){ .nut-hd{width:40px;height:38px} }
+@media (max-width:700px){
+  .hd-bai>summary{padding:10px 12px;gap:8px}
+  .hd-ic{font-size:18px}
+  .hd-buoc{margin:0 10px 8px 12px}
+  .hd-luu{margin:0 10px 10px 12px}
+}

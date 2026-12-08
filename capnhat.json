@@ -100,6 +100,14 @@
     "data.js",
     "kho.js"
    ]
+  },
+  "hd": {
+   "bt": "📘",
+   "ten": "Hướng dẫn",
+   "tep": [
+    "huongdan.js",
+    "huongdan.json"
+   ]
   }
  },
  "kieu": {
@@ -108,6 +116,24 @@
   "loi": "🐞 Sửa lỗi"
  },
  "ban": [
+  {
+   "ban": 114,
+   "ngay": "2026-12-08",
+   "tom": "Thêm mục 📘 Hướng dẫn – quy định: 6 tab (bắt đầu, thông báo, hướng dẫn sử dụng, quy định, biểu mẫu, hỏi đáp) và nút ❓ trên từng màn.",
+   "muc": [
+    {
+     "l": "hd",
+     "k": "moi",
+     "t": "Mục mới 📘 Hướng dẫn – quy định (menu trái nhóm Trợ giúp, màn Thêm trên điện thoại): 6 tab Bắt đầu · Thông báo · Hướng dẫn sử dụng · Quy định · Biểu mẫu · Hỏi đáp – sự cố, 33 bài dạng bấm mở / thu, ô tìm trên mọi tab (gõ không dấu được), bài hợp vai người xem (văn thư, kế toán, thư ký, lãnh đạo) lên đầu với nhãn “Dành cho bạn”. Tab Thông báo hiện tình trạng máy đang dùng + nút Bật / Cách mở; tab Biểu mẫu mở thẳng hộp lập có nút Tải mẫu Word. Có quy định đặt tên tệp khi tải lên. Nội dung ở huongdan.json (đi cùng mã).",
+     "anh": {
+      "chung": "Nút ❓ trên thanh đầu ở các trang có bài hướng dẫn (Hôm nay, Chat, Việc, Lịch, Công văn, Đề nghị, Thanh toán, Tờ trình, Bảng tin, Thông báo, Ảnh & chữ ký, Lịch lãnh đạo)",
+      "tb": "Tab Thông báo dùng lại hướng dẫn mở quyền thông báo theo trình duyệt"
+     },
+     "dl": "Không đổi dữ liệu (nội dung đọc từ huongdan.json)",
+     "kt": "Mở 📘 Hướng dẫn ở máy tính / iPad / điện thoại; bấm ❓ ở Công văn mở đúng bài; tìm “nghi phep” ra bài Đơn xin nghỉ phép; tab Biểu mẫu bấm Mở ra hộp lập"
+    }
+   ]
+  },
   {
    "ban": 113,
    "ngay": "2026-12-08",

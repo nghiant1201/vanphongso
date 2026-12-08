@@ -68,11 +68,11 @@ const TL_CONG_CU = [
      for(let i=0;i<n;i++){ const d=new Date(d0+'T00:00:00'); d.setDate(d.getDate()+i); const ng=tlNgay(d);
        mucNgay(ng).filter(m=>m.k==='hen').forEach(m=>r.push({ngay:ng,gio:gioLich(m.e),ten:m.e.ten,noi:m.e.noi||null,truc_tuyen:!!m.e.link})); }
      return {lich:tlCat(r,40)}; }},
-  {name:'huong_dan_app', description:'Tra cách dùng app Văn phòng số (các tính năng, cách làm từng việc) từ nhật ký cập nhật của app.', inputSchema:{type:'object',properties:{tu_khoa:{type:'string'}},required:['tu_khoa']},
-   execute:async({tu_khoa})=>{ const cn=await fetch('capnhat.json').then(r=>r.json()).catch(()=>null); if(!cn) return {ket_qua:[]};
+  {name:'huong_dan_app', description:'Tra cách dùng app Văn phòng số: huong_dan = bài trong mục 📘 Hướng dẫn (các bước, quy định), ket_qua = nhật ký cập nhật của app.', inputSchema:{type:'object',properties:{tu_khoa:{type:'string'}},required:['tu_khoa']},
+   execute:async({tu_khoa})=>{ const hd=typeof timHDTL==='function'?timHDTL(tu_khoa):[]; const cn=await fetch('capnhat.json').then(r=>r.json()).catch(()=>null); if(!cn) return {huong_dan:hd, ket_qua:[]};
      const ds=(cn.ban||cn.ds||cn||[]), muc=[]; (Array.isArray(ds)?ds:[]).forEach(b=>(b.muc||[]).forEach(m=>muc.push({ban:b.ban,nd:m.nd||m.t||'',them:m.anh?Object.values(m.anh).join(' '):''})));
      const tu=String(tu_khoa||'').split(/\s+/).filter(w=>w.length>1); const diem=m=>tu.filter(w=>khopTim(m.nd+' '+m.them,w)).length;
-     return {ket_qua:muc.map(m=>({...m,d:diem(m)})).filter(m=>m.d>0).sort((a,b)=>b.d-a.d||b.ban-a.ban).slice(0,8).map(({d,...m})=>m)}; }},
+     return {huong_dan:hd, ket_qua:muc.map(m=>({...m,d:diem(m)})).filter(m=>m.d>0).sort((a,b)=>b.d-a.d||b.ban-a.ban).slice(0,8).map(({d,...m})=>m)}; }},
 ];
 function nhacTL(){ const me=U(S.me)||{};
   return `Bạn là "Trợ lý Văn phòng số" của Công ty Cổ phần Phú Tài, trả lời nhân viên trong app văn phòng nội bộ.
