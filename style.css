@@ -1324,4 +1324,30 @@ img.anh-dd{display:inline-block;border-radius:50%;object-fit:cover;flex:none;bac
   .cd-hang{display:none!important}
   .cd-tron{display:inline-grid}
   .soan-hang{gap:6px}
+  /* băng ghim / điều hành: 1 dòng, chạm mở đủ */
+  .chat-ghim.gon{cursor:pointer}
+  .chat-ghim.gon:not(.mo){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .chat-ghim.gon:not(.mo) .nut-cd-dh{display:none}
+  /* tin dày như Zalo – thấy nhiều dòng hơn */
+  .chat-tin{padding:6px 8px}
+  .tin{gap:6px;margin-bottom:6px}
+  .tin.lien{margin-top:-3px}
+  .tin>img.anh-dd,.tin>span[title]{width:28px!important;height:28px!important;font-size:13px!important}
+  .tin .cho-anh{width:28px}
+  .tin-than{max-width:84%}
+  .tin-dau{font-size:12.5px;margin:0 0 1px 4px}
+  .bong{padding:5px 10px 4px;border-radius:12px}
+  .tin-noi{font-size:15.5px!important;line-height:1.35}
+  .tin-gio{font-size:11px;margin-top:1px}
+  .tin-nut{margin-top:2px;font-size:13.5px}
+  .soan-hang textarea{font-size:16px;padding:8px 12px;min-height:38px}
+  /* nút nhỏ lại (anh dặn 08/12/2026) */
+  .chat-dau .phai{gap:0}
+  .chat-dau .phai .nut{padding:2px 6px;min-height:32px;min-width:32px;font-size:17px;border:0;background:transparent;border-radius:8px}
+  .chat-dau .phai .nut.chinh{background:var(--chinh-nhat);color:inherit}
+  .chat-dau .phai .nk-tim{order:1} .chat-dau .phai .nk-kho{order:2} .chat-dau .phai .nk-ghim{order:3}
+  .chat-dau .phai .nut:not(.nk-tim):not(.nk-kho):not(.nk-ghim){order:4}
+  .chat-dau .nut-lui{padding:2px 9px;font-size:15px;min-height:30px}
+  .soan-hang .nut-tron{width:36px;height:36px;font-size:16px}
+  .chat-soan{padding:5px 6px}
 }

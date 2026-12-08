@@ -109,6 +109,23 @@
  },
  "ban": [
   {
+   "ban": 102,
+   "ngay": "2026-12-08",
+   "tom": "Chat điện thoại kiểu Zalo: tin dày hơn (thấy nhiều dòng), tin ghim 1 dòng chạm mới mở, nút nhỏ lại, 🔍 🗂️ ★ xếp gọn.",
+   "muc": [
+    {
+     "l": "chat",
+     "k": "sua",
+     "t": "Điện thoại: băng “Tin đã ghim” và “Kênh điều hành” chỉ 1 dòng, chạm vào mới mở đủ; tin nhắn dày hơn (ảnh đại diện 28px, bong bóng gọn, chữ 15,5px, giờ 11px) – thấy gấp đôi số tin trên màn; ô nhập không còn mất chữ; các nút nhỏ lại; nút đầu kênh không viền, xếp 🔍 Tìm tin · 🗂️ Kho lưu trữ · ★ Ghim kênh. iPad và máy tính giữ nguyên.",
+     "anh": {
+      "chat": "Đọc chat trên điện thoại dễ như Zalo"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Khổ 375: kênh có tin ghim hiện 1 dòng 28px, chạm mở 2 dòng; thấy ~4 tin dài trên màn; không tràn ngang; iPad 768 / máy tính 1440 như cũ."
+    }
+   ]
+  },
+  {
    "ban": 101,
    "ngay": "2026-12-08",
    "tom": "Chat trên điện thoại gọn hơn: đầu kênh 1 hàng, băng Kênh điều hành chữ nhỏ, nút dưới tin chạm mới hiện.",
