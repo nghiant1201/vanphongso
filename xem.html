@@ -36,13 +36,18 @@ function layTep(id){ return new Promise(ok=>{ try{ const r=indexedDB.open('vanph
     r.onupgradeneeded=()=>r.result.createObjectStore('tep');
     r.onsuccess=()=>{ try{ const g=r.result.transaction('tep').objectStore('tep').get(id); g.onsuccess=()=>ok(g.result||null); g.onerror=()=>ok(null); }catch(e){ ok(null); } };
     r.onerror=()=>ok(null); }catch(e){ ok(null); } }); }
+/* bản 113 (UAT anh Vũ: "không xem được tệp / ảnh sau khi tải lên"): máy người NHẬN không có tệp trong trình duyệt ⇒ tải từ máy chủ
+   bằng phiên đăng nhập của tab app (sessionStorage được chép sang tab mở bằng window.open; dự phòng phiên "ghi nhớ" ở localStorage). */
+function phienMC(){ for(const [kho,k] of [[sessionStorage,'vanphongso_tab'],[localStorage,'vanphongso_token']]){ try{ const p=JSON.parse(kho.getItem(k)||'null'); if(p&&p.token) return p.token; }catch(e){} } return null; }
+async function layTepMC(id){ const tk=phienMC(); if(!tk||location.protocol==='file:') return null;
+  try{ const r=await fetch('api/tep/'+encodeURIComponent(id),{headers:{Authorization:'Bearer '+tk}}); return r.ok?await r.blob():null; }catch(e){ return null; } }
 function napPdfJs(){ if(window.pdfjsLib) return Promise.resolve(pdfjsLib);
   return new Promise((ok,loi)=>{ const s=document.createElement('script'); s.src=CDN+'pdf.js/3.11.174/pdf.min.js';
     s.onload=()=>{ pdfjsLib.GlobalWorkerOptions.workerSrc=CDN+'pdf.js/3.11.174/pdf.worker.min.js'; ok(pdfjsLib); };
     s.onerror=()=>loi(new Error('không tải được bộ đọc PDF (cần mạng)')); document.head.appendChild(s); }); }
 (async()=>{
   document.title=ten+' – Văn phòng số'; $('#ten').textContent=ten;
-  const blob=id?await layTep(id):null, cuon=$('#cuon');
+  const blob=id?(await layTep(id)||await layTepMC(id)):null, cuon=$('#cuon');
   if(!blob){ cuon.innerHTML=`<div class="the"><div style="font-size:42px">📄</div><b>${esc(ten)}</b><p>Không tìm thấy nội dung tệp trên máy này. Bản mẫu chỉ lưu tệp trong trình duyệt của máy đã gửi; bản thật sẽ tải từ máy chủ.</p><button class="nut" onclick="dong()">Quay lại</button></div>`; return; }
   const url=URL.createObjectURL(blob);
   $('#co').textContent=coTep(blob.size);

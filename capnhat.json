@@ -109,6 +109,23 @@
  },
  "ban": [
   {
+   "ban": 113,
+   "ngay": "2026-12-08",
+   "tom": "Sửa lỗi máy tính không xem được tệp / ảnh do người khác gửi trong chat.",
+   "muc": [
+    {
+     "l": "chat",
+     "k": "loi",
+     "t": "Trên máy tính, bấm tệp / ảnh trong chat mở tab xem riêng (xem.html) – tab này chỉ tìm tệp trong trình duyệt của máy mình, nên người NHẬN ở máy khác thấy “Không tìm thấy nội dung tệp”. Nay tab xem tải tệp từ máy chủ bằng phiên đăng nhập khi máy chưa có.",
+     "anh": {
+      "cv": "Tệp công văn, đề nghị, tờ trình mở bằng tab xem cũng tải được từ máy chủ"
+     },
+     "dl": "Không đổi dữ liệu",
+     "kt": "Máy tính B mở PDF / ảnh do máy A gửi trong chat (kiểm thử UAT HN 03, HN 05)"
+    }
+   ]
+  },
+  {
    "ban": 112,
    "ngay": "2026-12-08",
    "tom": "App đang mở tự lên bản mới khi an toàn – không còn chạy mã cũ hàng giờ sau khi phát hành.",
