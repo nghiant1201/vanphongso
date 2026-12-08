@@ -39,7 +39,7 @@
 <nav class="thanh-duoi" id="thanh-duoi"></nav>
 <script>
 const CO=[1,1.1,1.2,1.32];
-function coChu(d){ let i=0; try{ i=+(localStorage.getItem('vps_co2')??0); }catch(e){} i=Math.max(0,Math.min(CO.length-1,i+d)); try{ localStorage.setItem('vps_co2',i); }catch(e){} document.body.style.zoom=CO[i]; }
+function coChu(d){ let i=0; try{ i=+(localStorage.getItem('vps_co2')??0); }catch(e){} i=Math.max(0,Math.min(CO.length-1,i+d)); try{ localStorage.setItem('vps_co2',i); }catch(e){} document.body.style.zoom=CO[i]; document.documentElement.style.setProperty('--cz',CO[i]); }   /* bản 96: zoom phóng cả vh/vw ⇒ CSS chia lại cho --cz để hộp thoại không tràn màn hình */
 document.addEventListener('DOMContentLoaded',()=>{ coChu(0); datBen(); keoBen(); });
 /* thanh menu trái: ẩn / hiện + kéo đổi độ rộng (nhớ trên máy) */
 function layBen(){ try{ return JSON.parse(localStorage.getItem('vps_ben'))||{}; }catch(e){ return {}; } }

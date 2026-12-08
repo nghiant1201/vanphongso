@@ -78,7 +78,7 @@ function trangChat(){
     <div class="chat-than"><div class="chat-chinh">
     ${laDH?`<div class="chat-ghim">🔐 <b>Kênh điều hành</b> — ${esc(moTaKenh(oK))}. Nhân viên không thấy. Thông báo cho toàn thể nhân viên: đăng ở <a href="#bangtin">📰 Bảng tin nội bộ</a>.${nutCD}</div>`:''}
     ${ghimTin.length?`<div class="chat-ghim">📍 <b>Tin đã ghim:</b> ${ghimTin.map(m=>`<a onclick="nhayTin('${m.id}')">${esc(m.t.slice(0,70))}${m.t.length>70?'…':''}</a>`).join(' · ')}</div>`:''}
-    <div class="chat-tin" id="chat-tin">${ds.length?ds.map((m,i)=>tinHtml(m,ds[i-1])).join(''):'<div class="ghi-chu" style="padding:20px">Chưa có tin nhắn. Hãy gửi tin đầu tiên.</div>'}</div>
+    <div class="chat-tin" id="chat-tin">${ds.length?(()=>{ const v=dsVeCT(ch,ds); return (v.tu?`<div class="tin-he">⬆ Còn ${v.tu} tin cũ hơn – cuộn lên để xem</div>`:'')+v.ds.map((m,i)=>tinHtml(m,i?v.ds[i-1]:ds[v.tu-1])).join(''); })():'<div class="ghi-chu" style="padding:20px">Chưa có tin nhắn. Hãy gửi tin đầu tiên.</div>'}</div>
     ${khoaK?`<div class="chat-soan"><div class="kiem">🔒 <b>Kênh ${esc(oK.name)} đã khoá</b> — không nhắn tin ở đây. Chỉ đạo xuống đơn vị: dùng kênh Ngành / Đơn vị hoặc nhóm chat; thông báo toàn thể: <a href="#bangtin">📰 Bảng tin nội bộ</a>.${nutCD}</div></div>`:''}
     ${gTan?`<div class="chat-soan"><div class="kiem">⛔ <b>Nhóm đã giải tán</b> ngày ${ngayVN(gTan.at.slice(0,10))} (${esc(U(gTan.u).name)}). Tin nhắn, tệp vẫn xem lại được nhưng không ai nhắn tiếp. <a onclick="moRoiNhom('${ch.slice(2)}')">Bỏ khỏi danh sách của tôi</a></div></div>`:''}
     <div class="chat-soan" ${gTan||khoaK?'style="display:none"':''}>
@@ -108,7 +108,7 @@ const coTep = n => n<1024 ? n+' B' : n<1048576 ? Math.round(n/1024)+' KB' : (n/1
 function bieuTuongTep(f){ const e=(f.ten.split('.').pop()||'').toLowerCase(); if(f.loai&&f.loai.startsWith('image/')) return '🖼️'; return {pdf:'📕',xlsx:'📊',xls:'📊',csv:'📊',docx:'📝',doc:'📝',pptx:'📽️',zip:'🗜️',rar:'🗜️'}[e]||'📄'; }
 function tepHtml(f){ if(f.loai&&f.loai.startsWith('image/')&&f.url) return `<img class="anh-tin" src="${urlAnToan(f.url)}" alt="${esc(f.ten)}" onclick="${f.kho?`moTep('${f.kho}')`:'xemTep(this.src)'}">`;
   return `<div class="the-tep" onclick="${nhanTep(f)}"><span class="tt">${bieuTuongTep(f)}</span><div style="min-width:0"><b>${esc(f.ten)}</b><div>${coTep(f.co||0)} · bấm để mở</div></div></div>`; }
-function xemTep(url){ hopNho(`<img src="${urlAnToan(url)}" style="display:block;max-width:100%;max-height:75vh;margin:0 auto;border-radius:8px"><div class="hang phai-hang"><button class="nut to" onclick="dongHopNho()">Đóng</button></div>`); }
+function xemTep(url){ hopNho(`<img src="${urlAnToan(url)}" style="display:block;max-width:100%;max-height:calc(75vh / var(--cz,1));margin:0 auto;border-radius:8px"><div class="hang phai-hang"><button class="nut to" onclick="dongHopNho()">Đóng</button></div>`); }
 /* gửi tệp: nội dung cất vào kho tệp (kho.js); ảnh nhỏ giữ thêm bản xem nhanh */
 /* bản 94: ẢNH NHỎ CHO BONG BÓNG CHAT — tin chỉ mang ảnh thu nhỏ (cạnh dài 480 điểm ảnh, JPEG 72% ≈ 20–40 KB),
    ảnh đầy đủ (đã nén 2048 điểm ảnh ở kho.js, hoặc ảnh gốc nếu bấm "Dùng ảnh gốc") nằm trong kho tệp, bấm ảnh mới tải.
@@ -161,18 +161,28 @@ function sauKhiVeChat(){ const ch=UI.chatKenh; if(innerWidth<=700 && UI.chatXem!
   $('#menu').innerHTML=veMenu('chat');
   const box=$('#chat-tin'); if(!box) return; ganCuonCT(box,ch);
   if(UI.chatNhay){ const el=$('#tin-'+UI.chatNhay); if(el){ el.scrollIntoView({block:'center'}); setTimeout(()=>{ UI.chatNhay=null; el.classList.remove('nhay'); },2500); return; } }
-  if(UI.chatGiuDay!=null){ box.scrollTop=box.scrollHeight-UI.chatGiuDay; return; }   /* vừa nạp tin cũ: giữ đúng tin đang đọc */
+  if(UI.chatGiuDay!=null){ box.scrollTop=box.scrollHeight-UI.chatGiuDay; UI.chatTop=box.scrollTop; return; }   /* vừa nạp tin cũ: giữ đúng tin đang đọc */
   if(UI.chatCuonKenh===ch && UI.chatXaDay){ box.scrollTop=UI.chatTop; return; }      /* đang đọc tin cũ: tin mới tới không kéo tuột xuống đáy */
   box.scrollTop=box.scrollHeight; UI.chatCuonKenh=ch; UI.chatXaDay=false;
   let dat=box.scrollTop; box.querySelectorAll('img').forEach(i=>{ if(!i.complete) i.addEventListener('load',()=>{ if(UI.chatGiuDay==null&&UI.chatCuonKenh===ch&&Math.abs(box.scrollTop-dat)<2){ box.scrollTop=box.scrollHeight; dat=box.scrollTop; UI.chatXaDay=false; } },{once:true}); }); }   /* ảnh nạp xong làm khung cao lên: bám lại đáy */
 /* bản 94: cuộn khung tin — nhớ vị trí; cuộn tới đầu thì nạp tin cũ từ máy chủ (taiTinCuDB của dongbo.js, chỉ chế độ máy chủ) */
-function ganCuonCT(box,ch){ box.onscroll=()=>{ UI.chatCuonKenh=ch; UI.chatTop=box.scrollTop; UI.chatXaDay=box.scrollHeight-box.scrollTop-box.clientHeight>150;
-    if(box.scrollTop<80) taiTinCuCT(box,ch); }; }
+function ganCuonCT(box,ch){ box.onscroll=()=>{ if(!box.isConnected||UI.chatKenh!==ch) return;   /* khung cũ đã vẽ lại: bỏ sự kiện cuộn còn treo */
+    UI.chatCuonKenh=ch; UI.chatTop=box.scrollTop; UI.chatXaDay=box.scrollHeight-box.scrollTop-box.clientHeight>150;
+    if(box.scrollTop<80){ if((UI.chatAnCu||{})[ch]) veThemCT(box,ch); else taiTinCuCT(box,ch); } }; }
+/* bản 96: CỬA SỔ VẼ — khung tin chỉ vẽ TIN_VE_CT tin cuối (kênh dài hàng nghìn tin không làm nặng máy); cuộn lên vẽ thêm từng đợt, hết tin trên máy mới hỏi máy chủ */
+const TIN_VE_CT = 60;
+function dsVeCT(ch,ds){ UI.chatSoVe=UI.chatSoVe||{}; UI.chatAnCu=UI.chatAnCu||{};
+  if(UI.chatVeKenh!==ch){ UI.chatSoVe[ch]=TIN_VE_CT; UI.chatVeKenh=ch; }
+  let n=UI.chatSoVe[ch]||TIN_VE_CT;
+  if(UI.chatNhay){ const i=ds.findIndex(m=>m.id===UI.chatNhay); if(i>=0&&i<ds.length-n) n=ds.length-i+10; }   /* nhảy tới tin cũ (ghim, tìm, trích dẫn) ⇒ mở rộng cửa sổ */
+  UI.chatVeDau=UI.chatVeDau||{}; if(UI.chatXaDay&&UI.chatCuonKenh===ch&&UI.chatVeDau[ch]){ const j=ds.findIndex(m=>m.id===UI.chatVeDau[ch]); if(j>=0&&j<ds.length-n) n=ds.length-j; }   /* đang đọc tin cũ mà có tin mới ⇒ giữ tin đầu khung, không xô nội dung */
+  UI.chatSoVe[ch]=n; const tu=Math.max(0,ds.length-n); UI.chatAnCu[ch]=tu; UI.chatVeDau[ch]=ds[tu]&&ds[tu].id; return {ds:ds.slice(tu), tu}; }
+function veThemCT(box,ch){ UI.chatGiuDay=box.scrollHeight-box.scrollTop; UI.chatSoVe[ch]=(UI.chatSoVe[ch]||TIN_VE_CT)+TIN_VE_CT; ve(); UI.chatGiuDay=null; }
 function taiTinCuCT(box,ch){ if(typeof taiTinCuDB!=='function'||typeof DB==='undefined'||!DB.bat) return;
   UI.chatHetCu=UI.chatHetCu||{}; if(UI.chatDangCu||UI.chatHetCu[ch]) return; UI.chatDangCu=true;
   const bao=document.createElement('div'); bao.className='tin-he'; bao.id='tai-tin-cu'; bao.textContent='Đang tải tin cũ hơn…'; box.prepend(bao);
   UI.chatGiuDay=box.scrollHeight-box.scrollTop;
-  Promise.resolve().then(()=>taiTinCuDB(ch)).then(n=>{ if(!n) UI.chatHetCu[ch]=1; if(n&&UI.chatKenh===ch) ve(); })
+  Promise.resolve().then(()=>taiTinCuDB(ch)).then(n=>{ if(!n) UI.chatHetCu[ch]=1; if(n){ UI.chatSoVe=UI.chatSoVe||{}; UI.chatSoVe[ch]=(UI.chatSoVe[ch]||TIN_VE_CT)+n; } if(n&&UI.chatKenh===ch) ve(); })
     .catch(e=>{ console.warn('taiTinCuDB',e); toast('Chưa tải được tin cũ – thử lại sau'); })
     .finally(()=>{ $('#tai-tin-cu')?.remove(); UI.chatGiuDay=null; UI.chatDangCu=false; }); }
 function nhayTin(id){ UI.chatNhay=id; ve(); }

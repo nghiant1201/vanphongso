@@ -197,7 +197,7 @@ async function docFileTK(f){ if(!f) return; const kq=$('#nhap-kq'); kq.innerHTML
       const cu=d.ma?S.users.find(u=>u.ma===d.ma):null; if(cu&&!suaDuocNguoi(cu)) loi.push('không có quyền sửa '+cu.name); d.cu=cu&&cu.id; d.loi=loi; return d; });
     const ok=NHAP.filter(d=>!d.loi.length), moi=ok.filter(d=>!d.cu).length;
     kq.innerHTML=`<div class="kiem ${ok.length===NHAP.length?'xanh':'do'}">${NHAP.length} dòng: <b>${moi}</b> tạo mới · <b>${ok.length-moi}</b> cập nhật · <b>${NHAP.length-ok.length}</b> lỗi (bỏ qua)</div>
-      <div style="overflow:auto;max-height:46vh"><table class="bang"><tr><th>Dòng</th><th>Mã NV</th><th>Họ tên</th><th>Chức danh</th><th>Đơn vị</th><th>Cấp</th><th>Vai trò</th><th>Kết quả</th></tr>
+      <div style="overflow:auto;max-height:calc(46vh / var(--cz,1))"><table class="bang"><tr><th>Dòng</th><th>Mã NV</th><th>Họ tên</th><th>Chức danh</th><th>Đơn vị</th><th>Cấp</th><th>Vai trò</th><th>Kết quả</th></tr>
       ${NHAP.map(d=>`<tr><td>${d.dong}</td><td>${esc(d.ma||'')}</td><td>${esc(d.name||'')}</td><td>${esc(d.title||'')}</td><td>${d.orgId?esc(tenNgan(O(d.orgId))):esc(d.org||'')}</td><td>${CAP[d.capId]}</td><td>${d.vaiIds.map(v=>esc(VT(v).ten)).join(', ')}</td>
         <td>${d.loi.length?`<span class="nhan do">Lỗi</span> ${esc(d.loi.join('; '))}`:d.cu?'<span class="nhan lam">Cập nhật</span>':'<span class="nhan xanh">Tạo mới</span>'}</td></tr>`).join('')}</table></div>
       <div class="hang phai-hang" style="margin-top:10px"><button class="nut chinh to" ${ok.length?'':'disabled'} onclick="xongNhapTK()">Nhập ${ok.length} dòng hợp lệ</button></div>`; }
@@ -340,7 +340,7 @@ function doiDenKenh(id,den){ if(!coQuyen(toi(),'toChuc')||!phamViQT().includes(i
   o.kenh='dh'; o.kenhDen=den; ghiNK(`Kênh chat ${o.name}: điều hành, ${DEN_KENH[den].replace(/^\+ /,'thêm ')}`); luu(); ve(); toast('Đã lưu'); }
 function xemNguoiKenh(id){ const o=O(id), ds=thanhVienDV(id).map(U).sort((a,b)=>thuTu(a.org)-thuTu(b.org)||a.name.localeCompare(b.name,'vi'));
   hopNho(`<div class="hoi-noi"><b>👁 Ai thấy kênh ${esc(o.name)}</b> (${ds.length} người)<div style="margin-top:4px">${esc(moTaKenh(o))}.</div></div>
-    <div style="max-height:55vh;overflow:auto">${ds.map(u=>`<div class="hang" style="padding:5px 0;border-bottom:1px solid var(--vien)">${anh(u,26)}<div style="min-width:0"><div class="mot-dong"><b>${esc(u.name)}</b> · ${esc(u.title||'')}</div><div class="mot-dong" style="font-size:13px">${esc(tenNgan(O(u.org)))}</div></div></div>`).join('')||'<div>Chưa có ai.</div>'}</div>
+    <div style="max-height:calc(55vh / var(--cz,1));overflow:auto">${ds.map(u=>`<div class="hang" style="padding:5px 0;border-bottom:1px solid var(--vien)">${anh(u,26)}<div style="min-width:0"><div class="mot-dong"><b>${esc(u.name)}</b> · ${esc(u.title||'')}</div><div class="mot-dong" style="font-size:13px">${esc(tenNgan(O(u.org)))}</div></div></div>`).join('')||'<div>Chưa có ai.</div>'}</div>
     <div class="ghi-chu">Ngoài danh sách này: người đứng đầu cấp trên và người có quyền “Xem tất cả” cũng xem được.</div>
     <div class="hang phai-hang"><button class="nut to chinh" onclick="dongHopNho()">Đóng</button></div>`); }
 

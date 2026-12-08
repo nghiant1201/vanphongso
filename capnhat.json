@@ -109,6 +109,65 @@
  },
  "ban": [
   {
+   "ban": 96,
+   "ngay": "2026-12-08",
+   "tom": "Sửa theo kiểm thử UAT: hộp thoại không bị cắt khi phóng chữ, duyệt đề xuất ký thẳng vào file PDF, đơn nghỉ phép hiện trong danh sách Đề xuất, luồng duyệt ghi đúng chức danh; khung chat nhẹ hơn với kênh nhiều tin.",
+   "muc": [
+    {
+     "l": "chung",
+     "k": "sua",
+     "t": "Phóng chữ (A+) không còn đẩy hộp thoại ra ngoài màn hình: nút Lưu nháp / Ký ở đáy hộp soạn công văn và mọi hộp khác luôn nằm trong khung nhìn (BUG-01 UAT).",
+     "anh": {
+      "cv": "Hộp soạn công văn trên laptop màn thấp",
+      "chung": "Mọi hộp thoại, khung chat, trang khi phóng chữ"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Laptop 1366×620, phóng chữ 132%: đáy hộp 589, nút ở 574 – trong màn hình."
+    },
+    {
+     "l": "dx",
+     "k": "moi",
+     "t": "Duyệt đề xuất có file PDF: mỗi cấp bấm Đồng ý thì đóng chữ ký nối tiếp vào bản PDF đã ký (giống đề nghị thanh toán); xem bằng nút “Bản PDF đã ký mới nhất”. Gửi lại sau trả lại thì ký lại từ đầu. Không có PDF thì ghi nhận như cũ.",
+     "anh": {
+      "dx": "Người duyệt cần có chữ ký ở “Ảnh & chữ ký của tôi”",
+      "ky": "Dùng chung màn ký PDF"
+     },
+     "dl": "Đề xuất cũ không đổi; chỉ các bước duyệt từ bản này mới ký vào PDF.",
+     "kt": "Đề xuất khen thưởng 2 cấp: PDF đã ký có 2 chữ ký."
+    },
+    {
+     "l": "dx",
+     "k": "sua",
+     "t": "Luồng duyệt ghi đúng chức danh: đơn vị không có phòng HC-NS thì hiện “Giám đốc đơn vị (thay phòng Hành chính – Nhân sự)” thay vì ghi nhầm Giám đốc là Trưởng phòng HC-NS. Người ở phân xưởng / tổ: bước Trưởng phòng lấy cấp trên trực tiếp, không bị bỏ qua.",
+     "anh": {
+      "dx": "Luồng kỷ luật, tuyển dụng, thanh lý HĐLĐ, sửa chữa, VPP"
+     },
+     "dl": "Đề xuất đã gửi giữ luồng cũ.",
+     "kt": "NV Phòng KH-KD XNTL: Trâm (Trưởng phòng) → Nam (Giám đốc đơn vị, thay phòng HC-NS)."
+    },
+    {
+     "l": "dx",
+     "k": "sua",
+     "t": "Đơn xin nghỉ phép hiện trong danh sách Đề nghị, Đề xuất (Của tôi, Cần tôi xử lý, Đang duyệt…, lọc loại “Đơn xin nghỉ phép”); bấm mở đơn. Lịch của tôi vẫn hiện như cũ.",
+     "anh": {
+      "lich": "Không đổi"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "NV gửi đơn ⇒ hiện ở Của tôi; người duyệt thấy ở Cần tôi xử lý."
+    },
+    {
+     "l": "chat",
+     "k": "sua",
+     "t": "Khung tin chỉ vẽ 60 tin cuối, cuộn lên vẽ thêm 60 (hết tin trên máy mới tải từ máy chủ); nhảy tới tin ghim / tìm thấy vẫn mở đúng tin. Kênh hàng nghìn tin không làm nặng máy.",
+     "anh": {
+      "chat": "Đang đọc tin cũ thì tin mới tới không xô nội dung"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Kênh 300 tin: vẽ 60 → cuộn lên 120, tin đang đọc không xê dịch."
+    }
+   ]
+  },
+  {
    "ban": 95,
    "ngay": "2026-12-08",
    "tom": "Chế độ máy chủ: chat chịu được rất nhiều tin và tệp lớn – máy chỉ giữ tin gần đây, tin cũ tải dần khi cuộn lên; tệp tải theo khúc, mở lại không phải tải lại.",
