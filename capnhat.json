@@ -117,6 +117,25 @@
  },
  "ban": [
   {
+   "ban": 117,
+   "ngay": "2026-12-08",
+   "tom": "Chat có @Tất cả: báo mọi thành viên hội thoại, kể cả người đã tắt báo hội thoại đó.",
+   "muc": [
+    {
+     "l": "chat",
+     "k": "moi",
+     "t": "Gõ @ trong kênh đơn vị / nhóm ⇒ mục đầu “📢 @Tất cả – báo cả N người”. Tin có @Tất cả (m.tatCa) báo mọi thành viên dạng nhắc (nhac:1) ⇒ người đã 🔕 tắt báo hội thoại vẫn nhận, điện thoại vẫn đẩy. Người được dùng: trưởng nhóm / quản trị nhóm; trưởng / phó đơn vị, người quản lý nhánh trên; Quản trị hệ thống. Chat riêng không có.",
+     "anh": {
+      "tb": "baoTinChat: tin @Tất cả gửi 1 thông báo nhac:1 cho mọi thành viên (không gộp 20 giây); lời nhắc khi tắt báo ghi thêm “hoặc @Tất cả”",
+      "dx": "loiTaoMuc: máy chủ chặn tin tatCa của người không được dùng",
+      "hd": "Bài Chat công việc thêm @Tất cả và tắt báo hội thoại"
+     },
+     "dl": "Tin chat thêm trường tatCa:1; thông báo thêm tatCa:1",
+     "kt": "Tắt báo kênh ở máy A (nhân viên) → máy B (trưởng phòng) gửi “@Tất cả …” ⇒ A vẫn có thông báo đẩy; nhân viên gõ @ không thấy mục @Tất cả"
+    }
+   ]
+  },
+  {
    "ban": 116,
    "ngay": "2026-12-08",
    "tom": "Chỉ đạo chỉ cho cấp quản lý; luồng duyệt đề xuất linh động theo từng đơn vị (Phó TGĐ duyệt – TGĐ theo dõi); thêm hồ sơ cá nhân.",

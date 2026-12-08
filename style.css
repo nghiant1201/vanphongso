@@ -1428,3 +1428,5 @@ img.anh-dd{display:inline-block;border-radius:50%;object-fit:cover;flex:none;bac
   .hd-buoc{margin:0 10px 8px 12px}
   .hd-luu{margin:0 10px 10px 12px}
 }
+/* bản 117: @Tất cả trong ô gợi ý nhắc tên */
+.tatca-ic{width:30px;height:30px;border-radius:50%;background:var(--chinh-nhat);display:grid;place-items:center;font-size:16px;flex:none}

@@ -108,7 +108,7 @@ function tinHtml(m, truoc){ if(m.he) return `<div class="tin-he">${esc(m.t)} · 
 function chamTin(id,e){ if(e&&e.target.closest('a,button,img,video,audio,input,textarea,.trich,.tep')) return;
   UI.tinMo = UI.tinMo===id ? null : id; document.querySelectorAll('.tin.mo').forEach(x=>x.classList.remove('mo'));
   if(UI.tinMo){ const t=document.getElementById('tin-'+id); if(t) t.classList.add('mo'); } }
-function noiDungTin(m){ let h=esc(m.t).replace(/https?:\/\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${u}</a>`); (m.tag||[]).forEach(id=>{ const n=U(id)?.name; if(n) h=h.split('@'+esc(n)).join(`<b class="nhac ${id===S.me?'toi':''}">@${esc(n)}</b>`); }); return h; }
+function noiDungTin(m){ let h=esc(m.t).replace(/https?:\/\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${u}</a>`); (m.tag||[]).forEach(id=>{ const n=U(id)?.name; if(n) h=h.split('@'+esc(n)).join(`<b class="nhac ${id===S.me?'toi':''}">@${esc(n)}</b>`); }); if(m.tatCa) h=h.split('@'+TEN_TAT_CA).join(`<b class="nhac ${m.u!==S.me?'toi':''}">@${TEN_TAT_CA}</b>`); return h; }
 const coTep = n => n<1024 ? n+' B' : n<1048576 ? Math.round(n/1024)+' KB' : (n/1048576).toFixed(1).replace('.',',')+' MB';
 function bieuTuongTep(f){ const e=(f.ten.split('.').pop()||'').toLowerCase(); if(f.loai&&f.loai.startsWith('image/')) return '🖼️'; return {pdf:'📕',xlsx:'📊',xls:'📊',csv:'📊',docx:'📝',doc:'📝',pptx:'📽️',zip:'🗜️',rar:'🗜️'}[e]||'📄'; }
 function tepHtml(f){ if(f.loai&&f.loai.startsWith('image/')&&f.url) return `<img class="anh-tin" src="${urlAnToan(f.url)}" alt="${esc(f.ten)}" onclick="${f.kho?`moTep('${f.kho}')`:'xemTep(this.src)'}">`;
@@ -135,12 +135,30 @@ function chonTep(files){ UI.chatTep=UI.chatTep||[]; const giuNoiDung=$('#chat-o'
 function danTep(e){ const fs=[...(e.clipboardData?.files||[])]; if(fs.length){ e.preventDefault(); chonTep(fs); } }
 /* @ nhắc tên */
 function thanhVienKenh(ch){ return S.users.filter(u=>thayKenh(ch,u.id)); }
+/* bản 117 (anh yêu cầu 08/12/2026): @Tất cả – báo MỌI thành viên hội thoại, KỂ CẢ người đã 🔕 tắt báo hội thoại đó (như @All của Zalo).
+   Ai được dùng (chống dội): nhóm = trưởng nhóm / quản trị nhóm; kênh đơn vị = trưởng / phó đơn vị đó, người quản lý nhánh trên (phamVi); luôn có Quản trị hệ thống.
+   Chat riêng không có. Máy chủ kiểm lại bằng chính hàm này (loiTaoMuc ở dexuat.js). */
+const TEN_TAT_CA = 'Tất cả';
+function duocTatCaCT(ch,uidv=S.me){ const u=U(uidv); if(!ch||!u||u.trangThai==='khoa') return false;
+  if(ch.startsWith('r:')) return false;
+  if(ch.startsWith('n:')){ const g=NH(ch.slice(2)); if(!g||g.giaiTan) return false; return g.tao===uidv||(g.qt||[]).includes(uidv)||laQuanTri(u); }
+  if(ch.startsWith('k:')){ const oid=ch.slice(2); if(typeof kenhKhoa==='function'&&kenhKhoa(ch)) return false; return laQuanTri(u)||truongPho(oid).includes(uidv)||phamVi(uidv).includes(oid); }
+  return false; }
+/* người nhận @Tất cả = đúng những người nhận báo của hội thoại (kênh: thanhVienDV – không gồm cấp trên chỉ xem) */
+function nguoiTatCaCT(ch){ const tru=a=>[...new Set(a)].filter(u=>u&&u!==S.me&&U(u)&&U(u).trangThai!=='khoa');
+  if(ch.startsWith('n:')) return tru((NH(ch.slice(2))||{}).tv||[]);
+  if(ch.startsWith('k:')&&typeof thanhVienDV==='function') return tru(thanhVienDV(ch.slice(2)));
+  return []; }
+const coTatCaCT = t => /@Tất cả(?![\p{L}\p{N}])/u.test(t||'');
+function chenTatCaCT(){ const o=$('#chat-o'); const vt=o.selectionStart; const truoc=o.value.slice(0,vt).replace(/@([^@\n]{0,25})$/,'@'+TEN_TAT_CA+' ');
+  o.value=truoc+o.value.slice(vt); $('#goi-y-tag').classList.add('an'); o.focus(); o.setSelectionRange(truoc.length,truoc.length); }
 function goiYTag(o){ o.style.height='auto'; o.style.height=Math.min(140,o.scrollHeight)+'px';
   const truoc=o.value.slice(0,o.selectionStart); const m=truoc.match(/@([^@\n]{0,25})$/); const hop=$('#goi-y-tag');
   if(!m){ hop.classList.add('an'); return; }
   const ds=thanhVienKenh(UI.chatKenh).filter(u=>u.id!==S.me&&khopTim(u.name+' '+u.title,m[1])).slice(0,7);
-  if(!ds.length){ hop.classList.add('an'); return; }
-  hop.innerHTML=ds.map((u,i)=>`<div class="muc-tag ${i===0?'on':''}" onmousedown="event.preventDefault();chenTag('${u.id}')">${anh(u,30)}<div><b>${esc(u.name)}</b><div>${esc(u.title)}</div></div></div>`).join(''); hop.classList.remove('an'); }
+  const q=m[1].trim(), ca=duocTatCaCT(UI.chatKenh)&&(!q||khopTim('Tất cả',q)||/^al{0,2}$/i.test(q));
+  if(!ds.length&&!ca){ hop.classList.add('an'); return; }
+  hop.innerHTML=(ca?`<div class="muc-tag muc-tatca on" onmousedown="event.preventDefault();chenTatCaCT()"><span class="tatca-ic">📢</span><div><b>@${TEN_TAT_CA}</b><div>Báo cả ${nguoiTatCaCT(UI.chatKenh).length} người – kể cả người đã tắt báo</div></div></div>`:'')+ds.map((u,i)=>`<div class="muc-tag ${i===0&&!ca?'on':''}" onmousedown="event.preventDefault();chenTag('${u.id}')">${anh(u,30)}<div><b>${esc(u.name)}</b><div>${esc(u.title)}</div></div></div>`).join(''); hop.classList.remove('an'); }
 function chenTag(id){ const o=$('#chat-o'); const vt=o.selectionStart; const truoc=o.value.slice(0,vt).replace(/@([^@\n]{0,25})$/,'@'+U(id).name+' ');
   o.value=truoc+o.value.slice(vt); UI.chatTag=UI.chatTag||[]; if(!UI.chatTag.includes(id)) UI.chatTag.push(id);
   $('#goi-y-tag').classList.add('an'); o.focus(); o.setSelectionRange(truoc.length,truoc.length); }
@@ -196,9 +214,10 @@ const nhomDaTan = ch => !!(ch&&ch.startsWith('n:')&&(NH(ch.slice(2))||{}).giaiTa
 function guiTin(){ UI.chatXaDay=false;   /* tự gửi tin ⇒ luôn xuống đáy */
   if(nhomDaTan(UI.chatKenh)){ toast('Nhóm đã giải tán, không nhắn tiếp được'); return; } if(kenhKhoa(UI.chatKenh)){ toast('Kênh đã khoá, không nhắn được'); return; } const o=$('#chat-o'); const t=o.value.trim(); const tep=UI.chatTep||[]; if(!t&&!tep.length) return;
   const tag=S.users.filter(u=>u.id!==S.me&&t.includes('@'+u.name)).map(u=>u.id);
-  const mm={id:uid('m'),ch:UI.chatKenh,u:S.me,t,at:new Date().toISOString(),reply:UI.chatTraLoi,pin:false,chidao:null,seen:[],tag,files:tep}; S.msgs.push(mm); baoTinChat(mm);
+  const mm={id:uid('m'),ch:UI.chatKenh,u:S.me,t,at:new Date().toISOString(),reply:UI.chatTraLoi,pin:false,chidao:null,seen:[],tag,files:tep};
+  if(coTatCaCT(t)&&duocTatCaCT(UI.chatKenh)) mm.tatCa=1; S.msgs.push(mm); baoTinChat(mm);
   UI.chatTraLoi=null; UI.chatTep=[]; UI.chatTag=[]; if(!luu()) return; ve(); setTimeout(()=>$('#chat-o')?.focus(),30); }
-function nhacToi(ch){ const t=docLuc(ch); return S.msgs.some(m=>m.ch===ch&&m.u!==S.me&&m.at>t&&(m.tag||[]).includes(S.me)&&!m.seen.includes(S.me)); }
+function nhacToi(ch){ const t=docLuc(ch); return S.msgs.some(m=>m.ch===ch&&m.u!==S.me&&m.at>t&&((m.tag||[]).includes(S.me)||m.tatCa)&&!m.seen.includes(S.me)); }
 /* ---------- gửi chỉ đạo ---------- */
 let CD=null;
 function nhanMacDinh(ch){ if(ch.startsWith('n:')) return []; if(ch.startsWith('r:')){ const kia=ch.split(':').slice(1).find(x=>x!==S.me); return [{t:'u',id:kia}]; }

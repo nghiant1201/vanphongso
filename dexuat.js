@@ -440,6 +440,7 @@ function xoaLoaiDX(id){ hoi('Xoá loại đề xuất này?',()=>{ const tr=boTh
    '' = được; chuỗi = lý do từ chối. Cùng luật với giao diện ⇒ sửa 1 chỗ. */
 function loiTaoMuc(k,v,vc,u){ const luu=S.me; S.me=u; try{
     if(k==='msgs'&&v&&v.chidao&&!(vc&&vc.chidao)&&!duocChiDao(u)) return 'Chỉ trưởng / phó đơn vị, lãnh đạo mới gửi được chỉ đạo';
+    if(k==='msgs'&&v&&v.tatCa&&!(vc&&vc.tatCa)&&typeof duocTatCaCT==='function'&&!duocTatCaCT(v.ch,u)) return 'Chỉ trưởng / phó nhóm, đơn vị mới dùng được @Tất cả';
     if(k==='tasks'&&v&&v.tuChat&&!vc&&!duocChiDao(u)) return 'Chỉ trưởng / phó đơn vị, lãnh đạo mới gửi được chỉ đạo';
     if(k==='dx'&&v&&!vc&&v.nguoiTao===u&&!duocTaoDX(LDX(v.loai),u)) return 'Loại đề xuất này chỉ dành cho: '+(AI_TAO_DX[thuocLDX(LDX(v.loai),'aiTao')]||'nhóm được phép');
     return ''; } finally{ S.me=luu; } }

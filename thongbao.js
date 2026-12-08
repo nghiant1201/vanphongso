@@ -12,8 +12,10 @@ function baoTin(ds,loai,t,di,them){ S.tb=S.tb||[]; const now=new Date().toISOStr
 const TB_KENH_GOP = 20000;
 const kenhTatTB = (ch,u) => { const c=caiDatTB(u||S.me); return !!(c.tatKenh&&c.tatKenh[ch]); };
 function tatKenhTB(ch){ const c=caiDatTB(S.me); c.tatKenh=c.tatKenh||{}; if(c.tatKenh[ch]) delete c.tatKenh[ch]; else c.tatKenh[ch]=1; luu();
-  toast(c.tatKenh[ch]?'🔕 Đã tắt thông báo hội thoại này – vẫn báo khi có người @nhắc tên bạn':'🔔 Đã bật lại thông báo hội thoại này'); ve(); }
+  toast(c.tatKenh[ch]?'🔕 Đã tắt thông báo hội thoại này – vẫn báo khi có người @nhắc tên bạn hoặc @Tất cả':'🔔 Đã bật lại thông báo hội thoại này'); ve(); }
 function baoTinChat(m){ const ch=m.ch, ten=U(S.me).name, ngan=(m.t||'📎 Tệp').slice(0,70);
+  /* bản 117: @Tất cả ⇒ mọi thành viên nhận báo dạng nhắc (nhac:1) – vượt cả tắt báo hội thoại, máy chủ vẫn đẩy */
+  if(m.tatCa&&typeof nguoiTatCaCT==='function'){ baoTin(nguoiTatCaCT(ch),'chat',`📢 ${ten} nhắc tất cả trong ${tenKenh(ch)}: ${ngan}`,{k:'chat',ch},{nhac:1,tatCa:1}); return; }
   if(ch.startsWith('r:')) baoTin(ch.split(':').slice(1),'chat',`${ten}: ${ngan}`,{k:'chat',ch});
   else if(ch.startsWith('n:')) baoTin(NH(ch.slice(2)).tv.filter(u=>!(m.tag||[]).includes(u)),'chat',`${ten} trong nhóm “${tenKenh(ch)}”: ${ngan}`,{k:'chat',ch});
   else if(ch.startsWith('k:')&&!kenhKhoa(ch)&&typeof thanhVienDV==='function'){ UI.tbKenhLuc=UI.tbKenhLuc||{}; const l=UI.tbKenhLuc[ch]||0, bay=Date.now();
