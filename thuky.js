@@ -355,7 +355,10 @@ function thuHoiTK(id){ const x=(S.thuKy||[]).find(v=>v.id===id); if(!x||!(x.sep=
 
 /* ---------- 6. nhắc thư ký việc chuẩn bị chưa xong (hôm nay / ngày mai) ---------- */
 function kiemNhacTK(){ if(!S||!S.thuKy||!S.lichHen) return; const hn=homNay(), mai=congNgay(hn,1), now=new Date(); let doi=false, toiMoi=0;
-  S.thuKy.filter(x=>tkConHan(x)&&MUC_TK[x.muc][1]>=2&&U(x.sep)&&U(x.tk)).forEach(x=>[hn,mai].forEach(d=>mucNgay(d,x.sep).filter(m=>m.k==='hen'&&loaiLich(m.e)==='hop'&&!xongNgay(m.e,d)).forEach(m=>{ const e=m.e;
+  /* bản 111: chạy với máy chủ ⇒ CHỈ máy của chính thư ký tạo lời nhắc (trước đây máy mọi người đều chạy, máy người khác chỉ thấy lịch rút gọn "Bận" không có daBaoCB
+     ⇒ tưởng chưa nhắc, tự sửa lịch của sếp, máy chủ từ chối, lặp mãi). Bản mẫu 1 trình duyệt giữ nguyên. Bỏ qua lịch rút gọn (e.an). */
+  const dbTK = typeof DB!=='undefined' && DB.bat;
+  S.thuKy.filter(x=>tkConHan(x)&&MUC_TK[x.muc][1]>=2&&U(x.sep)&&U(x.tk)&&(!dbTK||x.tk===S.me)).forEach(x=>[hn,mai].forEach(d=>mucNgay(d,x.sep).filter(m=>m.k==='hen'&&!m.e.an&&loaiLich(m.e)==='hop'&&!xongNgay(m.e,d)).forEach(m=>{ const e=m.e;
     if(d===hn&&ketThuc(e,d)<now) return; const chua=dsCB(e,x.sep,d).filter(v=>!v.xong).length; if(!chua) return;
     e.daBaoCB=e.daBaoCB||[]; const k=x.tk+'|'+x.sep+'|'+d; if(e.daBaoCB.includes(k)) return; e.daBaoCB.push(k); doi=true; if(x.tk===S.me) toiMoi++;
     S.tb=S.tb||[]; S.tb.push({id:uid('tb'),u:x.tk,loai:'lich',t:`🧰 Còn ${chua} việc chưa chuẩn bị: ${e.ten} · ${khiNao(e,d)} (${tenDayDu(x.sep)})`,di:{k:'lichld',tab:'cb'},at:now.toISOString(),doc:false,bao:false}); })));

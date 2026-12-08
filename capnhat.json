@@ -109,6 +109,24 @@
  },
  "ban": [
   {
+   "ban": 111,
+   "ngay": "2026-12-08",
+   "tom": "Sửa lỗi máy người khác tự gửi sửa lịch họp của sếp có thư ký (lời nhắc chuẩn bị chỉ tạo trên máy thư ký).",
+   "muc": [
+    {
+     "l": "lich",
+     "k": "loi",
+     "t": "Lời nhắc thư ký “còn việc chưa chuẩn bị” trước đây chạy trên máy MỌI người: máy nhân viên chỉ thấy lịch rút gọn “Bận” của sếp nên tưởng chưa nhắc, tự sửa lịch rồi bị máy chủ từ chối, lặp mãi (nhật ký VPS: tài khoản u5 bị từ chối 23 lần với 2 lịch của sếp u1). Nay khi chạy với máy chủ chỉ máy của chính thư ký tạo lời nhắc; lịch rút gọn luôn bỏ qua. Bản mẫu một trình duyệt giữ như cũ.",
+     "anh": {
+      "lich": "Thư ký vẫn nhận lời nhắc chuẩn bị như cũ (tạo trên máy thư ký khi mở app hôm nay / ngày mai).",
+      "qt": "Nhật ký máy chủ hết dòng “Từ chối ghi … lichHen” lặp lại; giảm lượt gửi thừa."
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Đăng nhập nhân viên thường cùng phòng với sếp có thư ký ⇒ nhật ký máy chủ không còn từ chối lichHen; đăng nhập thư ký ⇒ vẫn có thông báo 🧰 Còn N việc chưa chuẩn bị."
+    }
+   ]
+  },
+  {
    "ban": 110,
    "ngay": "2026-12-08",
    "tom": "Thông báo đẩy chạy được trên mọi trình duyệt: bấm Bật có phản hồi ngay; trình duyệt không hỏi / chặn / không hỗ trợ thì có hướng dẫn riêng.",
