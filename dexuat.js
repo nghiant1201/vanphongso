@@ -246,7 +246,7 @@ function xongTH2DX(id){ const d=DXr(id); if(!d||d.status!=='duyet') return; cons
   d.status='xong'; d.ketQua={u:S.me,at:bayGio(),gc}; ghiDX(d,'Đã thực hiện xong'+(gc?': '+gc:''));
   baoTin([d.nguoiTao,...(d.theoDoi||[])],'dx',`✅ ${U(S.me).name} đã thực hiện xong đề xuất “${d.tieuDe}”${gc?': '+gc:''}`,{k:'dx',id}); toast('Đã hoàn tất'); lamMoiDX(id); }
 function guiNhapDX(id){ const d=DXr(id); if(!d||d.nguoiTao!==S.me) return; dongHop(); moLapDX(null,id); setTimeout(()=>luuDX(true),30); }
-function xoaNhapDX(id){ hoi('Xoá bản nháp này?',()=>{ S.dx=S.dx.filter(d=>d.id!==id); luu(); dongHop(); ve(); }); }
+function xoaNhapDX(id){ hoi('Xoá bản nháp này?',()=>{ const tr=boThungRac('dx',S.dx.find(d=>d.id===id)); S.dx=S.dx.filter(d=>d.id!==id); luu(); dongHop(); ve(); toastHoanTac('Đã xoá bản nháp',tr); }); }
 function nhacDX(id){ const d=DXr(id), b=buocDX(d); if(!b) return; baoTin([b.u],'dx',`${U(S.me).name} nhắc duyệt đề xuất “${d.tieuDe}”`,{k:'dx',id}); ghiDX(d,'Nhắc '+U(b.u).name); toast('Đã nhắc '+U(b.u).name); lamMoiDX(id); }
 function huyDX(id){ const d=DXr(id); if(!d||d.nguoiTao!==S.me) return;
   hoiLyDo('Lý do huỷ đề xuất?', ly=>{ const b=buocDX(d); d.status='huy'; ghiDX(d,'Huỷ: '+ly); if(b) baoTin([b.u],'dx',`${U(S.me).name} đã huỷ đề xuất “${d.tieuDe}”`,{k:'dx',id}); lamMoiDX(id); }); }
@@ -315,7 +315,7 @@ function luuLoaiDX(){ docSuaLoaiDX(); const L=LDF; L.ten=(L.ten||'').trim().slic
   const bad=L.truong.find(t=>t.kieu==='chon'&&!(t.ds||[]).length); if(bad){ toast('Trường “'+bad.ten+'” cần các lựa chọn'); return; }
   const ds=sauLoaiDX(); if(L.id){ const i=ds.findIndex(x=>x.id===L.id); if(i>=0) ds[i]=L; } else { L.id='l'+Date.now().toString(36); ds.push(L); }
   luu(); dongHop(); ve(); toast('Đã lưu loại “'+L.ten+'”'); }
-function xoaLoaiDX(id){ hoi('Xoá loại đề xuất này?',()=>{ S.loaiDX=sauLoaiDX().filter(l=>l.id!==id); luu(); dongHop(); ve(); }); }
+function xoaLoaiDX(id){ hoi('Xoá loại đề xuất này?',()=>{ const tr=boThungRac('loaidx',sauLoaiDX().find(l=>l.id===id)); S.loaiDX=sauLoaiDX().filter(l=>l.id!==id); ghiNK('Xoá loại đề xuất'); luu(); dongHop(); ve(); toastHoanTac('Đã xoá loại đề xuất',tr); }); }
 
 /* ---------- 6) DI TRÚ (cờ S.dxV): 2 đề xuất mẫu ---------- */
 function diTruDX(){ S.dx=S.dx||[]; if(S.dx.length) return; const ng=n=>congNgay(homNay(),n), t=bayGio();

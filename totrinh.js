@@ -246,7 +246,7 @@ function xongTraLaiTTr(id){ const ly=$('#tl-ly').value.trim().slice(0,500), j=+$
   baoTin([...new Set(ai.filter(Boolean))],'tr',`${U(S.me).name} trả lại tờ trình ${d.so||''}: ${ly}`,{k:'tr',id});
   ghiTTr(d,`Trả lại ${ve0?'người soạn':tenBuocDai(b)}: ${ly}`); lamMoiTTr(id); toast('Đã trả lại'); }
 function nhacTTr(id){ const d=TR(id); baoBuoc(d); ghiTTr(d,'Nhắc '+tenBuocDai(buocTr(d))); lamMoiTTr(id); toast('Đã nhắc'); }
-function xoaTTr(id){ hoi('Xoá bản nháp này?',()=>{ S.ttr=S.ttr.filter(d=>d.id!==id); luu(); dongNgan(); ve(); }); }
+function xoaTTr(id){ hoi('Xoá bản nháp này?',()=>{ const tr=boThungRac('ttr',S.ttr.find(d=>d.id===id)); S.ttr=S.ttr.filter(d=>d.id!==id); luu(); dongNgan(); ve(); toastHoanTac('Đã xoá bản nháp',tr); }); }
 function huyTTr(id){ hoiLyDo('Lý do huỷ tờ trình?', ly=>{ const d=TR(id); d.status='huy'; ghiTTr(d,'Huỷ: '+ly); lamMoiTTr(id); }); }
 function themTepTTr(id,files){ const d=TR(id); if(!files.length) return; d.files.kem=(d.files.kem||[]).concat([...files].map(ganTep)); ghiTTr(d,`Bổ sung ${files.length} tài liệu`);
   const b=buocTr(d); if(b&&b.u) baoTin([b.u],'tr',`${tenTr(d)} bổ sung tài liệu cho tờ trình ${d.so}`,{k:'tr',id}); lamMoiTTr(id); }

@@ -75,7 +75,7 @@ function menuTin(id){ const p=TIN(id);
     ${p.u===S.me||laQuanTri(toi())?`<button class="nut to" onclick="dongHopNho();moDangTin('${id}')">✏️ Sửa tin</button>`:''}
     <button class="nut to" onclick="dongHopNho();xoaTin('${id}')">🗑 Gỡ tin</button><button class="nut to" onclick="dongHopNho()">Đóng</button></div>`); }
 function ghimTinBT(id){ const p=TIN(id); p.ghim=!p.ghim; luu(); ve(); toast(p.ghim?'Đã ghim lên đầu bảng tin':'Đã bỏ ghim'); }
-function xoaTin(id){ hoi('Gỡ tin này khỏi bảng tin?', ()=>{ S.tin=S.tin.filter(p=>p.id!==id); luu(); ve(); toast('Đã gỡ tin'); }); }
+function xoaTin(id){ hoi('Gỡ tin này khỏi bảng tin?', ()=>{ const p0=(S.tin||[]).find(p=>p.id===id), tr=boThungRac('tin',p0); S.tin=S.tin.filter(p=>p.id!==id); luu(); ve(); toastHoanTac('Đã gỡ tin',tr); }); }
 
 /* đăng / sửa tin */
 let BT=null;

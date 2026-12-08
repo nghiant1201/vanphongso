@@ -364,7 +364,7 @@ function guiLaiBSTT(id){ const d=DN(id), tl=d.traLai; if(!tl||!tl.giu||d.status!
 function suaCaTT(id){ hoi('Sửa cả đề nghị thì các chữ ký đã có bị huỷ, phải ký lại từ đầu. Tiếp tục?',()=>{ const d=DN(id); d.traLai.giu=false; d.buoc=0; d.tepKy=null; (d.luong||[]).forEach(b=>b.ky=null); huyBanKy(d,null,'Sửa cả đề nghị');
   ghiTT(d,'Chọn sửa cả đề nghị – ký lại từ đầu'); luu(); dongNgan(); moLapTT(null,id); }); }
 function nhacTT(id){ const d=DN(id), b=buocHT(d); if(!b) return; baoTin([b.u],'tt',`${U(S.me).name} nhắc ký duyệt đề nghị ${d.so} – ${tien(d.soTien)}`,{k:'tt',id}); ghiTT(d,'Nhắc '+U(b.u).name); lamMoiTT(id); toast('Đã nhắc '+U(b.u).name); }
-function xoaTT(id){ hoi('Xoá bản nháp này?',()=>{ S.dntt=S.dntt.filter(d=>d.id!==id); luu(); dongNgan(); ve(); }); }
+function xoaTT(id){ hoi('Xoá bản nháp này?',()=>{ const tr=boThungRac('dntt',DN(id)); S.dntt=S.dntt.filter(d=>d.id!==id); luu(); dongNgan(); ve(); toastHoanTac('Đã xoá bản nháp',tr); }); }
 function huyTT(id){ hoiLyDo('Lý do huỷ đề nghị?', ly=>{ const d=DN(id); d.status='huy'; ghiTT(d,'Huỷ: '+ly); lamMoiTT(id); }); }
 function moChiTT(id){ const d=DN(id); hopNho(`<div class="hoi-noi"><b>${d.loai==='hu'?'Quyết toán tạm ứng':'Đánh dấu đã chi'} – ${esc(d.so)}</b><div>${esc(d.noiDung)} · <b>${tien(d.soTien)}</b></div></div>
     <label class="nhan-o">Hình thức</label><div class="hang" id="chi-cach">${['Chuyển khoản','Tiền mặt','Bù trừ tạm ứng'].map((k,i)=>`<button class="nut ${i===0?'chinh':''}" onclick="[...this.parentNode.children].forEach(b=>b.classList.remove('chinh'));this.classList.add('chinh')">${k}</button>`).join('')}</div>

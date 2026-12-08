@@ -178,9 +178,9 @@ function luuLich(){ docLich(); LD.ten=(LD.ten||'').trim(); if(!LD.ten){ toast('N
   if(!luu()) return; dongHop(); UI.lichNgay=e.ngay; UI.lichThang=e.ngay.slice(0,7); kiemNhacLich();
   toast(moiMoi.length?`Đã lưu lịch, đã mời ${moiMoi.length} người`:'Đã lưu lịch'); ve(); }
 function xoaLich(id){ const e=LH(id); if(!e) return; if(!confirm(`Xoá lịch “${e.ten}”${e.lap?' (xoá cả các lần lặp)':''}?`)) return;
-  S.lichHen=S.lichHen.filter(x=>x.id!==id); if(laThay()){ ghiNKTK(e.u,`Xoá lịch “${e.ten}”`); baoTin([e.u],'lich',`🗂️ Thư ký ${U(S.me).name} đã huỷ lịch của bạn: ${e.ten} · ${khiNao(e,e.ngay)}`,{k:'lich',ngay:e.ngay}); }
+  const tr=boThungRac('lich',e); S.lichHen=S.lichHen.filter(x=>x.id!==id); if(laThay()){ ghiNKTK(e.u,`Xoá lịch “${e.ten}”`); baoTin([e.u],'lich',`🗂️ Thư ký ${U(S.me).name} đã huỷ lịch của bạn: ${e.ten} · ${khiNao(e,e.ngay)}`,{k:'lich',ngay:e.ngay}); }
   if((e.moi||[]).length) baoTin(e.moi,'lich',`📅 ${tenDat()} đã huỷ lịch: ${e.ten} · ${khiNao(e,e.ngay)}`,{k:'lich',ngay:e.ngay});
-  luu(); dongHop(); toast('Đã xoá lịch'); ve(); }
+  luu(); dongHop(); ve(); toastHoanTac('Đã xoá lịch',tr); }
 function xongLich(id,d){ const e=LH(id); e.xong=e.xong||[]; const i=e.xong.indexOf(d); if(i>=0) e.xong.splice(i,1); else e.xong.push(d); luu(); ve(); }
 function ghiNhanh(d){ const i=$('#ghi-nhanh'), t=(i?.value||'').trim(); if(!t){ i?.focus(); return; }
   S.lichHen=S.lichHen||[]; S.lichHen.push({id:uid('lh'),u:chuLich(),ten:t,ngay:d,caNgay:true,gio:'',den:'',noi:'',ghiChu:'',nhac:null,lap:'',quanTrong:false,moi:[],xong:[],daBao:[]});

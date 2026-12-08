@@ -109,6 +109,43 @@
  },
  "ban": [
   {
+   "ban": 88,
+   "ngay": "2026-12-08",
+   "tom": "Thùng rác: mục lỡ xoá giữ 30 ngày, chọn trong danh sách để khôi phục; có nút Hoàn tác ngay sau khi xoá.",
+   "muc": [
+    {
+     "l": "chung",
+     "k": "moi",
+     "t": "Trang 🗑️ Thùng rác (chân menu trái, màn Thêm trên điện thoại, nút ở Quản trị → Hệ thống): mọi mục bị xoá giữ 30 ngày; lọc theo loại / người xoá / ngày / tìm tên, tích chọn rồi Khôi phục – chỉ trả lại đúng mục đã chọn.",
+     "anh": {
+      "lich": "xoá lịch giữ lại, khôi phục báo lại người được mời",
+      "bt": "gỡ tin giữ lại",
+      "cv": "xoá bản nháp giữ lại (văn bản đã có số không khôi phục)",
+      "dx": "bản nháp đề xuất, loại đề xuất",
+      "tt": "bản nháp đề nghị thanh toán",
+      "ttr": "bản nháp tờ trình",
+      "kpi": "dòng KPI (thẻ đã khoá thì không trả)",
+      "qt": "đơn vị, vai trò (trả cả người đang giữ vai)",
+      "ky": "chữ ký"
+     },
+     "dl": "Thêm S.thungRac (bản sao mục bị xoá, tự bỏ sau 30 ngày); không đổi dữ liệu đang có.",
+     "kt": "Xoá 1 lịch → bấm Hoàn tác; xoá vài mục → vào Thùng rác chọn 1 mục khôi phục, các mục khác còn nguyên; mục đã có lại thì báo vướng."
+    },
+    {
+     "l": "viec",
+     "k": "moi",
+     "t": "Thùng rác có khối “Việc đã huỷ”: người giao bấm ↺ Mở lại (việc không xoá được, chỉ huỷ).",
+     "kt": "Huỷ 1 việc rồi mở lại từ Thùng rác."
+    },
+    {
+     "l": "chung",
+     "k": "sua",
+     "t": "Xin trình duyệt giữ dữ liệu lâu dài – Safari iPhone / iPad không tự xoá dữ liệu khi lâu không mở.",
+     "kt": "Mở app trên iPhone đã cài ra màn hình chính."
+    }
+   ]
+  },
+  {
    "ban": 87,
    "ngay": "2026-12-07",
    "tom": "Bộ kiểm tra khuôn mặt tải gọn hơn, chạy được ở mọi nơi mở app.",

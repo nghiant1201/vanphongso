@@ -252,7 +252,7 @@ function thamChieuDV(id){ const r=[]; if(S.cv.some(c=>(c.nhan||[]).includes(id)|
 function xoaDV(id){ const o=O(id);
   if(con(id).length||thanhVien(id).length){ toast(`${o.name} còn ${con(id).length} đơn vị con và ${thanhVien(id).length} người – dùng ⇢ Gộp để chuyển đi trước`); return; }
   const tc=thamChieuDV(id); if(tc.length){ toast(`${o.name} còn gắn với ${tc.join(', ')} cũ – giữ lại để tra cứu lịch sử (đã trống người)`); return; }
-  hoi(`Xoá ${o.name}?`,()=>{ S.org=S.org.filter(x=>x.id!==id); ghiNK('Xoá '+o.name); luu(); ve(); toast('Đã xoá '+o.name); }); }
+  hoi(`Xoá ${o.name}?`,()=>{ const tr=boThungRac('dv',o,o.name); S.org=S.org.filter(x=>x.id!==id); ghiNK('Xoá '+o.name); luu(); ve(); toastHoanTac('Đã xoá '+o.name,tr); }); }
 function moGopDV(id){ const o=O(id), pv=phamViQT().filter(x=>!cayDuoi(id).includes(x));
   hopNho(`<div class="hoi-noi"><b>Gộp ${esc(o.name)} vào…</b><div style="margin-top:6px">${thanhVien(id).length} người và ${con(id).length} đơn vị con sẽ chuyển sang nơi được chọn.</div></div>
     <select class="o" id="gop-dich" style="width:100%">${danhSachDV(pv,o.parent)}</select>
@@ -426,7 +426,7 @@ function doiQuyen(v,k,bat){ const r=VT(v), cu=r.quyen.slice(); r.quyen=bat?[...n
 function doiVaiDV(v,bat){ const r=VT(v); r.dv=bat; ghiNK(`${bat?'Cho':'Không cho'} quản trị đơn vị gán vai trò ${r.ten}`); luu(); ve(); }
 function themVai(){ hoiLyDo('Tên vai trò mới (VD Thư ký giám đốc, Thủ quỹ…)', ten=>{ const id=uid('v'); S.vaiTro.push({id,ten,quyen:[],he:false,dv:false}); UI.vtChon=id; UI.vtXem='vai'; ghiNK('Thêm vai trò '+ten); luu(); ve(); toast('Đã thêm vai trò – bật quyền và gán người'); }); }
 function xoaVai(v){ const r=VT(v), n=S.users.filter(u=>u.vai.includes(v)).length;
-  hoi(`Xoá vai trò ${r.ten}?${n?' '+n+' người đang giữ sẽ bị gỡ vai trò này.':''}`,()=>{ S.users.forEach(u=>u.vai=u.vai.filter(x=>x!==v)); S.vaiTro=S.vaiTro.filter(x=>x.id!==v); ghiNK('Xoá vai trò '+r.ten); luu(); ve(); }); }
+  hoi(`Xoá vai trò ${r.ten}?${n?' '+n+' người đang giữ sẽ bị gỡ vai trò này.':''}`,()=>{ const tr=boThungRac('vai',r,r.ten,{users:S.users.filter(u=>u.vai.includes(v)).map(u=>u.id)}); S.users.forEach(u=>u.vai=u.vai.filter(x=>x!==v)); S.vaiTro=S.vaiTro.filter(x=>x.id!==v); ghiNK('Xoá vai trò '+r.ten); luu(); ve(); toastHoanTac('Đã xoá vai trò '+r.ten,tr); }); }
 
 /* ---------- 4. Nhật ký ---------- */
 function tabNhatKy(){ const ds=(S.nkQT||[]).slice(0,200);

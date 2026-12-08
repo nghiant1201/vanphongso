@@ -27,7 +27,7 @@ function docAnhKy(file, xong){ if(!file) return; if(!/^image\//.test(file.type))
       const url=catChuKy(im,Math.round(im.width*tl),Math.round(im.height*tl),true); if(!url){ toast('Ảnh không thấy nét chữ ký'); return; } luuChuKy(url); xong&&xong(); };
     im.src=r.result; }; r.readAsDataURL(file); }
 function luuChuKy(url){ S.chuKy=S.chuKy||{}; S.chuKy[S.me]=url; if(!luu()){ delete S.chuKy[S.me]; return; } toast('Đã lưu chữ ký của bạn'); }
-function xoaChuKy(){ hoi('Xoá chữ ký của bạn? Văn bản đã ký trước đây vẫn giữ nguyên.',()=>{ delete S.chuKy[S.me]; luu(); ve(); toast('Đã xoá chữ ký'); }); }
+function xoaChuKy(){ hoi('Xoá chữ ký của bạn? Văn bản đã ký trước đây vẫn giữ nguyên.',()=>{ const tr=boThungRac('chuky',S.chuKy[S.me],'Chữ ký của '+toi().name,{uid:S.me}); delete S.chuKy[S.me]; luu(); ve(); toastHoanTac('Đã xoá chữ ký',tr); }); }
 
 /* ---------- vẽ chữ ký bằng tay / chuột ---------- */
 function htmlVeKy(){ return `<div class="ve-ky"><canvas id="bang-ve" width="600" height="240"></canvas><span class="ve-goi">Ký vào đây</span></div>

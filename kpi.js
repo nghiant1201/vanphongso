@@ -126,7 +126,7 @@ function trangKpiThe(){
   </div><div class="cach"></div><div class="the ghi-chu"><b>Cách dùng:</b> chọn đơn vị ở cây bên trái → bấm <b>Rã xuống ↓</b> trên từng KPI để chia cho đơn vị / phòng / người bên dưới. Hệ thống tự tạo thẻ ở cấp dưới và tự kiểm cân theo Điều 14. Người đứng đầu đơn vị rã KPI của đơn vị mình; cấp trên hoặc Ban KPI sửa được kế hoạch và trọng số.</div></div></div>`;
   return h; }
 function suaDong(cid,rid,f,v){ const c=C(cid), r=c.rows.find(x=>x.id===rid); const n=docSo(v); if(n==null){ toast('Số không hợp lệ'); ve(); return; } r[f]=n; luu(); ve(); }
-function xoaDong(cid,rid){ const c=C(cid); const r=c.rows.find(x=>x.id===rid); if(conCuaDong(c,r).length&&!hoi('KPI này đã rã xuống cấp dưới. Xoá sẽ làm các dòng cấp dưới mất liên kết. Tiếp tục?',()=>xoaDong(cid,rid))) return; c.rows=c.rows.filter(x=>x.id!==rid); luu(); ve(); }
+function xoaDong(cid,rid){ const c=C(cid); const r=c.rows.find(x=>x.id===rid); if(conCuaDong(c,r).length&&!hoi('KPI này đã rã xuống cấp dưới. Xoá sẽ làm các dòng cấp dưới mất liên kết. Tiếp tục?',()=>xoaDong(cid,rid))) return; const tr=boThungRac('kpi',r,r.code+' – '+K(r.code).name+' ('+(c.ten||c.name||c.id)+')',{cid}); c.rows=c.rows.filter(x=>x.id!==rid); luu(); ve(); toastHoanTac('Đã xoá dòng KPI',tr); }
 function khoaThe(cid){ if(!hoi('Khoá phiên bản 1.0? Sau khi khoá, thay đổi phải qua phiếu điều chỉnh (Chương VII).',()=>khoaThe(cid))) return; C(cid).khoa=true; luu(); ve(); toast('Đã khoá phiên bản 1.0'); }
 function moThemKpi(cid){ const c=C(cid); const co=new Set(c.rows.map(r=>r.code));
   moHop(`<div class="dau"><h2 style="margin:0">Thêm KPI vào thẻ – chọn từ từ điển</h2><button class="nut" style="margin-left:auto" onclick="dongHop()">Đóng</button></div><div class="than">

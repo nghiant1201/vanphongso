@@ -331,7 +331,7 @@ function noiTraLoi(c){ const g=c.traLoi&&CVv(c.traLoi); if(!g||g.kind!=='noibo')
   const o=g.nhan.find(x=>soCua(x)===dv), x=o&&g.xl[o]; if(!x||!g.canPH||x.buoc==='daphanhoi') return;
   x.phanHoi={noi:`Trả lời bằng công văn số ${c.so}: ${c.trich}`,files:c.files||[],u:c.nguoiSoan,at:bayGio(),duyet:{u:S.me,at:bayGio()},cv:c.id}; x.buoc='daphanhoi'; x.traLai=null; if(x.task) datViec(x.task,'xong'); }
 function traLaiCV(id){ hoiLyDo('Lý do trả lại dự thảo?', ly=>{ const c=CVv(id); c.status='nhap'; baoTin([c.nguoiSoan],'cv',`${U(S.me).name} trả lại dự thảo: ${ly}`,{k:'cv',id}); ghiCV(c,'Trả lại dự thảo: '+ly); lamMoiCV(id); }); }
-function xoaNhap(id){ hoi('Xoá bản nháp này?', ()=>{ S.cv=S.cv.filter(c=>c.id!==id); luu(); dongNgan(); ve(); }); }
+function xoaNhap(id){ hoi('Xoá bản nháp này?', ()=>{ const tr=boThungRac('cv',S.cv.find(c=>c.id===id)); S.cv=S.cv.filter(c=>c.id!==id); luu(); dongNgan(); ve(); toastHoanTac('Đã xoá bản nháp',tr); }); }
 function daGui(id){ hopNho(`<div class="hoi-noi"><b>Đã gửi bằng cách nào?</b></div><div class="hang">${['Email','Bưu điện','Trực tiếp','Email + bưu điện'].map(k=>`<button class="nut to" onclick="xongGui('${id}','${k}')">${k}</button>`).join('')}</div>`); }
 function xongGui(id,k){ dongHopNho(); const c=CVv(id); c.guiLuc=bayGio(); c.guiCach=k; ghiCV(c,'Đã gửi ('+k+')'); lamMoiCV(id); }
 function datViec(tid,st){ const t=S.tasks.find(x=>x.id===tid); if(!t) return; t.status=st; t.doneAt=st==='xong'?homNay():null; ghiNhatKy(t,'Cập nhật từ công văn: '+TT[st]); }
