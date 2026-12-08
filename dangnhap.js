@@ -17,7 +17,8 @@ function ghiPhien(uid, nho){ PHIEN = {u:uid, luc:new Date().toISOString()};
   try{ (nho?localStorage:sessionStorage).setItem(PHIEN_KEY, JSON.stringify(PHIEN)); (nho?sessionStorage:localStorage).removeItem(PHIEN_KEY); }catch(e){} }
 function xoaPhien(){ PHIEN = null; try{ localStorage.removeItem(PHIEN_KEY); sessionStorage.removeItem(PHIEN_KEY); }catch(e){} }
 const nguoiDN = () => (PHIEN && S && Array.isArray(S.users)) ? S.users.find(u=>u.id===PHIEN.u) || null : null;
-const duocDoiVai = () => { const u = nguoiDN(); return !!(u && S.cheDoThu && laQTHT(u)); };
+const duocDoiVai = () => { if(typeof DB!=='undefined' && DB.bat) return false;   // bản máy chủ: không đổi vai – thử vai = đăng nhập tài khoản đó (tab mới / đăng xuất)
+  const u = nguoiDN(); return !!(u && S.cheDoThu && laQTHT(u)); };
 
 /* ---------- mật khẩu ---------- */
 const b64 = a => btoa(String.fromCharCode(...a));
@@ -173,6 +174,9 @@ function doiCheDoThu(bat){ const u = nguoiDN(); if(!u || !laQTHT(u)){ toast('Ch�
   toast(bat ? 'Đã bật chế độ kiểm thử' : 'Đã tắt – mỗi người chỉ xem với tài khoản của mình'); }
 const theDangNhap = () => { const u = nguoiDN(); if(!u || !laQTHT(u)) return '';
   return `<div class="the"><h2>🔐 Đăng nhập & chế độ kiểm thử</h2>
-  <label class="hang"><input type="checkbox" ${S.cheDoThu?'checked':''} onchange="doiCheDoThu(this.checked)"> <b>Chế độ kiểm thử</b> – Quản trị hệ thống được "Xem với vai" người khác, không cần mật khẩu của họ</label>
+  ${(typeof DB!=='undefined' && DB.bat) ? `<div><b>Thử với vai người khác:</b> bấm <b>Đăng xuất</b> rồi đăng nhập tài khoản đó, hoặc mở <b>tab mới</b> – mỗi tab đăng nhập 1 tài khoản riêng, chạy song song. Tài khoản chưa đổi mật khẩu dùng mật khẩu mặc định <b>${MK_MAC_DINH}</b>.</div>
+  <div class="hang" style="margin-top:8px"><button class="nut" onclick="moTabDNKhac()">➕ Mở tab đăng nhập tài khoản khác</button></div>
+  <label class="hang" style="margin-top:8px"><input type="checkbox" ${S.cheDoThu?'checked':''} onchange="doiCheDoThu(this.checked)"> <b>Quản trị nhận toàn bộ dữ liệu</b> (chỉ để soát lỗi) – nên TẮT để mỗi tài khoản thấy đúng phạm vi của mình</label>`
+  : `<label class="hang"><input type="checkbox" ${S.cheDoThu?'checked':''} onchange="doiCheDoThu(this.checked)"> <b>Chế độ kiểm thử</b> – Quản trị hệ thống được "Xem với vai" người khác, không cần mật khẩu của họ</label>`}
   <div class="ghi-chu" style="margin-top:8px">Đăng nhập bằng <b>tên đăng nhập hoặc email</b>. Mật khẩu lưu dạng băm (PBKDF2). Sai ${SAI_TOI_DA} lần tạm khoá ${PHUT_KHOA} phút. Tạo / đặt lại tài khoản ⇒ mật khẩu tạm, bắt đổi khi đăng nhập lần đầu. Quên mật khẩu ⇒ mã 6 số gửi email.<br>
   <b>Tài khoản thử đang dùng mật khẩu mặc định ${MK_MAC_DINH}: ${S.users.filter(x=>x.mkMacDinh).length} tài khoản</b> – phải bỏ trước khi dùng thật.</div></div>`; };

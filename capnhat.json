@@ -109,6 +109,33 @@
  },
  "ban": [
   {
+   "ban": 99,
+   "ngay": "2026-12-08",
+   "tom": "Bản máy chủ: bỏ “Xem với vai” – mỗi tab đăng nhập 1 tài khoản (mật khẩu mặc định 123456); đăng nhập luôn xoá bộ nhớ đệm cũ để khỏi lỗi.",
+   "muc": [
+    {
+     "l": "chung",
+     "k": "sua",
+     "t": "Trên VPS (bản đồng bộ máy chủ) không còn ô “Xem với vai”: máy chủ chỉ gửi dữ liệu người đăng nhập được thấy, nên đổi vai trên máy không còn đúng. Muốn thử vai khác: Đăng xuất rồi đăng nhập tài khoản đó, hoặc bấm “➕ Đăng nhập tài khoản khác (tab mới)” (chân menu trái, màn Thêm, thẻ Đăng nhập & chế độ kiểm thử). Mỗi tab giữ 1 phiên riêng, các tab chạy song song không đè dữ liệu của nhau. “Ghi nhớ đăng nhập” = tab mới tự vào tài khoản ghi nhớ gần nhất. Tài khoản chưa đổi mật khẩu dùng 123456. Bản GitHub (không máy chủ) giữ nguyên “Xem với vai”.",
+     "anh": {
+      "chung": "Thử nhiều vai cùng lúc trên 1 máy: tab 1 Tổng giám đốc, tab 2 văn thư, tab 3 nhân viên – chat / giao việc qua lại thấy ngay"
+     },
+     "dl": "Không đổi dữ liệu chung. Bộ nhớ đệm trên máy tách theo từng tài khoản; lần đầu mở bản này mỗi tài khoản tải lại dữ liệu từ máy chủ 1 lần.",
+     "kt": "Tab 1 đăng nhập admin, tab 2 (nút tab mới) đăng nhập tài khoản khác: 2 tab hiện đúng 2 người, tải lại tab vẫn giữ người của tab đó; nhắn chat tab 2 → tab 1 nhận ngay; Đăng xuất tab 2 không ảnh hưởng tab 1."
+    },
+    {
+     "l": "chung",
+     "k": "sua",
+     "t": "Đăng nhập trên bản máy chủ luôn xoá bộ nhớ đệm cũ của tài khoản đó rồi tải mới từ máy chủ; mở app dọn các khoá cũ bản ≤98 (phiên chung, bộ đệm chung, trạng thái đồng bộ chung) – tránh lỗi đăng nhập do dữ liệu cũ trên máy (như lỗi “cần tài khoản Quản trị” khi khởi tạo). Hàng tệp đang chờ gửi được giữ lại.",
+     "anh": {
+      "chung": "Hết lỗi đăng nhập do bộ nhớ cũ trên trình duyệt"
+     },
+     "dl": "Không đổi dữ liệu chung; chỉ dọn bộ nhớ đệm trên máy.",
+     "kt": "Đăng nhập lại: localStorage không còn vanphongso_phien / vanphongso_dongbo / vanphongso_banmau; dữ liệu tải đủ từ máy chủ."
+    }
+   ]
+  },
+  {
    "ban": 98,
    "ngay": "2026-12-08",
    "tom": "Thêm nút 🛡️ Quản trị máy chủ (bảo mật, sao lưu, dịch vụ) – chỉ Quản trị hệ thống thấy và mở được.",
