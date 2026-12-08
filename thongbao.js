@@ -156,8 +156,9 @@ function veMayTB(){ const ds=DAY.dsMay; if(!ds||!ds.length) return '';
 /* lần chạm đầu sau khi đăng nhập: xin quyền (mặc định bật) rồi đăng ký; đã cho phép thì chỉ đăng ký lại 1 lần mỗi phiên */
 function chamDauTB(){ if(!coDayTB()||DAY.khongCo||caiDNTB().tatDay) return; if(laIOSTB()&&typeof laAppCai==='function'&&!laAppCai()) return;
   if(Notification.permission==='granted'){ if(!DAY.daDK){ DAY.daDK=true; dangKyDayTB(); } return; }
-  if(Notification.permission==='default'&&!DAY.daHoi){ DAY.daHoi=true; try{ Promise.resolve(Notification.requestPermission()).then(q=>{ if(q==='granted') dangKyDayTB(); }).catch(()=>{}); }catch(e){} } }
-if(typeof document!=='undefined'&&document.addEventListener) document.addEventListener('pointerdown', chamDauTB, true);   /* máy chủ nạp mã app trong Node: không có document ⇒ bỏ qua */
+  if(Notification.permission==='default'&&!DAY.daHoi){ DAY.daHoi=true; try{ DAY.hoi=Promise.resolve(Notification.requestPermission()); DAY.hoi.finally(()=>{ DAY.hoi=null; }).catch(()=>{}); DAY.hoi.then(q=>q==='granted'?dangKyDayTB():0).then(()=>{ try{ ve(); }catch(e){} }).catch(()=>{}); }catch(e){} } }
+/* bản 108: nghe 'click' (không phải pointerdown) – điện thoại chỉ tính là người dùng bấm khi nhấc tay, xin quyền lúc chạm xuống bị trình duyệt bỏ qua */
+if(typeof document!=='undefined'&&document.addEventListener) document.addEventListener('click', chamDauTB, true);   /* máy chủ nạp mã app trong Node: không có document ⇒ bỏ qua */
 /* báo máy chủ mình đang mở app (để không đẩy trùng) + cập nhật số đỏ trên biểu tượng app */
 function hienAppTB(){ const hien=document.visibilityState==='visible';
   try{ if(hien&&navigator.setAppBadge&&typeof soTB==='function'&&typeof nguoiDN==='function'&&nguoiDN()){ const n=soTB(); n?navigator.setAppBadge(n).catch(()=>{}):navigator.clearAppBadge&&navigator.clearAppBadge().catch(()=>{}); } }catch(e){}
@@ -174,7 +175,14 @@ function batTatDayTB(){ const c=caiDNTB(); c.tatDay=!c.tatDay; luu();
   if(c.tatDay){ huyDayTB().then(()=>{ toast('Đã tắt thông báo đẩy – vẫn thấy trong chuông khi mở app'); ve(); veHopTB(); }); return; }
   if('Notification' in window&&Notification.permission==='default') Promise.resolve(Notification.requestPermission()).then(()=>dangKyDayTB()).then(()=>{ ve(); veHopTB(); });
   else dangKyDayTB().then(()=>{ toast('Đã bật thông báo đẩy'); ve(); veHopTB(); }); ve(); veHopTB(); }
-function choPhepTB(){ DAY.daHoi=true; Promise.resolve(Notification.requestPermission()).then(q=>q==='granted'?dangKyDayTB():toast('Chưa được cho phép – vào cài đặt máy để bật')).then(()=>{ ve(); veHopTB(); }).catch(()=>{}); }
+function choPhepTB(){ DAY.daHoi=true; (DAY.hoi||Promise.resolve(Notification.requestPermission())).then(q=>q==='granted'?dangKyDayTB():toast('Chưa được cho phép – vào cài đặt máy để bật')).then(()=>{ ve(); veHopTB(); }).catch(()=>{}); }
+/* bản 108: băng nhắc bật thông báo ở Hôm nay + Chat (như Zalo) – máy chưa nhận thông báo đẩy thì nhắc, bấm ✕ ẩn tới lần mở app sau */
+function bangDayTB(){ if(!coDayTB()||DAY.khongCo||DAY.bat||DAY.anBang) return ''; const c=caiDNTB(); if(c.tatDay) return ''; const q=Notification.permission;
+  const nd = laIOSTB()&&typeof laAppCai==='function'&&!laAppCai() ? '🔔 <b>Muốn nhận thông báo trên iPhone / iPad:</b> mở bằng Safari → nút Chia sẻ → <b>Thêm vào MH chính</b>, rồi mở app từ biểu tượng đó.'
+    : q==='denied' ? '🔔 <b>Máy này đang chặn thông báo.</b> Vào Cài đặt của điện thoại / trình duyệt → Thông báo → cho phép trang này.'
+    : q==='default' ? '🔔 <b>Bật thông báo</b> để có tin nhắn, công văn, đề xuất là điện thoại báo ngay, kể cả khi đã tắt app.' : '';
+  if(!nd) return '';
+  return `<div class="kiem cam bang-add"><span>${nd}</span><span class="hang" style="gap:6px;flex-wrap:nowrap">${q==='default'&&!(laIOSTB()&&typeof laAppCai==='function'&&!laAppCai())?'<button class="nut chinh" onclick="choPhepTB()">Bật</button>':''}<button class="nut" title="Để sau" onclick="DAY.anBang=true;ve()">✕</button></span></div>`; }
 function anNoiDungTB(){ const c=caiDNTB(); c.anNoiDung=!c.anNoiDung; luu(); ve(); veHopTB(); }
 async function guiThuDayTB(){ const r=await apiDB('/api/push/thu',{json:{}}).catch(()=>({ok:false})); toast(r.ok?'Đã gửi thông báo thử – khoá màn hình để xem':'Máy chủ chưa gửi thử được'+(r.loi?': '+r.loi:'')); }
 function veDayTB(){ if(!coDayTB()) return quyenTB()+'<div class="ghi-chu" style="margin-top:6px">Thông báo đẩy kiểu Zalo (báo cả khi đã tắt app) chỉ có ở bản chạy trên máy chủ.</div>';

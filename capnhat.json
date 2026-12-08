@@ -109,6 +109,24 @@
  },
  "ban": [
   {
+   "ban": 108,
+   "ngay": "2026-12-08",
+   "tom": "Sửa lỗi điện thoại không nhận thông báo: xin quyền đúng lúc bấm; thêm băng “🔔 Bật thông báo” ở Hôm nay và Chat.",
+   "muc": [
+    {
+     "l": "tb",
+     "k": "loi",
+     "t": "Điện thoại chưa từng được hỏi quyền thông báo nên không đăng ký với máy chủ (VPS chỉ có 2 máy tính). App xin quyền lúc chạm xuống – điện thoại chỉ tính là người dùng bấm khi nhấc tay ⇒ đổi sang lúc bấm. Thêm băng nhắc ở Hôm nay + Chat: chưa cho phép ⇒ nút Bật; iPhone chưa cài app ⇒ hướng dẫn Thêm vào MH chính; máy đang chặn ⇒ hướng dẫn mở trong cài đặt máy; ✕ ẩn tới lần mở app sau.",
+     "anh": {
+      "chat": "Chat có băng nhắc bật thông báo",
+      "chung": "Hôm nay có băng nhắc bật thông báo"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Điện thoại thật: bấm Bật → cho phép → Thông báo → Cài đặt thấy máy trong danh sách; khoá màn hình, tài khoản khác nhắn riêng ⇒ có thông báo."
+    }
+   ]
+  },
+  {
    "ban": 107,
    "ngay": "2026-12-08",
    "tom": "Thông báo đẩy: Cài đặt có danh sách máy đang nhận thông báo, gỡ được máy cũ; app tự đăng ký khi máy chủ bật chức năng đẩy.",

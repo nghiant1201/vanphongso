@@ -3,7 +3,7 @@ let KEY = 'vanphongso_banmau';   // bản máy chủ: dongbo.js đổi thành kh
 /* PB_APP = số phiên bản app (khớp tên bộ nhớ đệm trong sw.js: vps-banmau-<PB_APP>). Cập nhật app KHÔNG xoá dữ liệu đang thử:
    chỉ tạo dữ liệu mẫu khi máy CHƯA có dữ liệu; phần mới thêm bằng các bước bổ sung trong taiDuLieu();
    trước mỗi lần lên bản mới, giữ 1 bản dữ liệu cũ ở KEY+'_truoc_capnhat' để khôi phục nếu cần. */
-const PB_APP = 107, PB_DL = 8;
+const PB_APP = 108, PB_DL = 8;
 /* bản 56: lời chào theo giới tính — u.gt (nam / nu) ghi ở Sửa tài khoản; người mẫu có sẵn bảng dưới */
 const GT_MAU = {u1:'nam',u2:'nu',u3:'nam',u4:'nam',u5:'nu',u6:'nam',u7:'nu',u8:'nam',u9:'nu',u10:'nam',u11:'nam',u12:'nu',u13:'nam',u14:'nu',u15:'nam',u16:'nu',u17:'nam',u18:'nu',u19:'nam',u20:'nu',
                  u21:'nu',u22:'nu',u23:'nam',u24:'nam',u25:'nu',u26:'nu',u27:'nu',u28:'nu'};
@@ -444,7 +444,7 @@ function trangHomNay(){
   const ttin=bat('ttin')?`${theLoiMoiHop()}${theSepHomNay()}${theThuKyHomNay()}`:'';
   const ctx={viecToi, ttin, daChinh:!!tuy.daChinh}, cot=c=>tuy.thu.filter(k=>HN_THE[k]&&HN_THE[k].cot===c&&bat(k)).map(k=>HN_THE[k].ve(ctx)).join('');
   const cardToi=bat('oKpi')?S.cards.find(c=>c.id===`u:${S.me}:2026-Q4`):null, kq=cardToi?ketQuaCaNhan(cardToi):null;
-  return `${bangAnhDD()}<div class="hang hn-chao" style="margin-bottom:14px"><div class="hn-ten"><h1>Chào ${xungHo(u)}${esc(u.name)}</h1><div class="hn-chuc">${esc(u.title)} · ${esc(tenNgan(O(u.org)))}</div></div>
+  return `${bangAnhDD()}${typeof bangDayTB==='function'?bangDayTB():''}<div class="hang hn-chao" style="margin-bottom:14px"><div class="hn-ten"><h1>Chào ${xungHo(u)}${esc(u.name)}</h1><div class="hn-chuc">${esc(u.title)} · ${esc(tenNgan(O(u.org)))}</div></div>
     <div style="margin-left:auto" class="hang hn-nut"><button class="nut to" onclick="moTuyHN()" title="Tuỳ chỉnh: chọn thẻ hiện trên trang Hôm nay của bạn">⚙️<span class="chu-nut"> Tuỳ chỉnh</span></button><button class="nut to" onclick="moNhanToi()" title="Nhắn tới…">💬<span class="chu-nut"> Nhắn tới…</span></button><button class="nut chinh to an-dt" onclick="moGiaoViec('')">＋ Giao việc</button></div></div>
   <div class="luoi ${bat('oKpi')?'luoi-4':'luoi-3'} hn-so">
     <div class="the o-so do" onclick="UI.viecTab='cuatoi';UI.viecLoc='quahan';location.hash='#viec'"><span class="ten">Việc quá hạn của tôi</span><span class="so-lon">${qh.length}</span><span class="mo-ta">Bấm để xem</span></div>
