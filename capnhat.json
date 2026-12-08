@@ -109,6 +109,23 @@
  },
  "ban": [
   {
+   "ban": 98,
+   "ngay": "2026-12-08",
+   "tom": "Thêm nút 🛡️ Quản trị máy chủ (bảo mật, sao lưu, dịch vụ) – chỉ Quản trị hệ thống thấy và mở được.",
+   "muc": [
+    {
+     "l": "chung",
+     "k": "moi",
+     "t": "Nút “🛡️ Quản trị máy chủ” ở chân menu trái (máy tính) và màn Thêm (điện thoại, iPad), chỉ hiện với người đăng nhập có quyền Quản trị hệ thống (không theo vai đang xem). Bấm mở trang quản trị máy chủ ở tab mới: trên VPS là cổng 9090 (Cockpit, phải đăng nhập tài khoản quantri, chỉ mạng văn phòng); chạy thử trên máy IT là localhost:8767.",
+     "anh": {
+      "chung": "Quản trị vào trang bảo mật máy chủ bằng 1 nút, không phải nhớ địa chỉ"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "admin thấy nút ở chân menu và màn Thêm; Tổng giám đốc không thấy; máy tính không tràn ngang."
+    }
+   ]
+  },
+  {
    "ban": 97,
    "ngay": "2026-12-08",
    "tom": "Bỏ nút Xuất dữ liệu (.json): dữ liệu không được xuất ra tệp.",
