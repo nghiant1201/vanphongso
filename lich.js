@@ -95,7 +95,7 @@ function theLichHomNay(){ const hn=homNay(), ms=mucNgay(hn), hen=ms.filter(m=>m.
   return `<div class="the the-lich"><div class="dau-the"><h2>📅 Lịch hôm nay <span class="phu-h">${thuCua(hn)}, ${ngayVN(hn)}</span></h2><div class="phai">${conLaiHen?`<span class="nhan cam">${conLaiHen} lịch còn lại</span>`:''}<a onclick="UI.lichNgay='${hn}';UI.lichThang='${hn.slice(0,7)}';location.hash='#lich'">Mở lịch →</a></div></div>
     ${hen.map(m=>dongMuc(m,true)).join('')||'<div class="lich-trong">Hôm nay chưa có lịch nào.</div>'}
     ${nViec?`<div class="dong-lich" onclick="UI.viecTab='cuatoi';UI.viecLoc='homnay';location.hash='#viec'"><span class="ic-l">✅</span><div class="ten"><div class="t">${nViec} việc hạn hôm nay</div></div><span class="mui-phai">›</span></div>`:''}
-    <div class="hang" style="margin-top:8px"><button class="nut" onclick="moLich(null,'${hn}')">＋ Đặt lịch</button><button class="nut" onclick="UI.lichNgay='${hn}';UI.lichThang='${hn.slice(0,7)}';location.hash='#lich'">📅 Xem lịch tháng</button></div></div>`; }
+    <div class="hang" style="margin-top:8px"><button class="nut" onclick="moLich(null,'${hn}')" title="Đặt lịch">＋<span class="chu-nut"> Đặt lịch</span></button><button class="nut" onclick="UI.lichNgay='${hn}';UI.lichThang='${hn.slice(0,7)}';location.hash='#lich'" title="Xem lịch tháng">📅<span class="chu-nut"> Xem lịch tháng</span></button></div></div>`; }
 
 /* Hôm nay: khung Lịch tuần này (dưới Lịch hôm nay) – dải T2…CN có số mục, bên dưới liệt kê ngày còn lại / ngày đang chọn; thay khung "Việc cần làm" bị trùng các ô số */
 const dauTuan = d => congNgay(d,-((dNgay(d).getDay()+6)%7));

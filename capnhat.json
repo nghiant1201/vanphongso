@@ -109,6 +109,23 @@
  },
  "ban": [
   {
+   "ban": 104,
+   "ngay": "2026-12-08",
+   "tom": "Điện thoại: chữ nhỏ hơn (15px), nút Hôm nay chỉ còn biểu tượng, nút Giao việc thành nút tròn ＋.",
+   "muc": [
+    {
+     "l": "chung",
+     "k": "sua",
+     "t": "Khổ điện thoại: chữ toàn app 15px (ô nhập giữ 16px để iPhone không tự phóng); trang Hôm nay lời chào 17px, chức danh 13px, nút ⚙️ Tuỳ chỉnh / 💬 Nhắn tới… chỉ còn biểu tượng nằm cùng hàng lời chào; nút ＋ / 📅 trong thẻ Lịch hôm nay chỉ biểu tượng; nút nổi Giao việc thành nút tròn ＋. Giữ chữ khi chạm-giữ (title). iPad, máy tính giữ nguyên có chữ.",
+     "anh": {
+      "chung": "Màn điện thoại gọn, thấy nhiều nội dung hơn"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Khổ 375: Hôm nay 2 nút biểu tượng cùng hàng lời chào, nút tròn ＋ 48px, không tràn ngang; iPad 768 / máy tính 1440 nút vẫn có chữ."
+    }
+   ]
+  },
+  {
    "ban": 103,
    "ngay": "2026-12-08",
    "tom": "Điện thoại: mọi nút, thẻ, ô số nhỏ gọn lại – không còn nút to chiếm màn hình.",

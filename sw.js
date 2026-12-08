@@ -1,9 +1,19 @@
 /* Lưu sẵn giao diện để mở nhanh, mở được khi mạng chập chờn. */
-const BAN = 'vps-banmau-103';
+const BAN = 'vps-banmau-104';
 const TEP = ['./','index.html','style.css','data.js','app.js','kpi.js','chat.js','congvan.js','thongbao.js','kyso.js','kho.js','taikhoan.js','hieuluc.js','bangtin.js','lich.js','thuky.js','nghi.js','dexuat.js','maudenghi.js','thanhtoan.js','totrinh.js','capnhat.js','capnhat.json','dangnhap.js','trolyai.js','anhdaidien.js','thungrac.js','dongbo.js','manifest.json','icon-192.png','icon-512.png','icon-180.png','logo-phutai.png','logo-phutai-toi.png','xem.html'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(BAN).then(c => c.addAll(TEP))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== BAN).map(k => caches.delete(k))))); self.clients.claim(); });
 self.addEventListener('fetch', e => { if(new URL(e.request.url).pathname.includes('/api/')) return;   /* bản 89: dữ liệu máy chủ không cất vào bộ nhớ đệm */
   e.respondWith(fetch(e.request,{cache:'no-cache'}).then(r => { const c = r.clone(); caches.open(BAN).then(x => x.put(e.request, c)); return r; }).catch(() => caches.match(e.request))); });
 
-self.addEventListener('notificationclick', e => { e.notification.close(); e.waitUntil(clients.matchAll({type:'window'}).then(ws => ws.length ? ws[0].focus() : clients.openWindow('./'))); });
+/* bản 104: THÔNG BÁO ĐẨY từ máy chủ (Web Push) – hiện ra màn hình khoá kể cả khi đã tắt app; số đỏ trên biểu tượng app */
+self.addEventListener('push', e => { let d = {}; try{ d = e.data ? e.data.json() : {}; }catch(x){ d = {noi: e.data ? e.data.text() : ''}; }
+  const tag = d.di ? JSON.stringify(d.di).slice(0, 120) : 'vps';
+  e.waitUntil(Promise.all([
+    self.registration.showNotification(d.tieu || 'Văn phòng số', {body: d.noi || 'Bạn có thông báo mới', icon: 'icon-192.png', badge: 'icon-192.png', tag, renotify: true, data: {di: d.di || null}}),
+    (d.so != null && self.navigator && self.navigator.setAppBadge) ? self.navigator.setAppBadge(d.so).catch(() => {}) : null ])); });
+/* bấm thông báo ⇒ mở app đúng mục (công văn, đề xuất, tin chat…) */
+self.addEventListener('notificationclick', e => { e.notification.close(); const di = e.notification.data && e.notification.data.di;
+  e.waitUntil(clients.matchAll({type:'window', includeUncontrolled:true}).then(ws => {
+    if(ws.length){ const w = ws.find(x => x.focused) || ws[0]; return w.focus().then(() => { if(di) w.postMessage({mo: di}); }); }
+    return clients.openWindow('./' + (di ? '?mo=' + encodeURIComponent(JSON.stringify(di)) : '')); })); });

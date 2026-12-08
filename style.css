@@ -1368,3 +1368,20 @@ img.anh-dd{display:inline-block;border-radius:50%;object-fit:cover;flex:none;bac
   .them-ds a span:first-child{font-size:18px;width:26px}
   .lich-o{min-height:40px}
 }
+
+/* ===== bản 104 – điện thoại: chữ nhỏ hơn, nút chỉ biểu tượng (anh chốt 08/12/2026) ===== */
+@media (max-width:700px){
+  body{font-size:15px}
+  input,select,textarea{font-size:16px}   /* iPhone tự phóng to nếu ô nhập < 16px */
+  .chu-nut{display:none}
+  .hn-chao{flex-wrap:nowrap;align-items:flex-start;gap:8px;margin-bottom:10px!important}
+  .hn-ten{flex:1;min-width:0}
+  .hn-ten h1{font-size:17px;margin:0;line-height:1.25}
+  .hn-chuc{font-size:13px;line-height:1.3}
+  .hn-nut{flex-wrap:nowrap;gap:4px}
+  .hn-nut .nut,.nut:has(>.chu-nut){min-width:34px;padding:5px 8px;font-size:16px;justify-content:center}
+  .nut-noi{width:48px;height:48px;padding:0;border-radius:50%;font-size:24px;line-height:1;display:grid;place-items:center}
+  .o-so .ten{font-size:12px}
+  .o-so .so-lon{font-size:20px}
+  #noidung h2{font-size:15.5px}
+}
