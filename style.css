@@ -1300,3 +1300,28 @@ img.anh-dd{display:inline-block;border-radius:50%;object-fit:cover;flex:none;bac
   .tr-dong.tr-vh>*{grid-column:1;grid-row:auto}
   .tr-dong.tr-vh>.ghi-chu{font-weight:600}
 }
+
+/* ===== bản 101 – chat trên điện thoại gọn (anh góp ý 08/12/2026: màn nhỏ, bố trí chưa hợp lý) ===== */
+@media (max-width:900px){
+  .tin-nut{display:none}
+  .tin.mo .tin-nut{display:flex;opacity:1}
+  .tin .bong{cursor:pointer}
+  .chat-ghim{font-size:13px;line-height:1.35;padding:5px 12px}
+}
+.cd-tron{display:none}
+@media (max-width:700px){
+  .chat-khung.xem-tin{margin:-12px -12px 0}
+  .chat-giua{height:calc(calc(100vh / var(--cz,1)) - 124px);height:calc(calc(100dvh / var(--cz,1)) - 124px);border-radius:0;border-left:0;border-right:0;padding:0}
+  .chat-dau{flex-wrap:nowrap;gap:6px;padding:6px 8px}
+  .chat-dau>div:nth-child(2){flex:1 1 auto}
+  .chat-dau .chat-ten{font-size:16px}
+  .chat-dau .so-tv{font-size:13px}
+  .chat-dau .phai{flex-wrap:nowrap;gap:4px}
+  .chat-dau .phai .nut{padding:4px 8px;min-height:34px;font-size:15px}
+  .chat-dau .nut-lui{padding:3px 10px}
+  .chat-tin{padding:8px}
+  .chat-soan{padding:6px 8px}
+  .cd-hang{display:none!important}
+  .cd-tron{display:inline-grid}
+  .soan-hang{gap:6px}
+}

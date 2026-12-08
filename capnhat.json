@@ -109,6 +109,23 @@
  },
  "ban": [
   {
+   "ban": 101,
+   "ngay": "2026-12-08",
+   "tom": "Chat trên điện thoại gọn hơn: đầu kênh 1 hàng, băng Kênh điều hành chữ nhỏ, nút dưới tin chạm mới hiện.",
+   "muc": [
+    {
+     "l": "chat",
+     "k": "sua",
+     "t": "Điện thoại: khung chat tràn sát mép, cao vừa màn hình (ô nhập không bị thanh dưới che); đầu kênh 1 hàng, nút ★ 🔍 🗂️ nhỏ; băng “Kênh điều hành” và “Tin đã ghim” chữ 13px, câu ngắn; nút “Gửi thành chỉ đạo” thành nút 📌 tròn cạnh 📎 trong hàng soạn tin. Điện thoại + iPad: nút Trả lời · Ghim · Chỉ đạo ẩn, chạm vào tin mới hiện. Máy tính giữ nguyên.",
+     "anh": {
+      "chat": "Màn điện thoại thấy được nhiều tin hơn, đỡ rối"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Khổ 375: đầu kênh cao ~59px, băng điều hành 2 dòng chữ 13px, chạm tin hiện 3 nút, ô nhập nằm trên thanh dưới; iPad 768 và máy tính 1440 không tràn ngang."
+    }
+   ]
+  },
+  {
    "ban": 100,
    "ngay": "2026-12-08",
    "tom": "Bỏ dòng “App đã lên bản …” ở trang Hôm nay – xem bản mới ở Quản trị hệ thống.",

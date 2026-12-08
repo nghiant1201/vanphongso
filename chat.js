@@ -76,7 +76,7 @@ function trangChat(){
       <button class="nut ${UI.chatKho==='tim'?'chinh':''}" onclick="moKhoChat('tim')" title="Tìm tin nhắn trong hội thoại">🔍<span class="an-dt"> Tìm tin</span></button><button class="nut ${UI.chatKho&&!['tim','tv'].includes(UI.chatKho)?'chinh':''}" onclick="moKhoChat(UI.chatKho&&!['tim','tv'].includes(UI.chatKho)?null:'file')" title="Ảnh, tệp, liên kết đã gửi">🗂️<span class="an-dt"> Kho lưu trữ</span></button>
       ${ch.startsWith('k:')?`<button class="nut an-rong" onclick="location.hash='#chidao'">📌 Theo dõi chỉ đạo</button>`:''}</div></div>
     <div class="chat-than"><div class="chat-chinh">
-    ${laDH?`<div class="chat-ghim">🔐 <b>Kênh điều hành</b> — ${esc(moTaKenh(oK))}. Nhân viên không thấy. Thông báo cho toàn thể nhân viên: đăng ở <a href="#bangtin">📰 Bảng tin nội bộ</a>.${nutCD}</div>`:''}
+    ${laDH?`<div class="chat-ghim dh-ghim"><span class="an-dt">🔐 <b>Kênh điều hành</b> — ${esc(moTaKenh(oK))}. Nhân viên không thấy. Thông báo cho toàn thể nhân viên: đăng ở <a href="#bangtin">📰 Bảng tin nội bộ</a>.</span><span class="chi-dt">🔐 <b>Kênh điều hành</b> · nhân viên không thấy · thông báo toàn thể: <a href="#bangtin">📰 Bảng tin</a></span>${nutCD}</div>`:''}
     ${ghimTin.length?`<div class="chat-ghim">📍 <b>Tin đã ghim:</b> ${ghimTin.map(m=>`<a onclick="nhayTin('${m.id}')">${esc(m.t.slice(0,70))}${m.t.length>70?'…':''}</a>`).join(' · ')}</div>`:''}
     <div class="chat-tin" id="chat-tin">${ds.length?(()=>{ const v=dsVeCT(ch,ds); return (v.tu?`<div class="tin-he">⬆ Còn ${v.tu} tin cũ hơn – cuộn lên để xem</div>`:'')+v.ds.map((m,i)=>tinHtml(m,i?v.ds[i-1]:ds[v.tu-1])).join(''); })():'<div class="ghi-chu" style="padding:20px">Chưa có tin nhắn. Hãy gửi tin đầu tiên.</div>'}</div>
     ${khoaK?`<div class="chat-soan"><div class="kiem">🔒 <b>Kênh ${esc(oK.name)} đã khoá</b> — không nhắn tin ở đây. Chỉ đạo xuống đơn vị: dùng kênh Ngành / Đơn vị hoặc nhóm chat; thông báo toàn thể: <a href="#bangtin">📰 Bảng tin nội bộ</a>.${nutCD}</div></div>`:''}
@@ -87,22 +87,27 @@ function trangChat(){
       <div id="goi-y-tag" class="goi-y-tag an"></div>
       <div class="soan-hang">
         <label class="nut-tron" title="Gửi tệp, ảnh">📎<input type="file" multiple class="an" onchange="chonTep(this.files)"></label>
-        <textarea id="chat-o" rows="1" placeholder="Nhập tin nhắn, gõ @ để nhắc tên…" oninput="goiYTag(this)" onkeydown="phimSoan(event)" onpaste="danTep(event)"></textarea>
+        <button class="nut-tron cd-tron" onclick="moChiDao()" title="Gửi thành chỉ đạo (có người nhận + hạn, tự thành việc)">📌</button>
+        <textarea id="chat-o" rows="1" placeholder="${matchMedia('(max-width:700px)').matches?'Nhắn tin…':'Nhập tin nhắn, gõ @ để nhắc tên…'}" oninput="goiYTag(this)" onkeydown="phimSoan(event)" onpaste="danTep(event)"></textarea>
         <button class="nut-tron gui" onclick="guiTin()" title="Gửi">➤</button>
       </div>
-      <div class="hang" style="margin-top:8px"><button class="nut cam-nut" onclick="moChiDao()">📌 Gửi thành chỉ đạo</button><span class="ghi-chu an-dt">Chỉ đạo = có người nhận + hạn, tự thành việc, người nhận phải bấm “Đã nhận”.</span></div>
+      <div class="hang cd-hang" style="margin-top:8px"><button class="nut cam-nut" onclick="moChiDao()">📌 Gửi thành chỉ đạo</button><span class="ghi-chu an-dt">Chỉ đạo = có người nhận + hạn, tự thành việc, người nhận phải bấm “Đã nhận”.</span></div>
     </div></div>${UI.chatKho?veKho(ch):''}</div>
   </div></div>`; }
 function tinHtml(m, truoc){ if(m.he) return `<div class="tin-he">${esc(m.t)} · ${gioVN(m.at)}</div>`; const u=U(m.u), laToi=m.u===S.me; const lienTiep=truoc&&truoc.u===m.u&&!m.chidao&&(new Date(m.at)-new Date(truoc.at))<5*60000;
   const goc=m.reply?S.msgs.find(x=>x.id===m.reply):null;
-  return `<div class="tin ${laToi?'cua-toi':''} ${lienTiep?'lien':''} ${UI.chatNhay===m.id?'nhay':''}" id="tin-${m.id}">${laToi?'':(lienTiep?'<span class="cho-anh"></span>':anh(u,34))}<div class="tin-than">
+  return `<div class="tin ${laToi?'cua-toi':''} ${lienTiep?'lien':''} ${UI.chatNhay===m.id?'nhay':''} ${UI.tinMo===m.id?'mo':''}" id="tin-${m.id}">${laToi?'':(lienTiep?'<span class="cho-anh"></span>':anh(u,34))}<div class="tin-than">
     ${lienTiep||laToi?'':`<div class="tin-dau"><b>${esc(u.name)}</b> <span class="an-dt">· ${esc(u.title)}</span></div>`}
-    <div class="bong">${goc?`<div class="trich" onclick="nhayTin('${goc.id}')"><b>${esc(U(goc.u).name)}</b><div>${esc(goc.t.slice(0,90))}${goc.t.length>90?'…':''}</div></div>`:''}
+    <div class="bong" onclick="chamTin('${m.id}',event)">${goc?`<div class="trich" onclick="nhayTin('${goc.id}')"><b>${esc(U(goc.u).name)}</b><div>${esc(goc.t.slice(0,90))}${goc.t.length>90?'…':''}</div></div>`:''}
       ${m.t?`<div class="tin-noi">${noiDungTin(m)}</div>`:''}${(m.files||[]).map(f=>tepHtml(f)).join('')}
       <div class="tin-gio">${gioVN(m.at)}${m.pin?' · 📍':''}${laToi?` · ${m.seen.length?'Đã xem '+m.seen.length:'Đã gửi'}`:''}</div></div>
     ${m.chidao?theChiDao(m):''}
     <div class="tin-nut"><a onclick="UI.chatTraLoi='${m.id}';ve();setTimeout(()=>$('#chat-o').focus(),30)">↪ Trả lời</a><a onclick="ghimTin('${m.id}')">${m.pin?'Bỏ ghim':'📍 Ghim'}</a>${m.chidao?'':`<a onclick="moChiDao('${m.id}')">📌 Chỉ đạo</a>`}</div>
   </div></div>`; }
+/* điện thoại / iPad: nút Trả lời · Ghim · Chỉ đạo ẩn, chạm vào tin mới hiện (bản 101) */
+function chamTin(id,e){ if(e&&e.target.closest('a,button,img,video,audio,input,textarea,.trich,.tep')) return;
+  UI.tinMo = UI.tinMo===id ? null : id; document.querySelectorAll('.tin.mo').forEach(x=>x.classList.remove('mo'));
+  if(UI.tinMo){ const t=document.getElementById('tin-'+id); if(t) t.classList.add('mo'); } }
 function noiDungTin(m){ let h=esc(m.t).replace(/https?:\/\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${u}</a>`); (m.tag||[]).forEach(id=>{ const n=U(id)?.name; if(n) h=h.split('@'+esc(n)).join(`<b class="nhac ${id===S.me?'toi':''}">@${esc(n)}</b>`); }); return h; }
 const coTep = n => n<1024 ? n+' B' : n<1048576 ? Math.round(n/1024)+' KB' : (n/1048576).toFixed(1).replace('.',',')+' MB';
 function bieuTuongTep(f){ const e=(f.ten.split('.').pop()||'').toLowerCase(); if(f.loai&&f.loai.startsWith('image/')) return '🖼️'; return {pdf:'📕',xlsx:'📊',xls:'📊',csv:'📊',docx:'📝',doc:'📝',pptx:'📽️',zip:'🗜️',rar:'🗜️'}[e]||'📄'; }
