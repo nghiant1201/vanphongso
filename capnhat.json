@@ -109,6 +109,23 @@
  },
  "ban": [
   {
+   "ban": 103,
+   "ngay": "2026-12-08",
+   "tom": "Điện thoại: mọi nút, thẻ, ô số nhỏ gọn lại – không còn nút to chiếm màn hình.",
+   "muc": [
+    {
+     "l": "chung",
+     "k": "sua",
+     "t": "Khổ điện thoại (≤700px) toàn app: nút cao ~32–35px (trước 39–44), chữ nút 14–14,5px; nút nổi “＋ Giao việc” nhỏ lại; thẻ bớt lề; 3 ô số Hôm nay thấp hơn (chữ 12,5px, số 22px); tiêu đề trang 19px; danh sách màn Thêm mỗi dòng 37px (trước 49); ô lịch tháng 40px. iPad, máy tính giữ nguyên.",
+     "anh": {
+      "chung": "Màn điện thoại thấy được nhiều nội dung hơn, nút không chiếm chỗ"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Khổ 375: Hôm nay / Việc / Công văn / Lịch / Thêm / Quản trị… nút cao ≤36px, không tràn ngang; iPad 768 và máy tính 1440 như cũ."
+    }
+   ]
+  },
+  {
    "ban": 102,
    "ngay": "2026-12-08",
    "tom": "Chat điện thoại kiểu Zalo: tin dày hơn (thấy nhiều dòng), tin ghim 1 dòng chạm mới mở, nút nhỏ lại, 🔍 🗂️ ★ xếp gọn.",

@@ -1351,3 +1351,20 @@ img.anh-dd{display:inline-block;border-radius:50%;object-fit:cover;flex:none;bac
   .soan-hang .nut-tron{width:36px;height:36px;font-size:16px}
   .chat-soan{padding:5px 6px}
 }
+
+/* ===== bản 103 – toàn app trên điện thoại gọn (anh dặn 08/12/2026: "nút to quá hết màn hình", xem lại tất cả) ===== */
+@media (max-width:700px){
+  .nut{padding:5px 10px;font-size:14px;border-radius:7px}
+  .nut.to{padding:6px 11px;font-size:14.5px}
+  #hop .than .hang>.nut.to{padding:6px 11px;font-size:14.5px}
+  .nut-noi{font-size:14.5px;padding:9px 15px;right:12px;bottom:76px;box-shadow:0 3px 10px rgba(11,110,153,.3)}
+  .the:not(.chat-giua):not(.chat-ben){padding:10px 12px}
+  .o-so{padding:6px 9px!important;gap:2px}
+  .o-so .ten{font-size:12.5px;line-height:1.2}
+  .o-so .so-lon{font-size:22px}
+  #noidung h1{font-size:19px}
+  #noidung h2{font-size:16.5px}
+  .them-ds a{padding-top:7px!important;padding-bottom:7px!important;font-size:15px;line-height:1.25;gap:10px}
+  .them-ds a span:first-child{font-size:18px;width:26px}
+  .lich-o{min-height:40px}
+}
