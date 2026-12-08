@@ -1285,3 +1285,15 @@ img.anh-dd{display:inline-block;border-radius:50%;object-fit:cover;flex:none;bac
 }
 @media (max-width:400px){ .lich-dau b{min-width:0;flex:1 1 auto;font-size:16px} .lich-dau .nut{padding:6px 9px} .lich-thang{min-width:0} }
 @media (max-width:360px){ .thanh-duoi a{white-space:nowrap;font-size:11.5px;letter-spacing:-.2px} }
+/* Thùng rác + khôi phục sao lưu trên điện thoại (bản 90): ô chọn | nội dung, bỏ biểu tượng, tên 2 dòng, nút dưới nội dung, ô lọc rộng hết hàng */
+@media (max-width:700px){
+  .tr-dong{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;row-gap:6px;align-items:start;padding:10px 4px}
+  .tr-dong>input{grid-column:1;grid-row:1/span 2;margin-top:2px}
+  .tr-dong>.tr-ic{display:none}
+  .tr-dong>.tr-noi,.tr-dong>.nut{grid-column:2;margin-left:0}
+  .tr-dong>.nut{justify-self:start}
+  .tr-ten{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .tr-noi>span{line-height:1.45}
+  .tr-loc>select,.tr-loc>input[type=search]{flex:1 1 100%;min-width:0;max-width:100%}
+  .tr-nut>.nut,.tr-loc>.nut{white-space:normal;text-align:left;max-width:100%}
+}

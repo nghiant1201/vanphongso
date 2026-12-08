@@ -109,6 +109,31 @@
  },
  "ban": [
   {
+   "ban": 90,
+   "ngay": "2026-12-08",
+   "tom": "Thùng rác và khôi phục sao lưu: quản trị lọc theo người / tài khoản để biết cần khôi phục cho ai; điện thoại hiển thị gọn.",
+   "muc": [
+    {
+     "l": "qt",
+     "k": "moi",
+     "t": "Thùng rác (quản trị): ô 👤 người / tài khoản – chọn 1 người là ra mọi mục của người đó (người tạo, chủ mục, người làm) hoặc do người đó xoá; mỗi dòng ghi “của …” và “xoá bởi …” kèm tên đăng nhập. Ô tìm cũng tìm theo tên / tên đăng nhập.",
+     "anh": {
+      "chung": "Khôi phục từ bản sao lưu máy chủ có cùng ô lọc theo người (chủ mục + người đã sửa / xoá)"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Đăng nhập quản trị → Thùng rác → chọn 1 người: chỉ còn mục của người đó."
+    },
+    {
+     "l": "chung",
+     "k": "sua",
+     "t": "Thùng rác trên điện thoại: ô chọn bên trái, tên mục 2 dòng, nút Khôi phục nằm dưới; ô lọc rộng hết hàng, không tràn khi để chữ to.",
+     "anh": {},
+     "dl": "Chỉ giao diện.",
+     "kt": "Điện thoại / iPad mở Thùng rác không tràn ngang."
+    }
+   ]
+  },
+  {
    "ban": 89,
    "ngay": "2026-12-08",
    "tom": "Chuẩn bị chạy trên máy chủ: đồng bộ dữ liệu giữa máy tính, điện thoại, iPad; sao lưu tự động + khôi phục từng mục; điện thoại / iPad hiển thị gọn hơn.",

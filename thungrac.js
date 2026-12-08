@@ -99,12 +99,23 @@ function xoaHanTR(ids){
     UI.trChon = {}; luu(); ve(); toast('Đã xoá hẳn'); });
 }
 
+/* ---------- Người liên quan của 1 mục: chủ mục (người tạo / sở hữu) + người xoá – để quản trị lọc "khôi phục cho ai" ---------- */
+const TR_KHOA_NGUOI = ['u','uid','nguoiTao','creator','nguoiSoan','nguoiKy','tao','assignee','chuTri','sep','tk','users','tv','moi','phoiHop'];
+function chuTR(x){ const b = x.ban || {}, th = x.them || {};
+  const c = [b.u, b.nguoiTao, b.creator, b.nguoiSoan, b.tao, b.uid, th.uid].find(v => typeof v === 'string' && U(v));
+  return c || null; }
+function nguoiTR(x){ const r = new Set([x.u, x.dn].filter(Boolean)); const b = x.ban || {}, th = x.them || {};
+  const them = v => { if(typeof v === 'string'){ if(U(v)) r.add(v); } else if(Array.isArray(v)) v.forEach(them); };
+  TR_KHOA_NGUOI.forEach(k => { them(b[k]); them(th[k]); });
+  return r; }
+const tenTK = u => u ? `${u.name}${u.tk ? ' (' + u.tk + ')' : ''}` : '';
+
 /* ---------- Trang #thungrac ---------- */
 function locTR(){
   const q = UI.trTim || '';
-  return dsThungRac().filter(x => (!UI.trLoai || x.loai === UI.trLoai) && (!UI.trNguoi || x.u === UI.trNguoi)
+  return dsThungRac().filter(x => (!UI.trLoai || x.loai === UI.trLoai) && (!UI.trNguoi || nguoiTR(x).has(UI.trNguoi))
     && (!UI.trTu || x.at.slice(0,10) >= UI.trTu) && (!UI.trDen || x.at.slice(0,10) <= UI.trDen)
-    && (!q || khopTim(x.ten + ' ' + (TR_LOAI[x.loai] || {}).ten + ' ' + ((U(x.u) || {}).name || ''), q)));
+    && (!q || khopTim(x.ten + ' ' + (TR_LOAI[x.loai] || {}).ten + ' ' + [...nguoiTR(x)].map(id => tenTK(U(id))).join(' '), q)));
 }
 function chonTR(id, on){ UI.trChon = UI.trChon || {}; if(on) UI.trChon[id] = 1; else delete UI.trChon[id]; ve(); }
 function chonHetTR(on){ UI.trChon = {}; if(on) locTR().forEach(x => UI.trChon[x.id] = 1); ve(); }
@@ -114,22 +125,23 @@ function viecHuyTR(){ return (S.tasks || []).filter(t => t.status === 'huy' && g
 
 function trangThungRac(){
   const tat = dsThungRac(), ds = locTR(), chon = dsChonTR(), qt = qtTR(toi());
-  const nguoi = [...new Set(tat.map(x => x.u))].map(U).filter(Boolean);
+  const nguoi = [...new Set(tat.flatMap(x => [...nguoiTR(x)]))].map(U).filter(Boolean).sort((a,b) => a.name.localeCompare(b.name,'vi'));
+  const demNg = id => tat.filter(x => nguoiTR(x).has(id)).length;
   const loaiCo = [...new Set(tat.map(x => x.loai))];
   const vh = viecHuyTR();
   const dong = x => { const v = vuongTR(x), L = TR_LOAI[x.loai] || {ic:'❔', ten:x.loai};
     return `<label class="tr-dong${UI.trChon && UI.trChon[x.id] ? ' on' : ''}"><input type="checkbox" ${UI.trChon && UI.trChon[x.id] ? 'checked' : ''} onchange="chonTR('${x.id}',this.checked)">
       <span class="tr-ic">${L.ic}</span><span class="tr-noi"><b class="tr-ten">${esc(x.ten || '(không tên)')}</b>
-      <span>${esc(L.ten)} · xoá bởi ${esc((U(x.u) || {}).name || x.u)} · ${gioVN(x.at)} · còn <b>${conNgayTR(x)}</b> ngày</span>
+      <span>${esc(L.ten)}${chuTR(x) && chuTR(x) !== x.u ? ' · của <b>' + esc(tenTK(U(chuTR(x)))) + '</b>' : ''} · xoá bởi ${esc(tenTK(U(x.u)) || x.u)} · ${gioVN(x.at)} · còn <b>${conNgayTR(x)}</b> ngày</span>
       ${v ? `<span class="tr-vuong">⚠️ <b>${esc(v)}</b></span>` : ''}</span>
       <button class="nut" onclick="event.preventDefault();khoiPhucTR(['${x.id}'])" ${v ? 'disabled' : ''}>↩ Khôi phục</button></label>`; };
   return `<div class="the"><h2 style="margin:0 0 6px">🗑️ Thùng rác</h2>
     <div class="ghi-chu">Mục bị xoá được giữ <b>${TR_HAN} ngày</b>. Tích chọn rồi bấm <b>Khôi phục</b>: app chỉ trả lại đúng mục đã chọn, không đụng dữ liệu khác đang chạy.
-    ${qt ? 'Bạn là quản trị nên thấy mục của mọi người.' : 'Bạn thấy các mục do mình xoá.'} Quá ${TR_HAN} ngày thì quản trị lấy lại từ bản sao lưu máy chủ.</div>
+    ${qt ? 'Bạn là quản trị nên thấy mục của mọi người – chọn <b>👤 người / tài khoản</b> để xem mục của ai (do người đó tạo, của người đó hoặc do người đó xoá).' : 'Bạn thấy các mục do mình xoá.'} Quá ${TR_HAN} ngày thì quản trị lấy lại từ bản sao lưu máy chủ.</div>
     <div class="hang tr-loc" style="margin-top:10px">
       <input class="o" type="search" data-tim placeholder="🔍 Tìm tên mục" value="${esc(UI.trTim || '')}" oninput="UI.trTim=this.value;veTRds()">
       <select class="o" onchange="UI.trLoai=this.value;ve()"><option value="">Mọi loại (${tat.length})</option>${loaiCo.map(k => `<option value="${k}" ${UI.trLoai === k ? 'selected' : ''}>${TR_LOAI[k] ? TR_LOAI[k].ic + ' ' + TR_LOAI[k].ten : k} (${tat.filter(x => x.loai === k).length})</option>`).join('')}</select>
-      ${qt && nguoi.length > 1 ? `<select class="o" onchange="UI.trNguoi=this.value;ve()"><option value="">Mọi người xoá</option>${nguoi.map(u => `<option value="${u.id}" ${UI.trNguoi === u.id ? 'selected' : ''}>${esc(u.name)}</option>`).join('')}</select>` : ''}
+      ${qt ? `<select class="o" title="Mục của người này hoặc do người này xoá" onchange="UI.trNguoi=this.value;ve()"><option value="">👤 Mọi người / tài khoản</option>${nguoi.map(u => `<option value="${u.id}" ${UI.trNguoi === u.id ? 'selected' : ''}>${esc(tenTK(u))} – ${demNg(u.id)} mục</option>`).join('')}</select>` : ''}
       <label class="tr-ngay">Từ <input class="o" type="date" value="${UI.trTu || ''}" onchange="UI.trTu=this.value;ve()"></label>
       <label class="tr-ngay">đến <input class="o" type="date" value="${UI.trDen || ''}" onchange="UI.trDen=this.value;ve()"></label>
     </div>

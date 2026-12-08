@@ -226,7 +226,10 @@ const tenKDB = k => TEN_K_DB[k] || k;
   T.fn = () => goc() + (DB.bat && qtTR(toi()) ? theSaoLuuDB() : ''); })();
 function theSaoLuuDB(){ if(!DB.dsBan && !DB._taiBan){ DB._taiBan = true; apiDB('/api/saoluu').then(r => { DB._taiBan = false; DB.dsBan = r.ok ? r.ban : []; lamMoiDB(); }).catch(()=>{ DB._taiBan = false; DB.dsBan = []; }); }
   const ss = DB.ss, chon = UI.ssChon || {}, loc = UI.ssLoc || '';
-  const ds = ss ? ss.muc.filter(m => (!loc || m.k===loc) && (!UI.ssLoai || m.loai===UI.ssLoai) && (!UI.ssTim || khopTim(m.ten+' '+tenKDB(m.k), UI.ssTim))) : [];
+  const ngM = m => (m.nguoi||[]).concat(m.boi?[m.boi]:[]);
+  const ds = ss ? ss.muc.filter(m => (!loc || m.k===loc) && (!UI.ssLoai || m.loai===UI.ssLoai) && (!UI.ssNguoi || ngM(m).includes(UI.ssNguoi))
+    && (!UI.ssTim || khopTim(m.ten+' '+tenKDB(m.k)+' '+ngM(m).map(id=>tenTK(U(id))).join(' '), UI.ssTim))) : [];
+  const dsNg = ss ? [...new Set(ss.muc.flatMap(ngM))].map(U).filter(Boolean).sort((a,b)=>a.name.localeCompare(b.name,'vi')) : [];
   const nChon = Object.keys(chon).length, kCo = ss ? [...new Set(ss.muc.map(m => m.k))] : [];
   return `<div class="the" style="margin-top:12px"><h3 style="margin:0 0 6px">🗄️ Khôi phục từ bản sao lưu máy chủ</h3>
     <div class="ghi-chu">Máy chủ tự sao lưu mỗi giờ / mỗi đêm. Chọn 1 bản → <b>So sánh</b> để xem mục <b>đã bị xoá</b> hoặc <b>đã bị sửa</b> kể từ lúc đó → tích mục cần lấy lại → <b>Khôi phục</b>.
@@ -239,6 +242,7 @@ function theSaoLuuDB(){ if(!DB.dsBan && !DB._taiBan){ DB._taiBan = true; apiDB('
       <div class="hang tr-loc" style="margin-top:8px">
         <input class="o" type="search" data-tim placeholder="🔍 Tìm tên mục" value="${esc(UI.ssTim||'')}" onchange="UI.ssTim=this.value;ve()">
         <select class="o" onchange="UI.ssLoc=this.value;ve()"><option value="">Mọi loại dữ liệu</option>${kCo.map(k => `<option value="${esc(k)}" ${loc===k?'selected':''}>${esc(tenKDB(k))} (${ss.muc.filter(m=>m.k===k).length})</option>`).join('')}</select>
+        <select class="o" title="Mục của người này hoặc do người này sửa / xoá" onchange="UI.ssNguoi=this.value;ve()"><option value="">👤 Mọi người / tài khoản</option>${dsNg.map(u => `<option value="${u.id}" ${UI.ssNguoi===u.id?'selected':''}>${esc(tenTK(u))} – ${ss.muc.filter(m=>ngM(m).includes(u.id)).length} mục</option>`).join('')}</select>
         <select class="o" onchange="UI.ssLoai=this.value;ve()"><option value="">Đã xoá + đã sửa</option><option value="daxoa" ${UI.ssLoai==='daxoa'?'selected':''}>Chỉ mục đã xoá</option><option value="dasua" ${UI.ssLoai==='dasua'?'selected':''}>Chỉ mục đã sửa</option></select></div>
       <div class="hang tr-nut" style="margin-top:8px"><button class="nut chinh" onclick="khoiPhucDB()" ${nChon?'':'disabled'}>↩ Khôi phục mục đã chọn (${nChon})</button>
         <button class="nut" onclick="UI.ssChon={};${ds.length?`${JSON.stringify(ds.slice(0,500).map(m=>m.k+DB_SEP+m.id)).replace(/"/g,'&quot;')}.forEach(x=>UI.ssChon[x]=1);`:''}ve()">☑ Chọn tất cả đang lọc</button>
@@ -246,9 +250,9 @@ function theSaoLuuDB(){ if(!DB.dsBan && !DB._taiBan){ DB._taiBan = true; apiDB('
       <div style="margin-top:8px">${ds.slice(0,500).map(m => { const key = m.k+DB_SEP+m.id;
         return `<label class="tr-dong${chon[key]?' on':''}"><input type="checkbox" ${chon[key]?'checked':''} onchange="UI.ssChon=UI.ssChon||{};if(this.checked)UI.ssChon[this.dataset.k]=1;else delete UI.ssChon[this.dataset.k];ve()" data-k="${esc(key)}">
           <span class="tr-ic">${m.loai==='daxoa'?'🗑️':'✏️'}</span><span class="tr-noi"><b class="tr-ten">${esc(m.ten||m.id)}</b>
-          <span>${esc(tenKDB(m.k))} · <b>${m.loai==='daxoa'?'đã bị xoá':'đã bị sửa'}</b>${m.luc?' lúc '+esc(gioVN(m.luc)):''}${m.boi&&U(m.boi)?' bởi '+esc(U(m.boi).name):''}</span></span></label>`; }).join('') || '<div class="ghi-chu">Không có mục khớp.</div>'}</div>` : ''}</div>`; }
+          <span>${esc(tenKDB(m.k))}${m.chu&&U(m.chu)&&m.chu!==m.boi?' · của <b>'+esc(tenTK(U(m.chu)))+'</b>':''} · <b>${m.loai==='daxoa'?'đã bị xoá':'đã bị sửa'}</b>${m.luc?' lúc '+esc(gioVN(m.luc)):''}${m.boi&&U(m.boi)?' bởi '+esc(tenTK(U(m.boi))):''}</span></span></label>`; }).join('') || '<div class="ghi-chu">Không có mục khớp.</div>'}</div>` : ''}</div>`; }
 async function soSanhDB(ban){ if(!ban) return; toast('Đang so sánh…'); const r = await apiDB('/api/saoluu/sosanh?ban='+encodeURIComponent(ban)).catch(()=>({ok:false}));
-  if(!r.ok){ toast(r.loi || 'Không so sánh được'); return; } DB.ss = {ban, muc:r.muc, tong:r.tong}; UI.ssChon = {}; ve(); }
+  if(!r.ok){ toast(r.loi || 'Không so sánh được'); return; } DB.ss = {ban, muc:r.muc, tong:r.tong}; UI.ssChon = {}; UI.ssNguoi = UI.ssNguoi || ''; ve(); }
 function khoiPhucDB(){ const ds = Object.keys(UI.ssChon||{}).map(x => x.split(DB_SEP)); if(!ds.length || !DB.ss) return;
   hoi(`Khôi phục ${ds.length} mục từ bản sao lưu ${DB.ss.ban}? Mục được chọn sẽ trở lại như lúc sao lưu; các dữ liệu khác giữ nguyên.`, async ()=>{
     const r = await apiDB('/api/saoluu/khoiphuc', {json:{ban:DB.ss.ban, muc:ds}}).catch(()=>({ok:false}));
