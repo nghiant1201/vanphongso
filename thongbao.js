@@ -126,19 +126,27 @@ function hienPopTB(moi){ $('#pop-tb')?.remove(); const d=document.createElement(
    - Tắt: Thông báo → ⚙️ Cài đặt → "Nhận thông báo đẩy" (caiTB.tatDay, theo tài khoản) · tắt từng loại · "Ẩn nội dung trên màn hình khoá" (caiTB.anNoiDung).
    - iPhone / iPad: phải "Thêm vào MH chính" (iOS 16.4+) mới nhận được. Máy chủ chưa có chức năng đẩy ⇒ app im lặng bỏ qua. */
 const DAY = { bat:false, daHoi:false, daDK:false, khongCo:false, ep:'', dsMay:null };
-const coDayTB = () => typeof DB!=='undefined' && DB.bat && !!DB.token && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const coMayChuTB = () => typeof DB!=='undefined' && DB.bat && !!DB.token;
+const hoTroDayTB = () => typeof navigator!=='undefined' && 'serviceWorker' in navigator && typeof window!=='undefined' && 'PushManager' in window && 'Notification' in window;
+const coDayTB = () => coMayChuTB() && hoTroDayTB();
 const laIOSTB = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const caiDNTB = () => { const dn=typeof nguoiDN==='function'&&nguoiDN(); return dn ? caiDatTB(dn.id) : {}; };
-function tenMayTB(){ const a=navigator.userAgent; if(/iPad/.test(a)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)) return 'iPad'; if(/iPhone/.test(a)) return 'iPhone';
-  if(/Android/.test(a)) return /Mobile/.test(a)?'Điện thoại Android':'Máy tính bảng Android'; return (/Edg\//.test(a)?'Edge':/Chrome\//.test(a)?'Chrome':/Firefox\//.test(a)?'Firefox':'Trình duyệt')+' trên máy tính'; }
+/* bản 109: nhận diện trình duyệt – mỗi trình duyệt chỗ cho phép thông báo khác nhau */
+function trinhDuyetTB(){ const a=navigator.userAgent||'', ios=laIOSTB(), adr=/Android/.test(a);
+  const k = /Zalo/i.test(a)?['trongapp','Zalo'] : /FBAN|FBAV|FB_IAB|FBIOS|Messenger/.test(a)?['trongapp','Facebook'] : /Instagram/.test(a)?['trongapp','Instagram'] : /\bLine\//.test(a)?['trongapp','Line'] : /TikTok|musical_ly|BytedanceWebview/i.test(a)?['trongapp','TikTok']
+    : /coc_coc_browser|CocCoc/i.test(a)?['coccoc','Cốc Cốc'] : /SamsungBrowser/.test(a)?['samsung','Samsung Internet'] : /EdgA|EdgiOS|Edg\//.test(a)?['edge','Edge'] : /OPR\/|OPiOS|Opera/.test(a)?['opera','Opera']
+    : /Firefox\/|FxiOS/.test(a)?['firefox','Firefox'] : /CriOS/.test(a)?['chrome','Chrome'] : (adr&&/; wv\)/.test(a))?['trongapp','ứng dụng'] : /Chrome\//.test(a)?['chrome','Chrome'] : /Safari\//.test(a)?['safari','Safari'] : ['khac','Trình duyệt'];
+  return {loai:k[0], ten:k[1], ios, adr, cai: typeof laAppCai==='function'&&laAppCai()}; }
+function tenMayTB(){ const a=navigator.userAgent, t=trinhDuyetTB(), tb=t.cai&&t.ios?'app':t.ten; if(t.ios) return (/iPad/.test(a)||!/iPhone/.test(a)?'iPad':'iPhone')+' · '+tb;
+  if(t.adr) return (/Mobile/.test(a)?'Điện thoại Android':'Máy tính bảng Android')+' · '+(t.cai?'app':t.ten); return t.ten+' trên máy tính'; }
 function b64uTB(s){ const b=atob((s+'='.repeat((4-s.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/')); return Uint8Array.from(b,c=>c.charCodeAt(0)); }
 async function dangKyDayTB(){ if(!coDayTB()||DAY.khongCo||Notification.permission!=='granted'||caiDNTB().tatDay) return false;
   try{ const r=await apiDB('/api/push/khoa'); if(!r.ok||!r.khoa){ if(r._ma===404) DAY.khongCo=true; return false; }
     const reg=await navigator.serviceWorker.ready, khoa=b64uTB(r.khoa); let sub=await reg.pushManager.getSubscription();
     if(sub&&sub.options&&sub.options.applicationServerKey){ const cu=new Uint8Array(sub.options.applicationServerKey); if(cu.length!==khoa.length||cu.some((x,i)=>x!==khoa[i])){ await sub.unsubscribe(); sub=null; } }   /* máy chủ đổi khoá ⇒ đăng ký lại */
     if(!sub) sub=await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:khoa});
-    const k=await apiDB('/api/push/dangky',{json:{sub:sub.toJSON(), may:tenMayTB()}}); DAY.bat=!!k.ok; DAY.daDK=true; DAY.ep=sub.endpoint||''; if(DAY.bat) taiMayTB(); return DAY.bat; }
-  catch(e){ console.warn('dangKyDayTB',e); return false; } }
+    const k=await apiDB('/api/push/dangky',{json:{sub:sub.toJSON(), may:tenMayTB()}}); DAY.bat=!!k.ok; DAY.loiDK=k.ok?'':('máy chủ không nhận máy này'+(k.loi?' – '+k.loi:'')); DAY.daDK=true; DAY.ep=sub.endpoint||''; if(DAY.bat) taiMayTB(); return DAY.bat; }
+  catch(e){ console.warn('dangKyDayTB',e); DAY.loiDK='trình duyệt từ chối đăng ký ('+String(e&&e.message||e).slice(0,80)+')'; return false; } }
 async function huyDayTB(){ try{ const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration(), sub=reg&&reg.pushManager&&await reg.pushManager.getSubscription();
     if(sub){ if(typeof DB!=='undefined'&&DB.token) await apiDB('/api/push/huy',{json:{endpoint:sub.endpoint}}).catch(()=>{}); await sub.unsubscribe(); } }catch(e){}
   DAY.bat=false; DAY.daDK=false; DAY.ep=''; DAY.dsMay=null; }
@@ -173,26 +181,56 @@ if(typeof navigator!=='undefined'&&navigator.serviceWorker&&navigator.serviceWor
 /* khối trong ⚙️ Cài đặt thông báo */
 function batTatDayTB(){ const c=caiDNTB(); c.tatDay=!c.tatDay; luu();
   if(c.tatDay){ huyDayTB().then(()=>{ toast('Đã tắt thông báo đẩy – vẫn thấy trong chuông khi mở app'); ve(); veHopTB(); }); return; }
-  if('Notification' in window&&Notification.permission==='default') Promise.resolve(Notification.requestPermission()).then(()=>dangKyDayTB()).then(()=>{ ve(); veHopTB(); });
+  if('Notification' in window&&Notification.permission==='default'){ choPhepTB(); ve(); veHopTB(); return; }
   else dangKyDayTB().then(()=>{ toast('Đã bật thông báo đẩy'); ve(); veHopTB(); }); ve(); veHopTB(); }
-function choPhepTB(){ DAY.daHoi=true; (DAY.hoi||Promise.resolve(Notification.requestPermission())).then(q=>q==='granted'?dangKyDayTB():toast('Chưa được cho phép – vào cài đặt máy để bật')).then(()=>{ ve(); veHopTB(); }).catch(()=>{}); }
-/* bản 108: băng nhắc bật thông báo ở Hôm nay + Chat (như Zalo) – máy chưa nhận thông báo đẩy thì nhắc, bấm ✕ ẩn tới lần mở app sau */
-function bangDayTB(){ if(!coDayTB()||DAY.khongCo||DAY.bat||DAY.anBang) return ''; const c=caiDNTB(); if(c.tatDay) return ''; const q=Notification.permission;
-  const nd = laIOSTB()&&typeof laAppCai==='function'&&!laAppCai() ? '🔔 <b>Muốn nhận thông báo trên iPhone / iPad:</b> mở bằng Safari → nút Chia sẻ → <b>Thêm vào MH chính</b>, rồi mở app từ biểu tượng đó.'
-    : q==='denied' ? '🔔 <b>Máy này đang chặn thông báo.</b> Vào Cài đặt của điện thoại / trình duyệt → Thông báo → cho phép trang này.'
-    : q==='default' ? '🔔 <b>Bật thông báo</b> để có tin nhắn, công văn, đề xuất là điện thoại báo ngay, kể cả khi đã tắt app.' : '';
+/* bản 109: bấm Bật phải thấy phản hồi ngay; trình duyệt không hiện câu hỏi (Samsung Internet, đã bỏ qua 1 lần, tắt quyền hỏi…) ⇒ mở hướng dẫn từng bước */
+function choPhepTB(){ DAY.daHoi=true; toast('Đang hỏi quyền thông báo…'); const t0=Date.now();
+  let p; try{ p=DAY.hoi||Promise.resolve(Notification.requestPermission()); }catch(e){ p=Promise.resolve(Notification.permission); }
+  p.then(q=>{ q=q||Notification.permission; if(q==='granted') return dangKyDayTB().then(ok=>{ toast(ok?'✅ Đã bật – điện thoại sẽ báo khi có tin':'Đã cho phép nhưng chưa đăng ký được với máy chủ – thử lại sau ít phút'); });
+    huongDanQuyenTB(q, Date.now()-t0<600); }).catch(()=>huongDanQuyenTB(Notification.permission,true)).then(()=>{ try{ ve(); veHopTB(); }catch(e){} }); }
+const laSamsungTB = () => typeof navigator!=='undefined' && /SamsungBrowser/.test(navigator.userAgent);
+/* trình duyệt / chế độ không nhận được thông báo đẩy ⇒ lý do + cách khắc phục (null = nhận được) */
+function lyDoKhongDayTB(){ if(!coMayChuTB()||hoTroDayTB()) return null; const t=trinhDuyetTB();
+  if(t.loai==='trongapp') return `<b>Đang mở trong ${esc(t.ten)} – ở đây không nhận được thông báo.</b> Bấm <b>⋯</b> (góc trên) → <b>Mở bằng trình duyệt</b>${t.ios?' (Safari)':' (Chrome)'}, đăng nhập lại.`;
+  if(t.ios&&!t.cai) return `<b>iPhone / iPad: phải cài app ra màn hình chính mới nhận được thông báo.</b> Mở trang bằng <b>Safari</b> → nút <b>Chia sẻ</b> → <b>Thêm vào MH chính</b>, rồi mở app từ biểu tượng đó.`;
+  if(t.ios) return `<b>Máy cần iOS 16.4 trở lên</b> mới nhận được thông báo. Vào <b>Cài đặt → Cài đặt chung → Cập nhật phần mềm</b>.`;
+  return `<b>${esc(t.ten)} không hỗ trợ thông báo đẩy.</b> Mở trang bằng <b>Chrome</b>${t.adr?'':' / Edge'} để nhận thông báo.`; }
+function huongDanQuyenTB(q, khongHien){ const t=trinhDuyetTB(), app = t.adr ? '<b>Cài đặt điện thoại → Ứng dụng → '+esc(t.ten)+' → Thông báo</b> phải đang bật.' : '';
+  const kieuChrome = ['Bấm <b>biểu tượng bên trái ô địa chỉ</b> (ổ khoá / ⓘ / ☰) → <b>Quyền</b> (hoặc <b>Cài đặt trang</b>) → <b>Thông báo</b> → <b>Cho phép</b>.'];
+  let buoc;
+  if(t.ios) buoc = ['Vào <b>Cài đặt iPhone → Thông báo → Văn phòng số</b> → bật <b>Cho phép thông báo</b>.','Không thấy mục đó: xoá biểu tượng app ngoài màn hình chính, mở lại bằng Safari → Chia sẻ → <b>Thêm vào MH chính</b>, mở app rồi bấm Bật.'];
+  else if(t.loai==='samsung') buoc = ['Bấm <b>≡ Menu</b> (góc dưới phải) → <b>Cài đặt</b> → <b>Trang web và tải xuống</b> → <b>Thông báo</b>: bật <b>cho phép trang web hỏi</b>; nếu thấy <b>14-225-106-41.sslip.io</b> trong danh sách chặn thì chuyển sang <b>Cho phép</b>.', app, 'Cách chắc nhất: mở trang bằng <b>Chrome</b>, đăng nhập, bấm <b>Bật</b> lại.'];
+  else if(t.loai==='firefox') buoc = ['Bấm <b>ổ khoá</b> bên trái ô địa chỉ → <b>Thông báo</b> → <b>Cho phép</b> (máy tính: bỏ chặn rồi tải lại trang).', app];
+  else if(t.loai==='safari') buoc = ['Trên Mac: menu <b>Safari → Cài đặt → Trang web → Thông báo</b> → tìm trang này → <b>Cho phép</b>.'];
+  else if(t.loai==='coccoc'||t.loai==='edge'||t.loai==='opera'||t.loai==='chrome') buoc = kieuChrome.concat(app?[app]:[], t.loai==='chrome'?[]:['Nếu vẫn không được: mở trang bằng <b>Chrome</b>.']);
+  else buoc = kieuChrome.concat(app?[app]:[], ['Nếu vẫn không được: mở trang bằng <b>Chrome</b>.']);
+  buoc = buoc.filter(Boolean);
+  const dau = q==='denied' ? `<b class="chu-do">${esc(t.ten)} đang chặn thông báo của trang này.</b>` : khongHien ? `<b>${esc(t.ten)} không hiện câu hỏi cho phép.</b> Thường do đã bỏ qua 1 lần hoặc trình duyệt đang tắt quyền hỏi.` : '<b>Chưa được cho phép.</b>';
+  hopNho(`<div class="hoi-noi"><b>🔔 Bật thông báo trên máy này</b></div><div>${dau}</div><ol style="margin:8px 0 0 18px;padding:0">${buoc.map(x=>'<li style="margin-bottom:6px">'+x+'</li>').join('')}</ol>
+    <div>Làm xong quay lại app, vào <b>Thông báo → Cài đặt</b>: thấy “✅ Máy này đang nhận thông báo đẩy” là được.</div>
+    <div class="hang phai-hang" style="margin-top:10px"><button class="nut to chinh" onclick="dongHopNho();choPhepTB()">Thử lại</button><button class="nut to" onclick="dongHopNho()">Đóng</button></div>`); }
+/* bản 108–109: băng nhắc bật thông báo ở Hôm nay + Chat (như Zalo) – máy chưa nhận thông báo đẩy thì nhắc, bấm ✕ ẩn tới lần mở app sau */
+function bangDayTB(){ if(!coMayChuTB()||DAY.khongCo||DAY.bat||DAY.anBang) return ''; const c=caiDNTB(); if(c.tatDay) return '';
+  const dong = '<button class="nut" title="Để sau" onclick="DAY.anBang=true;ve()">✕</button>';
+  const ly = lyDoKhongDayTB(); if(ly) return `<div class="kiem cam bang-add"><span>🔔 ${ly}</span><span class="hang" style="gap:6px;flex-wrap:nowrap">${dong}</span></div>`;
+  if(!hoTroDayTB()) return ''; const q=Notification.permission, t=trinhDuyetTB();
+  const nd = q==='denied' ? `🔔 <b>${esc(t.ten)} đang chặn thông báo</b> – điện thoại sẽ không báo khi có tin.`
+    : q==='default' ? '🔔 <b>Bật thông báo</b> để có tin nhắn, công văn, đề xuất là điện thoại báo ngay, kể cả khi đã tắt app.'+(t.loai==='samsung'?' Trình duyệt Samsung hay không hỏi – nên dùng <b>Chrome</b>.':'') : '';
   if(!nd) return '';
-  return `<div class="kiem cam bang-add"><span>${nd}</span><span class="hang" style="gap:6px;flex-wrap:nowrap">${q==='default'&&!(laIOSTB()&&typeof laAppCai==='function'&&!laAppCai())?'<button class="nut chinh" onclick="choPhepTB()">Bật</button>':''}<button class="nut" title="Để sau" onclick="DAY.anBang=true;ve()">✕</button></span></div>`; }
+  return `<div class="kiem cam bang-add"><span>${nd}</span><span class="hang" style="gap:6px;flex-wrap:nowrap">${q==='default'?'<button class="nut chinh" onclick="choPhepTB()">Bật</button>':'<button class="nut" onclick="huongDanQuyenTB(&quot;denied&quot;)">Cách mở</button>'}${dong}</span></div>`; }
+function thuLaiDKTB(){ DAY.loiDK=''; toast('Đang đăng ký lại…'); dangKyDayTB().then(ok=>{ toast(ok?'✅ Đã đăng ký máy này':'Chưa đăng ký được'); ve(); veHopTB(); }); }
 function anNoiDungTB(){ const c=caiDNTB(); c.anNoiDung=!c.anNoiDung; luu(); ve(); veHopTB(); }
 async function guiThuDayTB(){ const r=await apiDB('/api/push/thu',{json:{}}).catch(()=>({ok:false})); toast(r.ok?'Đã gửi thông báo thử – khoá màn hình để xem':'Máy chủ chưa gửi thử được'+(r.loi?': '+r.loi:'')); }
-function veDayTB(){ if(!coDayTB()) return quyenTB()+'<div class="ghi-chu" style="margin-top:6px">Thông báo đẩy kiểu Zalo (báo cả khi đã tắt app) chỉ có ở bản chạy trên máy chủ.</div>';
+function veDayTB(){ const ly=lyDoKhongDayTB(); if(ly) return '<h3 style="margin-top:4px">📲 Thông báo đẩy (như Zalo)</h3><div>'+ly+'</div>';
+  if(!coDayTB()) return quyenTB()+'<div class="ghi-chu" style="margin-top:6px">Thông báo đẩy kiểu Zalo (báo cả khi đã tắt app) chỉ có ở bản chạy trên máy chủ.</div>';
   const c=caiDNTB(), q=Notification.permission, iosChuaCai=laIOSTB()&&typeof laAppCai==='function'&&!laAppCai();
   const tt = c.tatDay ? '<b>Đang tắt</b> – chỉ thấy thông báo trong chuông khi mở app.'
     : iosChuaCai ? '<b>iPhone / iPad chưa cài app.</b> Mở bằng Safari → nút Chia sẻ → <b>Thêm vào MH chính</b>, rồi mở app từ biểu tượng ngoài màn hình chính để nhận thông báo (iOS 16.4 trở lên).'
-    : q==='denied' ? '<b class="chu-do">Máy này đang chặn thông báo.</b> Vào Cài đặt của điện thoại / trình duyệt → Thông báo → cho phép "Văn phòng số".'
+    : q==='denied' ? '<b class="chu-do">Máy này đang chặn thông báo.</b> <button class="nut" onclick="huongDanQuyenTB(&quot;denied&quot;)">Cách mở</button>'
     : DAY.khongCo ? 'Máy chủ chưa bật chức năng đẩy – sẽ tự dùng khi máy chủ được cập nhật.'
     : DAY.bat ? '✅ <b>Máy này đang nhận thông báo đẩy</b> ('+esc(tenMayTB())+'), kể cả khi đã tắt app.'
-    : q==='default' ? '<button class="nut chinh to" onclick="choPhepTB()">🔔 Cho phép thông báo trên máy này</button>' : '⏳ Đang đăng ký máy này với máy chủ…';
+    : q==='default' ? '<button class="nut chinh to" onclick="choPhepTB()">🔔 Cho phép thông báo trên máy này</button>'
+    : DAY.loiDK ? '<b class="chu-do">Chưa đăng ký được:</b> '+esc(DAY.loiDK)+'. Mở trang bằng <b>Chrome</b> (máy tính: Chrome / Edge), hoặc bấm <button class="nut" onclick="thuLaiDKTB()">Thử lại</button>' : '⏳ Đang đăng ký máy này với máy chủ…';
   return `<h3 style="margin-top:4px">📲 Thông báo đẩy (như Zalo)</h3><div>${tt}</div>
     <div class="hang" style="margin-top:8px;flex-wrap:wrap"><button class="nut ${c.tatDay?'':'chinh'}" onclick="batTatDayTB()">${c.tatDay?'✕ Đang tắt – bấm để bật':'✓ Nhận thông báo đẩy'}</button>
       <button class="nut ${c.anNoiDung?'chinh':''}" onclick="anNoiDungTB()">${c.anNoiDung?'✓':'✕'} Ẩn nội dung trên màn hình khoá</button>

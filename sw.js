@@ -15,5 +15,5 @@ self.addEventListener('push', e => { let d = {}; try{ d = e.data ? e.data.json()
 /* bấm thông báo ⇒ mở app đúng mục (công văn, đề xuất, tin chat…) */
 self.addEventListener('notificationclick', e => { e.notification.close(); const di = e.notification.data && e.notification.data.di;
   e.waitUntil(clients.matchAll({type:'window', includeUncontrolled:true}).then(ws => {
-    if(ws.length){ const w = ws.find(x => x.focused) || ws[0]; return w.focus().then(() => { if(di) w.postMessage({mo: di}); }); }
+    if(ws.length){ const w = ws.find(x => x.focused) || ws[0]; return Promise.resolve(w.focus ? w.focus() : null).catch(() => {}).then(() => { if(di) w.postMessage({mo: di}); }); }   /* Firefox / Safari có lúc không cho focus ⇒ vẫn chuyển tới mục */
     return clients.openWindow('./' + (di ? '?mo=' + encodeURIComponent(JSON.stringify(di)) : '')); })); });
