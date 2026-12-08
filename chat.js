@@ -110,9 +110,22 @@ function tepHtml(f){ if(f.loai&&f.loai.startsWith('image/')&&f.url) return `<img
   return `<div class="the-tep" onclick="${nhanTep(f)}"><span class="tt">${bieuTuongTep(f)}</span><div style="min-width:0"><b>${esc(f.ten)}</b><div>${coTep(f.co||0)} · bấm để mở</div></div></div>`; }
 function xemTep(url){ hopNho(`<img src="${urlAnToan(url)}" style="display:block;max-width:100%;max-height:75vh;margin:0 auto;border-radius:8px"><div class="hang phai-hang"><button class="nut to" onclick="dongHopNho()">Đóng</button></div>`); }
 /* gửi tệp: nội dung cất vào kho tệp (kho.js); ảnh nhỏ giữ thêm bản xem nhanh */
+/* bản 94: ẢNH NHỎ CHO BONG BÓNG CHAT — tin chỉ mang ảnh thu nhỏ (cạnh dài 480 điểm ảnh, JPEG 72% ≈ 20–40 KB),
+   ảnh đầy đủ (đã nén 2048 điểm ảnh ở kho.js, hoặc ảnh gốc nếu bấm "Dùng ảnh gốc") nằm trong kho tệp, bấm ảnh mới tải.
+   Trước đây tin mang cả ảnh tới 1,5 MB dạng chữ ⇒ chat nhiều ảnh làm phình dữ liệu, đầy bộ nhớ máy, đăng nhập chậm. */
+const ANH_NHO_CT = { canh:480, chatLuong:0.72 };
+async function anhNhoCT(f){ if(!/^image\/(jpeg|jpg|png|webp|heic|heif|bmp)$/i.test(f.type||'')||typeof createImageBitmap!=='function') return null;
+  let bm; try{ bm=await createImageBitmap(f,{imageOrientation:'from-image'}); }catch(e){ return null; }
+  try{ const k=Math.min(1, ANH_NHO_CT.canh/Math.max(bm.width,bm.height)), w=Math.max(1,Math.round(bm.width*k)), h=Math.max(1,Math.round(bm.height*k));
+    const c=document.createElement('canvas'); c.width=w; c.height=h; const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,w,h); g.imageSmoothingQuality='high'; g.drawImage(bm,0,0,w,h);
+    const b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',ANH_NHO_CT.chatLuong)); c.width=c.height=0; return b ? await docDataUrl(b) : null; }
+  catch(e){ return null; } finally{ bm.close&&bm.close(); } }
 function chonTep(files){ UI.chatTep=UI.chatTep||[]; const giuNoiDung=$('#chat-o').value; let cho=files.length;
-  [...files].forEach(f=>{ const x=ganTep(f); if(f.type.startsWith('image/')) x.xemNhanh=1;   /* bản 57: ảnh nén xong tự thay bản xem nhanh nhẹ hơn */
-    if(f.type.startsWith('image/') && f.size<=1500000){ const r=new FileReader(); r.onload=()=>{ if(!x.goc) x.url=r.result; xong(); }; r.readAsDataURL(f); } else xong();
+  [...files].forEach(f=>{ const x=ganTep(f);   /* không đặt xemNhanh: kho.js không ghi đè ảnh nhỏ bằng ảnh nén lớn */
+    if(f.type.startsWith('image/')) anhNhoCT(f).then(u=>{ if(u){ x.url=u; x.nho=1; xong(); }
+        else if(f.size<=300*1024){ const r=new FileReader(); r.onload=()=>{ x.url=r.result; xong(); }; r.onerror=xong; r.readAsDataURL(f); }   /* GIF động / SVG nhỏ: giữ nguyên */
+        else xong(); });
+    else xong();
     function xong(){ UI.chatTep.push(x); if(--cho===0){ ve(); $('#chat-o').value=giuNoiDung; $('#chat-o').focus(); } } }); }
 function danTep(e){ const fs=[...(e.clipboardData?.files||[])]; if(fs.length){ e.preventDefault(); chonTep(fs); } }
 /* @ nhắc tên */
@@ -146,13 +159,27 @@ function traViTriDS(){ const b=$('.chat-ben'); if(!b||!b.offsetParent||!UI.dsTop
 function sauKhiVeChat(){ const ch=UI.chatKenh; if(innerWidth<=700 && UI.chatXem!=='tin') return; docTBTheo(x=>x.k==='chat'&&x.ch===ch); (S.daDoc[S.me]=S.daDoc[S.me]||{})[ch]=new Date().toISOString();
   S.msgs.forEach(m=>{ if(m.ch===ch&&m.u!==S.me&&thayTin(m)&&!m.seen.includes(S.me)) m.seen.push(S.me); }); luu();
   $('#menu').innerHTML=veMenu('chat');
-  const box=$('#chat-tin'); if(!box) return;
+  const box=$('#chat-tin'); if(!box) return; ganCuonCT(box,ch);
   if(UI.chatNhay){ const el=$('#tin-'+UI.chatNhay); if(el){ el.scrollIntoView({block:'center'}); setTimeout(()=>{ UI.chatNhay=null; el.classList.remove('nhay'); },2500); return; } }
-  box.scrollTop=box.scrollHeight; }
+  if(UI.chatGiuDay!=null){ box.scrollTop=box.scrollHeight-UI.chatGiuDay; return; }   /* vừa nạp tin cũ: giữ đúng tin đang đọc */
+  if(UI.chatCuonKenh===ch && UI.chatXaDay){ box.scrollTop=UI.chatTop; return; }      /* đang đọc tin cũ: tin mới tới không kéo tuột xuống đáy */
+  box.scrollTop=box.scrollHeight; UI.chatCuonKenh=ch; UI.chatXaDay=false;
+  let dat=box.scrollTop; box.querySelectorAll('img').forEach(i=>{ if(!i.complete) i.addEventListener('load',()=>{ if(UI.chatGiuDay==null&&UI.chatCuonKenh===ch&&Math.abs(box.scrollTop-dat)<2){ box.scrollTop=box.scrollHeight; dat=box.scrollTop; UI.chatXaDay=false; } },{once:true}); }); }   /* ảnh nạp xong làm khung cao lên: bám lại đáy */
+/* bản 94: cuộn khung tin — nhớ vị trí; cuộn tới đầu thì nạp tin cũ từ máy chủ (taiTinCuDB của dongbo.js, chỉ chế độ máy chủ) */
+function ganCuonCT(box,ch){ box.onscroll=()=>{ UI.chatCuonKenh=ch; UI.chatTop=box.scrollTop; UI.chatXaDay=box.scrollHeight-box.scrollTop-box.clientHeight>150;
+    if(box.scrollTop<80) taiTinCuCT(box,ch); }; }
+function taiTinCuCT(box,ch){ if(typeof taiTinCuDB!=='function'||typeof DB==='undefined'||!DB.bat) return;
+  UI.chatHetCu=UI.chatHetCu||{}; if(UI.chatDangCu||UI.chatHetCu[ch]) return; UI.chatDangCu=true;
+  const bao=document.createElement('div'); bao.className='tin-he'; bao.id='tai-tin-cu'; bao.textContent='Đang tải tin cũ hơn…'; box.prepend(bao);
+  UI.chatGiuDay=box.scrollHeight-box.scrollTop;
+  Promise.resolve().then(()=>taiTinCuDB(ch)).then(n=>{ if(!n) UI.chatHetCu[ch]=1; if(n&&UI.chatKenh===ch) ve(); })
+    .catch(e=>{ console.warn('taiTinCuDB',e); toast('Chưa tải được tin cũ – thử lại sau'); })
+    .finally(()=>{ $('#tai-tin-cu')?.remove(); UI.chatGiuDay=null; UI.chatDangCu=false; }); }
 function nhayTin(id){ UI.chatNhay=id; ve(); }
 function ghimTin(id){ const m=S.msgs.find(x=>x.id===id); m.pin=!m.pin; luu(); ve(); }
 const nhomDaTan = ch => !!(ch&&ch.startsWith('n:')&&(NH(ch.slice(2))||{}).giaiTan);
-function guiTin(){ if(nhomDaTan(UI.chatKenh)){ toast('Nhóm đã giải tán, không nhắn tiếp được'); return; } if(kenhKhoa(UI.chatKenh)){ toast('Kênh đã khoá, không nhắn được'); return; } const o=$('#chat-o'); const t=o.value.trim(); const tep=UI.chatTep||[]; if(!t&&!tep.length) return;
+function guiTin(){ UI.chatXaDay=false;   /* tự gửi tin ⇒ luôn xuống đáy */
+  if(nhomDaTan(UI.chatKenh)){ toast('Nhóm đã giải tán, không nhắn tiếp được'); return; } if(kenhKhoa(UI.chatKenh)){ toast('Kênh đã khoá, không nhắn được'); return; } const o=$('#chat-o'); const t=o.value.trim(); const tep=UI.chatTep||[]; if(!t&&!tep.length) return;
   const tag=S.users.filter(u=>u.id!==S.me&&t.includes('@'+u.name)).map(u=>u.id);
   const mm={id:uid('m'),ch:UI.chatKenh,u:S.me,t,at:new Date().toISOString(),reply:UI.chatTraLoi,pin:false,chidao:null,seen:[],tag,files:tep}; S.msgs.push(mm); baoTinChat(mm);
   UI.chatTraLoi=null; UI.chatTep=[]; UI.chatTag=[]; if(!luu()) return; ve(); setTimeout(()=>$('#chat-o')?.focus(),30); }
@@ -182,7 +209,7 @@ function veChiDao(){ moHop(`<div class="dau"><h2 style="margin:0">📌 Gửi ch�
     ${CD.files.length?'<div class="ghi-chu">Người nhận mở việc là thấy tệp, bấm để xem / tải về.</div>':''}
     <label class="nhan-o">5. Tuỳ chọn</label><div class="hang"><label><input type="checkbox" ${CD.gap?'checked':''} onchange="CD.gap=this.checked"> Gấp</label><label><input type="checkbox" ${CD.canNhan?'checked':''} onchange="CD.canNhan=this.checked"> Bắt buộc bấm “Đã nhận”</label></div>
   </div><div class="chan"><button class="nut to" onclick="dongHop()">Huỷ</button><button class="nut chinh to" onclick="guiChiDao()">📌 Gửi chỉ đạo</button></div>`,'min(720px,96vw)'); }
-function guiChiDao(){ const noi=(CD.noi||'').trim(); if(!noi){ toast('Nhập nội dung chỉ đạo'); return; } if(!CD.ds.length){ toast('Chọn người hoặc đơn vị nhận'); return; } const loi=loiNoiNhan(CD.ds); if(loi){ toast(loi); return; }
+function guiChiDao(){ UI.chatXaDay=false; const noi=(CD.noi||'').trim(); if(!noi){ toast('Nhập nội dung chỉ đạo'); return; } if(!CD.ds.length){ toast('Chọn người hoặc đơn vị nhận'); return; } const loi=loiNoiNhan(CD.ds); if(loi){ toast(loi); return; }
   if(typeof choGiaoNghi==='function'&&!choGiaoNghi(uidsNhan(CD.ds),CD.han,guiChiDao)) return;   /* bản 74: ngày nghỉ phép không giao việc */
   const ch=UI.chatKenh, now=new Date().toISOString(); let goc=CD.tuTin?S.msgs.find(m=>m.id===CD.tuTin):null;
   const nhom=ch.startsWith('n:'), nguoiNhan=[...new Set(CD.ds.flatMap(n=>n.t==='u'?[n.id]:[O(n.id).head]).filter(Boolean))];

@@ -109,6 +109,34 @@
  },
  "ban": [
   {
+   "ban": 94,
+   "ngay": "2026-12-08",
+   "tom": "Chat gửi ảnh nhẹ hơn nhiều (tin chỉ mang ảnh nhỏ, bấm mới mở ảnh đầy đủ); đang đọc tin cũ thì tin mới tới không kéo tuột xuống cuối.",
+   "muc": [
+    {
+     "l": "chat",
+     "k": "sua",
+     "t": "Ảnh gửi trong chat: bong bóng tin chỉ mang ảnh thu nhỏ (cạnh dài 480 điểm ảnh, khoảng 5–40 KB thay vì tới 1,5 MB). Bấm ảnh mở bản đầy đủ trong kho tệp (đã nén 2048 điểm ảnh, hoặc ảnh gốc nếu bấm “Dùng ảnh gốc”).",
+     "anh": {
+      "chat": "Chat nhiều ảnh không làm đầy bộ nhớ máy, mở kênh nhanh hơn",
+      "chung": "Dữ liệu đồng bộ lên máy chủ nhỏ hơn"
+     },
+     "dl": "Tin cũ giữ nguyên; chỉ tin gửi từ bản này mang ảnh nhỏ.",
+     "kt": "Gửi ảnh 3000×2000: tin mang ảnh 7 KB, bấm mở ảnh 2048×1365."
+    },
+    {
+     "l": "chat",
+     "k": "sua",
+     "t": "Cuộn khung tin: đang kéo lên đọc tin cũ thì tin mới tới không kéo xuống cuối; tự gửi tin thì xuống cuối; ảnh nạp xong vẫn bám đúng tin cuối. Chế độ máy chủ: cuộn tới đầu sẽ tải tin cũ hơn (khi máy chủ có chức năng này), giữ đúng tin đang đọc.",
+     "anh": {
+      "chat": "Đọc lại tin cũ không bị nhảy"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Kéo lên giữa khung + tin mới tới ⇒ vị trí giữ nguyên; giả lập nạp 5 tin cũ ⇒ tin đang đọc không xê dịch."
+    }
+   ]
+  },
+  {
    "ban": 93,
    "ngay": "2026-12-08",
    "tom": "Máy chủ chịu được nhiều người mở app cùng lúc hơn (thử 2.000 máy kết nối trong 2,5 giây); mở quá nhiều tab thì tab cũ tạm nhường kết nối. Bản GitHub không đổi.",
