@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 115,
+   "ngay": "2026-12-08",
+   "tom": "Chat báo như Zalo: tin thường trong kênh phòng / đơn vị cũng báo mọi người trong kênh; mỗi người tự tắt báo từng hội thoại bằng nút 🔔 (vẫn báo khi bị @nhắc tên).",
+   "muc": [
+    {
+     "l": "chat",
+     "k": "moi",
+     "t": "Tin thường trong kênh phòng / đơn vị báo mọi thành viên kênh (không báo cấp trên chỉ xem qua phạm vi). 1 người gửi liên tục trong 1 kênh gộp 1 lần báo / 20 giây. Đầu hội thoại có nút 🔔 / 🔕 tắt – bật thông báo riêng hội thoại đó (kênh, nhóm, chat riêng), lưu ở caiTB[u].tatKenh; tin @nhắc tên vẫn báo dù đã tắt. Kênh khoá không báo. Tin chỉ đạo giữ như cũ (chỉ người được giao).",
+     "anh": {
+      "tb": "Thông báo chat thêm loại tin kênh; chuông / khung nổi bỏ tin của hội thoại đã tắt"
+     },
+     "dl": "Thông báo mới có thêm trường kenh:1 (tin kênh) / nhac:1 (@nhắc tên); cài đặt riêng thêm tatKenh. Không di trú.",
+     "kt": "Tài khoản A nhắn thường trong kênh phòng ⇒ mọi người trong phòng có thông báo; B bấm 🔕 ở kênh đó ⇒ B không còn báo, trừ khi bị @nhắc. Khổ 280 / 375 / 768 / 1440 đầu hội thoại không tràn, không xuống hàng thêm."
+    }
+   ]
+  },
+  {
    "ban": 114,
    "ngay": "2026-12-08",
    "tom": "Thêm mục 📘 Hướng dẫn – quy định: 6 tab (bắt đầu, thông báo, hướng dẫn sử dụng, quy định, biểu mẫu, hỏi đáp) và nút ❓ trên từng màn.",

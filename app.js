@@ -3,7 +3,7 @@ let KEY = 'vanphongso_banmau';   // bản máy chủ: dongbo.js đổi thành kh
 /* PB_APP = số phiên bản app (khớp tên bộ nhớ đệm trong sw.js: vps-banmau-<PB_APP>). Cập nhật app KHÔNG xoá dữ liệu đang thử:
    chỉ tạo dữ liệu mẫu khi máy CHƯA có dữ liệu; phần mới thêm bằng các bước bổ sung trong taiDuLieu();
    trước mỗi lần lên bản mới, giữ 1 bản dữ liệu cũ ở KEY+'_truoc_capnhat' để khôi phục nếu cần. */
-const PB_APP = 114, PB_DL = 8;
+const PB_APP = 115, PB_DL = 8;
 /* bản 56: lời chào theo giới tính — u.gt (nam / nu) ghi ở Sửa tài khoản; người mẫu có sẵn bảng dưới */
 const GT_MAU = {u1:'nam',u2:'nu',u3:'nam',u4:'nam',u5:'nu',u6:'nam',u7:'nu',u8:'nam',u9:'nu',u10:'nam',u11:'nam',u12:'nu',u13:'nam',u14:'nu',u15:'nam',u16:'nu',u17:'nam',u18:'nu',u19:'nam',u20:'nu',
                  u21:'nu',u22:'nu',u23:'nam',u24:'nam',u25:'nu',u26:'nu',u27:'nu',u28:'nu'};
@@ -103,6 +103,12 @@ const donViDungDau = uidv => S.org.filter(o=>o.head===uidv);
 /* bản 62: PHỤ TRÁCH — o.phuTrach=[{u,ten}] (VD Phó TGĐ phụ trách P.Kế toán, P.Đầu tư): người phụ trách quản lý cả nhánh như trưởng (xem / giao việc, KPI) */
 const phuTrachCua = uidv => S.org.filter(o=>(o.phuTrach||[]).some(x=>x.u===uidv));
 function phamVi(uidv){ const u=U(uidv); if(laQuanTri(u)) return S.org.map(o=>o.id); const s=new Set(); donViDungDau(uidv).concat(phuTrachCua(uidv)).forEach(o=>cayDuoi(o.id).forEach(x=>s.add(x))); return [...s]; }
+/* bản 114 (UAT anh Vũ, anh chốt 08/12/2026): CHỈ ĐẠO chỉ dành cho người có cấp dưới – trưởng / phó / phụ trách đơn vị, lãnh đạo, quản trị.
+   Nhân viên vẫn giao việc cho đồng nghiệp bằng “＋ Giao việc”. Máy chủ kiểm lại bằng chính hàm này (loiTaoMuc). */
+let _cdNho={k:'',v:false,t:0};   /* vẽ chat gọi cho từng tin – nhớ 2 giây */
+function duocChiDao(uidv=S.me){ const u=U(uidv); if(!u||!u.id||u.trangThai==='khoa') return false;
+  const k=uidv+'|'+S.org.length+'|'+S.users.length, n=Date.now(); if(_cdNho.k===k&&n-_cdNho.t<2000) return _cdNho.v;
+  _cdNho={k,t:n,v:false}; return _cdNho.v = laQuanTri(u) || phamVi(uidv).length>0 || S.org.some(o=>truongPho(o.id).includes(uidv)) || (typeof laLanhDao==='function'&&laLanhDao(u)); }
 function quanLyCua(uidv){ const u=U(uidv); const o=O(u.org); if(o.head!==uidv) return o.head;
   const pt=(o.phuTrach||[]).map(x=>x.u).find(id=>id!==uidv&&U(id)&&U(id).trangThai!=='khoa'); if(pt) return pt;   /* bản 62: trưởng đơn vị có người phụ trách ⇒ người phụ trách là cấp trên */
   const cha=O(o.parent); return cha?cha.head:null; }

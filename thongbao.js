@@ -4,13 +4,22 @@
    iPhone cần iOS 16.4+ và đã "Thêm vào màn hình chính". */
 const LOAI_TB = {cv:['📄','Công văn'], viec:['✅','Việc được giao'], chat:['💬','Chat'], tin:['📰','Bảng tin'], lich:['📅','Lịch nhắc'], tt:['💰','Đề nghị thanh toán'], tr:['📑','Tờ trình'], dx:['📝','Đề nghị, Đề xuất']};
 function caiDatTB(u=S.me){ S.caiTB=S.caiTB||{}; const c=S.caiTB[u]=S.caiTB[u]||{}; Object.keys(LOAI_TB).forEach(k=>{ if(c[k]===undefined) c[k]=true; }); return c; }   /* bản 104: loại chưa chọn = BẬT (trước đây nút hiện ✕ cho thanh toán / tờ trình / đề xuất dù vẫn báo) */
-function baoTin(ds,loai,t,di){ S.tb=S.tb||[]; const now=new Date().toISOString();
-  [...new Set(ds)].filter(u=>u&&u!==S.me).forEach(u=>S.tb.push({id:uid('tb'),u,loai,t,di,at:now,doc:false,bao:false})); }
+function baoTin(ds,loai,t,di,them){ S.tb=S.tb||[]; const now=new Date().toISOString();
+  [...new Set(ds)].filter(u=>u&&u!==S.me).forEach(u=>S.tb.push(Object.assign({id:uid('tb'),u,loai,t,di,at:now,doc:false,bao:false},them||{}))); }
+/* bản 114 (anh chốt 08/12/2026 "báo như Zalo"): tin thường trong KÊNH PHÒNG / ĐƠN VỊ cũng báo mọi thành viên kênh (thanhVienDV – không báo cấp trên chỉ xem qua phạm vi).
+   Gộp: 1 người gửi liên tục trong 1 kênh chỉ báo 1 lần / 20 giây – điện thoại vẫn gộp chung 1 thông báo theo hội thoại (đỡ dội + đỡ phình dữ liệu). Mỗi người tự TẮT BÁO từng kênh / nhóm / chat riêng (caiTB[u].tatKenh[ch]);
+   tin @nhắc tên (nhac:1) vẫn báo dù đã tắt – như Zalo. Máy chủ đọc caiTB[u].tatKenh để không đẩy. */
+const TB_KENH_GOP = 20000;
+const kenhTatTB = (ch,u) => { const c=caiDatTB(u||S.me); return !!(c.tatKenh&&c.tatKenh[ch]); };
+function tatKenhTB(ch){ const c=caiDatTB(S.me); c.tatKenh=c.tatKenh||{}; if(c.tatKenh[ch]) delete c.tatKenh[ch]; else c.tatKenh[ch]=1; luu();
+  toast(c.tatKenh[ch]?'🔕 Đã tắt thông báo hội thoại này – vẫn báo khi có người @nhắc tên bạn':'🔔 Đã bật lại thông báo hội thoại này'); ve(); }
 function baoTinChat(m){ const ch=m.ch, ten=U(S.me).name, ngan=(m.t||'📎 Tệp').slice(0,70);
   if(ch.startsWith('r:')) baoTin(ch.split(':').slice(1),'chat',`${ten}: ${ngan}`,{k:'chat',ch});
   else if(ch.startsWith('n:')) baoTin(NH(ch.slice(2)).tv.filter(u=>!(m.tag||[]).includes(u)),'chat',`${ten} trong nhóm “${tenKenh(ch)}”: ${ngan}`,{k:'chat',ch});
-  if((m.tag||[]).length) baoTin(m.tag,'chat',`${ten} nhắc bạn trong ${tenKenh(ch)}: ${ngan}`,{k:'chat',ch}); }
-const tbCuaToi = () => (S.tb||[]).filter(x=>x.u===S.me && caiDatTB()[x.loai]!==false);
+  else if(ch.startsWith('k:')&&!kenhKhoa(ch)&&typeof thanhVienDV==='function'){ UI.tbKenhLuc=UI.tbKenhLuc||{}; const l=UI.tbKenhLuc[ch]||0, bay=Date.now();
+    if(bay-l>=TB_KENH_GOP){ UI.tbKenhLuc[ch]=bay; baoTin(thanhVienDV(ch.slice(2)).filter(u=>!(m.tag||[]).includes(u)),'chat',`${ten} trong “${tenKenh(ch)}”: ${ngan}`,{k:'chat',ch},{kenh:1}); } }
+  if((m.tag||[]).length) baoTin(m.tag,'chat',`${ten} nhắc bạn trong ${tenKenh(ch)}: ${ngan}`,{k:'chat',ch},{nhac:1}); }
+const tbCuaToi = () => (S.tb||[]).filter(x=>x.u===S.me && caiDatTB()[x.loai]!==false && !(x.loai==='chat'&&!x.nhac&&x.di&&x.di.ch&&kenhTatTB(x.di.ch)));
 const soTB = () => tbCuaToi().filter(x=>!x.doc).length;
 function docTBTheo(f){ let doi=false; (S.tb||[]).forEach(x=>{ if(x.u===S.me&&!x.doc&&x.di&&f(x.di)){ x.doc=true; doi=true; } }); if(doi){ luu(); const n=soTB(), b=$('#nut-tb'); if(b) b.innerHTML='🔔'+(n?`<span class="so-tb">${n}</span>`:''); } }
 function moTB(id){ const x=S.tb.find(t=>t.id===id); if(!x) return; x.doc=true; luu(); dongHop(); diToi(x.di); }
