@@ -33,9 +33,60 @@ function boThungRac(loai, ban, ten, them){
 }
 /* Dọn mục quá hạn – gọi trong taiDuLieu() */
 function donThungRac(){
-  if(!Array.isArray(S.thungRac)) return;
+  if(!Array.isArray(S.thungRac)) S.thungRac = [];
   const moc = Date.now() - TR_HAN*86400000;
   S.thungRac = S.thungRac.filter(x => new Date(x.at).getTime() >= moc);
+  if(!S.trMauV){ try{ mauThungRac(); }catch(e){ console.warn('trMauV', e); } S.trMauV = 1; }
+}
+
+/* Bản 92 (anh yêu cầu 08/12/2026 "thêm dữ liệu test về xoá huỷ để kiểm tra"): CHỈ THÊM 1 lần, không đụng dữ liệu đang có.
+   16 mục thùng rác đủ loại / nhiều người xoá – có mục sắp hết hạn, mục vướng (đã có số, đơn vị cha không còn, đã có lại) – và 3 việc đã huỷ. */
+function mauThungRac(){
+  const coU = id => (S.users || []).some(u => u.id === id), now = Date.now();
+  const luc = (ngay, gio) => new Date(now - ngay*86400000 - (gio || 0)*3600000).toISOString();
+  const ngayTu = n => { const d = new Date(now + n*86400000); return d.toISOString().slice(0,10); };
+  const sao = x => x ? JSON.parse(JSON.stringify(x)) : null;
+  const ds = [];
+  const them = (loai, ban, ten, u, ngay, gio, th) => { if(!coU(u)) return;
+    ds.push({ id: 'trmau' + (ds.length + 1), loai, ban, ten: ten || tenBG(ban), u, dn: u, at: luc(ngay, gio), them: th || null }); };
+  // Lịch
+  them('lich', {id:'lhtr1', u:'u1', ten:'Họp giao ban khối kinh doanh (đã huỷ)', loai:'hop', ngay:ngayTu(2), gio:'14:00', den:'15:30', noi:'Phòng họp tầng 3', moi:['u7','u12'], nhac:15, hinhThuc:'tructiep'}, null, 'u28', 1, 2);
+  them('lich', {id:'lhtr2', u:'u3', ten:'Khám răng định kỳ', loai:'canhan', ngay:ngayTu(3), gio:'17:00', den:'18:00', nhac:30}, null, 'u3', 3, 1);
+  them('lich', {id:'lhtr3', u:'u6', ten:'Đi kiểm tra kho bãi Phù Cát', loai:'canhan', ngay:ngayTu(-25), gio:'08:00', den:'11:00', noi:'Kho Phù Cát'}, null, 'u6', 29, 3);   // sắp hết hạn 30 ngày
+  const lhCo = (S.lichHen || [])[0]; if(lhCo) them('lich', sao(lhCo), null, 'u1', 2, 5);   // vướng: đã có lại trong dữ liệu
+  // Bảng tin
+  them('tin', {id:'bttr1', u:'u2', pham:'PT', tieuDe:'Thông báo lịch cắt điện ngày 14/12', noiDung:'Cắt điện toàn khu văn phòng từ 7:00–11:00 để bảo trì trạm biến áp.', at:luc(7)}, 'Thông báo lịch cắt điện ngày 14/12', 'u22', 6, 4);
+  // Công văn nháp + công văn đã có số (vướng)
+  const cvMau = sao((S.cv || []).find(c => c.status === 'nhap')) || {kind:'noibo', loai:'CV', khan:'thuong', nhan:[], files:[], xl:{}, log:[]};
+  them('cv', Object.assign(sao(cvMau), {id:'cvtr1', status:'nhap', so:'', soTT:undefined, tuOrg:'CQ-TCKT', nguoiSoan:'u15', nguoiKy:'u1', trich:'V/v điều chỉnh kế hoạch kiểm kê cuối năm 2026', nhan:['XNTL','DBD'], log:[{u:'u15', t:'Soạn dự thảo', at:luc(5)}]}), null, 'u15', 2, 6);
+  them('cv', Object.assign(sao(cvMau), {id:'cvtr2', status:'phathanh', so:'531/CVPT', soTT:531, tuOrg:'CQ-HCNS', nguoiSoan:'u22', nguoiKy:'u1', trich:'V/v tổ chức tất niên năm 2026', nhan:['XNTL','NS','DBD'], log:[{u:'u22', t:'Soạn dự thảo', at:luc(9)}]}), null, 'uadmin', 4, 2);
+  // Đề nghị thanh toán / tờ trình / đề xuất – bản nháp
+  them('dntt', {id:'tttr1', loai:'tu', so:'', dv:'XNTL', org:'XNTL-KD', nguoiTao:'u8', noiDung:'Tạm ứng công tác phí đi Hà Nội gặp khách hàng IKEA', soTien:8500000, hanTT:ngayTu(5), status:'nhap', buoc:0, luong:[], files:{deNghi:[], hoaDon:[], chungTu:[]}, log:[{u:'u8', t:'Tạo bản nháp', at:luc(10)}]}, 'Tạm ứng công tác phí đi Hà Nội gặp khách hàng IKEA – 8.500.000 đ', 'u8', 9, 1);
+  them('ttr', {id:'trtr1', loai:'tgd', dv:'DBD', org:'DBD-KT', nguoiTao:'u14', nguoiKy:'u13', so:'', trich:'V/v mua xe nâng 3 tấn cho kho thành phẩm', noiDung:'Xe nâng hiện có đã hết khấu hao, hỏng thường xuyên.', kinhPhi:520000000, khan:'thuong', status:'nhap', files:{toTrinh:[], kem:[]}, yKien:[], log:[{u:'u14', t:'Soạn tờ trình', at:luc(13)}]}, null, 'u13', 12, 3);
+  them('dx', {id:'dxtr1', f:{}, bang:[{ten:'Găng tay chống cắt', dvt:'đôi', sl:120, gia:45000},{ten:'Kính bảo hộ', dvt:'cái', sl:40, gia:60000}], noiDung:'', files:[], han:ngayTu(7), lienKet:'', theoDoi:[], ketQua:null, log:[{u:'u10', t:'Tạo bản nháp', at:luc(21)}], taoLuc:luc(21), capNhat:luc(21), loai:'vpp', dv:'XNTL', org:'XNTL-PX', nguoiTao:'u10', tieuDe:'Mua bảo hộ lao động quý I/2027 – PX Tinh chế', so:'', duyet:[], xuLy:null, buoc:0, status:'nhap'}, null, 'u10', 20, 2);
+  // Đơn vị (có 1 mục vướng vì đơn vị cha không còn) + vai trò + loại đề xuất
+  them('dv', {id:'XNTL-QA', name:'Phòng Quản lý chất lượng', loai:'Phòng', parent:'XNTL', head:null}, 'Phòng Quản lý chất lượng', 'uadmin', 15, 1);
+  them('dv', {id:'XNTL-QA-KH', name:'Tổ kiểm hàng xuất khẩu', loai:'Tổ', parent:'XNTL-QA', head:null}, 'Tổ kiểm hàng xuất khẩu', 'uadmin', 15, 0);
+  them('vai', {id:'kiemsoatnb', ten:'Kiểm soát nội bộ (xem báo cáo)', quyen:[], dv:true}, 'Kiểm soát nội bộ (xem báo cáo)', 'uadmin', 7, 2, {users:['u15','u9'].filter(coU)});
+  them('loaidx', {id:'congtacnn', ic:'✈️', ten:'Đề nghị đi công tác nước ngoài', nhom:'Hành chính', moTa:'Đi công tác nước ngoài (hộ chiếu, visa, công tác phí)', luong:['tp','gd'], xuLy:'hcns',
+    truong:[{k:'f1', ten:'Nơi đến', kieu:'text', bb:true},{k:'f2', ten:'Từ ngày – đến ngày', kieu:'text', bb:true},{k:'f3', ten:'Dự trù chi phí', kieu:'tien'}]}, 'Đề nghị đi công tác nước ngoài', 'uadmin', 5, 3);
+  // Chữ ký + dòng KPI
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="80"><path d="M10 60 C 40 10, 70 10, 90 50 S 150 80, 180 30 S 220 20, 230 50" stroke="#0b3d91" stroke-width="3" fill="none"/></svg>';
+  them('chuky', 'data:image/svg+xml,' + encodeURIComponent(svg), 'Chữ ký của ' + ((U('u6') || {}).name || 'u6'), 'u6', 11, 2, {uid:'u6'});
+  const the = (S.cards || []).find(c => !c.khoa && (c.rows || []).length);
+  if(the){ const r = sao(the.rows[0]); r.id = 'kpitr1'; r.w = 5; them('kpi', r, ((typeof K === 'function' ? K(r.code).name : r.code) || r.code) + ' (thẻ ' + the.id + ')', 'u7', 8, 1, {cid:the.id}); }
+  // không thêm mục trùng mã đã có trong thùng rác
+  const da = new Set((S.thungRac || []).map(x => x.id));
+  S.thungRac = (S.thungRac || []).concat(ds.filter(x => !da.has(x.id)));
+  // 3 việc đã huỷ (người giao bấm ↺ Mở lại để thử)
+  S.tasks = S.tasks || [];
+  const viec = (id, title, creator, assignee, ngayHuy, ly) => { if(!coU(creator) || !coU(assignee) || S.tasks.some(x => x.id === id)) return;
+    S.tasks.push({id, title, desc:'', creator, assignee, assigneeOrg:null, due:ngayTu(-ngayHuy + 3), status:'huy', priority:'tb', parent:null, kpi:null, repeat:null,
+      doneAt:null, huyAt:ngayTu(-ngayHuy), huyLy:ly, created:luc(ngayHuy + 4), comments:[{u:creator, t:'Huỷ việc: ' + ly, at:luc(ngayHuy)}],
+      log:[{u:creator, t:'Giao việc', at:luc(ngayHuy + 4)},{u:creator, t:'Huỷ việc: ' + ly, at:luc(ngayHuy)}], tuChat:null, nhan:null}); };
+  viec('whuy1', 'Khảo sát phần mềm chấm công mới', 'u3', 'u5', 2, 'Tạm dừng, chờ ngân sách 2027');
+  viec('whuy2', 'Chuẩn bị hồ sơ dự thầu lô bàn ghế Úc', 'u6', 'u8', 5, 'Khách hàng huỷ đơn đặt hàng');
+  viec('whuy3', 'Tổng hợp ý kiến góp ý quy chế lương', 'u1', 'u22', 9, 'Giao trùng với Ban KPI – chuyển Ban KPI làm');
 }
 /* quản trị thùng rác: người có quyền xem tất cả / quản trị hệ thống / sao lưu ⇒ thấy mục của mọi người */
 const qtTR = u => !!u && (laQuanTri(u) || (typeof laQTHT==='function' && laQTHT(u)) || coQuyen(u,'saoLuu'));
@@ -121,7 +172,8 @@ function chonTR(id, on){ UI.trChon = UI.trChon || {}; if(on) UI.trChon[id] = 1; 
 function chonHetTR(on){ UI.trChon = {}; if(on) locTR().forEach(x => UI.trChon[x.id] = 1); ve(); }
 const dsChonTR = () => Object.keys(UI.trChon || {}).filter(id => locTR().some(x => x.id === id));
 
-function viecHuyTR(){ return (S.tasks || []).filter(t => t.status === 'huy' && giaoViec(t)).sort((a,b) => String(b.huyAt||'').localeCompare(String(a.huyAt||''))); }
+function viecHuyTR(){ const qt = qtTR(toi()), n = UI.trNguoi;
+  return (S.tasks || []).filter(t => t.status === 'huy' && (giaoViec(t) || qt) && (!n || t.creator === n || t.assignee === n || (t.phoiHop || []).includes(n))).sort((a,b) => String(b.huyAt||'').localeCompare(String(a.huyAt||''))); }
 
 function trangThungRac(){
   const tat = dsThungRac(), ds = locTR(), chon = dsChonTR(), qt = qtTR(toi());
@@ -152,10 +204,10 @@ function trangThungRac(){
     </div>
     <div id="tr-ds" style="margin-top:10px">${ds.length ? ds.map(dong).join('') : `<div class="ghi-chu">${tat.length ? 'Không có mục khớp bộ lọc.' : 'Thùng rác trống.'}</div>`}</div></div>
   <div class="the" style="margin-top:12px"><h3 style="margin:0 0 6px">✅ Việc đã huỷ (${vh.length})</h3>
-    <div class="ghi-chu">Việc không xoá được, chỉ <b>Huỷ</b>. Người giao việc bấm <b>↺ Mở lại</b> để việc chạy tiếp, lý do ghi vào nhật ký việc.</div>
-    ${vh.length ? vh.slice(0, 50).map(t => `<div class="tr-dong"><span class="tr-ic">✅</span><span class="tr-noi"><b class="tr-ten">${esc(t.title)}</b>
-      <span>Người làm ${esc((U(t.assignee) || {}).name || '')} · huỷ ${t.huyAt ? ngayVN(t.huyAt) : ''}${t.huyLy ? ' · lý do: ' + esc(t.huyLy) : ''}</span></span>
-      <button class="nut" onclick="moLaiViec('${t.id}')">↺ Mở lại</button></div>`).join('') : '<div class="ghi-chu">Không có việc đã huỷ do bạn giao.</div>'}</div>`;
+    <div class="ghi-chu">Việc không xoá được, chỉ <b>Huỷ</b>. Người giao việc bấm <b>↺ Mở lại</b> để việc chạy tiếp, lý do ghi vào nhật ký việc.${qtTR(toi()) ? ' Quản trị thấy việc huỷ của mọi người (lọc theo ô 👤 ở trên); chỉ người giao mở lại được.' : ''}</div>
+    ${vh.length ? vh.slice(0, 50).map(t => `<div class="tr-dong tr-vh"><span class="tr-ic">✅</span><span class="tr-noi"><b class="tr-ten">${esc(t.title)}</b>
+      <span>Giao bởi ${esc(tenTK(U(t.creator)) || t.creator)} · người làm ${esc(tenTK(U(t.assignee)) || '')} · huỷ ${t.huyAt ? ngayVN(t.huyAt) : ''}${t.huyLy ? ' · lý do: ' + esc(t.huyLy) : ''}</span></span>
+      ${giaoViec(t) ? `<button class="nut" onclick="moLaiViec('${t.id}')">↺ Mở lại</button>` : `<span class="ghi-chu">Chỉ người giao mở lại được</span>`}</div>`).join('') : `<div class="ghi-chu">${qtTR(toi()) ? 'Không có việc đã huỷ' + (UI.trNguoi ? ' của người đang lọc.' : '.') : 'Không có việc đã huỷ do bạn giao.'}</div>`}</div>`;
 }
 /* gõ ô tìm không vẽ lại cả trang (giữ con trỏ) */
 function veTRds(){ const b = $('#tr-ds'); if(!b){ ve(); return; } ve(); const o = document.querySelector('.tr-loc input[type=search]'); if(o){ o.focus(); o.setSelectionRange(o.value.length, o.value.length); } }

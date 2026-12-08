@@ -1296,4 +1296,7 @@ img.anh-dd{display:inline-block;border-radius:50%;object-fit:cover;flex:none;bac
   .tr-noi>span{line-height:1.45}
   .tr-loc>select,.tr-loc>input[type=search]{flex:1 1 100%;min-width:0;max-width:100%}
   .tr-nut>.nut,.tr-loc>.nut{white-space:normal;text-align:left;max-width:100%}
+  .tr-dong.tr-vh{grid-template-columns:minmax(0,1fr)}
+  .tr-dong.tr-vh>*{grid-column:1;grid-row:auto}
+  .tr-dong.tr-vh>.ghi-chu{font-weight:600}
 }

@@ -109,6 +109,32 @@
  },
  "ban": [
   {
+   "ban": 92,
+   "ngay": "2026-12-08",
+   "tom": "Thêm dữ liệu thử cho Thùng rác (16 mục đã xoá, 3 việc đã huỷ) để kiểm tra khôi phục; quản trị thấy việc đã huỷ của mọi người.",
+   "muc": [
+    {
+     "l": "chung",
+     "k": "moi",
+     "t": "Dữ liệu thử Thùng rác: 16 mục bị xoá đủ loại (lịch, bảng tin, công văn, đề nghị thanh toán, tờ trình, đề xuất, đơn vị, vai trò, loại đề xuất, chữ ký, dòng KPI) do nhiều người xoá, có mục còn 1 ngày, có mục vướng (đã có số, đơn vị cấp trên không còn, đã có lại) + 3 việc đã huỷ để thử ↺ Mở lại.",
+     "anh": {
+      "viec": "3 việc đã huỷ mẫu (whuy1–3)",
+      "qt": "vai trò mẫu “Kiểm soát nội bộ”, đơn vị mẫu “Phòng Quản lý chất lượng” chỉ nằm trong thùng rác"
+     },
+     "dl": "Cờ trMauV – chỉ thêm 1 lần, không sửa dữ liệu đang có.",
+     "kt": "Quản trị → Thùng rác: lọc theo người, khôi phục mục hợp lệ, mục vướng bị chặn có lý do."
+    },
+    {
+     "l": "qt",
+     "k": "sua",
+     "t": "Việc đã huỷ: quản trị thấy việc huỷ của mọi người (lọc theo ô 👤), dòng ghi người giao + người làm; chỉ người giao mở lại được. Máy chưa từng xoá gì vẫn mở Thùng rác bình thường.",
+     "anh": {},
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Đăng nhập quản trị thấy danh sách Việc đã huỷ."
+    }
+   ]
+  },
+  {
    "ban": 91,
    "ngay": "2026-12-08",
    "tom": "Chuẩn bị chạy trên máy chủ (giai đoạn 2): máy chủ lọc dữ liệu theo quyền, chống ghi đè khi hai người cùng sửa, cấp số văn bản tập trung, đổi / quên mật khẩu qua máy chủ. Bản GitHub không đổi.",
