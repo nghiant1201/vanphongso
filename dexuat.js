@@ -183,11 +183,13 @@ function luuDX(gui){ docLapDX(); const l=LDX(DXF.loai);
   if(!d){ d=Object.assign(giu,{id:uid('dx'),so:'',status:'nhap',buoc:0,log:[],taoLuc:bayGio()}); S.dx.push(d); ghiDX(d,'Tạo đề xuất'); }
   else { if(!['nhap','tralai'].includes(d.status)){ toast('Đề xuất đã gửi – không sửa được'); return; } Object.assign(d,giu,{log:d.log}); ghiDX(d,'Sửa đề xuất'); }
   dongHop(); UI.dxTab='dexuat';
+  if(gui&&pdfDauDX(d)){ luu(); if(location.hash!=='#dexuat') location.hash='#dexuat'; else ve(); setTimeout(()=>kyGuiDX(d.id),80); return; }   /* bản 109: có PDF ⇒ người đề xuất ký trước khi gửi */
   if(gui){ guiDX(d); } else { d.status=d.status==='tralai'?'tralai':'nhap'; toast('Đã lưu nháp'); }
   luu(); if(location.hash!=='#dexuat'){ location.hash='#dexuat'; setTimeout(()=>moDX(d.id),80); } else { ve(); moDX(d.id); } }
-function guiDX(d){ const lan2=d.status==='tralai'; if(!d.so) d.so=`${soMoi(d.dv,'dx')}/ĐX-${d.dv}`;
-  d.duyet.forEach(b=>{ b.kq=null; b.yk=''; b.at=null; b.ky=null; }); d.buoc=0; d.ketQua=null; d.traLai=null; d.tepKy=null;   /* gửi lại ⇒ ký lại từ đầu trên file mới */
-  ghiDX(d,lan2?'Bổ sung và gửi lại':'Gửi duyệt');
+function guiDX(d,dat){ const lan2=d.status==='tralai'; if(!d.so) d.so=`${soMoi(d.dv,'dx')}/ĐX-${d.dv}`;
+  d.duyet.forEach(b=>{ b.kq=null; b.yk=''; b.at=null; b.ky=null; }); d.buoc=0; d.ketQua=null; d.traLai=null; d.tepKy=null; d.kyND=null;   /* gửi lại ⇒ ký lại từ đầu trên file mới */
+  if(dat){ d.kyND={at:dat.at, pdf:!!dat.tep, tep:dat.tep||null}; if(dat.tep) d.tepKy=dat.tep; }   /* chữ ký người đề xuất – người duyệt ký nối tiếp trên bản này */
+  ghiDX(d,(lan2?'Bổ sung và gửi lại':'Gửi duyệt')+(dat&&dat.tep?' – đã ký trên '+dat.tep.ten:''));
   if(!d.duyet.length){ xongDuyetDX(d); toast('Đã gửi – không cần duyệt'); return; }
   d.status='trinh'; baoTin([d.duyet[0].u],'dx',`${U(S.me).name} gửi đề xuất “${d.tieuDe}” (${LDX(d.loai).ten.toLowerCase()}), chờ bạn duyệt`,{k:'dx',id:d.id});
   toast('Đã gửi tới '+U(d.duyet[0].u).name); }
@@ -218,7 +220,7 @@ function moDX(id){ const d=DXr(id); if(!d) return; if(!thayDX(d)){ toast('Anh/ch
       ${l.truong.filter(t=>t.kieu==='bang'?(d.bang||[]).length:d.f[t.k]!=null&&d.f[t.k]!=='').map(t=>`<label>${esc(t.ten)}</label><div>${t.kieu==='bang'?bangXemDX(d.bang):giaTriDX(t,d.f[t.k])}</div>`).join('')}
       ${d.noiDung?`<label>${l.truong.length?'Ghi chú':'Nội dung'}</label><div style="white-space:pre-wrap">${esc(d.noiDung)}</div>`:''}
       ${d.files.length?`<label>File đề xuất</label><div class="hang">${d.files.map(f=>`<a class="nhan den" onclick="${nhanTep(f)}">📎 ${esc(f.ten)}</a>`).join('')}</div>`:''}
-      ${d.tepKy?`<label>Bản đã ký</label><div class="hang"><button class="nut" onclick="moTep('${d.tepKy.kho}')">📄 Bản PDF đã ký mới nhất (${(d.duyet||[]).filter(x=>x.ky&&x.ky.tep).length} chữ ký)</button></div>`:''}
+      ${d.tepKy?`<label>Bản đã ký</label><div class="hang"><button class="nut" onclick="moTep('${d.tepKy.kho}')">📄 Bản PDF đã ký mới nhất (${(d.duyet||[]).filter(x=>x.ky&&x.ky.tep).length+(d.kyND&&d.kyND.tep?1:0)} chữ ký${d.kyND&&d.kyND.tep?', có chữ ký người đề xuất':''})</button></div>`:''}
       ${d.han?`<label>Mong muốn duyệt trước</label><div>${ngayVN(d.han)}${d.status==='trinh'&&d.han<homNay()?' <b class="chu-do">– đã quá hạn</b>':''}</div>`:''}
       ${lk?`<label>Liên kết</label><div><a onclick="moDX('${lk.id}')">${esc(lk.so||'')} – ${esc(lk.tieuDe)}</a></div>`:''}
       ${d.xuLy?`<label>Người thực hiện</label><div>${esc(U(d.xuLy).name)}${d.ketQua?` · <span class="nhan xanh">✔ xong ${gioVN(d.ketQua.at)}</span>${d.ketQua.gc?' – '+esc(d.ketQua.gc):''}`:''}</div>`:''}
@@ -242,6 +244,18 @@ async function kyPdfDX(id,yk){ const d=DXr(id); let p=pdfKyDX(d);
   try{ p=await damBaoPdf(p,[LDX(d.loai).ten, 'Số: '+(d.so||'……'), 'Người đề xuất: '+U(d.nguoiTao).name+' – '+tenNgan(O(d.org)), 'Nội dung: '+(d.tieuDe||'')]); }
   catch(e){ toast('Không mở được file PDF: '+e.message); return; }
   moKyChung({key:'dx:'+id, vb:{trich:d.tieuDe,dienGiai:d.noiDung}, canPdf:true, mau:MAU_CHO_PDF, nut:'Ký & đồng ý', pdfKho:p.kho, pdfTen:p.ten, xong:dat=>chotDongYDX(id,yk,dat)}); }
+/* bản 109 (anh: "người gửi đề xuất chưa cho gán chữ ký vào file đề nghị up lên"): bấm Gửi duyệt mà có file PDF ⇒ mở màn ký cho người đề xuất,
+   ký xong mới gửi; file đã có chữ ký sẵn ⇒ "Gửi không ký". Đóng màn ký ⇒ đề xuất nằm ở nháp, bấm Gửi duyệt lại. */
+const pdfDauDX = d => (d.files||[]).find(f=>f.kho&&laPdf(f)) || (d.files||[]).find(f=>laPdf(f));
+async function kyGuiDX(id){ const d=DXr(id); if(!d||d.nguoiTao!==S.me||!['nhap','tralai'].includes(d.status)) return; let p=pdfDauDX(d);
+  try{ p=await damBaoPdf(p,[LDX(d.loai).ten, 'Số: '+(d.so||'……'), 'Người đề xuất: '+U(d.nguoiTao).name+' – '+tenNgan(O(d.org)), 'Nội dung: '+(d.tieuDe||'')]); }
+  catch(e){ toast('Không mở được file PDF để ký: '+e.message+' – đề xuất đã lưu nháp'); moDX(id); return; }
+  toast('Ký vào file đề xuất rồi bấm “Ký & gửi duyệt” – file đã ký sẵn thì bấm “Gửi không ký”');
+  moKyChung({key:'dxg:'+id, vb:{trich:d.tieuDe,dienGiai:d.noiDung}, canPdf:true, mau:MAU_CHO_PDF, nut:'Ký & gửi duyệt', pdfKho:p.kho, pdfTen:p.ten,
+    thanh:()=>`<button class="nut" onclick="dongKy();guiKhongKyDX('${id}')" title="File đã có chữ ký của bạn – gửi luôn">📨 Gửi không ký</button>`,
+    xong:dat=>chotGuiDX(id,dat)}); }
+function chotGuiDX(id,dat){ const d=DXr(id); if(!d||d.nguoiTao!==S.me||!['nhap','tralai'].includes(d.status)) return; guiDX(d,dat); luu(); ve(); moDX(id); }
+function guiKhongKyDX(id){ chotGuiDX(id,null); }
 function chotDongYDX(id,yk,dat){ const d=DXr(id), b=d&&buocDX(d); if(!b||b.u!==S.me) return;
   Object.assign(b,{kq:'dy',yk,at:bayGio()}); if(dat){ b.ky={at:dat.at, pdf:!!dat.tep, tep:dat.tep||null}; if(dat.tep) d.tepKy=dat.tep; }
   ghiDX(d,'Đồng ý'+(yk?': '+yk:'')+(dat&&dat.tep?' – đã ký trên '+dat.tep.ten:'')); d.buoc++;

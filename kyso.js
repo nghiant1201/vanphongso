@@ -39,7 +39,7 @@ function ganBangVe(){ const c=$('#bang-ve'); if(!c) return; const g=c.getContext
   c.onpointerup=c.onpointercancel=()=>{ ve=false; }; }
 function xoaBangVe(){ const c=$('#bang-ve'); c.getContext('2d').clearRect(0,0,c.width,c.height); c._co=false; c.parentNode.classList.remove('co'); }
 function luuBangVe(){ const c=$('#bang-ve'); if(!c._co){ toast('Hãy ký vào khung trước'); return; } const url=catChuKy(c,c.width,c.height,false); if(!url){ toast('Chưa thấy nét ký'); return; }
-  luuChuKy(url); if(KY&&!KY.anh){ KY.anh=url; veManKy(); } else ve(); }
+  luuChuKy(url); if(KY&&!KY.anh){ KY.anh=url; if(KY.cfg&&KY.cfg.pdfKho&&!KY.pdf) moKyChung(KY.cfg); else veManKy(); } else ve(); }   /* bản 109: vẽ chữ ký xong ⇒ nạp file PDF như khi tải ảnh chữ ký */
 
 /* ---------- trang "Chữ ký của tôi" ---------- */
 function trangChuKy(){ const ck=chuKyCua(S.me); setTimeout(ganBangVe,30);

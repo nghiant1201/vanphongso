@@ -109,6 +109,23 @@
  },
  "ban": [
   {
+   "ban": 109,
+   "ngay": "2026-12-08",
+   "tom": "Đề xuất: người gửi ký lên file PDF đề xuất trước khi gửi duyệt; người duyệt ký nối tiếp trên bản đó.",
+   "muc": [
+    {
+     "l": "dexuat",
+     "k": "moi",
+     "t": "Bấm “📨 Gửi duyệt” mà đề xuất có file PDF ⇒ mở màn ký cho NGƯỜI ĐỀ XUẤT: kéo chữ ký vào chỗ ký rồi “✅ Ký & gửi duyệt”; file đã có chữ ký sẵn thì bấm “📨 Gửi không ký”. Đóng màn ký ⇒ đề xuất nằm ở nháp. Bản đã ký thành bản gốc để từng cấp duyệt ký nối tiếp; chi tiết đề xuất ghi “có chữ ký người đề xuất”. Không có PDF (chỉ Word / Excel / ảnh) thì gửi như cũ. Sửa thêm: người chưa có chữ ký vẽ chữ ký ngay trong màn ký ⇒ file PDF tự mở (trước chỉ khi tải ảnh chữ ký).",
+     "anh": {
+      "dexuat": "File đề xuất có đủ chữ ký người đề xuất + các cấp duyệt"
+     },
+     "dl": "Đề xuất thêm trường kyND (chữ ký người đề xuất); không đổi dữ liệu cũ.",
+     "kt": "Đề xuất có PDF → Gửi duyệt → ký → trạng thái chờ duyệt, bản đã ký 1 chữ ký; người duyệt Đồng ý → PDF có 2 chữ ký; nút Gửi không ký gửi được; khổ 375 thanh nút ký không tràn."
+    }
+   ]
+  },
+  {
    "ban": 108,
    "ngay": "2026-12-08",
    "tom": "Sửa lỗi điện thoại không nhận thông báo: xin quyền đúng lúc bấm; thêm băng “🔔 Bật thông báo” ở Hôm nay và Chat.",
