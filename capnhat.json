@@ -109,6 +109,24 @@
  },
  "ban": [
   {
+   "ban": 112,
+   "ngay": "2026-12-08",
+   "tom": "App đang mở tự lên bản mới khi an toàn – không còn chạy mã cũ hàng giờ sau khi phát hành.",
+   "muc": [
+    {
+     "l": "chung",
+     "k": "loi",
+     "t": "Máy mở app từ trước lúc phát hành vẫn chạy mã cũ (app cài ra màn hình chính chạy ngầm cả ngày) ⇒ người đề xuất không thấy bước ký PDF dù máy chủ đã có bản 109. Nay app đọc capnhat.json khi mở lại / 2 phút một lần; có bản mới thì tự tải lại lúc app đang ẩn, hoặc lúc không mở hộp / màn ký, không đang gõ, không có ô soạn còn chữ và dữ liệu đã đồng bộ xong. Không hiện dòng báo (bỏ từ bản 100).",
+     "anh": {
+      "chung": "Mọi người tự lên bản mới trong vài phút sau mỗi lần phát hành, không cần tắt mở app.",
+      "dx": "Người đề xuất có file PDF sẽ thấy màn ký khi bấm Gửi duyệt (đã thử lại với máy chủ: ký, gửi, lưu file đã ký đều đúng)."
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Mở app bản cũ, phát hành bản mới ⇒ trong ≤2 phút (hoặc khi chuyển qua lại app) app tự tải lại sang bản mới; đang mở hộp soạn / màn ký thì chờ đóng xong mới tải lại."
+    }
+   ]
+  },
+  {
    "ban": 111,
    "ngay": "2026-12-08",
    "tom": "Sửa lỗi máy người khác tự gửi sửa lịch họp của sếp có thư ký (lời nhắc chuẩn bị chỉ tạo trên máy thư ký).",

@@ -26,3 +26,27 @@ function daXemCapNhat(){ S.cnXem=S.cnXem||{}; S.cnXem[S.me]=PB_APP; luu(); ve();
 /* Hôm nay: nhắc quản trị khi app vừa lên bản mới mà chưa xem – BỎ từ bản 100 (anh chốt 08/12/2026); xem bản mới ở Quản trị hệ thống → Phiên bản app */
 function theCapNhatMoi(){ return ''; if(!laQTCapNhat(toi())) return ''; const ds=CAP_NHAT.filter(b=>banSo(b.ban)>xemCapNhatDen()); if(!ds.length) return '';
   return `<div class="kiem cn-nhac">🆕 <b>App đã lên bản ${PB_APP}</b>${ds.length>1?` (${ds.length} bản bạn chưa xem)`:` — ${esc(ds[0].tom||'')}`} <a onclick="xemCapNhatMoi()">Xem có gì mới →</a> · <a onclick="daXemCapNhat()">Đã xem</a></div>`; }
+/* bản 112: APP ĐANG MỞ TỰ LÊN BẢN MỚI (anh báo 08/12/2026 "người đề nghị vẫn chưa ký được": máy mở app từ trước lúc phát hành vẫn chạy mã cũ hàng giờ –
+   app cài ra màn hình chính chạy ngầm cả ngày). Định kỳ đọc capnhat.json; có bản mới hơn PB_APP ⇒ tự tải lại khi AN TOÀN: app đang ẩn, hoặc đang hiện mà
+   không mở hộp / màn ký, không đang gõ, không có ô soạn còn chữ, dữ liệu đã đồng bộ xong. Không hiện dòng thông báo (anh bỏ ở bản 100). Chống lặp: 1 lần / bản / 10 phút. */
+let CN_MOI = 0;
+function anToanTaiLaiCN(){ if(document.querySelector('#man-hop,#man-nho,#ky-man')) return false;
+  const a=document.activeElement; if(a&&(a.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) return false;
+  if([...document.querySelectorAll('textarea')].some(t=>t.value.trim())) return false;
+  if(typeof DB!=='undefined'&&DB.bat&&DB.tt&&DB.tt!=='ok') return false;
+  return true; }
+function taiLaiBanMoiCN(){ if(!CN_MOI||CN_MOI<=PB_APP) return;
+  let g={}; try{ g=JSON.parse(sessionStorage.getItem('vanphongso_tailai')||'{}'); }catch(e){}
+  if(g.ban===CN_MOI&&Date.now()-g.at<600000) return;
+  if(document.visibilityState!=='hidden'&&!anToanTaiLaiCN()) return;
+  try{ sessionStorage.setItem('vanphongso_tailai',JSON.stringify({ban:CN_MOI,at:Date.now()})); }catch(e){}
+  try{ if(typeof luu==='function'&&typeof S!=='undefined'&&S) luu(); }catch(e){}
+  const di=()=>location.reload();
+  try{ navigator.serviceWorker&&navigator.serviceWorker.getRegistration ? navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{}).then(di) : di(); }catch(e){ di(); } }
+function kiemBanMoiCN(){ if(typeof fetch!=='function'||location.protocol==='file:') return;
+  fetch('capnhat.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{ const b=d&&Array.isArray(d.ban)&&d.ban[0]&&+d.ban[0].ban;
+    if(b&&b>PB_APP){ CN_MOI=b; taiLaiBanMoiCN(); } }).catch(()=>{}); }
+if(typeof document!=='undefined'&&document.addEventListener&&typeof setInterval!=='undefined'){
+  document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') kiemBanMoiCN(); else taiLaiBanMoiCN(); });
+  setInterval(()=>{ if(CN_MOI) taiLaiBanMoiCN(); else if(document.visibilityState==='visible') kiemBanMoiCN(); }, 120000);
+  setTimeout(kiemBanMoiCN, 20000); }
