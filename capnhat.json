@@ -109,6 +109,23 @@
  },
  "ban": [
   {
+   "ban": 106,
+   "ngay": "2026-12-08",
+   "tom": "Điện thoại: thẻ Hôm nay bớt dãn – “Mở chat →”, “Tất cả … việc →” lên cùng hàng tiêu đề.",
+   "muc": [
+    {
+     "l": "chung",
+     "k": "sua",
+     "t": "Khổ điện thoại: liên kết ở đầu thẻ (Mở lịch →, Mở chat →, Tất cả … việc →, Xem tất cả →) nằm cùng hàng tiêu đề, chữ 13px, không còn chiếm 1 dòng riêng; khoảng cách giữa các thẻ 8px; ngày trong thẻ Lịch hôm nay chữ nhỏ. Thẻ có ô chọn / nút ở đầu vẫn xuống hàng như cũ. iPad, máy tính giữ nguyên.",
+     "anh": {
+      "chung": "Hôm nay trên điện thoại thấy nhiều thẻ hơn"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Khổ 375: đầu thẻ Chat / Việc / Bảng tin cao ~22px, liên kết cùng hàng; 12 trang không tràn ngang."
+    }
+   ]
+  },
+  {
    "ban": 105,
    "ngay": "2026-12-08",
    "tom": "Thông báo đẩy như Zalo (bản chạy máy chủ): mặc định bật, báo cả khi đã tắt app, bấm mở đúng mục, số đỏ trên biểu tượng; ai không muốn vào Thông báo → Cài đặt để tắt.",
