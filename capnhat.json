@@ -117,6 +117,44 @@
  },
  "ban": [
   {
+   "ban": 120,
+   "ngay": "2026-12-09",
+   "tom": "Giao việc: xin gia hạn riêng từng nơi + @nhắc tên người trong việc ở phần Trao đổi",
+   "muc": [
+    {
+     "l": "viec",
+     "k": "moi",
+     "t": "⏰ Xin gia hạn: người nhận / trưởng đơn vị nhận bấm nút cạnh ô Hạn, chọn ngày mới + lý do → người giao thấy trong Chờ tôi xử lý và trong ngăn việc, bấm Đồng ý (đổi hạn riêng nơi đó) hoặc Không đồng ý (ghi lý do). Mọi bước vào Trao đổi + Nhật ký, báo đúng người. Việc giao nhiều nơi: dòng nhóm hiện khoảng hạn (07/12 – 15/12) và số nơi xin gia hạn; người giao có nút 📅 Đổi hạn cả đợt.",
+     "anh": {
+      "viec": "Thêm t.giaHan trên từng việc; người giao đổi hạn tay khi đang có yêu cầu thì yêu cầu tự đóng",
+      "tb": "Thông báo loại việc mới: xin / đồng ý / không đồng ý gia hạn"
+     },
+     "dl": "Thêm trường giaHan trong việc (không đổi dữ liệu cũ)",
+     "kt": "Người nhận xin gia hạn → người giao Đồng ý: hạn nơi đó đổi, các nơi khác giữ nguyên; Không đồng ý: hạn giữ, người xin nhận lý do."
+    },
+    {
+     "l": "viec",
+     "k": "moi",
+     "t": "@ nhắc tên trong Trao đổi của việc: gõ @ hiện danh sách người trong việc (người giao, chủ trì, phối hợp, theo dõi, trưởng đơn vị nhận, người đã trao đổi); người được @ nhận thông báo riêng “nhắc bạn…”, tên in đậm.",
+     "anh": {
+      "tb": "Thông báo @ trong việc gắn nhac – vẫn báo khi đã tắt bớt"
+     },
+     "dl": "Bình luận có thêm tag (danh sách người được nhắc)",
+     "kt": "Gõ @ trong ô Trao đổi, chọn tên, gửi → người đó thấy thông báo “nhắc bạn trong việc …”."
+    },
+    {
+     "l": "chung",
+     "k": "loi",
+     "t": "Hộp nhỏ (hỏi lý do, xác nhận, xin gia hạn…) có lề trong – trước đây chữ sát mép, nhất là trên điện thoại.",
+     "anh": {
+      "chung": "style.css .hop-nho"
+     },
+     "dl": "Không đổi dữ liệu",
+     "kt": "Mở hộp “Lý do trả lại” trên điện thoại: chữ và nút cách mép."
+    }
+   ]
+  },
+  {
    "ban": 119,
    "ngay": "2026-12-09",
    "tom": "Soạn tờ trình và Tạo đề xuất gọn như đề nghị thanh toán: luồng duyệt hiện ngay đầu hộp và đầu ngăn chi tiết.",

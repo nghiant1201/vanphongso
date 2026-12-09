@@ -1482,3 +1482,9 @@ img.anh-dd{display:inline-block;border-radius:50%;object-fit:cover;flex:none;bac
 details.lt-khoi{padding:8px 12px 12px}
 details.lt-khoi>summary{font-size:15.5px}
 @media (max-width:700px){ .ngan>.dau .nhan{white-space:normal;max-width:100%} }
+/* bản 120: ô Hạn + nút Xin gia hạn; gợi ý @ trong Trao đổi của việc */
+.han-viec{gap:6px;flex-wrap:nowrap;min-width:0}.han-viec input{flex:1;min-width:0}.han-viec .nut{flex:none;white-space:nowrap}
+.o-bl{position:relative}.o-bl .goi-y-tag{left:0;right:0}
+/* bản 120: hộp nhỏ (hỏi lý do, xác nhận, xin gia hạn…) có lề trong – trước đây chữ sát mép, nhất là điện thoại */
+.hop-nho:not(.hop-thay){padding:18px 20px;overflow:auto}
+@media (max-width:700px){.hop-nho:not(.hop-thay){padding:16px 14px calc(16px + env(safe-area-inset-bottom,0px))}}

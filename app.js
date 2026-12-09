@@ -3,7 +3,7 @@ let KEY = 'vanphongso_banmau';   // bản máy chủ: dongbo.js đổi thành kh
 /* PB_APP = số phiên bản app (khớp tên bộ nhớ đệm trong sw.js: vps-banmau-<PB_APP>). Cập nhật app KHÔNG xoá dữ liệu đang thử:
    chỉ tạo dữ liệu mẫu khi máy CHƯA có dữ liệu; phần mới thêm bằng các bước bổ sung trong taiDuLieu();
    trước mỗi lần lên bản mới, giữ 1 bản dữ liệu cũ ở KEY+'_truoc_capnhat' để khôi phục nếu cần. */
-const PB_APP = 119, PB_DL = 8;
+const PB_APP = 120, PB_DL = 8;
 /* bản 56: lời chào theo giới tính — u.gt (nam / nu) ghi ở Sửa tài khoản; người mẫu có sẵn bảng dưới */
 const GT_MAU = {u1:'nam',u2:'nu',u3:'nam',u4:'nam',u5:'nu',u6:'nam',u7:'nu',u8:'nam',u9:'nu',u10:'nam',u11:'nam',u12:'nu',u13:'nam',u14:'nu',u15:'nam',u16:'nu',u17:'nam',u18:'nu',u19:'nam',u20:'nu',
                  u21:'nu',u22:'nu',u23:'nam',u24:'nam',u25:'nu',u26:'nu',u27:'nu',u28:'nu'};
@@ -521,6 +521,7 @@ function dsChoXuLy(){
   const choDuyet=S.tasks.filter(t=>t.status==='duyet'&&t.creator===S.me);
   const choPhan=S.tasks.filter(t=>!t.assignee&&t.assigneeOrg&&O(t.assigneeOrg).head===S.me&&t.status!=='xong');
   const chuaNhan=S.tasks.filter(t=>t.tuChat&&laNguoiLam(t)&&!t.nhan&&t.status!=='xong');
+  const ghCho=S.tasks.filter(t=>choGH(t)&&t.creator===S.me&&!khoaViec(t));
   const kpiCho=S.cards.filter(c=>c.ky==='2026-Q4'&&nguoiXuLyBuoc(c).includes(S.me));
   const cvCho=viecCV(), ttCho=viecTT(), trCho=viecTTr(), D='dongHop();', ngCho=typeof nghiChoToi==='function'?nghiChoToi():[], dxCho=typeof viecDX==='function'?viecDX():[];
   const h=[
@@ -529,6 +530,7 @@ function dsChoXuLy(){
     ...cvCho.map(x=>`<div class="dong-viec" onclick="${D}moCV('${x.c.id}')"><span>${x.c.kind==='den'?'📥':x.c.kind==='di'?'📤':'📄'}</span><div class="ten"><div class="t">${x.ten}: ${esc(x.c.trich)}</div><div class="phu">${x.c.khan!=='thuong'?`<span class="nhan do">${KHAN[x.c.khan]}</span>`:''}<b>${soCV(x.c)}</b>${x.o?' · '+esc(tenNgan(O(x.o))):''}${x.c.canPH&&x.o?' · hạn phản hồi '+ngayVN(x.c.hanPH):''}</div></div><button class="nut nho">Mở</button></div>`),
     ...ttCho.map(x=>`<div class="dong-viec" onclick="${D}location.hash='#thanhtoan';setTimeout(()=>moTT('${x.d.id}'),60)"><span>💰</span><div class="ten"><div class="t">${esc(x.ten)}: ${esc(x.d.noiDung)}</div><div class="phu"><b>${esc(x.d.so||'')}</b> · ${tien(x.d.soTien)} · ${esc(U(x.d.nguoiTao).name)}</div></div><button class="nut nho">Mở</button></div>`),
     ...trCho.map(x=>`<div class="dong-viec" onclick="${D}location.hash='#totrinh';setTimeout(()=>moTTr('${x.d.id}'),60)"><span>📑</span><div class="ten"><div class="t">${esc(x.ten)}: ${esc(x.d.trich)}</div><div class="phu"><b>${esc(x.d.so||'')}</b> · ${esc(tenTr(x.d))}</div></div><button class="nut nho">Mở</button></div>`),
+    ...ghCho.map(t=>`<div class="dong-viec" onclick="${D}moViec('${t.id}')"><span>⏰</span><div class="ten"><div class="t">Xin gia hạn: ${esc(t.title)}</div><div class="phu">${esc(U(t.giaHan.u).name)} · ${esc(noiNhanViec(t).ten)} · từ ${ngayVN(t.giaHan.cu)} đến <b>${ngayVN(t.giaHan.den)}</b></div></div><button class="nut nho">Xem</button></div>`),
     ...chuaNhan.map(t=>`<div class="dong-viec" onclick="${D}moViec('${t.id}')"><span>📌</span><div class="ten"><div class="t">Chỉ đạo chưa bấm nhận: ${esc(t.title)}</div><div class="phu">Từ ${esc(U(t.creator).name)} · ${hanHtml(t)}</div></div><button class="nut chinh nho" onclick="event.stopPropagation();nhanChiDao('${t.id}');moChoXuLy()">Đã nhận</button></div>`),
     ...choDuyet.map(t=>`<div class="dong-viec" onclick="${D}moViec('${t.id}')"><span>✔️</span><div class="ten"><div class="t">Duyệt hoàn thành: ${esc(t.title)}</div><div class="phu">${nguoiNhanHtml(t)}</div></div><button class="nut xanh nho" onclick="event.stopPropagation();datTrangThai('${t.id}','xong');moChoXuLy()">Duyệt</button></div>`),
     ...choPhan.map(t=>`<div class="dong-viec" onclick="${D}moViec('${t.id}')"><span>🏢</span><div class="ten"><div class="t">Phân công: ${esc(t.title)}</div><div class="phu">Giao cho ${esc(tenNgan(O(t.assigneeOrg)))} · từ ${esc(U(t.creator).name)} · ${hanHtml(t)}</div></div><button class="nut nho">Phân cho…</button></div>`),
@@ -607,7 +609,8 @@ function trangViec(){
 function gomDot(ds){ const nh={}; ds.forEach(t=>{ if(t.dot) (nh[t.dot]=nh[t.dot]||[]).push(t); }); const da=new Set(), kq=[];
   ds.forEach(t=>{ if(!t.dot||nh[t.dot].length<2){ kq.push(t); return; } if(da.has(t.dot)) return; da.add(t.dot); const a=nh[t.dot];
     const conMo=a.filter(x=>!['xong','huy'].includes(x.status)), han=(conMo.length?conMo:a).map(x=>x.due).filter(Boolean).sort()[0]||null;
-    kq.push({nhom:true, dot:t.dot, ds:a, title:t.title, creator:t.creator, priority:a.some(x=>x.priority==='cao')?'cao':t.priority, due:han}); });
+    const hs=(conMo.length?conMo:a).map(x=>x.due).filter(Boolean).sort();
+    kq.push({nhom:true, dot:t.dot, ds:a, title:t.title, creator:t.creator, priority:a.some(x=>x.priority==='cao')?'cao':t.priority, due:han, dueMax:hs[hs.length-1]||null}); });
   return kq; }
 function noiNhanViec(t){ if(t.assigneeOrg) return {ic:IC_DV[O(t.assigneeOrg).loai]||'🏢', ten:tenNgan(O(t.assigneeOrg)), ai:t.assignee?'Phụ trách: '+U(t.assignee).name:'Trưởng '+(U(O(t.assigneeOrg).head)||{}).name+' – chờ phân công'};
   const u=U(t.assignee)||{}, o=O(u.org); return {ic:o?(IC_DV[o.loai]||'🏢'):'👤', ten:o?tenNgan(o):(u.name||'—'), ai:'👤 '+[u.name,u.title].filter(Boolean).join(' · ')+((t.phoiHop||[]).length?` · +${t.phoiHop.length} phối hợp`:'')}; }
@@ -616,13 +619,13 @@ function dongDot(g){ const a=g.ds, n=a.length, dem=k=>a.filter(t=>t.status===k).
   return `<div class="dong-viec dong-dot ${mo?'mo':''}" onclick="UI.dotMo=UI.dotMo||{};UI.dotMo['${g.dot}']=!UI.dotMo['${g.dot}'];ve()" title="${mo?'Thu gọn':'Bấm xem danh sách nơi được giao'}">
     <span class="mui-dot">${mo?'▾':'▸'}</span>
     <div class="ten"><div class="t">${g.priority==='cao'?'<span class="nhan do" style="margin-right:4px">Gấp</span>':''}${esc(g.title)}</div>
-    <div class="phu"><span class="nhan lam">👥 Giao ${n} nơi</span> · giao bởi ${esc(U(g.creator).name)}${g.due?` · Hạn ${ngayVN(g.due)}`:''}
-      ${qh?`<span class="nhan do">${qh} quá hạn</span>`:''}${dem('chua')?`<span class="nhan den">${dem('chua')} chưa làm</span>`:''}${dem('dang')?`<span class="nhan lam">${dem('dang')} đang làm</span>`:''}${dem('duyet')?`<span class="nhan cam">${dem('duyet')} chờ duyệt</span>`:''}<span class="nhan xanh">${xong}/${n} xong</span>${dem('huy')?`<span class="nhan trang">${dem('huy')} hủy</span>`:''}</div>
+    <div class="phu"><span class="nhan lam">👥 Giao ${n} nơi</span> · giao bởi ${esc(U(g.creator).name)}${g.due?` · Hạn ${ngayVN(g.due)}${g.dueMax&&g.dueMax!==g.due?' – '+ngayVN(g.dueMax):''}`:''}
+      ${qh?`<span class="nhan do">${qh} quá hạn</span>`:''}${dem('chua')?`<span class="nhan den">${dem('chua')} chưa làm</span>`:''}${dem('dang')?`<span class="nhan lam">${dem('dang')} đang làm</span>`:''}${dem('duyet')?`<span class="nhan cam">${dem('duyet')} chờ duyệt</span>`:''}<span class="nhan xanh">${xong}/${n} xong</span>${dem('huy')?`<span class="nhan trang">${dem('huy')} hủy</span>`:''}${a.filter(choGH).length?`<span class="nhan cam">⏰ ${a.filter(choGH).length} xin gia hạn</span>`:''}</div>
     <div class="thanh dot-thanh"><i style="width:${tl}%"></i></div></div></div>`
   + (mo?`<div class="dot-ds">${a.slice().sort((x,y)=>quaHan(y)-quaHan(x)||['duyet','dang','chua','xong','huy'].indexOf(x.status)-['duyet','dang','chua','xong','huy'].indexOf(y.status)).map(t=>{ const nn=noiNhanViec(t);
       return `<div class="dot-dong" onclick="moViec('${t.id}')"><div class="ten"><b class="mot-dong">${nn.ic} ${esc(nn.ten)}</b><div class="mot-dong">${esc(nn.ai)}</div></div>
-        <div class="dot-tt">${hanHtml(t)} <span class="nhan ${TT_MAU[t.status]}">${TT[t.status]}${t.status==='xong'&&t.doneAt?' '+ngayVN(t.doneAt):''}</span>${t.tuChat&&!t.nhan?'<span class="nhan do">chưa nhận</span>':''}${(t.comments||[]).length?`<span>💬 ${t.comments.length}</span>`:''}</div></div>`; }).join('')}
-      ${g.creator===S.me&&a.some(t=>!['xong','huy'].includes(t.status))?`<div class="hang" style="padding:8px 10px"><button class="nut nho" onclick="nhacDot('${g.dot}')">🔔 Nhắc ${a.filter(t=>!['xong','huy'].includes(t.status)).length} nơi chưa xong</button></div>`:''}</div>`:''); }
+        <div class="dot-tt">${hanHtml(t)} <span class="nhan ${TT_MAU[t.status]}">${TT[t.status]}${t.status==='xong'&&t.doneAt?' '+ngayVN(t.doneAt):''}</span>${t.tuChat&&!t.nhan?'<span class="nhan do">chưa nhận</span>':''}${choGH(t)?`<span class="nhan cam">⏰ xin đến ${ngayVN(t.giaHan.den)}</span>`:''}${(t.comments||[]).length?`<span>💬 ${t.comments.length}</span>`:''}</div></div>`; }).join('')}
+      ${g.creator===S.me&&a.some(t=>!['xong','huy'].includes(t.status))?`<div class="hang" style="padding:8px 10px"><button class="nut nho" onclick="nhacDot('${g.dot}')">🔔 Nhắc ${a.filter(t=>!['xong','huy'].includes(t.status)).length} nơi chưa xong</button><button class="nut nho" onclick="moDoiHanDot('${g.dot}')">📅 Đổi hạn cả đợt</button></div>`:''}</div>`:''); }
 function nhacDot(dot){ const a=S.tasks.filter(t=>t.dot===dot&&!['xong','huy'].includes(t.status)); if(!a.length) return;
   a.forEach(t=>{ const ai=t.assignee?[t.assignee,...(t.phoiHop||[])]:[O(t.assigneeOrg).head]; baoTin(ai.filter(x=>x&&x!==S.me),'viec',`${U(S.me).name} nhắc: “${t.title}”${t.due?' – hạn '+ngayVN(t.due):''}`,{k:'viec',id:t.id}); ghiNhatKy(t,'Nhắc tiến độ'); });
   luu(); toast('Đã nhắc '+a.length+' nơi chưa xong'); }
@@ -698,13 +701,14 @@ function moViec(id){ const t=S.tasks.find(x=>x.id===id); if(!t) return; if(!VC||
       ${t.nhan?`<div>Đã nhận lúc ${gioVN(t.nhan)}</div>`:(laNhan?`<div style="margin-top:6px"><button class="nut chinh nho" onclick="nhanChiDao('${t.id}')">Tôi đã nhận chỉ đạo</button></div>`:'<div><b>Người nhận chưa bấm "Đã nhận".</b></div>')}</div>`:''}
     ${laTruongNhan?`<div class="kiem cam">Việc giao cho <b>${esc(tenNgan(O(t.assigneeOrg)))}</b> — anh/chị là trưởng đơn vị, hãy phân cho người thực hiện:<div class="hang" style="margin-top:6px"><select id="phan-cho">${cayDuoi(t.assigneeOrg).flatMap(o=>thanhVien(o)).map(u=>`<option value="${u.id}">${esc(u.name)} – ${esc(tenNgan(O(u.org)))}</option>`).join('')}</select><button class="nut chinh nho" onclick="phanCho('${id}')">Phân cho</button></div></div>`:''}
     ${nutTrangThai(t)}
+    ${theGH(t)}
     <div class="truong">
       ${t.assignee&&(t.phoiHop||[]).length?`<label>Chủ trì</label><div>${anh(U(t.assignee),20)} ${esc(U(t.assignee).name)}</div>
       <label>Phối hợp</label><div>${t.phoiHop.map(x=>`${anh(U(x),20)} ${esc(U(x).name)}`).join(' · ')}${sua?` <a onclick="suaPhoiHop('${id}')">✏️ Sửa</a>`:''}</div>`
       :`<label>Người nhận</label><div>${nguoiNhanHtml(t)}${sua&&t.assignee?` <a onclick="suaPhoiHop('${id}')">＋ Thêm người cùng làm</a>`:''}</div>`}
       <label>Người giao</label><div>${anh(U(t.creator),20)} ${esc(U(t.creator).name)}</div>
       ${(t.theoDoi||[]).length?`<label>Theo dõi</label><div>${t.theoDoi.map(x=>`${anh(U(x),20)} ${esc(U(x).name)}`).join(' · ')}</div>`:''}
-      <label>Hạn</label><input type="date" value="${t.due||''}" ${sua?'':'disabled'} onchange="suaViec('${id}','due',this.value)">
+      <label>Hạn</label><div class="hang han-viec"><input type="date" value="${t.due||''}" ${sua?'':'disabled'} onchange="suaViec('${id}','due',this.value)">${xinGHduoc(t)?`<button class="nut nho" onclick="moXinGH('${id}')">⏰ Xin gia hạn</button>`:''}</div>
       <label>Ưu tiên</label><select ${sua?'':'disabled'} onchange="suaViec('${id}','priority',this.value)">${[['tb','Bình thường'],['cao','Gấp'],['thap','Thấp']].map(([v,l])=>`<option value="${v}" ${t.priority===v?'selected':''}>${l}</option>`).join('')}</select>
       <label>Lặp lại</label><select ${sua?'':'disabled'} onchange="suaViec('${id}','repeat',this.value||null)">${[['','Không'],['tuan','Hằng tuần'],['thang','Hằng tháng']].map(([v,l])=>`<option value="${v}" ${(t.repeat||'')===v?'selected':''}>${l}</option>`).join('')}</select>
       <label>Gắn KPI</label><select ${(sua||laNhan)?'':'disabled'} onchange="suaViec('${id}','kpi',this.value?JSON.parse(this.value):null)"><option value="">— Không gắn —</option>
@@ -719,16 +723,79 @@ function moViec(id){ const t=S.tasks.find(x=>x.id===id); if(!t) return; if(!VC||
       <button class="nut nho" onclick="VC.ten=$('#viec-con').value;chonNguoiNhan(VC.ds,ds=>{VC.ds=ds;veLai()},'Việc con giao cho ai?')">👤 ${esc(VC.ds.length?tenDsNhan(VC.ds):'Chọn người làm')}</button>
       <button class="nut chinh nho" onclick="themViecCon('${id}')">＋ Thêm</button></div>${htmlCachGiao('VC')}<div style="margin-bottom:14px"></div>`:''}
     <h3>Trao đổi (${t.comments.length})</h3>
-    ${t.comments.map(c=>`<div class="binh-luan"><span class="ai">${esc(U(c.u).name)}</span> · ${gioVN(c.at)}<div>${esc(c.t)}</div></div>`).join('')||'<div>Chưa có trao đổi.</div>'}
-    <div class="hang" style="margin:8px 0 14px"><input id="viec-bl" placeholder="Viết trao đổi… (mọi trao đổi về việc này nằm ở đây, không trôi)" style="flex:1;border:1px solid var(--vien);border-radius:6px;padding:6px 8px" onkeydown="if(event.key==='Enter')themBinhLuan('${id}')"><button class="nut chinh" onclick="themBinhLuan('${id}')">Gửi</button></div>
+    ${t.comments.map(c=>`<div class="binh-luan"><span class="ai">${esc(U(c.u).name)}</span> · ${gioVN(c.at)}<div>${blHtml(c)}</div></div>`).join('')||'<div>Chưa có trao đổi.</div>'}
+    <div class="hang o-bl" style="margin:8px 0 14px"><div id="goi-y-bl" class="goi-y-tag an"></div><input id="viec-bl" autocomplete="off" placeholder="Viết trao đổi… gõ @ để nhắc tên người trong việc" style="flex:1;min-width:0;border:1px solid var(--vien);border-radius:6px;padding:6px 8px" oninput="goiYBL(this,'${id}')" onkeydown="phimBL(event,'${id}')" onblur="setTimeout(()=>$('#goi-y-bl')?.classList.add('an'),150)"><button class="nut chinh" onclick="themBinhLuan('${id}')">Gửi</button></div>
     <h3>Nhật ký</h3>${t.log.slice().reverse().map(l=>`<div class="nhat-ky">${gioVN(l.at)} · <b>${esc(U(l.u).name)}</b>: ${esc(l.t)}</div>`).join('')||'<div class="nhat-ky">—</div>'}
   </div>`); $('#ngan').dataset.viec=id; }
 function suaViec(id,f,v){ const t=S.tasks.find(x=>x.id===id); if(!t||khoaViec(t)){ toast(t?loiDoiTT(t,'dang'):'Không thấy việc'); veLai(); return; }
-  if(f==='due'&&v&&typeof choGiaoNghi==='function'){ const ds=nguoiLam(t).filter(u=>u!==t.creator); if(!choGiaoNghi(ds,v,()=>suaViec(id,f,v))){ veLai(); return; } } t[f]=v; ghiNhatKy(t,'Sửa '+({title:'tên',due:'hạn',priority:'ưu tiên',desc:'mô tả',kpi:'gắn KPI',repeat:'lặp lại'}[f]||f)); luu(); veLai(); }
+  if(f==='due'&&v&&typeof choGiaoNghi==='function'){ const ds=nguoiLam(t).filter(u=>u!==t.creator); if(!choGiaoNghi(ds,v,()=>suaViec(id,f,v))){ veLai(); return; } } if(f==='due'&&choGH(t)&&v!==t.due){ ketGH(t,'doi',`Người giao đổi hạn thành ${ngayVN(v)} (thay cho yêu cầu gia hạn)`); baoTin([t.giaHan.u],'viec',`${U(S.me).name} đổi hạn “${t.title}” thành ${ngayVN(v)}`,{k:'viec',id}); }
+  t[f]=v; ghiNhatKy(t,'Sửa '+({title:'tên',due:'hạn',priority:'ưu tiên',desc:'mô tả',kpi:'gắn KPI',repeat:'lặp lại'}[f]||f)); luu(); veLai(); }
 function themViecCon(id){ const v=$('#viec-con').value.trim(); if(!v){ toast('Nhập tên việc con'); return; } const t=S.tasks.find(x=>x.id===id); if(!t||khoaViec(t)){ toast('Việc đã khoá'); return; }
   if(typeof choGiaoNghi==='function'&&!choGiaoNghi(uidsNhan(VC.ds),t.due,()=>themViecCon(id))) return;
   const ids=taoViec(v, VC.ds, t.due, 'tb', {parent:id, chung:VC.chung}); VC.ten=''; if(VC.ds.length>1) toast(ids.length>1?`Đã tạo ${ids.length} việc con (mỗi người 1 việc)`:`Đã tạo 1 việc con chung cho ${VC.ds.length} người`); veLai(); setTimeout(()=>$('#viec-con')?.focus(),30); }
-function themBinhLuan(id){ const v=$('#viec-bl').value.trim(); if(!v) return; const t=S.tasks.find(x=>x.id===id); t.comments.push({u:S.me,t:v,at:new Date().toISOString()}); baoTin(canBo(t),'viec',`${U(S.me).name} trao đổi trong việc: ${t.title}`,{k:'viec',id}); luu(); veLai(); setTimeout(()=>$('#viec-bl')?.focus(),30); }
+function themBinhLuan(id){ const v=$('#viec-bl').value.trim(); if(!v) return; const t=S.tasks.find(x=>x.id===id); if(!t) return;
+  const tag=nguoiTrongViec(t).filter(u=>u!==S.me&&v.includes('@'+U(u).name)), c={u:S.me,t:v,at:new Date().toISOString()}; if(tag.length) c.tag=tag; t.comments.push(c);
+  if(tag.length) baoTin(tag,'viec',`${U(S.me).name} nhắc bạn trong việc “${t.title}”: ${v.slice(0,90)}`,{k:'viec',id},{nhac:1});
+  baoTin(canBo(t).filter(u=>!tag.includes(u)),'viec',`${U(S.me).name} trao đổi trong việc: ${t.title}`,{k:'viec',id}); luu(); veLai(); setTimeout(()=>$('#viec-bl')?.focus(),30); }
+/* bản 120 (anh hỏi 09/12/2026 "phần trao đổi muốn @người trong luồng công việc đó"): gõ @ trong ô Trao đổi ⇒ gợi ý người TRONG việc
+   (người giao · chủ trì · phối hợp · theo dõi · trưởng đơn vị nhận · người đã trao đổi). Người được @ nhận thông báo riêng "nhắc bạn…", tên in đậm. */
+function nguoiTrongViec(t){ const o=t.assigneeOrg?O(t.assigneeOrg):null;
+  return [...new Set([t.creator,...nguoiLam(t),...(t.theoDoi||[]),o&&o.head,...(t.comments||[]).map(c=>c.u)])].filter(u=>u&&U(u)&&U(u).trangThai!=='khoa'); }
+function blHtml(c){ let h=esc(c.t); (c.tag||[]).forEach(id=>{ const n=U(id)?.name; if(n) h=h.split('@'+esc(n)).join(`<b class="nhac ${id===S.me?'toi':''}">@${esc(n)}</b>`); }); return h; }
+function goiYBL(o,id){ const t=S.tasks.find(x=>x.id===id), hop=$('#goi-y-bl'); if(!t||!hop) return;
+  const m=o.value.slice(0,o.selectionStart).match(/@([^@\n]{0,25})$/); if(!m){ hop.classList.add('an'); return; }
+  const ds=nguoiTrongViec(t).filter(u=>u!==S.me).map(U).filter(u=>khopTim(u.name+' '+(u.title||''),m[1])).slice(0,7);
+  if(!ds.length){ hop.classList.add('an'); return; }
+  const vai=u=>u.id===t.creator?'Người giao':u.id===t.assignee?'Chủ trì':(t.phoiHop||[]).includes(u.id)?'Phối hợp':(t.theoDoi||[]).includes(u.id)?'Theo dõi':t.assigneeOrg&&O(t.assigneeOrg).head===u.id?'Trưởng đơn vị nhận':'Đã trao đổi';
+  hop.innerHTML=ds.map((u,i)=>`<div class="muc-tag ${i===0?'on':''}" onmousedown="event.preventDefault();chenTagBL('${u.id}')">${anh(u,30)}<div style="min-width:0"><b class="mot-dong">${esc(u.name)}</b><div class="mot-dong">${vai(u)}${u.title?' · '+esc(u.title):''}</div></div></div>`).join(''); hop.classList.remove('an'); }
+function chenTagBL(uidv){ const o=$('#viec-bl'); if(!o) return; const vt=o.selectionStart, truoc=o.value.slice(0,vt).replace(/@([^@\n]{0,25})$/,'@'+U(uidv).name+' ');
+  o.value=truoc+o.value.slice(vt); $('#goi-y-bl')?.classList.add('an'); o.focus(); o.setSelectionRange(truoc.length,truoc.length); }
+function phimBL(e,id){ const hop=$('#goi-y-bl'); if(hop&&!hop.classList.contains('an')&&(e.key==='Enter'||e.key==='Tab')){ e.preventDefault(); hop.querySelector('.muc-tag')?.dispatchEvent(new MouseEvent('mousedown')); return; }
+  if(e.key==='Escape'&&hop){ hop.classList.add('an'); return; } if(e.key==='Enter') themBinhLuan(id); }
+/* bản 120 (anh hỏi 09/12/2026 "yêu cầu thay đổi ngày của từng đơn vị"): XIN GIA HẠN TỪNG NƠI. Giao nhiều nơi = mỗi nơi 1 việc riêng ⇒ hạn riêng.
+   Người nhận / trưởng đơn vị nhận bấm ⏰ Xin gia hạn (ngày mới + lý do) → người giao (hoặc quản trị) Đồng ý = đổi hạn riêng nơi đó / Không đồng ý (lý do).
+   t.giaHan={u,den,ly,at,cu,tt:'cho'|'dong'|'tuchoi'|'doi'|'rut',xl}; mọi bước vào Trao đổi + Nhật ký; báo đúng người; người giao thấy trong Chờ tôi xử lý. */
+const choGH = t => !!(t&&t.giaHan&&t.giaHan.tt==='cho');
+function xinGHduoc(t,u=S.me){ return !!t.due && !khoaViec(t) && !['xong','huy'].includes(t.status) && t.creator!==u && !choGH(t)
+  && (laNguoiLam(t,u) || !!(t.assigneeOrg && O(t.assigneeOrg) && O(t.assigneeOrg).head===u)); }
+const duyetGHduoc = t => choGH(t) && !khoaViec(t) && (t.creator===S.me || laQuanTri(toi()));
+const ngaySauGH = (s,n=1) => { const d=new Date(s+'T12:00:00'); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); };
+function moXinGH(id){ const t=S.tasks.find(x=>x.id===id); if(!t||!xinGHduoc(t)){ toast('Không xin gia hạn được việc này'); return; }
+  const mi=ngaySauGH(t.due>homNay()?t.due:homNay());
+  hopNho(`<div class="hoi-noi"><b>⏰ Xin gia hạn</b><div>${esc(t.title)}</div><div>Hạn hiện tại: <b>${ngayVN(t.due)}</b> · Người giao: <b>${esc(U(t.creator).name)}</b></div></div>
+    <div style="margin:8px 0 4px"><b>Xin gia hạn đến ngày</b></div><input type="date" id="gh-ngay" min="${mi}" value="${mi}" style="width:100%;border:1px solid var(--vien);border-radius:6px;padding:6px 8px">
+    <div style="margin:10px 0 4px"><b>Lý do</b></div><textarea id="gh-ly" class="o-lon" rows="3" style="width:100%" placeholder="Vì sao cần thêm thời gian, đã làm tới đâu…"></textarea>
+    <div class="hang phai-hang"><button class="nut to" onclick="dongHopNho()">Huỷ</button><button class="nut to chinh" onclick="guiXinGH('${id}')">⏰ Gửi xin gia hạn</button></div>`); }
+function guiXinGH(id){ const t=S.tasks.find(x=>x.id===id); if(!t||!xinGHduoc(t)){ dongHopNho(); toast('Không xin gia hạn được việc này'); return; }
+  const den=$('#gh-ngay').value, ly=$('#gh-ly').value.trim(); if(!den||den<=t.due){ toast('Ngày xin gia hạn phải sau hạn hiện tại '+ngayVN(t.due)); return; } if(!ly){ toast('Cần ghi lý do'); return; }
+  const at=new Date().toISOString(); t.giaHan={u:S.me,den,ly,at,cu:t.due,tt:'cho'};
+  t.comments.push({u:S.me,t:`⏰ Xin gia hạn từ ${ngayVN(t.due)} đến ${ngayVN(den)}: ${ly}`,at}); ghiNhatKy(t,`Xin gia hạn đến ${ngayVN(den)}`);
+  baoTin([t.creator],'viec',`${U(S.me).name} xin gia hạn “${t.title}” từ ${ngayVN(t.due)} đến ${ngayVN(den)}: ${ly.slice(0,80)}`,{k:'viec',id}); luu(); dongHopNho(); toast('Đã gửi xin gia hạn tới '+U(t.creator).name); veLai(); }
+function ketGH(t,tt,txt,them){ const g=t.giaHan, at=new Date().toISOString(); g.tt=tt; g.xl=Object.assign({u:S.me,at},them||{}); t.comments.push({u:S.me,t:txt,at}); ghiNhatKy(t,txt); }
+function duyetGH(id){ const t=S.tasks.find(x=>x.id===id); if(!t||!duyetGHduoc(t)){ toast('Không còn yêu cầu gia hạn chờ xem xét'); veLai(); return; } const g=t.giaHan;
+  if(typeof choGiaoNghi==='function'&&!choGiaoNghi(nguoiLam(t).filter(u=>u!==t.creator),g.den,()=>duyetGH(id))) return;
+  t.due=g.den; ketGH(t,'dong',`✔ Đồng ý gia hạn đến ${ngayVN(g.den)}`);
+  baoTin([g.u,...nguoiLam(t)],'viec',`${U(S.me).name} đồng ý gia hạn “${t.title}” đến ${ngayVN(g.den)}`,{k:'viec',id}); luu(); toast('Đã đồng ý – hạn mới '+ngayVN(g.den)); veLai(); }
+function tuChoiGH(id){ const t0=S.tasks.find(x=>x.id===id); if(!t0||!duyetGHduoc(t0)){ toast('Không còn yêu cầu gia hạn chờ xem xét'); return; }
+  hoiLyDo('Lý do không đồng ý gia hạn?', ly=>{ const t=S.tasks.find(x=>x.id===id); if(!duyetGHduoc(t)) return; ketGH(t,'tuchoi',`✗ Không đồng ý gia hạn (giữ hạn ${ngayVN(t.due)}): ${ly}`,{ly});
+    baoTin([t.giaHan.u],'viec',`${U(S.me).name} không đồng ý gia hạn “${t.title}” – giữ hạn ${ngayVN(t.due)}: ${ly.slice(0,80)}`,{k:'viec',id}); luu(); veLai(); }); }
+function rutGH(id){ const t=S.tasks.find(x=>x.id===id); if(!choGH(t)||t.giaHan.u!==S.me) return; ketGH(t,'rut','Rút lại yêu cầu gia hạn');
+  baoTin([t.creator],'viec',`${U(S.me).name} rút lại yêu cầu gia hạn “${t.title}”`,{k:'viec',id}); luu(); veLai(); }
+function theGH(t){ if(!choGH(t)) return ''; const g=t.giaHan, id=t.id;
+  return `<div class="kiem cam">⏰ <b>${esc(U(g.u).name)}</b> xin gia hạn từ <b>${ngayVN(g.cu)}</b> đến <b>${ngayVN(g.den)}</b> (thêm ${soNgay(g.cu,g.den)} ngày) · ${gioVN(g.at)}<div>Lý do: ${esc(g.ly)}</div>
+    ${duyetGHduoc(t)?`<div class="hang" style="margin-top:6px;flex-wrap:wrap;gap:6px"><button class="nut chinh nho" onclick="duyetGH('${id}')">✔ Đồng ý – hạn mới ${ngayVN(g.den)}</button><button class="nut nho" onclick="tuChoiGH('${id}')">✗ Không đồng ý</button></div>`
+      :`<div style="margin-top:4px"><b>Đang chờ ${esc(U(t.creator).name)} xem xét.</b>${g.u===S.me?` <a onclick="rutGH('${id}')">Rút lại</a>`:''}</div>`}</div>`; }
+/* người giao đổi hạn cả đợt giao nhiều nơi trong 1 lần (nơi đã xong / hủy giữ nguyên) */
+function moDoiHanDot(dot){ const a=S.tasks.filter(t=>t.dot===dot&&!['xong','huy'].includes(t.status)&&!khoaViec(t)); if(!a.length||a[0].creator!==S.me&&!laQuanTri(toi())) return;
+  const han=a.map(t=>t.due).filter(Boolean).sort();
+  hopNho(`<div class="hoi-noi"><b>📅 Đổi hạn cả ${a.length} nơi chưa xong</b><div>${esc(a[0].title)}</div><div>Hạn hiện tại: <b>${han.length?ngayVN(han[0])+(han[han.length-1]!==han[0]?' – '+ngayVN(han[han.length-1]):''):'chưa đặt'}</b></div></div>
+    <div style="margin:8px 0 4px"><b>Hạn mới cho tất cả</b></div><input type="date" id="dh-ngay" min="${homNay()}" value="${han[han.length-1]||homNay()}" style="width:100%;border:1px solid var(--vien);border-radius:6px;padding:6px 8px">
+    <div class="hang phai-hang"><button class="nut to" onclick="dongHopNho()">Huỷ</button><button class="nut to chinh" onclick="doiHanDot('${dot}',$('#dh-ngay').value)">Đổi hạn</button></div>`); }
+function doiHanDot(dot,den){ if(!den){ toast('Chọn ngày'); return; } const a=S.tasks.filter(t=>t.dot===dot&&!['xong','huy'].includes(t.status)&&!khoaViec(t)); if(!a.length) return;
+  if(typeof choGiaoNghi==='function'&&!choGiaoNghi([...new Set(a.flatMap(t=>nguoiLam(t)))].filter(u=>u!==S.me),den,()=>doiHanDot(dot,den))) return;
+  a.forEach(t=>{ if(t.due===den) return; if(choGH(t)) ketGH(t,'doi',`Người giao đổi hạn cả đợt thành ${ngayVN(den)}`); t.due=den; ghiNhatKy(t,'Sửa hạn cả đợt: '+ngayVN(den));
+    baoTin(t.assignee?nguoiLam(t):[O(t.assigneeOrg)?.head],'viec',`${U(S.me).name} đổi hạn “${t.title}” thành ${ngayVN(den)}`,{k:'viec',id:t.id}); });
+  dongHopNho(); luu(); toast('Đã đổi hạn '+a.length+' nơi thành '+ngayVN(den)); ve(); }
 function phanCho(id){ const t=S.tasks.find(x=>x.id===id); if(!t||khoaViec(t)){ toast(t?loiDoiTT(t,'dang'):'Không thấy việc'); return; } const u=$('#phan-cho').value;
   if(typeof choGiaoNghi==='function'&&!choGiaoNghi([u],t.due,()=>phanCho(id))) return; t.assignee=u; ghiNhatKy(t,'Phân cho '+U(u).name); luu(); toast('Đã phân cho '+U(u).name); veLai(); }
 function traLai(id){ const t0=S.tasks.find(x=>x.id===id); if(!t0||t0.status!=='duyet'||!giaoViec(t0)){ toast('Chỉ người giao trả lại được việc đang chờ duyệt'); return; }
