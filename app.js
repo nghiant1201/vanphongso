@@ -3,7 +3,7 @@ let KEY = 'vanphongso_banmau';   // bản máy chủ: dongbo.js đổi thành kh
 /* PB_APP = số phiên bản app (khớp tên bộ nhớ đệm trong sw.js: vps-banmau-<PB_APP>). Cập nhật app KHÔNG xoá dữ liệu đang thử:
    chỉ tạo dữ liệu mẫu khi máy CHƯA có dữ liệu; phần mới thêm bằng các bước bổ sung trong taiDuLieu();
    trước mỗi lần lên bản mới, giữ 1 bản dữ liệu cũ ở KEY+'_truoc_capnhat' để khôi phục nếu cần. */
-const PB_APP = 123, PB_DL = 8;
+const PB_APP = 124, PB_DL = 8;
 /* bản 56: lời chào theo giới tính — u.gt (nam / nu) ghi ở Sửa tài khoản; người mẫu có sẵn bảng dưới */
 const GT_MAU = {u1:'nam',u2:'nu',u3:'nam',u4:'nam',u5:'nu',u6:'nam',u7:'nu',u8:'nam',u9:'nu',u10:'nam',u11:'nam',u12:'nu',u13:'nam',u14:'nu',u15:'nam',u16:'nu',u17:'nam',u18:'nu',u19:'nam',u20:'nu',
                  u21:'nu',u22:'nu',u23:'nam',u24:'nam',u25:'nu',u26:'nu',u27:'nu',u28:'nu'};
@@ -248,7 +248,7 @@ function ve(){
   traCuon($('#noidung'),cuonCu);
   if(laKpi(t)||laQT(t)||laDXt(t)){ const sk=$('.tab-kpi'), ak=sk&&sk.querySelector('a.on'); if(ak) sk.scrollLeft=ak.offsetLeft-sk.offsetLeft-(sk.clientWidth-ak.offsetWidth)/2; }
   $('#thanh-duoi').innerHTML = veThanhDuoi(t);
-  $('#nut-vai').innerHTML = `${anh(toi(),28)} ${esc(toi().name.split(' ').slice(-1)[0])} ▾`;
+  $('#nut-vai').innerHTML = `${anh(toi(),28)} <span class="chi-dt">${esc(toi().name.split(' ').slice(-1)[0])}</span><span class="an-dt nv-ten"><b>${esc(toi().name)}</b><small>${esc(toi().title||'')}</small></span> ▾`;
   if(typeof nutHDTrang==='function') nutHDTrang(t);
   if(t==='chat'){ traViTriDS(); sauKhiVeChat(); }
   const n=soTB(); $('#nut-tb').innerHTML='🔔'+(n?`<span class="so-tb">${n}</span>`:''); setTimeout(baoHeThong,400);
@@ -268,6 +268,12 @@ function diaChiQTMC(){ const h=location.hostname, thu=!h || /^(localhost|127\.|\
   return thu ? 'http://localhost:8767/vanphongso/' : 'https://'+h+':9090/vanphongso'; }
 function moQTMC(){ if(!laQTMC()){ toast('Chỉ Quản trị hệ thống mới mở được Quản trị máy chủ'); return; }
   const a=document.createElement('a'); a.href=diaChiQTMC(); a.target='_blank'; a.rel='noopener noreferrer'; document.body.appendChild(a); a.click(); a.remove(); }
+/* bản 124 (anh 09/12/2026 "để qua tab nào vẫn thấy tên của mình"): nút tên + ảnh trên THANH TRÊN mọi trang, cả máy tính (trước chỉ điện thoại).
+   Máy tính bấm ⇒ hộp Tài khoản của tôi (hồ sơ, đổi mật khẩu, đăng xuất); điện thoại / iPad vẫn mở màn Thêm. */
+function bamNutVai(){ if(matchMedia('(max-width:900px)').matches){ moThem(); return; } moMenuToi(); }
+function moMenuToi(){ const dn=nguoiDN(), u=toi(), o=O(u.org);
+  hopNho(`<div class="hang" style="gap:12px;flex-wrap:nowrap;margin-bottom:14px">${anh(u,48)}<div style="min-width:0"><b style="font-size:18px">${esc(u.name)}</b><div>${esc(u.title||'')}${o?' · '+esc(tenNgan(o)):''}</div>${S.me!==dn.id?`<div><b>Đăng nhập: ${esc(dn.name)}</b> – đang xem với vai này</div>`:''}</div></div>
+    <div class="menu-toi"><a href="#chuky" onclick="dongHopNho()">👤 Hồ sơ & chữ ký của tôi</a><a onclick="dongHopNho();moDoiMK()">🔑 Đổi mật khẩu</a>${(typeof DB!=='undefined'&&DB.bat)?'<a onclick="dongHopNho();moTabDNKhac()">➕ Đăng nhập tài khoản khác (tab mới)</a>':''}<a onclick="dongHopNho();dangXuat()">🚪 Đăng xuất</a></div>`); }
 function moThem(){ const l=(h,ic,ten)=>`<a href="${h}" onclick="dongHop()"><span>${ic}</span><span>${ten}</span></a>`;
   moHop(`<div class="dau"><h2 style="margin:0">Thêm</h2><button class="nut" style="margin-left:auto" onclick="dongHop()">Đóng</button></div><div class="than">
   <div class="the" style="margin-bottom:12px"><div>👤 Đăng nhập: <b>${esc(nguoiDN().name)}</b></div>${duocDoiVai()?`<b style="display:block;margin-top:8px">Xem với vai (chế độ kiểm thử):</b><select class="vaitro" style="width:100%;max-width:none;margin-top:6px;font-size:16px;padding:8px" onchange="dongHop();doiVaiTro(this.value)">${S.users.map(u=>`<option value="${u.id}" ${u.id===S.me?'selected':''}>${esc(u.name)} — ${esc(u.title)}${u.trangThai==='khoa'?' (đã khoá)':''}</option>`).join('')}</select>`:''}

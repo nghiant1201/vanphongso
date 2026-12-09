@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 124,
+   "ngay": "2026-12-09",
+   "tom": "Máy tính: tên + ảnh người đăng nhập luôn ở thanh trên, trang nào cũng thấy",
+   "muc": [
+    {
+     "l": "chung",
+     "k": "sua",
+     "t": "Thanh trên trên máy tính có nút ảnh + họ tên + chức vụ của người đang dùng (trước chỉ điện thoại có), qua trang nào cũng thấy. Bấm vào mở hộp Tài khoản của tôi: Hồ sơ & chữ ký, Đổi mật khẩu, Đăng xuất. Điện thoại / iPad giữ như cũ (bấm mở màn Thêm).",
+     "anh": {
+      "chung": "index.html nút #nut-vai hiện mọi khổ; app.js bamNutVai / moMenuToi"
+     },
+     "dl": "Không đổi dữ liệu",
+     "kt": "Máy tính: đổi qua Công văn, Chat, Việc – góc phải thanh trên luôn có tên mình; bấm thấy menu tài khoản."
+    }
+   ]
+  },
+  {
    "ban": 123,
    "ngay": "2026-12-09",
    "tom": "Chat trên điện thoại / iPad: đầu kênh (tên nhóm, số người, nút) không còn bị thanh trên che",
