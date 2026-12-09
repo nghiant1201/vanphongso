@@ -1495,3 +1495,7 @@ details.lt-khoi>summary{font-size:15.5px}
   .dong-viec>.dv-so{flex:1 1 100%;max-width:none;justify-content:flex-start;padding-left:38px}
   .dong-viec>.tk-vai{flex:1 1 100%;max-width:none;justify-content:flex-start;padding-left:44px}
 }
+/* bản 123 (anh 09/12/2026): điện thoại + iPad – đang xem 1 kênh chat thì vùng nội dung KHÔNG chừa đệm đáy 96px nữa (khung chat đã tự trừ thanh trên + thanh dưới) ⇒ trang không cao hơn màn hình, cuộn tới tin mới không đẩy đầu kênh chui dưới thanh trên */
+@media (max-width:900px){
+  .noidung:has(>.chat-khung.xem-tin){padding-bottom:0}
+}

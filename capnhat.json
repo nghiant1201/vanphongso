@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 123,
+   "ngay": "2026-12-09",
+   "tom": "Chat trên điện thoại / iPad: đầu kênh (tên nhóm, số người, nút) không còn bị thanh trên che",
+   "muc": [
+    {
+     "l": "chat",
+     "k": "loi",
+     "t": "Mở 1 kênh / nhóm chat trên điện thoại hoặc iPad: đầu kênh (‹ quay lại, tên nhóm, số người, 🔍 📁 ★ 🔔) không còn chui dưới thanh trên. Nguyên nhân: trang cao hơn màn hình ~30px nên khi cuộn tới tin mới cả trang bị đẩy lên.",
+     "anh": {
+      "chung": "style.css: bỏ đệm đáy vùng nội dung khi đang xem kênh chat ≤900px"
+     },
+     "dl": "Không đổi dữ liệu",
+     "kt": "Điện thoại mở nhóm chat nhiều tin: thấy đủ đầu kênh, ô nhập nằm trên thanh dưới."
+    }
+   ]
+  },
+  {
    "ban": 122,
    "ngay": "2026-12-09",
    "tom": "Điện thoại: nhãn trạng thái mỗi người nằm 1 hàng",
