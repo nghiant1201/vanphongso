@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 127,
+   "ngay": "2026-12-09",
+   "tom": "Máy tính: Đổi mật khẩu, Đăng xuất, Đăng nhập tài khoản khác, Thùng rác chuyển vào hộp Tài khoản (bấm tên / ảnh ở góc trên); chân menu trái gọn.",
+   "muc": [
+    {
+     "l": "chung",
+     "k": "sua",
+     "t": "Bỏ khối tài khoản ở chân menu trái (tên, Đổi mật khẩu, Đăng xuất, Đăng nhập tài khoản khác, Thùng rác, Quản trị máy chủ). Tất cả nằm trong hộp Tài khoản của tôi mở từ tên / ảnh ở thanh trên; chân menu chỉ còn số phiên bản. Điện thoại / iPad giữ nguyên màn Thêm.",
+     "anh": {
+      "chung": "Menu trái gọn hơn trên máy tính"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Máy tính 1366: bấm tên góc trên ⇒ hộp có Hồ sơ, Đổi mật khẩu, (Đăng nhập tài khoản khác – bản máy chủ), Thùng rác, (Quản trị máy chủ), Đăng xuất."
+    }
+   ]
+  },
+  {
    "ban": 126,
    "ngay": "2026-12-09",
    "tom": "Tạm ẩn phần KPI – dữ liệu KPI vẫn giữ, lúc cần sẽ mở lại",
