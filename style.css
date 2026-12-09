@@ -1490,3 +1490,8 @@ details.lt-khoi>summary{font-size:15.5px}
 @media (max-width:700px){.hop-nho:not(.hop-thay){padding:16px 14px calc(16px + env(safe-area-inset-bottom,0px))}}
 /* bản 121: ô Mô tả chi tiết trong hộp Giao việc */
 .gv-mota{margin-top:8px;resize:vertical;min-height:84px;font-family:inherit;line-height:1.45}
+/* bản 122 (anh 09/12/2026): điện thoại – nhóm nhãn trạng thái bên phải dòng xuống hàng riêng, NẰM 1 HÀNG canh trái dưới tên (không bó 45% làm nhãn chồng dọc) */
+@media (max-width:700px){
+  .dong-viec>.dv-so{flex:1 1 100%;max-width:none;justify-content:flex-start;padding-left:38px}
+  .dong-viec>.tk-vai{flex:1 1 100%;max-width:none;justify-content:flex-start;padding-left:44px}
+}

@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 122,
+   "ngay": "2026-12-09",
+   "tom": "Điện thoại: nhãn trạng thái mỗi người nằm 1 hàng",
+   "muc": [
+    {
+     "l": "chung",
+     "k": "loi",
+     "t": "Thẻ “Phòng … hôm nay” và danh sách tài khoản trên điện thoại: nhãn “1 quá hạn · 3 đang làm” nằm cùng 1 hàng, canh trái dưới tên (trước bị chồng dọc).",
+     "anh": {
+      "chung": "style.css .dv-so / .tk-vai ≤700px"
+     },
+     "dl": "Không đổi dữ liệu",
+     "kt": "Mở Hôm nay trên điện thoại bằng tài khoản trưởng phòng: nhãn mỗi người 1 hàng."
+    }
+   ]
+  },
+  {
    "ban": 121,
    "ngay": "2026-12-09",
    "tom": "Hộp Giao việc có ô Mô tả chi tiết ngay dưới tên việc",
