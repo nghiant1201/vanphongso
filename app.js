@@ -3,7 +3,7 @@ let KEY = 'vanphongso_banmau';   // bản máy chủ: dongbo.js đổi thành kh
 /* PB_APP = số phiên bản app (khớp tên bộ nhớ đệm trong sw.js: vps-banmau-<PB_APP>). Cập nhật app KHÔNG xoá dữ liệu đang thử:
    chỉ tạo dữ liệu mẫu khi máy CHƯA có dữ liệu; phần mới thêm bằng các bước bổ sung trong taiDuLieu();
    trước mỗi lần lên bản mới, giữ 1 bản dữ liệu cũ ở KEY+'_truoc_capnhat' để khôi phục nếu cần. */
-const PB_APP = 124, PB_DL = 8;
+const PB_APP = 125, PB_DL = 8;
 /* bản 56: lời chào theo giới tính — u.gt (nam / nu) ghi ở Sửa tài khoản; người mẫu có sẵn bảng dưới */
 const GT_MAU = {u1:'nam',u2:'nu',u3:'nam',u4:'nam',u5:'nu',u6:'nam',u7:'nu',u8:'nam',u9:'nu',u10:'nam',u11:'nam',u12:'nu',u13:'nam',u14:'nu',u15:'nam',u16:'nu',u17:'nam',u18:'nu',u19:'nam',u20:'nu',
                  u21:'nu',u22:'nu',u23:'nam',u24:'nam',u25:'nu',u26:'nu',u27:'nu',u28:'nu'};
@@ -170,7 +170,8 @@ function traCuon(goc,c){ if(!goc||!c||tieuDeCuon(goc)!==c.td) return; const dem=
 /* bản 78: chỉ giữ hộp khi ĐÃ GÕ chữ vào ô nhập (ô chữ / ô nhiều dòng có nội dung); ô tìm kiếm, ô ngày giờ, ô chọn không tính.
    Mọi hộp / ngăn luôn có nút đóng: hộp nào chưa có nút gọi dongHop / dongHopNho / dongNgan thì tự thêm thanh “✕ Đóng” ở đầu. */
 function themNutDong(h, fn){ if(!h) return;   /* 'dongHop(' không khớp nhầm 'dongHopNho(' */
-  if([...h.querySelectorAll('[onclick]')].some(e=>(e.getAttribute('onclick')||'').includes(fn+'('))) return;
+  /* bản 125: chỉ tính là nút đóng khi là NÚT (button) bấm vào CHỈ đóng hộp (onclick đúng "fn()"); liên kết / dòng menu không tính – dòng menu kiểu "dongHopNho();moDoiMK()" không tính (hộp Tài khoản của tôi từng mất nút thoát) */
+  if([...h.querySelectorAll('button[onclick]')].some(e=>(e.getAttribute('onclick')||'').trim().replace(/;$/,'')===fn+'()')) return;
   const d=document.createElement('div'); d.className='dau dau-dong'; d.innerHTML=`<button class="nut" style="margin-left:auto" onclick="${fn}()">✕ Đóng</button>`; h.prepend(d); }
 function giuHop(h){ toast('Bấm Đóng / ✕ / Huỷ để thoát'); h.classList.remove('rung'); void h.offsetWidth; h.classList.add('rung'); }
 /* bản 85 (anh dặn 07/12/2026 – LUẬT CHUNG): màn hình con (hộp lớn, hộp nhỏ, ngăn chi tiết) KHÔNG đóng khi bấm ra ngoài hay bấm Esc;

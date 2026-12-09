@@ -1506,3 +1506,8 @@ details.lt-khoi>summary{font-size:15.5px}
 .menu-toi{display:flex;flex-direction:column;border-top:1px solid var(--vien)}
 .menu-toi a{padding:11px 4px;border-bottom:1px solid var(--vien);color:var(--chu);font-weight:600;cursor:pointer}
 .menu-toi a:hover{background:#eef6fa}
+/* bản 125: thanh trên không đẩy nút tên ra ngoài khi màn hẹp / chữ phóng to – nhóm phải được co, tên cắt "…" */
+.thanhtren .phai{flex:0 1 auto;min-width:0}
+.nut-vai{min-width:0;flex:0 1 auto}
+.nv-ten{max-width:190px}
+@media (max-width:1280px){ .nv-ten small{display:none} .nv-ten{max-width:150px} }

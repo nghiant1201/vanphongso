@@ -219,9 +219,13 @@ function goiYDK(){ const F=DKF; if(!F||!F.ngayMM||!F.sep) return ''; const g=kho
 function guiDangKy(){ docDK(); const F=DKF; F.nd=(F.nd||'').trim().slice(0,500); if(!F.nd){ toast('Ghi nội dung cần làm việc'); $('#dk-nd')?.focus(); return; } if(!F.ngayMM){ toast('Chọn ngày mong muốn'); return; }
   const at=new Date().toISOString(); S.dkGap=S.dkGap||[];
   const x={id:uid('dk'),nguoi:S.me,sep:F.sep,nd:F.nd,phut:F.phut||30,duKien:F.duKien,ngayMM:F.ngayMM,gioMM:F.gioMM||'',taiLieu:(F.taiLieu||'').trim().slice(0,300),tt:'cho',at,ls:[{u:S.me,t:'Gửi đăng ký',at}]};
-  S.dkGap.push(x); let nhan=thuKyCua(F.sep).filter(t=>quyenLich(F.sep,'dat',t)); if(!nhan.length) nhan=[F.sep];
+  /* bản 125 (anh báo 09/12/2026 "thư ký gửi đăng ký lịch họp với lãnh đạo, lãnh đạo chưa nhận thông báo"): người gửi CHÍNH LÀ thư ký của lãnh đạo
+     ⇒ trước đây chỉ báo cho thư ký (= chính mình, baoTin bỏ người gửi) nên không ai nhận. Nay thư ký gửi ⇒ trình thẳng lãnh đạo (tt 'trinh'), báo lãnh đạo + thư ký khác. */
+  const laTK=thuKyCua(F.sep).includes(S.me);
+  if(laTK){ x.tt='trinh'; x.ls.push({u:S.me,t:'Thư ký trình lãnh đạo quyết',at}); }
+  S.dkGap.push(x); let nhan=laTK?[F.sep,...thuKyCua(F.sep).filter(t=>t!==S.me&&quyenLich(F.sep,'dat',t))]:thuKyCua(F.sep).filter(t=>quyenLich(F.sep,'dat',t)); if(!nhan.length) nhan=[F.sep];
   baoTin(nhan,'lich',`📥 ${tenU(S.me)} đăng ký làm việc với ${tenDayDu(F.sep)}: ${x.nd} · ${x.phut} phút · mong muốn ${ngayVN(x.ngayMM)}${x.gioMM?' '+x.gioMM:''}`,{k:'lichld',tab:'dk',id:x.id});
-  if(!luu()) return; dongHop(); UI.ldTab='dk'; if(location.hash!=='#lichld') location.hash='#lichld'; else ve(); toast(`Đã gửi đăng ký tới ${nhan[0]!==F.sep?'thư ký của ':''}${tenDayDu(F.sep)}`); }
+  if(!luu()) return; dongHop(); UI.ldTab='dk'; if(location.hash!=='#lichld') location.hash='#lichld'; else ve(); toast(laTK?`Đã trình ${tenDayDu(F.sep)} – chờ lãnh đạo quyết`:`Đã gửi đăng ký tới ${nhan[0]!==F.sep?'thư ký của ':''}${tenDayDu(F.sep)}`); }
 function moXepDK(id,kieu){ const x=timDK(id); if(!x||!xuLyDKDuoc(x)) return; const ngay=x.ngayMM>=homNay()?x.ngayMM:homNay(), gio=x.gioMM||khoangTrong([x.sep],ngay,x.phut)[0]||'08:00';
   moHop(`<div class="dau"><h2 style="margin:0">${kieu==='xep'?'📅 Xếp lịch làm việc':'🔁 Đề nghị giờ khác'}</h2><button class="nut" style="margin-left:auto" onclick="dongHop()">Đóng</button></div><div class="than">
     <p><b>${esc(tenU(x.nguoi))}</b> → ${esc(tenDayDu(x.sep))}: ${esc(x.nd)} · ${x.phut} phút</p>
@@ -360,8 +364,11 @@ function kiemNhacTK(){ if(!S||!S.thuKy||!S.lichHen) return; const hn=homNay(), m
   const dbTK = typeof DB!=='undefined' && DB.bat;
   S.thuKy.filter(x=>tkConHan(x)&&MUC_TK[x.muc][1]>=2&&U(x.sep)&&U(x.tk)&&(!dbTK||x.tk===S.me)).forEach(x=>[hn,mai].forEach(d=>mucNgay(d,x.sep).filter(m=>m.k==='hen'&&!m.e.an&&loaiLich(m.e)==='hop'&&!xongNgay(m.e,d)).forEach(m=>{ const e=m.e;
     if(d===hn&&ketThuc(e,d)<now) return; const chua=dsCB(e,x.sep,d).filter(v=>!v.xong).length; if(!chua) return;
-    e.daBaoCB=e.daBaoCB||[]; const k=x.tk+'|'+x.sep+'|'+d; if(e.daBaoCB.includes(k)) return; e.daBaoCB.push(k); doi=true; if(x.tk===S.me) toiMoi++;
-    S.tb=S.tb||[]; S.tb.push({id:uid('tb'),u:x.tk,loai:'lich',t:`🧰 Còn ${chua} việc chưa chuẩn bị: ${e.ten} · ${khiNao(e,d)} (${tenDayDu(x.sep)})`,di:{k:'lichld',tab:'cb'},at:now.toISOString(),doc:false,bao:false}); })));
+    e.daBaoCB=e.daBaoCB||[]; const k=x.tk+'|'+x.sep+'|'+d; if(e.daBaoCB.includes(k)) return; e.daBaoCB.push(k);
+    /* bản 125: chống nhắc lặp – daBaoCB nằm trên lịch của sếp, máy thư ký không ghi được lịch đó (hoặc lịch rút gọn) thì mất dấu ⇒ mỗi phút nhắc lại (VPS từng có hàng chục tin trùng).
+       Dấu đã nhắc lưu luôn trong chính thông báo của thư ký (kcb) – thư ký luôn ghi được. */
+    const kk=k+'|'+e.id; S.tb=S.tb||[]; if(S.tb.some(t=>t.kcb===kk)) return; doi=true; if(x.tk===S.me) toiMoi++;
+    S.tb.push({id:uid('tb'),kcb:kk,u:x.tk,loai:'lich',t:`🧰 Còn ${chua} việc chưa chuẩn bị: ${e.ten} · ${khiNao(e,d)} (${tenDayDu(x.sep)})`,di:{k:'lichld',tab:'cb'},at:now.toISOString(),doc:false,bao:false}); })));
   if(!doi) return; luu(); if(toiMoi){ const n=soTB(), c=$('#nut-tb'); if(c) c.innerHTML='🔔'+(n?`<span class="so-tb">${n}</span>`:''); } }
 setInterval(()=>{ try{ kiemNhacTK(); }catch(e){} },60000); setTimeout(()=>{ try{ kiemNhacTK(); }catch(e){} },3000);
 

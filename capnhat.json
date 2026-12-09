@@ -117,6 +117,44 @@
  },
  "ban": [
   {
+   "ban": 125,
+   "ngay": "2026-12-09",
+   "tom": "Thư ký gửi đăng ký làm việc ⇒ lãnh đạo nhận thông báo; hộp nào cũng có nút Đóng",
+   "muc": [
+    {
+     "l": "lich",
+     "k": "loi",
+     "t": "Thư ký tự gửi đăng ký làm việc với lãnh đạo mình phụ trách: trước đây thông báo chỉ gửi cho thư ký (chính người gửi) nên lãnh đạo không nhận. Nay đăng ký của thư ký trình thẳng lãnh đạo (trạng thái “Trình lãnh đạo”), lãnh đạo nhận thông báo và bấm Đồng ý / Không ngay.",
+     "anh": {
+      "lich": "thuky.js guiDangKy",
+      "tb": "Báo lãnh đạo + thư ký khác"
+     },
+     "dl": "Đăng ký mới của thư ký có tt = trinh",
+     "kt": "Thư ký gửi đăng ký → đăng nhập lãnh đạo thấy thông báo 📥 và mục chờ quyết."
+    },
+    {
+     "l": "lich",
+     "k": "loi",
+     "t": "Nhắc thư ký “🧰 Còn N việc chưa chuẩn bị” không còn lặp hàng chục lần – dấu đã nhắc lưu trong chính thông báo của thư ký.",
+     "anh": {
+      "lich": "thuky.js kiemNhacTK"
+     },
+     "dl": "Thông báo nhắc có thêm khoá kcb",
+     "kt": "Thư ký có cuộc họp chưa chuẩn bị xong: chỉ 1 nhắc / cuộc họp / ngày."
+    },
+    {
+     "l": "chung",
+     "k": "loi",
+     "t": "Mọi hộp / ngăn luôn có nút ✕ Đóng: hộp Tài khoản của tôi (và hộp chỉ có dòng menu) trước đây mất nút thoát. Thanh trên máy tính co gọn khi màn hẹp / chữ to, tên không bị đẩy ra ngoài.",
+     "anh": {
+      "chung": "app.js themNutDong chỉ tính NÚT bấm chỉ để đóng; style.css .thanhtren .phai co được"
+     },
+     "dl": "Không đổi dữ liệu",
+     "kt": "Bấm tên ở góc phải trên máy tính: hộp có ✕ Đóng."
+    }
+   ]
+  },
+  {
    "ban": 124,
    "ngay": "2026-12-09",
    "tom": "Máy tính: tên + ảnh người đăng nhập luôn ở thanh trên, trang nào cũng thấy",
