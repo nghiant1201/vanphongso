@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 128,
+   "ngay": "2026-12-09",
+   "tom": "Hướng dẫn: sửa bài Đăng nhập – đổi mật khẩu nay ở hộp tài khoản (bấm tên góc trên).",
+   "muc": [
+    {
+     "l": "chung",
+     "k": "sua",
+     "t": "Bài “Đăng nhập và đổi mật khẩu” trong Hướng dẫn còn ghi chân menu trái (đã chuyển vào hộp tài khoản từ bản 127) ⇒ sửa lại. Kèm tài liệu Word hướng dẫn cho Tổng Giám đốc (ngoài app).",
+     "anh": {
+      "chung": "Bài hướng dẫn đúng với giao diện mới"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Hướng dẫn → Bắt đầu → Đăng nhập và đổi mật khẩu."
+    }
+   ]
+  },
+  {
    "ban": 127,
    "ngay": "2026-12-09",
    "tom": "Máy tính: Đổi mật khẩu, Đăng xuất, Đăng nhập tài khoản khác, Thùng rác chuyển vào hộp Tài khoản (bấm tên / ảnh ở góc trên); chân menu trái gọn.",
