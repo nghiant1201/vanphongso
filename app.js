@@ -3,7 +3,7 @@ let KEY = 'vanphongso_banmau';   // bản máy chủ: dongbo.js đổi thành kh
 /* PB_APP = số phiên bản app (khớp tên bộ nhớ đệm trong sw.js: vps-banmau-<PB_APP>). Cập nhật app KHÔNG xoá dữ liệu đang thử:
    chỉ tạo dữ liệu mẫu khi máy CHƯA có dữ liệu; phần mới thêm bằng các bước bổ sung trong taiDuLieu();
    trước mỗi lần lên bản mới, giữ 1 bản dữ liệu cũ ở KEY+'_truoc_capnhat' để khôi phục nếu cần. */
-const PB_APP = 120, PB_DL = 8;
+const PB_APP = 121, PB_DL = 8;
 /* bản 56: lời chào theo giới tính — u.gt (nam / nu) ghi ở Sửa tài khoản; người mẫu có sẵn bảng dưới */
 const GT_MAU = {u1:'nam',u2:'nu',u3:'nam',u4:'nam',u5:'nu',u6:'nam',u7:'nu',u8:'nam',u9:'nu',u10:'nam',u11:'nam',u12:'nu',u13:'nam',u14:'nu',u15:'nam',u16:'nu',u17:'nam',u18:'nu',u19:'nam',u20:'nu',
                  u21:'nu',u22:'nu',u23:'nam',u24:'nam',u25:'nu',u26:'nu',u27:'nu',u28:'nu'};
@@ -647,11 +647,12 @@ function veViecXong(ds){ const tatCa=S.tasks.filter(t=>['xong','huy'].includes(t
   return h; }
 /* Giao việc: 3 bước to, dễ bấm trên điện thoại */
 let GV=null;
-function moGiaoViec(ten){ const d=new Date(); d.setDate(d.getDate()+1); GV={ten:(ten||'').trim(), ds:UI.chonNhan.slice(), han:d.toISOString().slice(0,10), gap:false, lap:'', files:[]}; veGiaoViec(); setTimeout(()=>{ if(!GV.ten) $('#gv-ten')?.focus(); },60); }
+function moGiaoViec(ten){ const d=new Date(); d.setDate(d.getDate()+1); GV={ten:(ten||'').trim(), mota:'', ds:UI.chonNhan.slice(), han:d.toISOString().slice(0,10), gap:false, lap:'', files:[]}; veGiaoViec(); setTimeout(()=>{ if(!GV.ten) $('#gv-ten')?.focus(); },60); }
 function veGiaoViec(){ const ngayN=n=>{ const d=new Date(); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); };
   const goiY=[...new Set(S.tasks.filter(t=>t.creator===S.me&&t.assignee&&t.assignee!==S.me).sort((a,b)=>b.created.localeCompare(a.created)).map(t=>t.assignee))].slice(0,4);
   moHop(`<div class="dau"><h2 style="margin:0">＋ Giao việc</h2><button class="nut" style="margin-left:auto" onclick="dongHop()">Đóng</button></div><div class="than tang">
     <div class="buoc-lon"><i>1</i>Việc gì?</div><input id="gv-ten" class="o-nhap" value="${esc(GV.ten)}" placeholder="Ví dụ: Gửi báo cáo tồn kho tháng 11" oninput="GV.ten=this.value">
+    <textarea id="gv-mota" class="o-nhap gv-mota" rows="3" placeholder="Mô tả chi tiết (nếu có): yêu cầu, cách làm, kết quả cần nộp, lưu ý…" oninput="GV.mota=this.value">${esc(GV.mota||'')}</textarea>
     <div class="buoc-lon"><i>2</i>Giao cho ai?</div>
     <div class="chon-nhanh"><button class="nut to ${GV.ds.length?'chinh':''}" onclick="GV.ten=$('#gv-ten').value;chonNguoiNhan(GV.ds,ds=>{GV.ds=ds;veGiaoViec()},'Giao cho ai?')">👤 ${esc(GV.ds.length?tenDsNhan(GV.ds):'Chọn người / phòng / đơn vị')}</button></div>${htmlCachGiao('GV')}
     ${goiY.length?`<div class="chon-nhanh">${goiY.map(u=>`<button class="nut ${GV.ds.length===1&&GV.ds[0].id===u?'chinh':''}" onclick="GV.ten=$('#gv-ten').value;GV.ds=[{t:'u',id:'${u}'}];veGiaoViec()">${anh(U(u),22)} ${esc(U(u).name)}</button>`).join('')}</div>`:''}
@@ -681,7 +682,7 @@ function suaPhoiHop(id){ const t=S.tasks.find(x=>x.id===id); if(!t||khoaViec(t))
     if(them.length) baoTin(them,'viec',`${U(S.me).name} mời bạn phối hợp: ${t.title}`,{k:'viec',id}); luu(); veLai(); }, 'Người phối hợp (chỉ chọn người)'); }
 function xongGiaoViec(){ const ten=(GV.ten||'').trim(); if(!ten){ $('#gv-ten').focus(); toast('Nhập việc cần giao'); return; } const loi=loiNoiNhan(GV.ds); if(loi){ toast(loi); return; }
   if(typeof choGiaoNghi==='function'&&!choGiaoNghi(uidsNhan(GV.ds),GV.han,xongGiaoViec)) return;   /* bản 74: không giao việc ngày nghỉ phép */
-  const ids=taoViec(ten, GV.ds, GV.han, GV.gap?'cao':'tb', {repeat:GV.lap||null, files:GV.files||[], chung:GV.chung}); dongHop();
+  const ids=taoViec(ten, GV.ds, GV.han, GV.gap?'cao':'tb', {repeat:GV.lap||null, files:GV.files||[], chung:GV.chung, desc:(GV.mota||'').trim()}); dongHop();
   toast(ids.length>1?`Đã giao ${ids.length} việc (mỗi nơi một việc)`:GV.ds.length>1?`Đã giao 1 việc chung cho ${GV.ds.length} người`:'Đã giao việc'); UI.chonNhan=[];
   UI.viecTab=ids.length===1&&S.tasks.find(t=>t.id===ids[0]).assignee===S.me?'cuatoi':'toigiao'; if(location.hash!=='#viec') location.hash='#viec'; else ve(); }
 

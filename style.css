@@ -1488,3 +1488,5 @@ details.lt-khoi>summary{font-size:15.5px}
 /* bản 120: hộp nhỏ (hỏi lý do, xác nhận, xin gia hạn…) có lề trong – trước đây chữ sát mép, nhất là điện thoại */
 .hop-nho:not(.hop-thay){padding:18px 20px;overflow:auto}
 @media (max-width:700px){.hop-nho:not(.hop-thay){padding:16px 14px calc(16px + env(safe-area-inset-bottom,0px))}}
+/* bản 121: ô Mô tả chi tiết trong hộp Giao việc */
+.gv-mota{margin-top:8px;resize:vertical;min-height:84px;font-family:inherit;line-height:1.45}

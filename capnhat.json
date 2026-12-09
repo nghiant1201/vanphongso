@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 121,
+   "ngay": "2026-12-09",
+   "tom": "Hộp Giao việc có ô Mô tả chi tiết ngay dưới tên việc",
+   "muc": [
+    {
+     "l": "viec",
+     "k": "sua",
+     "t": "Hộp ＋ Giao việc thêm ô “Mô tả chi tiết (nếu có)” dưới tên việc: ghi yêu cầu, cách làm, kết quả cần nộp. Người nhận thấy ngay ở mục Mô tả trong ngăn việc; giao nhiều nơi thì mỗi nơi cùng nhận mô tả.",
+     "anh": {
+      "viec": "GV.mota → desc của việc khi tạo"
+     },
+     "dl": "Dùng trường desc sẵn có của việc",
+     "kt": "Giao việc có ghi mô tả nhiều dòng → mở việc thấy đủ mô tả."
+    }
+   ]
+  },
+  {
    "ban": 120,
    "ngay": "2026-12-09",
    "tom": "Giao việc: xin gia hạn riêng từng nơi + @nhắc tên người trong việc ở phần Trao đổi",
