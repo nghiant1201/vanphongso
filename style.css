@@ -117,7 +117,7 @@ table.bang{width:100%;border-collapse:collapse}
 .ngan .than{padding:14px 18px;overflow:auto;flex:1}
 .ngan .dau input{flex:1;font-size:17px;font-weight:700;border:1px solid transparent;border-radius:6px;padding:4px 6px}
 .ngan .dau input:hover,.ngan .dau input:focus{border-color:var(--vien)}
-.truong{display:grid;grid-template-columns:130px 1fr;gap:6px 10px;align-items:center;margin-bottom:12px}
+.truong{display:grid;grid-template-columns:130px minmax(0,1fr);gap:6px 10px;align-items:center;margin-bottom:12px}
 .truong label{font-weight:600}
 .truong input,.truong select,.truong textarea{border:1px solid var(--vien);border-radius:6px;padding:6px 8px;width:100%;background:#fff}
 .nhom-nut{display:flex;gap:6px;flex-wrap:wrap}
@@ -260,7 +260,7 @@ table.bang{width:100%;border-collapse:collapse}
   .noidung h1{font-size:22px}
   .o-so .so-lon{font-size:30px}
   .bang-keo{grid-template-columns:1fr}
-  .truong{grid-template-columns:1fr;gap:4px}
+  .truong{grid-template-columns:minmax(0,1fr);gap:4px}
   .truong label{margin-top:6px}
   .dong-viec{padding:12px;gap:12px}
   .dong-viec .ten .t{font-size:17px}
@@ -1474,3 +1474,11 @@ img.anh-dd{display:inline-block;border-radius:50%;object-fit:cover;flex:none;bac
   .lb-chu b{font-size:13px}
   .lt-gon .lt-2{grid-template-columns:minmax(0,1fr)}
 }
+/* bản 119: chuỗi luồng tờ trình / đề xuất */
+.lb.thieu{border-style:dashed;border-color:var(--do)}
+.lb.thieu .lb-so{border-style:dashed;border-color:var(--do);color:var(--do)}
+.lb.do{border-color:var(--do)}
+.lb.do .lb-so{border-color:var(--do);color:var(--do)}
+details.lt-khoi{padding:8px 12px 12px}
+details.lt-khoi>summary{font-size:15.5px}
+@media (max-width:700px){ .ngan>.dau .nhan{white-space:normal;max-width:100%} }

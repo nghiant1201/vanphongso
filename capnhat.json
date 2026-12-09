@@ -117,6 +117,40 @@
  },
  "ban": [
   {
+   "ban": 119,
+   "ngay": "2026-12-09",
+   "tom": "Soạn tờ trình và Tạo đề xuất gọn như đề nghị thanh toán: luồng duyệt hiện ngay đầu hộp và đầu ngăn chi tiết.",
+   "muc": [
+    {
+     "l": "ttr",
+     "k": "giaodien",
+     "t": "Hộp Soạn tờ trình: luồng duyệt (người soạn › lãnh đạo ký › phòng chủ trì › TGĐ / Chủ tịch › văn thư) lên ĐẦU hộp, chưa chọn phòng chủ trì thì hiện ô chờ viền đỏ; gom 2 khối Thông tin tờ trình / Hồ sơ đính kèm, bỏ đánh số 1–9, Diễn giải và Phòng phối hợp thu gọn bấm mở. Ngăn chi tiết: chuỗi luồng ngay dưới tên tờ trình + liên kết “Xem ý kiến, chữ ký”.",
+     "anh": {
+      "hd": "Bài Tờ trình ghi chỗ xem luồng duyệt"
+     },
+     "dl": "Không đổi dữ liệu",
+     "kt": "Soạn tờ trình ở đơn vị: chưa chọn phòng chủ trì thấy ô “?”, chọn xong luồng có phòng đó; lưu nháp giữ diễn giải."
+    },
+    {
+     "l": "dx",
+     "k": "giaodien",
+     "t": "Hộp Tạo đề xuất: luồng (người đề xuất › các bước duyệt › người thực hiện) lên ĐẦU hộp, đổi loại là đổi theo; bỏ 2 cột và đoạn giải thích dài; gom Thông tin / Hồ sơ đính kèm; người theo dõi, hạn duyệt, liên kết thu vào 1 mục bấm mở. Ngăn chi tiết: chuỗi luồng + nút Đồng ý / Trả lại / Không đồng ý lên ngay dưới tên đề xuất.",
+     "anh": {
+      "hd": "Bài Đề nghị, Đề xuất ghi chỗ xem luồng duyệt"
+     },
+     "dl": "Không đổi dữ liệu",
+     "kt": "Mở đề xuất đang duyệt bằng người duyệt: thấy ⏳ đúng người, nút Đồng ý ở đầu; bảng hàng hoá không làm tràn ngang điện thoại."
+    },
+    {
+     "l": "chung",
+     "k": "sua",
+     "t": "Điện thoại: nhãn trạng thái dài ở đầu ngăn chi tiết xuống dòng thay vì tràn; khung thông tin có bảng (đề xuất mua hàng) không đẩy chữ ra ngoài màn hình.",
+     "dl": "Không đổi dữ liệu",
+     "kt": "Khổ 280: mở tờ trình và đề xuất mua văn phòng phẩm không tràn ngang."
+    }
+   ]
+  },
+  {
    "ban": 118,
    "ngay": "2026-12-08",
    "tom": "Lập đề nghị thanh toán gọn hơn: luồng duyệt hiện ngay đầu hộp và đầu ngăn chi tiết.",

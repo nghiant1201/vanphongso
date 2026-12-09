@@ -169,37 +169,40 @@ function bangNhapDX(){ const b=DXF.bang, tong=tongBangDX(b);
     <div class="hang" style="margin-top:6px"><button class="nut nho" onclick="docLapDX();DXF.bang.push({ten:'',dvt:'',sl:'',gia:''});veLapDX()">＋ Thêm dòng</button><span style="margin-left:auto">Tổng dự kiến: <b>${tien(tong)}</b></span></div>`; }
 function chonNguoiDX(id,boQua){ const nhom={}; S.users.filter(u=>u.trangThai!=='khoa'&&!boQua.includes(u.id)).forEach(u=>{ const k=tenNgan(O(soCua(u.org))); (nhom[k]=nhom[k]||[]).push(u); });
   return `<select id="${id}" class="o-nhap"><option value="">— chọn người —</option>${Object.entries(nhom).map(([k,ds])=>`<optgroup label="${esc(k)}">${ds.map(u=>`<option value="${u.id}">${esc(u.name)} – ${esc(u.title||'')}</option>`).join('')}</optgroup>`).join('')}</select>`; }
-function veLapDX(){ const l=LDX(DXF.loai), dsLoai=loaiDXds().filter(x=>(!x.tat&&duocTaoDX(x))||x.id===DXF.loai);
-  const lk=(S.dx||[]).filter(d=>d.id!==DXF.id&&d.nguoiTao===S.me&&d.status!=='nhap').slice(-30).reverse();
-  const nd=DXF.duyet.map((b,i)=>`<div class="dx-nd"><span class="dx-stt">${i+1}</span>${anh(U(b.u),22)}<div class="ten"><b>${esc(U(b.u).name)}</b><div class="phu">${esc(nhanVaiDX(b)||U(b.u).title||'')}</div></div></div>`).join('');
-  moHop(`<div class="dau"><h2 style="margin:0">${l.ic} ${DXF.id?'Sửa đề xuất':'Đề xuất mới'}</h2><button class="nut" style="margin-left:auto" onclick="dongHop()">✕ Đóng</button></div><div class="than">
-    <div class="luoi dx-form">
-     <div>
-      <label class="nhan-o">Loại đề xuất <b class="chu-do">*</b></label>
+/* bản 119: chuỗi luồng đề xuất – người đề xuất › các bước duyệt (theo vị trí) › người thực hiện */
+const VAI_NGAN_DX = {ql:'Cấp trên', tp:'Trưởng phòng', hcns:'TP HC-NS', kt:'KT trưởng', gd:'Giám đốc', cntt:'TP CNTT', tgd:'Phó TGĐ', tong:'Tổng GĐ', doixe:'Đội xe'};
+function chuoiLuongDX(d,xem){ const st=d.status, gui=xem&&st!=='nhap';
+  const ds=[{c:gui?'xong':'', so:gui?'✓':'✍', ten:tenLB(d.nguoiTao), vai:'Đề xuất', title:((U(d.nguoiTao)||{}).name||'')+' – người đề xuất'}];
+  (d.duyet||[]).forEach((b,i)=>{ const xong=xem&&b.kq==='dy', dang=xem&&st==='trinh'&&i===d.buoc, ko=xem&&b.kq==='kdy', tl=xem&&b.kq==='tl'&&st==='tralai';
+    const v=String(b.vai||'').startsWith('u:')?'Chỉ định':VAI_NGAN_DX[b.vai]||'Duyệt';
+    ds.push({c:xong?'xong':dang?'dang':ko||tl?'do':'', so:xong?'✓':dang?'⏳':ko?'✗':tl?'↩':i+1, ten:tenLB(b.u), vai:v,
+      title:((U(b.u)||{}).name||'')+' – '+(nhanVaiDX(b)||'')+(xong?' · đồng ý '+gioVN(b.at):dang?' · đang chờ duyệt':ko?' · không đồng ý':tl?' · trả lại':'')}); });
+  if(d.xuLy) ds.push({c:xem&&st==='xong'?'xong':xem&&st==='duyet'?'dang':'', so:xem&&st==='xong'?'✓':xem&&st==='duyet'?'⏳':'🛠', ten:tenLB(d.xuLy), vai:'Thực hiện', title:((U(d.xuLy)||{}).name||'')+' – thực hiện sau khi duyệt'});
+  const td=(d.theoDoi||[]).length;
+  return chuoiLB(ds, !(d.duyet||[]).length ? 'gửi xong là duyệt luôn' : xem ? (td?`${td} người theo dõi`:'') : `tự lấy theo vị trí${td?` · ${td} người theo dõi`:''}`); }
+function veLapDX(){ const l=LDX(DXF.loai), dsLoai=loaiDXds().filter(x=>(!x.tat&&duocTaoDX(x))||x.id===DXF.loai), coTep=DXF.files.length;
+  const lk=(S.dx||[]).filter(d=>d.id!==DXF.id&&d.nguoiTao===S.me&&d.status!=='nhap').slice(-30).reverse(), them=DXF.theoDoi.length+(DXF.han?1:0)+(DXF.lienKet?1:0);
+  moHop(`<div class="dau"><h2 style="margin:0">${l.ic} ${DXF.id?'Sửa đề xuất':'Đề xuất mới'}</h2><button class="nut" style="margin-left:auto" onclick="dongHop()">✕ Đóng</button></div><div class="than lt-gon">
+    <div class="lt-luong">${chuoiLuongDX(DXF)}</div>
+    <div class="lt-khoi"><div class="lt-dau">Thông tin đề xuất</div>
+      <label class="nhan-o" for="dx-loai">Loại đề xuất <span class="bb">*</span></label>
       <div class="hang" style="flex-wrap:nowrap"><select id="dx-loai" class="o-nhap" onchange="docLapDX();DXF.loai=this.value;apLuongDX(DXF);veLapDX()">${NHOM_DX.concat([...new Set(dsLoai.map(x=>x.nhom))].filter(n=>!NHOM_DX.includes(n))).map(n=>{ const a=dsLoai.filter(x=>x.nhom===n); return a.length?`<optgroup label="${esc(n)}">${a.map(x=>`<option value="${x.id}" ${x.id===DXF.loai?'selected':''}>${x.ic} ${esc(x.ten)}</option>`).join('')}</optgroup>`:''; }).join('')}</select>
         ${DXF.id?'':`<button class="nut" title="Chọn lại từ danh sách mọi loại (gồm thanh toán, tờ trình, nghỉ phép)" onclick="dongHop();moTaoDX()">☰</button>`}</div>
-      <div class="dx-tep${DXF.files.length?' co':''}"><b>📎 File đề xuất / đề nghị</b> <span>– Word, Excel, PDF, ảnh. Đơn vị có mẫu riêng thì chỉ cần tải file lên: <b>đã có file thì các ô bên dưới không bắt buộc</b>.</span>
-        ${nutMau('docLapDX();taiMauDX()',l.mau&&l.mau.kho?'của đơn vị':l.ten.toLowerCase())}
-        <div class="hang" style="margin-top:6px">${DXF.files.map((f,i)=>`<span class="nhan den">📎 ${esc(f.ten)} <a onclick="docLapDX();DXF.files.splice(${i},1);veLapDX()">✕</a></span>`).join('')}
-        <label class="nut ${DXF.files.length?'':'chinh'}">📎 ${DXF.files.length?'Thêm tệp':'Tải file lên'}<input type="file" multiple class="an" accept=".doc,.docx,.xls,.xlsx,.pdf,image/*" onchange="docLapDX();DXF.files=DXF.files.concat([...this.files].map(ganTep));if(!DXF.tieuDe&&DXF.files[0])DXF.tieuDe=DXF.files[0].ten.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ');veLapDX()"></label></div></div>
-      <label class="nhan-o" for="dx-td">Tên đề xuất <b class="chu-do">*</b></label><input id="dx-td" class="o-nhap" value="${esc(DXF.tieuDe||'')}" placeholder="VD: ${esc(l.ten)} – ${esc(l.moTa||'').split(/[,–]/)[0]}">
+      <label class="nhan-o" for="dx-td">Tên đề xuất <span class="bb">*</span></label><input id="dx-td" class="o-nhap" value="${esc(DXF.tieuDe||'')}" placeholder="VD: ${esc(l.ten)} – ${esc(l.moTa||'').split(/[,–]/)[0]}">
       ${l.truong.map(oTruongDX).join('')}
-      <label class="nhan-o" for="dx-nd">${l.truong.length?'Ghi chú thêm':'Nội dung đề xuất'+(DXF.files.length?'':' <b class="chu-do">*</b>')}</label><textarea id="dx-nd" class="o-nhap" rows="${l.truong.length?2:5}" placeholder="Lý do, căn cứ, đề nghị cụ thể…">${esc(DXF.noiDung||'')}</textarea>
-     </div>
-     <div>
-      <label class="nhan-o">Phòng ban</label><div><b>${esc(O(DXF.org).name)}</b> · ${esc(tenNgan(O(DXF.dv)))}</div>
-      <label class="nhan-o">Luồng duyệt <span style="font-weight:400">– cố định theo vị trí, duyệt lần lượt từ trên xuống</span></label>
-      ${nd||'<div class="kiem">Không có bước duyệt – gửi xong là <b>duyệt luôn</b>'+(DXF.xuLy?', chuyển thẳng người thực hiện':'')+'.</div>'}
-      <label class="nhan-o">Người thực hiện sau khi duyệt</label>
-      <div>${DXF.xuLy?`${anh(U(DXF.xuLy),20)} <b>${esc(U(DXF.xuLy).name)}</b> · ${esc(VAI_DX[LDX(DXF.loai).xuLy]||U(DXF.xuLy).title||'')}`:'Không cần – duyệt xong là hoàn tất.'}</div>
-      <div class="ghi-chu" style="margin-top:4px">Người duyệt / thực hiện tự lấy theo <b>vị trí</b> trong phòng, đơn vị của người đề xuất – mọi đơn vị cùng một luồng. Đơn vị không có phòng HC-NS thì giám đốc đơn vị duyệt thay; vị trí khác không có thì bỏ qua bước đó. Đổi luồng: quản trị vào <b>Quản trị hệ thống → 📝 Loại đề xuất</b>.</div>
-      <label class="nhan-o">Người theo dõi <span style="font-weight:400">– được báo khi có kết quả</span></label>
-      <div class="hang">${DXF.theoDoi.map((u,i)=>`<span class="nhan den">${esc(U(u).name)} <a onclick="docLapDX();DXF.theoDoi.splice(${i},1);veLapDX()">✕</a></span>`).join('')||'<span>Chưa có</span>'}</div>
-      <div class="hang" style="flex-wrap:nowrap;margin-top:4px">${chonNguoiDX('dx-them-td',[S.me,...DXF.theoDoi])}<button class="nut" onclick="const v=$('#dx-them-td').value;if(!v)return;docLapDX();DXF.theoDoi.push(v);veLapDX()">＋ Thêm</button></div>
-      <label class="nhan-o" for="dx-han">Thời hạn duyệt mong muốn</label><input id="dx-han" type="date" class="o-nhap" min="${homNay()}" value="${esc(DXF.han||'')}">
-      <label class="nhan-o" for="dx-lk">Liên kết với đề xuất</label><select id="dx-lk" class="o-nhap"><option value="">— không —</option>${lk.map(d=>`<option value="${d.id}" ${DXF.lienKet===d.id?'selected':''}>${esc(d.so||'')} – ${esc(d.tieuDe.slice(0,60))}</option>`).join('')}</select>
-     </div>
-    </div></div>
+      <label class="nhan-o" for="dx-nd">${l.truong.length?'Ghi chú thêm':'Nội dung đề xuất'+(coTep?'':' <span class="bb">*</span>')}</label><textarea id="dx-nd" class="o-nhap" rows="${l.truong.length?2:4}" placeholder="Lý do, căn cứ, đề nghị cụ thể…">${esc(DXF.noiDung||'')}</textarea>
+    </div>
+    <div class="lt-khoi"><div class="lt-dau">Hồ sơ đính kèm</div>
+    <div class="lt-dong"><div class="lt-ten"><b>File đề xuất / đề nghị</b><span>${coTep?'✅ Đã có file – các ô có * khác không bắt buộc':'Word, Excel, PDF, ảnh. Có file thì chỉ cần Tên đề xuất'}</span></div>
+      <div class="hang">${DXF.files.map((f,i)=>`<span class="nhan den">📎 ${esc(f.ten)} <a onclick="docLapDX();DXF.files.splice(${i},1);veLapDX()" title="Bỏ tệp">✕</a></span>`).join('')}<button class="nut" onclick="docLapDX();taiMauDX()" title="Tải mẫu ${esc(l.mau&&l.mau.kho?'của đơn vị':l.ten.toLowerCase())} (Word)">⬇ Mẫu Word</button><label class="nut ${coTep?'':'chinh'}">📎 ${coTep?'Thêm tệp':'Tải file lên'}<input type="file" multiple class="an" accept=".doc,.docx,.xls,.xlsx,.pdf,image/*" onchange="docLapDX();DXF.files=DXF.files.concat([...this.files].map(ganTep));if(!DXF.tieuDe&&DXF.files[0])DXF.tieuDe=DXF.files[0].ten.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ');veLapDX()"></label></div></div>
+    </div>
+    <details class="lt-them lt-khoi" ${them?'open':''}><summary>＋ Theo dõi, hạn duyệt, liên kết <span class="lb-ghi">(${them?them+' mục':'không bắt buộc'})</span></summary>
+      <label class="nhan-o">Người theo dõi <span class="lb-ghi">– được báo khi có kết quả</span></label>
+      <div class="hang">${DXF.theoDoi.map((u,i)=>`<span class="nhan den">${esc(U(u).name)} <a onclick="docLapDX();DXF.theoDoi.splice(${i},1);veLapDX()">✕</a></span>`).join('')}</div>
+      <div class="hang" style="flex-wrap:nowrap;margin-top:4px">${chonNguoiDX('dx-them-td',[S.me,...DXF.theoDoi])}<button class="nut" onclick="const v=$('#dx-them-td').value;if(!v)return;docLapDX();DXF.theoDoi.push(v);veLapDX()" title="Thêm người theo dõi">＋<span class="chu-nut"> Thêm</span></button></div>
+      <div class="luoi luoi-2 lt-2"><div><label class="nhan-o" for="dx-han">Mong muốn duyệt trước</label><input id="dx-han" type="date" class="o-nhap" min="${homNay()}" value="${esc(DXF.han||'')}"></div>
+        <div><label class="nhan-o" for="dx-lk">Liên kết với đề xuất</label><select id="dx-lk" class="o-nhap"><option value="">— không —</option>${lk.map(d=>`<option value="${d.id}" ${DXF.lienKet===d.id?'selected':''}>${esc(d.so||'')} – ${esc(d.tieuDe.slice(0,60))}</option>`).join('')}</select></div></div>
+    </details></div>
     <div class="chan"><button class="nut to" onclick="luuDX(false)">Lưu nháp</button><button class="nut chinh to" onclick="luuDX(true)">📨 Gửi duyệt</button></div>`); UI.tuLuu=tuLuuDX; }
 /* bản 82: tự lưu nháp đề xuất đang lập */
 function tuLuuDX(){ if(!$('#dx-td')||!DXF) return false; docLapDX();
@@ -259,6 +262,8 @@ function moDX(id){ const d=DXr(id); if(!d) return; if(!thayDX(d)){ toast('Anh/ch
   if(laToi&&['trinh','tralai'].includes(d.status)) nut.push(`<button class="nut" onclick="huyDX('${id}')">✖ Huỷ đề xuất</button>`);
   moHop(`<div class="dau"><h2 style="margin:0">${l.ic} ${esc(d.tieuDe)}</h2><button class="nut" style="margin-left:auto" onclick="dongHop()">✕ Đóng</button></div><div class="than">
     <div class="hang" style="margin-bottom:8px;flex-wrap:wrap">${nhanTTDX(d)} <b>${esc(d.so||'Chưa có số')}</b> · ${esc(l.ten)}</div>
+    ${d.status!=='huy'?`<div class="lt-luong ct">${chuoiLuongDX(d,true)}${(d.duyet||[]).length?`<a class="lb-xem" onclick="document.getElementById('dx-luong-ct')?.scrollIntoView({block:'start',behavior:'smooth'})">Xem ý kiến người duyệt ▾</a>`:''}</div>`:''}
+    ${nut.length?`<div class="nhom-nut" style="margin:0 0 12px">${nut.join('')}</div>`:''}
     <div class="truong">
       <label>Người đề xuất</label><div>${anh(U(d.nguoiTao),20)} <b>${esc(U(d.nguoiTao).name)}</b> · ${esc(tenNgan(O(d.org)))}</div>
       ${l.truong.filter(t=>t.kieu==='bang'?(d.bang||[]).length:d.f[t.k]!=null&&d.f[t.k]!=='').map(t=>`<label>${esc(t.ten)}</label><div>${t.kieu==='bang'?bangXemDX(d.bang):giaTriDX(t,d.f[t.k])}</div>`).join('')}
@@ -271,10 +276,9 @@ function moDX(id){ const d=DXr(id); if(!d) return; if(!thayDX(d)){ toast('Anh/ch
       ${(d.theoDoi||[]).length?`<label>Người theo dõi</label><div>${d.theoDoi.map(u=>esc(U(u).name)).join(', ')}</div>`:''}
       ${d.traLai&&d.status==='tralai'?`<label>Lý do trả lại</label><div><b>${esc(U(d.traLai.u).name)}:</b> ${esc(d.traLai.ly)}</div>`:''}
     </div>
-    <h3>Người duyệt</h3>${ky||'<div>Không cần duyệt.</div>'}
+    <h3 id="dx-luong-ct">Người duyệt</h3>${ky||'<div>Không cần duyệt.</div>'}
     ${['xong','tuchoi','huy'].includes(d.status)||d.status==='duyet'?`<div class="kiem" style="margin-top:10px">🔒 Đề xuất ${TT_DX[d.status][0].toLowerCase()} – không sửa được.</div>`:''}
-    ${nut.length?`<div class="nhom-nut" style="margin:12px 0">${nut.join('')}</div>`:''}
-    <h3>Nhật ký</h3>${(d.log||[]).slice().reverse().map(x=>`<div class="nhat-ky">${gioVN(x.at)} · <b>${esc(U(x.u).name)}</b>: ${esc(x.t)}</div>`).join('')}</div>`); }
+    <h3>Nhật ký</h3>${(d.log||[]).slice().reverse().map(x=>`<div class="nhat-ky">${gioVN(x.at)} · <b>${esc(U(x.u).name)}</b>: ${esc(x.t)}</div>`).join('')}</div>`); setTimeout(cuonLuongTT,60); }
 function lamMoiDX(id){ luu(); ve(); if($('#hop')) moDX(id); }
 function dongYDX(id){ const d=DXr(id), b=d&&buocDX(d); if(!b||b.u!==S.me){ toast('Chưa tới lượt bạn duyệt'); return; }
   hopNho(`<div class="hoi-noi"><b>✔ Đồng ý đề xuất “${esc(d.tieuDe)}”</b></div><textarea id="dx-yk" class="o-lon" rows="2" style="width:100%" placeholder="Ý kiến (không bắt buộc)"></textarea>

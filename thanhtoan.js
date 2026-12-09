@@ -268,7 +268,7 @@ function moTT(id){ const d=DN(id); if(!d) return; docTBTheo(x=>x.k==='tt'&&x.id=
       <h3 style="margin-top:14px">Chứng từ kèm</h3>${(f.chungTu||[]).map(tepHtml).join('')||'<div>Không có.</div>'}
       <h3 style="margin-top:14px">Nhật ký</h3><div class="nhat-ky-cv">${d.log.map(l=>`<div>${gioVN(l.at)} · <b>${esc(U(l.u).name)}</b>: ${esc(l.t)}</div>`).join('')}</div></div>`); setTimeout(cuonLuongTT,60); }
 /* bản 118: điện thoại – hàng luồng vuốt ngang, tự cuộn tới người đang giữ hồ sơ */
-function cuonLuongTT(){ document.querySelectorAll('.lb-ds').forEach(ds=>{ const a=ds.querySelector('.lb.dang'); if(a&&ds.scrollWidth>ds.clientWidth) ds.scrollLeft=a.offsetLeft-ds.offsetLeft-(ds.clientWidth-a.offsetWidth)/2; }); }
+function cuonLuongTT(){ document.querySelectorAll('.lb-ds').forEach(ds=>{ const a=ds.querySelector('.lb.dang')||ds.querySelector('.lb.thieu'); if(a&&ds.scrollWidth>ds.clientWidth) ds.scrollLeft=a.offsetLeft-ds.offsetLeft-(ds.clientWidth-a.offsetWidth)/2; }); }
 function chenhHU(d,tu){ const truoc=Math.max(0,(+tu.soTien||0)-daQTTU(tu,d.id)-daNopTU(tu)), c=(+d.soTien||0)-truoc; if(!c) return `<div class="ghi-chu">Số hoàn ứng bằng số còn nợ tạm ứng (${tien(truoc)}).</div>`;
   return `<div class="ghi-chu">Còn nợ tạm ứng <b>${tien(truoc)}</b>${truoc!==(+tu.soTien||0)?` (đã ứng ${tien(tu.soTien)})`:''}, chi thực tế <b>${tien(d.soTien)}</b> ⇒ ${c>0?`Công ty <b>chi thêm ${tien(c)}</b>`:`người tạm ứng <b>nộp lại ${tien(-c)}</b> (hoặc hoàn ứng tiếp bằng hoá đơn khác)`}.</div>`; }
 function luongHtml(d){ const ds=d.status==='nhap'||!d.luong||!d.luong.length?luongTT(d):d.luong;
@@ -394,6 +394,8 @@ function docLapTT(){ const g=k=>$('#lt-'+k); if(g('nd')) LT.noiDung=g('nd').valu
    chuỗi luồng dùng chung cho ngăn chi tiết (có ✓ đã ký / ⏳ đang chờ). Lời dặn rút còn 1 dòng ngắn. */
 const VAI_NGAN_TT = {nd:'Người đề nghị', tp:'Trưởng phòng', kt:'Kế toán', ktt:'KT trưởng', gd:'Giám đốc', tct:'Ban TGĐ'};
 const tenLB = u => { const n=(U(u)||{}).name||''; return n.split(' ').slice(-2).join(' '); };
+/* bản 119: chuỗi luồng dùng chung (tờ trình, đề xuất) – ds=[{c:'xong|dang|thieu|do',so,ten,vai,title}] */
+function chuoiLB(ds,ghi){ return `<div class="lb-dau"><b>🔀 Luồng duyệt</b>${ghi?` <span class="lb-ghi">· ${ghi}</span>`:''}</div><div class="lb-ds">${ds.map(x=>`<span class="lb ${x.c||''}" title="${esc(x.title||'')}"><span class="lb-so">${x.so}</span><span class="lb-chu"><b>${esc(x.ten)}</b><span>${esc(x.vai)}</span></span></span>`).join('<span class="lb-mui">›</span>')}</div>`; }
 function chuoiLuongTT(l,d,xem){ const st=d.status;
   const o=(cls,so,ten,vai,title)=>`<span class="lb ${cls}" title="${esc(title)}"><span class="lb-so">${so}</span><span class="lb-chu"><b>${esc(ten)}</b><span>${esc(vai)}</span></span></span>`;
   const ds=l.map((b,i)=>{ const xong=xem&&!!b.ky, dang=xem&&st==='trinh'&&i===d.buoc;
