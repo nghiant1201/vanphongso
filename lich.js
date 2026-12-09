@@ -38,7 +38,7 @@ const chanDinhKy = e => !!(e.chan && e.lap);
 function mucNgay(d,u=S.me){ const r=[];
   (S.lichHen||[]).filter(e=>cuaToiLich(e,u)&&coNgay(e,d)&&!chanDinhKy(e)).forEach(e=>r.push({k:'hen',e,d,gio:e.caNgay||!e.gio?'':e.gio}));
   S.tasks.filter(t=>t.due===d&&laNguoiLam(t,u)&&!['xong','huy'].includes(t.status)).forEach(t=>r.push({k:'viec',t,d,gio:''}));
-  (S.lich||[]).filter(l=>l.ngay===d).forEach(l=>r.push({k:'kpi',l,d,gio:''}));
+  if(!(typeof KPI_AN!=='undefined'&&KPI_AN)) (S.lich||[]).filter(l=>l.ngay===d).forEach(l=>r.push({k:'kpi',l,d,gio:''}));   // bản 126: KPI tạm ẩn ⇒ không hiện hạn KPI trên lịch
   if(typeof nghiNgay==='function') nghiNgay(d,u).forEach(n=>r.push({k:'nghi',n,d,gio:''}));   /* bản 71: ngày nghỉ (đơn chờ duyệt / đã duyệt) */
   return r.sort((a,b)=>((a.k==='nghi'?0:1)-(b.k==='nghi'?0:1))||(a.gio||'').localeCompare(b.gio||'')||({hen:0,kpi:1,viec:2}[a.k]-{hen:0,kpi:1,viec:2}[b.k])); }
 function veChanDK(d){ if(UI.lichCua==='*') return ''; const u=chuLich0(), ds=(S.lichHen||[]).filter(e=>chanDinhKy(e)&&e.u===u&&coNgay(e,d)&&(!e.riengTu||u===S.me||quyenLich(u,'dat')));

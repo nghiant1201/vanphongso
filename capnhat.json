@@ -117,6 +117,44 @@
  },
  "ban": [
   {
+   "ban": 126,
+   "ngay": "2026-12-09",
+   "tom": "Tạm ẩn phần KPI – dữ liệu KPI vẫn giữ, lúc cần sẽ mở lại",
+   "muc": [
+    {
+     "l": "kpi",
+     "k": "sua",
+     "t": "Tạm ẩn toàn bộ KPI theo yêu cầu: bỏ mục KPI ở menu và màn Thêm, bỏ tab Tham số KPI trong Quản trị hệ thống, bỏ thẻ KPI của tôi / Hạn KPI / ô số KPI ở Hôm nay và tuỳ chỉnh Hôm nay. Mở đường dẫn #kpi-… sẽ tự về Hôm nay. Dữ liệu KPI không xoá; mở lại bằng cách đổi KPI_AN = false.",
+     "anh": {
+      "kpi": "Ẩn 4 tab KPI + Tham số KPI",
+      "chung": "Menu, màn Thêm, Hôm nay"
+     },
+     "dl": "Không đổi dữ liệu (thẻ KPI, tham số vẫn giữ)",
+     "kt": "Đăng nhập: menu không còn KPI; gõ #kpi-cham ⇒ về Hôm nay."
+    },
+    {
+     "l": "viec",
+     "k": "sua",
+     "t": "Việc: ẩn ô Gắn KPI trong chi tiết việc, ẩn nhãn 🎯 KPI trên dòng việc và % KPI trong Người tôi quản lý; Chờ tôi xử lý không còn thẻ KPI.",
+     "anh": {
+      "viec": "Chi tiết việc, Người tôi quản lý"
+     },
+     "dl": "Việc đã gắn KPI giữ nguyên liên kết",
+     "kt": "Mở 1 việc: không còn ô Gắn KPI."
+    },
+    {
+     "l": "lich",
+     "k": "sua",
+     "t": "Lịch của tôi không hiện hạn KPI trong lúc KPI tạm ẩn.",
+     "anh": {
+      "lich": "lich.js mucNgay"
+     },
+     "dl": "Không đổi",
+     "kt": "Lịch không còn dòng 🎯 Hạn KPI."
+    }
+   ]
+  },
+  {
    "ban": 125,
    "ngay": "2026-12-09",
    "tom": "Thư ký gửi đăng ký làm việc ⇒ lãnh đạo nhận thông báo; hộp nào cũng có nút Đóng",
