@@ -1580,3 +1580,9 @@ select.lvb-them{color:#000}
 .tl-hang{display:flex;gap:6px;align-items:flex-start;max-width:94%}.tl-hang .tl-tin{max-width:none;flex:1;min-width:0}
 .tl-hang .ptb-anh{width:28px;height:28px;margin-top:2px}
 @media (max-width:767px){ .tl-nut{padding:6px}.tl-nut .ptb-anh{width:40px;height:40px} }
+/* bản 147 (anh: "trong điện thoại ô robot làm mất dấu cộng thêm việc"): trang có nút ＋ Giao việc nổi ⇒ nút PTB đứng TRÊN nút ＋, không che */
+@media (max-width:900px){ body:has(.nut-noi) .tl-nut{bottom:calc(146px + env(safe-area-inset-bottom))} }
+@media (max-width:700px){ body:has(.nut-noi) .tl-nut{bottom:calc(134px + env(safe-area-inset-bottom))} }
+/* bản 147: đang mở 1 cuộc chat ⇒ nút PTB không được che ô nhắn / nút Gửi: máy tính đẩy lên trên ô soạn, điện thoại + iPad ẩn (thoát cuộc chat là hiện lại) */
+body:has(#chat-o) .tl-nut{bottom:calc(170px + env(safe-area-inset-bottom))}
+@media (max-width:900px){ body:has(#chat-o) .tl-nut{bottom:calc(146px + env(safe-area-inset-bottom))} body:has(.chat-khung.xem-tin) .tl-nut{display:none} }

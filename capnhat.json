@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 147,
+   "ngay": "10/12/2026",
+   "tom": "Nút robot PTB không còn che nút ＋ Giao việc và ô nhắn tin",
+   "muc": [
+    {
+     "l": "chung",
+     "k": "loi",
+     "t": "Điện thoại / iPad: trang có nút ＋ Giao việc ⇒ nút PTB đứng phía trên nút ＋; đang mở 1 cuộc chat ⇒ ẩn nút PTB (ra danh sách chat hiện lại). Máy tính: đang chat ⇒ nút PTB đứng trên ô soạn tin.",
+     "anh": {
+      "chung": "Không che nút ＋ và nút Gửi"
+     },
+     "dl": "Không đổi dữ liệu",
+     "kt": "Đo chồng lấn ở 375 / 768 / 1440"
+    }
+   ]
+  },
+  {
    "ban": 146,
    "ngay": "10/12/2026",
    "tom": "Trợ lý PTB có biểu tượng mới: robot gỗ – đá Phú Tài",
