@@ -117,6 +117,34 @@
  },
  "ban": [
   {
+   "ban": 131,
+   "ngay": "10/12/2026",
+   "tom": "Chỉ đạo chỉ gửi cấp dưới (không gửi cấp trên / ngang cấp); hồ sơ cá nhân thêm năm sinh, CCCD, địa chỉ – không bắt buộc",
+   "muc": [
+    {
+     "l": "chat",
+     "k": "loi",
+     "t": "BUG-01: chỉ trưởng / phó / phụ trách đơn vị và Ban Giám đốc mới thấy nút 📌 Chỉ đạo và mục Theo dõi chỉ đạo; người nhận chỉ đạo phải là cấp dưới – phó không chỉ đạo trưởng, không chỉ đạo người ngang cấp, không chỉ đạo lên cấp trên. Hộp chỉ đạo báo đỏ tên người không hợp lệ; máy chủ cũng chặn. Nhân viên vào Theo dõi chỉ đạo chỉ thấy tab Tôi nhận.",
+     "anh": {
+      "chat": "Hộp Gửi chỉ đạo chặn người nhận là cấp trên / ngang cấp",
+      "viec": "Việc từ chỉ đạo chỉ sinh cho cấp dưới"
+     },
+     "dl": "Không đổi dữ liệu",
+     "kt": "Trưởng phòng chỉ đạo giám đốc ⇒ bị chặn; chỉ đạo nhân viên phòng ⇒ được; phó phòng không chỉ đạo được trưởng phòng; nhân viên không thấy mục Theo dõi chỉ đạo"
+    },
+    {
+     "l": "chung",
+     "k": "moi",
+     "t": "BUG-00: Hồ sơ & chữ ký của tôi thêm Năm sinh, Số CCCD (12 số), Địa chỉ thường trú – không bắt buộc nhập. Lưu riêng từng người, máy chủ chỉ gửi cho chính chủ tài khoản.",
+     "anh": {
+      "chung": "Trang Hồ sơ có thêm 3 ô tuỳ chọn"
+     },
+     "dl": "Thêm S.hoSo {uid:{ns,cccd,dc}} – máy chủ xếp vào dữ liệu riêng từng người",
+     "kt": "Năm sinh sai định dạng bị nhắc; CCCD không đủ 12 số bị nhắc; để trống vẫn lưu được"
+    }
+   ]
+  },
+  {
    "ban": 130,
    "ngay": "10/12/2026",
    "tom": "Tải tệp có ghi vết: bản có dấu chìm, bản gốc phải ghi lý do; tệp bảo mật cao chỉ xem, không cho tải",

@@ -42,8 +42,17 @@ function luuBangVe(){ const c=$('#bang-ve'); if(!c._co){ toast('Hãy ký vào kh
   luuChuKy(url); if(KY&&!KY.anh){ KY.anh=url; if(KY.cfg&&KY.cfg.pdfKho&&!KY.pdf) moKyChung(KY.cfg); else veManKy(); } else ve(); }   /* bản 109: vẽ chữ ký xong ⇒ nạp file PDF như khi tải ảnh chữ ký */
 
 /* ---------- trang "Chữ ký của tôi" ---------- */
+/* bản 131 (BUG-00, anh chốt 10/12/2026 “cứ tạo nhưng không bắt buộc nhập”): thêm năm sinh, CCCD, địa chỉ thường trú – TUỲ CHỌN.
+   Lưu riêng ở S.hoSo[uid] (máy chủ: RIENG_UID – mỗi người chỉ thấy / sửa phần của mình, người khác kể cả quản trị không nhận được). */
+const hoSoRieng = (uidv=S.me) => ((S.hoSo||{})[uidv])||{};
 function luuHoSoCN(){ const v=($('#hs-dt')?.value||'').trim(); if(v&&!/^\+?[0-9 .\-]{8,20}$/.test(v)){ toast('Số điện thoại chưa đúng (8–15 chữ số)'); return; }
-  const u=toi(); if(!u||!u.id) return; u.dt=v; luu(); ve(); toast('Đã lưu hồ sơ'); }
+  const ns=($('#hs-ns')?.value||'').trim(), cc=($('#hs-cccd')?.value||'').replace(/\s/g,''), dc=($('#hs-dc')?.value||'').trim().slice(0,300);
+  if(ns&&!/^(19|20)\d\d$/.test(ns)){ toast('Năm sinh ghi 4 số, VD 1985'); return; }
+  if(cc&&!/^\d{12}$/.test(cc)){ toast('Số CCCD gồm 12 chữ số'); return; }
+  const u=toi(); if(!u||!u.id) return; u.dt=v;
+  if(!S.hoSo||typeof S.hoSo!=='object'||Array.isArray(S.hoSo)) S.hoSo={};
+  const r={}; if(ns) r.ns=ns; if(cc) r.cccd=cc; if(dc) r.dc=dc; if(Object.keys(r).length) S.hoSo[u.id]=r; else delete S.hoSo[u.id];
+  luu(); ve(); toast('Đã lưu hồ sơ'); }
 function trangChuKy(){ const ck=chuKyCua(S.me); setTimeout(ganBangVe,30);
   const u=toi(), dv=O(u.org);
   /* bản 116 (UAT anh Vũ C06): HỒ SƠ CÁ NHÂN – họ tên, chức vụ, đơn vị do quản trị cập nhật; người dùng tự sửa số điện thoại.
@@ -55,9 +64,14 @@ function trangChuKy(){ const ck=chuKyCua(S.me); setTimeout(ganBangVe,30);
       <span>Chức vụ</span><b>${esc(u.title||'—')}</b>
       <span>Đơn vị công tác</span><b>${esc(dv?tenNgan(dv):'—')}</b>
       ${u.email?`<span>Email</span><b style="word-break:break-all">${esc(u.email)}</b>`:''}
-      <span>Điện thoại</span><div class="hang" style="flex-wrap:nowrap"><input id="hs-dt" class="o-nhap" inputmode="tel" maxlength="20" value="${esc(u.dt||'')}" placeholder="VD 0905 123 456" style="flex:1;min-width:0"><button class="nut chinh" onclick="luuHoSoCN()">💾 Lưu</button></div>
+      <span>Điện thoại cá nhân</span><input id="hs-dt" class="o-nhap" inputmode="tel" maxlength="20" value="${esc(u.dt||'')}" placeholder="VD 0905 123 456" style="min-width:0">
+      <span>Năm sinh</span><input id="hs-ns" class="o-nhap" inputmode="numeric" maxlength="4" value="${esc(hoSoRieng().ns||'')}" placeholder="Không bắt buộc – VD 1985" style="min-width:0">
+      <span>Số CCCD</span><input id="hs-cccd" class="o-nhap" inputmode="numeric" maxlength="14" value="${esc(hoSoRieng().cccd||'')}" placeholder="Không bắt buộc – 12 chữ số" style="min-width:0">
+      <span>Địa chỉ thường trú</span><input id="hs-dc" class="o-nhap" maxlength="300" value="${esc(hoSoRieng().dc||'')}" placeholder="Không bắt buộc" style="min-width:0">
+      <span></span><div><button class="nut chinh" onclick="luuHoSoCN()">💾 Lưu hồ sơ</button></div>
     </div>
-    <div class="ghi-chu" style="margin-top:8px">Họ tên, chức vụ, đơn vị do <b>Quản trị hệ thống</b> cập nhật. Số điện thoại hiện cho đồng nghiệp trong danh bạ.</div></div>
+    <div class="ghi-chu" style="margin-top:8px">Họ tên, chức vụ, đơn vị do <b>Quản trị hệ thống</b> cập nhật. Số điện thoại hiện cho đồng nghiệp trong danh bạ.
+      <b>Năm sinh, CCCD, địa chỉ: không bắt buộc, chỉ riêng anh/chị xem được</b> (máy chủ không gửi cho người khác).</div></div>
   <div class="the" style="max-width:720px;margin-top:14px">
     <h3 style="margin-top:0">📷 Ảnh đại diện</h3>
     <div class="add-hien">${anh(u,96)}<div><div>${u.anhDD?'Đang dùng ảnh khuôn mặt – mọi người thấy ảnh này khi chat.':'<b>Chưa có ảnh đại diện.</b> Bắt buộc ảnh chụp khuôn mặt để đồng nghiệp nhận ra khi chat.'}</div>
