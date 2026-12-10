@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 132,
+   "ngay": "10/12/2026",
+   "tom": "Nút trong hộp tài khoản đổi thành 🛠️ Quản trị hệ thống, mở trang quản trị của app",
+   "muc": [
+    {
+     "l": "chung",
+     "k": "sua",
+     "t": "Hộp Tài khoản của tôi (máy tính) và màn Thêm (điện thoại / iPad): nút 🛡️ Quản trị máy chủ (mở Cockpit VPS) đổi thành 🛠️ Quản trị hệ thống – mở trang Quản trị hệ thống trong app (tab dùng gần nhất). Cockpit VPS chỉ P.CNTT vào bằng đường hầm SSH.",
+     "anh": {
+      "chung": "Chỉ đổi nút, không đổi quyền"
+     },
+     "dl": "Không đổi dữ liệu",
+     "kt": "Bấm nút mở đúng #quantri cả 3 khổ"
+    }
+   ]
+  },
+  {
    "ban": 131,
    "ngay": "10/12/2026",
    "tom": "Chỉ đạo chỉ gửi cấp dưới (không gửi cấp trên / ngang cấp); hồ sơ cá nhân thêm năm sinh, CCCD, địa chỉ – không bắt buộc",
