@@ -1511,3 +1511,10 @@ details.lt-khoi>summary{font-size:15.5px}
 .nut-vai{min-width:0;flex:0 1 auto}
 .nv-ten{max-width:190px}
 @media (max-width:1280px){ .nv-ten small{display:none} .nv-ten{max-width:150px} }
+/* bản 130: tệp bảo mật cao – dấu chìm phủ màn hình xem (không chặn cuộn / bấm) */
+.ky-man .dau-mh{position:absolute;left:0;right:0;top:56px;bottom:0;overflow:hidden;pointer-events:none;z-index:3}
+.ky-man .dau-mh>div{position:absolute;inset:-50%;display:flex;flex-wrap:wrap;align-content:space-around;justify-content:space-around;transform:rotate(-35deg)}
+.ky-man .dau-mh span{padding:28px 36px;font:700 20px Arial,sans-serif;color:rgba(11,110,153,.16);white-space:nowrap;user-select:none}
+@media print{ .ky-man:has(.dau-mh) .ky-cuon{display:none} }   /* tệp bảo mật: không in ra giấy / PDF */
+.bang-nkt .nw{white-space:nowrap}
+@media (max-width:1100px){ .bang-nkt .cot-ip{display:none} }

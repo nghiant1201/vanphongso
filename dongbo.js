@@ -270,7 +270,9 @@ const _docPhienGocDB = docPhien, _ghiPhienGocDB = ghiPhien;
 docPhien = function(){ if(!DB.bat) return _docPhienGocDB(); return (DB.uid && DB.token) ? {u:DB.uid} : null; };
 ghiPhien = function(uid, nho){ if(!DB.bat) return _ghiPhienGocDB(uid, nho); PHIEN = {u:uid, luc:new Date().toISOString()}; };
 const _xoaPhienGocDB = xoaPhien;
-xoaPhien = function(){ if(DB.bat && DB.token){ const t = DB.token; fetch('/api/dangxuat', {method:'POST', headers:{Authorization:'Bearer '+t}}).catch(()=>{});
+/* bản 130: đăng xuất (bản máy chủ) ⇒ xoá các tệp đã mở còn lưu trong trình duyệt (máy dùng chung, điện thoại mất) – trừ khi còn tệp chưa gửi lên máy chủ */
+function xoaTepMayDB(){ try{ if(hangTepDB().length) return; KHO_MEM.clear(); moKho().then(db=>{ const t=db.transaction('tep','readwrite'); t.objectStore('tep').clear(); }).catch(()=>{}); }catch(e){} }
+xoaPhien = function(){ if(DB.bat && DB.token){ const t = DB.token; xoaTepMayDB(); fetch('/api/dangxuat', {method:'POST', headers:{Authorization:'Bearer '+t}}).catch(()=>{});
     boPhienDB(); dongSuKienDB(); }
   return _xoaPhienGocDB(); };
 

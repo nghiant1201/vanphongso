@@ -1,0 +1,112 @@
+/* bản 130 (anh chốt 10/12/2026): TẢI TỆP CÓ GHI VẾT
+   - ⬇ Tải về (mặc định) = bản có DẤU CHÌM: chữ chéo mờ "NỘI BỘ PHÚ TÀI · tên người tải" + dòng nhỏ ở chân trang (người tải, đơn vị, giờ, mã tải).
+   - 📎 Tải bản gốc = tệp nguyên vẹn (lưu chứng từ, PDF ký số, hoá đơn XML, Word / Excel) – MỌI NGƯỜI CÓ QUYỀN XEM đều được, BẮT BUỘC ghi lý do.
+   - 🔒 Tệp bảo mật cao: người tải tệp lên hoặc quản trị đặt ⇒ chỉ xem trong app (có dấu chìm trên màn hình), không ai tải được.
+   Mỗi lần tải xin "mã tải" ở máy chủ trước (máy chủ kiểm quyền + ghi nhật ký) rồi mới đưa tệp. Quản trị xem ở tab 📥 Nhật ký tải tệp. */
+var LY_DO_GOC = [   /* var: tab xem.html đọc qua window.opener */
+  'Lưu chứng từ kế toán','Nộp cơ quan nhà nước','Gửi đối tác theo hợp đồng','Lưu hồ sơ của phòng'];
+const MAU_DAU_CHIM = [11/255,110/255,153/255];
+function nguoiTaiTep(){ const u=(typeof nguoiDN==='function'&&nguoiDN())||toi()||{}; const o=O(u.org)||{}; return {u, ten:u.name||'', tk:u.tk||u.id||'', dv:o.name||''}; }
+function laPdfKySo(buf){ try{ const s=new TextDecoder('latin1').decode(new Uint8Array(buf)); return /\/ByteRange\s*\[/.test(s)||/\/Encrypt\b/.test(s); }catch(e){ return true; } }
+
+async function ttTepTai(id){   // {chiXem, sua, ai, luc}
+  if(typeof DB!=='undefined'&&DB.bat&&DB.token){ try{ const d=await apiDB('/api/taitep/tt?id='+encodeURIComponent(id)); if(d.ok) return d; }catch(e){} return {chiXem:false, sua:false, loi:true}; }
+  const k=(S.tepChiXem||{})[id]; return {chiXem:!!k, ai:k&&k.u, luc:k&&k.at, sua:true}; }
+async function datChiXemTai(id, bat){
+  if(typeof DB!=='undefined'&&DB.bat&&DB.token){ const d=await apiDB('/api/taitep/khoa',{json:{id,bat:!!bat}}); if(!d.ok){ toast(d.loi||'Không đổi được'); return false; } return true; }
+  S.tepChiXem=S.tepChiXem||{}; if(bat) S.tepChiXem[id]={u:nguoiTaiTep().u.id, at:new Date().toISOString()}; else delete S.tepChiXem[id]; luu(); return true; }
+async function xinMaTai(id, kieu, lydo, ten){
+  if(typeof DB!=='undefined'&&DB.bat&&DB.token){ const d=await apiDB('/api/taitep',{json:{id,kieu,lydo,ten}}); if(!d.ok) throw new Error(d.loi||'Máy chủ chưa ghi được nhật ký tải'); return d.ma; }
+  if((S.tepChiXem||{})[id]) throw new Error('Tệp bảo mật – chỉ được xem trong app, không cho tải về');
+  const ma=Math.random().toString(16).slice(2,10).toUpperCase(), n=nguoiTaiTep();   // bản mẫu: nhật ký nằm trong dữ liệu trình duyệt
+  S.nhatKyTai=[{ma,u:n.u.id,tep:id,ten,kieu,lydo:kieu==='goc'?lydo:'',luc:new Date().toISOString(),ip:'(bản mẫu)',may:navigator.userAgent.slice(0,200)}].concat(S.nhatKyTai||[]).slice(0,2000); luu(); return ma; }
+
+/* ---- đóng dấu chìm ---- */
+function chuChanTai(ma, i, n){ const x=nguoiTaiTep(), d=new Date(), p=v=>String(v).padStart(2,'0');
+  return `Tải từ Văn phòng số: ${x.ten} (${x.tk})${x.dv?' – '+x.dv:''} – ${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())} – Mã tải ${ma}${n>1?` – Trang ${i}/${n}`:''}`; }
+async function dauChimPdf(buf, ma){ const L=await napThuVien('pdf-lib/1.17.1/pdf-lib.min.js','PDFLib'); const doc=await L.PDFDocument.load(buf.slice(0));
+  const {f,uni}=await phongPdf(doc,L), viet=s=>uni?s:chuWinAnsi(s), x=nguoiTaiTep(), cheo=viet('NỘI BỘ PHÚ TÀI · '+x.ten), ps=doc.getPages();
+  ps.forEach((pg,k)=>{ const {width:w,height:h}=pg.getSize(), co=Math.max(14,Math.min(w,h)/16), rong=f.widthOfTextAtSize(cheo,co);
+    for(const t of [0.22,0.5,0.78]){ const cx=w/2, cy=h*t, a=Math.PI*35/180;
+      pg.drawText(cheo,{x:cx-Math.cos(a)*rong/2, y:cy-Math.sin(a)*rong/2, size:co, font:f, rotate:L.degrees(35), color:L.rgb(...MAU_DAU_CHIM), opacity:0.16}); }
+    let chu=viet(chuChanTai(ma,k+1,ps.length)), cc=6; while(cc>4.5&&f.widthOfTextAtSize(chu,cc)>w-16) cc-=0.25;
+    pg.drawRectangle({x:0,y:0,width:w,height:cc+5,color:L.rgb(1,1,1),opacity:0.85});
+    pg.drawText(chu,{x:8,y:3,size:cc,font:f,color:L.rgb(0,0,0),maxWidth:w-16}); });
+  return new Blob([await doc.save()],{type:'application/pdf'}); }
+async function dauChimAnh(blob, ma){ const bm=await createImageBitmap(blob,{imageOrientation:'from-image'});
+  try{ const k=Math.min(1,4096/Math.max(bm.width,bm.height)), w=Math.round(bm.width*k), h=Math.round(bm.height*k), c=document.createElement('canvas'); c.width=w; c.height=h;
+    const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,w,h); g.drawImage(bm,0,0,w,h);
+    const x=nguoiTaiTep(), co=Math.max(14,Math.min(w,h)/16); g.font=`600 ${co}px Arial, sans-serif`; g.fillStyle='rgba(11,110,153,.16)'; g.textAlign='center'; g.textBaseline='middle';
+    for(const t of [0.22,0.5,0.78]){ g.save(); g.translate(w/2,h*t); g.rotate(-Math.PI*35/180); g.fillText('NỘI BỘ PHÚ TÀI · '+x.ten,0,0); g.restore(); }
+    let cc=Math.max(9,Math.round(h*0.011)); const chu=chuChanTai(ma,1,1); g.font=`${cc}px Arial, sans-serif`; while(cc>7&&g.measureText(chu).width>w-12){ cc--; g.font=`${cc}px Arial, sans-serif`; }
+    g.fillStyle='rgba(255,255,255,.85)'; g.fillRect(0,h-cc-6,w,cc+6); g.fillStyle='#000'; g.textAlign='left'; g.textBaseline='bottom'; g.fillText(chu,6,h-3);
+    const png=/png$/i.test(blob.type), b=await new Promise(ok=>c.toBlob(ok,png?'image/png':'image/jpeg',0.92)); c.width=c.height=0; return b; }
+  finally{ bm.close&&bm.close(); } }
+function coDauChimTai(f, laPdfKy){ return (laPdf(f)&&!laPdfKy) || /^image\/(jpeg|jpg|png|webp)$/i.test(f.loai||''); }
+function tenDauChim(ten){ const m=/^(.*?)(\.[^.]+)?$/.exec(ten||'tep'); return m[1]+'_noibo'+(m[2]||''); }
+
+/* ---- hộp tải ---- */
+let TAI_TEP = null;
+async function moHopTai(id, tenGoi){ const f=timMucTep(id)||{ten:tenGoi||'Tệp', loai:''}; const blob=await layTep(id); if(!blob){ toast('Không lấy được tệp'); return; }
+  const tt=await ttTepTai(id), ky=laPdf(f)?laPdfKySo(await blob.arrayBuffer()):false, dau=coDauChimTai(f,ky); TAI_TEP={id,f,blob,tt};
+  const ai=tt.ai&&U(tt.ai);
+  hopNho(`<h3 style="margin:0 0 4px">⬇ Tải tệp</h3><div class="mot-dong" style="margin-bottom:10px"><b>${esc(f.ten)}</b></div>
+    ${tt.chiXem?`<div class="the" style="margin:0 0 10px;border:1px solid #c62828"><b>🔒 Tệp bảo mật cao – chỉ xem trong app, không cho tải về.</b>${ai?`<div>Đặt bởi ${esc(ai.name)}${tt.luc?' · '+gioVN(tt.luc):''}</div>`:''}</div>`
+    :`${dau?`<button class="nut to chinh" style="width:100%" onclick="taiDauChimTai()">⬇ Tải bản có dấu chìm</button>
+        <div style="margin:4px 0 12px">Mỗi trang có dấu "Nội bộ Phú Tài – tên bạn" và dòng ghi vết nhỏ ở chân trang.</div>`
+      :`<div style="margin-bottom:10px">${ky?'<b>PDF có chữ ký số</b> – đóng dấu sẽ làm mất hiệu lực chữ ký, nên chỉ tải bản gốc.':'Loại tệp này (Word, Excel, hoá đơn XML…) không đóng dấu chìm được – chỉ tải bản gốc.'}</div>`}
+      <div style="border-top:1px solid #d5dbe1;padding-top:10px"><b>📎 Tải bản gốc</b> (nguyên vẹn, không dấu) – ghi lý do:
+        <select id="tai-ly" style="width:100%;margin:6px 0" onchange="$('#tai-khac').hidden=this.value!=='khac'">${LY_DO_GOC.map(l=>`<option>${esc(l)}</option>`).join('')}<option value="khac">Khác – ghi rõ…</option></select>
+        <input id="tai-khac" hidden maxlength="300" placeholder="Ghi rõ lý do tải bản gốc" style="width:100%;margin-bottom:6px">
+        <button class="nut to${dau?'':' chinh'}" style="width:100%" onclick="taiGocTai()">📎 Tải bản gốc</button></div>`}
+    ${tt.sua?`<label style="display:flex;gap:8px;align-items:flex-start;margin-top:12px"><input type="checkbox" ${tt.chiXem?'checked':''} onchange="doiChiXemTai(this.checked)"><span><b>🔒 Tệp bảo mật cao</b> – chỉ cho xem trong app, không ai tải được (kể cả bản gốc)</span></label>`:''}
+    <div style="margin-top:10px">Mọi lần tải đều được ghi nhật ký (người tải, giờ, máy).</div>
+    <div class="hang phai-hang" style="margin-top:10px"><button class="nut to" onclick="dongHopNho()">Đóng</button></div>`);
+  const m=$('#man-nho'), h=$('#hop-nho'); if(m) m.style.zIndex=60; if(h) h.style.zIndex=61; }
+async function taiDauChimTai(){ const T=TAI_TEP; if(!T) return; toast('Đang đóng dấu chìm…');
+  try{ const ma=await xinMaTai(T.id,'dau','',T.f.ten), b=laPdf(T.f)?await dauChimPdf(await T.blob.arrayBuffer(),ma):await dauChimAnh(T.blob,ma);
+    taiBlob(b,tenDauChim(T.f.ten)); dongHopNho(); toast('Đã tải bản có dấu chìm – mã tải '+ma); }
+  catch(e){ toast(e.message||'Không tải được'); } }
+async function taiGocTai(){ const T=TAI_TEP; if(!T) return; const s=$('#tai-ly').value, ly=s==='khac'?$('#tai-khac').value.trim():s;
+  if(ly.length<3){ toast('Ghi rõ lý do tải bản gốc'); $('#tai-khac').focus(); return; }
+  try{ const ma=await xinMaTai(T.id,'goc',ly,T.f.ten); taiBlob(T.blob,T.f.ten||'tep'); dongHopNho(); toast('Đã tải bản gốc – đã ghi nhật ký (mã '+ma+')'); }
+  catch(e){ toast(e.message||'Không tải được'); } }
+async function doiChiXemTai(bat){ const T=TAI_TEP; if(!T) return;
+  if(await datChiXemTai(T.id,bat)){ toast(bat?'🔒 Đã đặt tệp bảo mật cao – chỉ xem, không cho tải':'Đã bỏ khoá – tệp tải được (có ghi vết)'); moHopTai(T.id); const m=$('#ky-man'); if(m&&m.dataset.tep) dauManHinhTai(T.id,m); } }
+
+/* ---- xem tệp bảo mật: dấu chìm phủ lên màn hình xem ---- */
+async function dauManHinhTai(id, m){ const tt=await ttTepTai(id); m.querySelector('.dau-mh')?.remove(); const nut=m.querySelector('.nut-tai');
+  if(nut) nut.textContent=tt.chiXem?'🔒 Chỉ xem':'⬇ Tải về';
+  if(!tt.chiXem) return; const x=nguoiTaiTep(), d=document.createElement('div'); d.className='dau-mh'; d.setAttribute('aria-hidden','true');
+  d.innerHTML='<div>'+Array.from({length:60},()=>`<span>NỘI BỘ PHÚ TÀI · ${esc(x.ten)}</span>`).join('')+'</div>'; const dau=m.querySelector('.ky-dau'); if(dau) d.style.top=dau.offsetHeight+'px'; m.appendChild(d); }
+
+/* ---- nhật ký tải tệp (quản trị) ---- */
+const LOC_NKT = {tu:'', den:'', kieu:'', ten:'', u:''};
+let DS_NKT = null;
+async function napNhatKyTai(){ const L=LOC_NKT;
+  if(typeof DB!=='undefined'&&DB.bat&&DB.token){ const q=new URLSearchParams(); if(L.tu) q.set('tu',L.tu); if(L.den){ const d=new Date(L.den); d.setDate(d.getDate()+1); q.set('den',d.toISOString().slice(0,10)); }
+      if(L.kieu) q.set('kieu',L.kieu); if(L.ten) q.set('ten',L.ten); if(L.u) q.set('u',L.u);
+      const d=await apiDB('/api/taitep?'+q); DS_NKT=d.ok?d.ds:[]; if(!d.ok) toast(d.loi||'Không tải được nhật ký'); }
+  else DS_NKT=(S.nhatKyTai||[]).filter(r=>(!L.tu||r.luc>=L.tu)&&(!L.den||r.luc.slice(0,10)<=L.den)&&(!L.kieu||r.kieu===L.kieu)&&(!L.u||r.u===L.u)&&(!L.ten||(r.ten||'').toLowerCase().includes(L.ten.toLowerCase())));
+  if(trangHienTai()==='nhatkytai') ve(); }
+function trangNhatKyTai(){ const qt=laQuanTri(nguoiTaiTep().u)||coQuyen(nguoiTaiTep().u,'saoLuu');
+  if(!qt) return `<div class="the">Chỉ quản trị xem được nhật ký tải tệp.</div>`;
+  if(DS_NKT===null){ napNhatKyTai(); return `<div class="the">Đang tải nhật ký…</div>`; }
+  const L=LOC_NKT, ds=DS_NKT;
+  return `<div class="the"><div class="dau-the"><h2>📥 Nhật ký tải tệp</h2><div class="phai"><button class="nut" onclick="xuatNhatKyTai()">📊 Xuất Excel</button></div></div>
+    <div style="margin-bottom:8px">Mỗi lần tải tệp về máy đều ghi ở đây: bản có dấu chìm hay <b>bản gốc</b> (kèm lý do). Mã tải in ở chân trang bản dấu chìm – thấy tệp bị phát tán thì tra mã để biết ai tải.</div>
+    <div class="hang" style="flex-wrap:wrap;gap:8px;margin-bottom:10px">
+      <label>Từ <input type="date" value="${esc(L.tu)}" onchange="LOC_NKT.tu=this.value;napNhatKyTai()"></label>
+      <label>Đến <input type="date" value="${esc(L.den)}" onchange="LOC_NKT.den=this.value;napNhatKyTai()"></label>
+      <select onchange="LOC_NKT.kieu=this.value;napNhatKyTai()"><option value="">Mọi kiểu</option><option value="goc" ${L.kieu==='goc'?'selected':''}>Chỉ bản gốc</option><option value="dau" ${L.kieu==='dau'?'selected':''}>Chỉ bản dấu chìm</option></select>
+      <select onchange="LOC_NKT.u=this.value;napNhatKyTai()"><option value="">Mọi người</option>${S.users.slice().sort((a,b)=>a.name.localeCompare(b.name,'vi')).map(u=>`<option value="${u.id}" ${L.u===u.id?'selected':''}>${esc(u.name)}</option>`).join('')}</select>
+      <input type="search" placeholder="Tên tệp…" value="${esc(L.ten)}" onchange="LOC_NKT.ten=this.value.trim();napNhatKyTai()" style="flex:1;min-width:140px"></div>
+    <div><b>${ds.length}</b> lần tải${ds.length?` · bản gốc: <b>${ds.filter(r=>r.kieu==='goc').length}</b>`:''}</div>
+    ${ds.length?`<table class="bang bang-nkt"><thead><tr><th>Lúc</th><th>Người tải</th><th>Tệp</th><th>Kiểu</th><th>Lý do</th><th>Mã tải</th><th class="cot-ip">IP</th></tr></thead><tbody>
+      ${ds.slice(0,500).map(r=>`<tr><td data-l="Lúc" class="nw">${esc(gioVN(r.luc))}</td><td data-l="Người tải">${esc((U(r.u)||{}).name||r.u)}</td><td data-l="Tệp">${esc(r.ten||r.tep)}</td>
+        <td data-l="Kiểu">${r.kieu==='goc'?'<b>📎 Bản gốc</b>':'⬇ Dấu chìm'}</td><td data-l="Lý do">${esc(r.lydo||'')}</td><td data-l="Mã tải" class="nw">${esc(r.ma)}</td><td data-l="IP" class="cot-ip">${esc(r.ip||'')}</td></tr>`).join('')}</tbody></table>
+      ${ds.length>500?'<div>Hiện 500 dòng mới nhất – lọc hẹp lại hoặc Xuất Excel để xem đủ.</div>':''}`:'<div style="margin-top:8px">Chưa có lần tải nào khớp bộ lọc.</div>'}</div>`; }
+async function xuatNhatKyTai(){ if(!DS_NKT||!DS_NKT.length){ toast('Không có dòng nào để xuất'); return; }
+  const X=await napXlsx().catch(()=>null); if(!X){ toast('Không tải được bộ xuất Excel'); return; }
+  const ws=X.utils.json_to_sheet(DS_NKT.map(r=>({'Lúc':gioVN(r.luc),'Người tải':(U(r.u)||{}).name||r.u,'Tài khoản':(U(r.u)||{}).tk||'','Tệp':r.ten||r.tep,'Mã tệp':r.tep,'Kiểu':r.kieu==='goc'?'Bản gốc':'Dấu chìm','Lý do':r.lydo||'','Mã tải':r.ma,'IP':r.ip||'','Thiết bị':r.may||''})));
+  const wb=X.utils.book_new(); X.utils.book_append_sheet(wb,ws,'Nhat ky tai tep'); X.writeFile(wb,'NhatKyTaiTep_'+new Date().toISOString().slice(0,10)+'.xlsx'); }

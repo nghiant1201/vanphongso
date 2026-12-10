@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 130,
+   "ngay": "10/12/2026",
+   "tom": "Tải tệp có ghi vết: bản có dấu chìm, bản gốc phải ghi lý do; tệp bảo mật cao chỉ xem, không cho tải",
+   "muc": [
+    {
+     "l": "chung",
+     "k": "moi",
+     "t": "⬇ Tải về = bản có dấu chìm “Nội bộ Phú Tài – tên người tải” + dòng ghi vết nhỏ ở chân trang (giờ, mã tải); 📎 Tải bản gốc (lưu chứng từ, PDF ký số, hoá đơn XML, Word / Excel) – mọi người có quyền xem đều tải được, bắt buộc ghi lý do; 🔒 người tải tệp lên hoặc quản trị đặt tệp bảo mật cao: chỉ xem trong app, không ai tải được. Mọi lần tải ghi nhật ký ở máy chủ; quản trị xem ở Quản trị hệ thống → 📥 Nhật ký tải tệp (lọc, xuất Excel). Đăng xuất xoá các tệp đã mở còn lưu trên máy.",
+     "anh": {
+      "chung": "Bấm ⬇ Tải về trên màn xem tệp mở hộp chọn bản dấu chìm / bản gốc"
+     },
+     "dl": "Thêm bảng tep_tai, tep_chixem ở máy chủ (không đổi dữ liệu cũ)",
+     "kt": "Tải PDF, ảnh có dấu chìm; tải bản gốc thiếu lý do bị chặn; tệp bảo mật không tải được; nhật ký ghi đủ"
+    }
+   ]
+  },
+  {
    "ban": 129,
    "ngay": "2026-12-10",
    "tom": "Tệp cũ lưu ở kho Google Drive: mở lại tự lấy về, có báo “Đang lấy tệp từ kho lưu trữ…”.",

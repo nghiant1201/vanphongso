@@ -3,7 +3,7 @@ let KEY = 'vanphongso_banmau';   // bản máy chủ: dongbo.js đổi thành kh
 /* PB_APP = số phiên bản app (khớp tên bộ nhớ đệm trong sw.js: vps-banmau-<PB_APP>). Cập nhật app KHÔNG xoá dữ liệu đang thử:
    chỉ tạo dữ liệu mẫu khi máy CHƯA có dữ liệu; phần mới thêm bằng các bước bổ sung trong taiDuLieu();
    trước mỗi lần lên bản mới, giữ 1 bản dữ liệu cũ ở KEY+'_truoc_capnhat' để khôi phục nếu cần. */
-const PB_APP = 129, PB_DL = 8;
+const PB_APP = 130, PB_DL = 8;
 /* bản 56: lời chào theo giới tính — u.gt (nam / nu) ghi ở Sửa tài khoản; người mẫu có sẵn bảng dưới */
 const GT_MAU = {u1:'nam',u2:'nu',u3:'nam',u4:'nam',u5:'nu',u6:'nam',u7:'nu',u8:'nam',u9:'nu',u10:'nam',u11:'nam',u12:'nu',u13:'nam',u14:'nu',u15:'nam',u16:'nu',u17:'nam',u18:'nu',u19:'nam',u20:'nu',
                  u21:'nu',u22:'nu',u23:'nam',u24:'nam',u25:'nu',u26:'nu',u27:'nu',u28:'nu'};
@@ -209,6 +209,7 @@ const TRANG = {
   dexuat:{ten:'Đề nghị, Đề xuất', fn:()=>trangDeXuat()},
   thanhtoan:{ten:'Đề nghị thanh toán', fn:()=>trangThanhToan()},
   loaidx:{ten:'Loại đề xuất', fn:()=>trangLoaiDX()},
+  nhatkytai:{ten:'Nhật ký tải tệp', fn:()=>trangNhatKyTai()},
   totrinh:{ten:'Tờ trình', fn:()=>trangToTrinh()},
   thamso:{ten:'Tham số KPI', fn:()=>giaiThich('thamso')+trangThamSo()},
   chuky:{ten:'Hồ sơ & chữ ký của tôi', fn:()=>trangChuKy()},
@@ -226,7 +227,7 @@ const KPI_AN = true;
 const KPI_TAB = [['kpi-the','🎯','Thẻ & rã chỉ tiêu'],['kpi-cham','📝','Chấm điểm kỳ'],['kpi-phu','🧩','Ma trận phủ mục tiêu'],['kpi-tudien','📖','Từ điển KPI']];
 const laKpi = t => KPI_TAB.some(x=>x[0]===t);
 /* Quản trị: 1 mục trên menu, bên trong 3 tab (nhớ tab dùng gần nhất) – anh dặn 04/12/2026 */
-const QT_TAB = [['quantri','🛠️','Hệ thống'],['taikhoan','🔐','Tài khoản & phân quyền'],['thamso','⚙️','Tham số KPI'],['loaidx','📝','Loại đề xuất']].filter(x=>!(KPI_AN&&x[0]==='thamso'));
+const QT_TAB = [['quantri','🛠️','Hệ thống'],['taikhoan','🔐','Tài khoản & phân quyền'],['thamso','⚙️','Tham số KPI'],['loaidx','📝','Loại đề xuất'],['nhatkytai','📥','Nhật ký tải tệp']].filter(x=>!(KPI_AN&&x[0]==='thamso'));
 /* bản 79: nhóm “Đề nghị, Đề xuất” thay mục Đề nghị thanh toán – 2 tab */
 const DX_TAB = [['dexuat','📝','Các đề xuất'],['thanhtoan','💰','Thanh toán – tạm ứng']];
 const laDXt = t => DX_TAB.some(x=>x[0]===t);
@@ -263,7 +264,7 @@ function veThanhDuoi(t){ const qh=S.tasks.filter(x=>laNguoiLam(x)&&quaHan(x)).le
   const on=k=>nhom[k]&&nhom[k].includes(t)?'on':'';
   const a=(k,href,ic,ten,so,extra='')=>`<a href="${href}" class="${on(k)}" ${extra}><span class="ic">${ic}</span>${ten}${so?`<span class="so-hieu">${so}</span>`:''}</a>`;
   return a('homnay','#homnay','🏠','Hôm nay')+a('chat','#chat','💬','Chat',cd,`onclick="UI.chatXem='ds'"`)+a('viec','#viec','✅','Việc',qh)+a('congvan','#congvan','📄','Công văn',viecCV().length)
-    +`<a onclick="moThem()" class="${['nhansu','quantri','chidao','kpi-cham','kpi-the','kpi-phu','kpi-tudien','thamso','chuky','taikhoan','bangtin','lich','lichld','thongbao','thanhtoan','totrinh','dexuat','loaidx','huongdan','thungrac'].includes(t)?'on':''}"><span class="ic">☰</span>Thêm${soTTTr()?`<span class="so-hieu">${soTTTr()}</span>`:''}</a>`; }
+    +`<a onclick="moThem()" class="${['nhansu','quantri','chidao','kpi-cham','kpi-the','kpi-phu','kpi-tudien','thamso','chuky','taikhoan','bangtin','lich','lichld','thongbao','thanhtoan','totrinh','dexuat','loaidx','nhatkytai','huongdan','thungrac'].includes(t)?'on':''}"><span class="ic">☰</span>Thêm${soTTTr()?`<span class="so-hieu">${soTTTr()}</span>`:''}</a>`; }
 const soTTTr = () => soDXTT()+(typeof viecTTr==='function'?viecTTr().length:0);
 /* Quản trị máy chủ (trang Cockpit: bảo mật, sao lưu, dịch vụ) – anh chốt 08/12/2026: nút riêng, chỉ Quản trị hệ thống (người ĐĂNG NHẬP, không theo vai đang xem).
    Bảo vệ thật nằm ở máy chủ: Cockpit đòi đăng nhập tài khoản Linux "quantri" + cổng 9090 chỉ mở cho IP văn phòng. Chạy thử trên máy IT: localhost:8767. */

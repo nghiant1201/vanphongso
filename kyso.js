@@ -172,11 +172,12 @@ async function xacNhanKy(){ if(KY.cfg&&KY.cfg.canPdf&&!KY.pdf){ toast('Đang m�
   if(!KY.pdf&&!KY.vao) hoi('Chữ ký chưa nằm trong ô “Khu vực ký”. Vẫn ký ở vị trí này?',lam); else lam(); }
 
 /* ---------- xem bản đã ký ---------- */
+const fkDaKy = c => { const k=c.chuKyDat; return k&&k.pdfKy&&(c.files||[]).find(f=>f.ten===k.pdfKy&&f.kho) || null; };   /* bản 130: tải bản đã ký cũng qua hộp tải có ghi vết */
 function dongDaKy(c){ const k=c.chuKyDat; if(!k) return ''; const r=PDF_DA_KY[c.id];
   return `<div class="cv-daky"><img src="${k.anh}" alt=""><div style="flex:1;min-width:0"><b>Đã ký: ${esc(U(k.u).name)}</b><div>${gioVN(k.at)}${k.pdf?' · trên tệp '+esc(k.pdf):' · trên văn bản mẫu'}</div></div>
-    <div class="hang"><button class="nut" onclick="xemDaKy('${c.id}')">👁 Xem bản đã ký</button>${r?`<a class="nut" href="${urlAnToan(r.url)}" download="${esc(r.ten)}">⬇ Tải PDF</a>`:''}</div></div>`; }
+    <div class="hang"><button class="nut" onclick="xemDaKy('${c.id}')">👁 Xem bản đã ký</button>${fkDaKy(c)?`<button class="nut" onclick="moHopTai('${esc(fkDaKy(c).kho)}')">⬇ Tải PDF</button>`:''}</div></div>`; }
 async function xemDaKy(id){ const c=CVv(id), k=c.chuKyDat, r=PDF_DA_KY[id]; const fk=k.pdfKy&&(c.files||[]).find(f=>f.ten===k.pdfKy&&f.kho); if(fk&&!r){ moTep(fk.kho); return; } $('#ky-man')?.remove(); const m=document.createElement('div'); m.id='ky-man'; m.className='ky-man';
-  m.innerHTML=`<div class="ky-dau"><div style="flex:1;min-width:0"><b>Bản đã ký${c.so?' – '+esc(c.so):''}</b><div class="mot-dong">${esc(c.trich)}</div></div>${r?`<a class="nut" href="${urlAnToan(r.url)}" download="${esc(r.ten)}">⬇ Tải PDF</a>`:''}<button class="nut" onclick="dongKy()">✕</button></div>
+  m.innerHTML=`<div class="ky-dau"><div style="flex:1;min-width:0"><b>Bản đã ký${c.so?' – '+esc(c.so):''}</b><div class="mot-dong">${esc(c.trich)}</div></div>${fkDaKy(c)?`<button class="nut" onclick="moHopTai('${esc(fkDaKy(c).kho)}')">⬇ Tải PDF</button>`:''}<button class="nut" onclick="dongKy()">✕</button></div>
     <div class="ky-cuon" id="ky-cuon"></div>`; document.body.appendChild(m); const cuon=$('#ky-cuon');
   if(r){ try{ const lib=await napPdfJs(), doc=await lib.getDocument({isEvalSupported:false, data:await fetch(r.url).then(x=>x.arrayBuffer())}).promise;   // đọc lại chính tệp đã đóng dấu
       for(let i=1;i<=doc.numPages;i++){ const p=await doc.getPage(i), vp1=p.getViewport({scale:1}); const d=document.createElement('div'); d.className='ky-trang pdf'; d.style.aspectRatio=vp1.width+'/'+vp1.height; const cv=document.createElement('canvas'); d.appendChild(cv); cuon.appendChild(d);

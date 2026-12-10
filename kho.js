@@ -65,12 +65,13 @@ async function moTepTai(id){ boXemPdf(); const m=document.createElement('div'); 
   if(!blob){ toast('Tệp chỉ có trên máy đã gửi (bản mẫu lưu trong trình duyệt). Bản thật tải từ máy chủ.'); return; }
   const url=URL.createObjectURL(blob);
   m.innerHTML=`<div class="ky-dau"><div style="flex:1;min-width:0"><b class="mot-dong">${esc(f.ten)}</b><div>${coTepNen(blob.size)}</div></div>
-      <a class="nut chinh" href="${url}" download="${esc(f.ten)}" target="_blank" rel="noopener">⬇ Tải về</a><button class="nut" onclick="dongTep()">✕</button></div><div class="ky-cuon" id="ky-cuon"></div>`;
-  document.body.appendChild(m); if(!(history.state&&history.state.xemTep)) history.pushState({xemTep:1},''); const cuon=$('#ky-cuon');
+      <button class="nut chinh nut-tai" onclick="moHopTai('${esc(id)}')">⬇ Tải về</button><button class="nut" onclick="dongTep()">✕</button></div><div class="ky-cuon" id="ky-cuon"></div>`;
+  document.body.appendChild(m); dauManHinhTai(id,m);   /* bản 130: tải có ghi vết + tệp bảo mật chỉ xem */ if(!(history.state&&history.state.xemTep)) history.pushState({xemTep:1},''); const cuon=$('#ky-cuon');
   if(laAnh(f)) cuon.innerHTML=`<img src="${url}" alt="" style="display:block;max-width:100%;margin:0 auto;box-shadow:0 2px 10px rgba(0,0,0,.15)">`;
   else if(laPdf(f)){ try{ const lib=await napPdfJs(), doc=await lib.getDocument({isEvalSupported:false, data:await blob.arrayBuffer()}).promise; xemPdfTai(doc,cuon,m); }
     catch(e){ cuon.innerHTML=`<div class="the">Không hiển thị được PDF (${esc(e.message)}). Bấm <b>⬇ Tải về</b> để mở bằng phần mềm trên máy.</div>`; } }
-  else cuon.innerHTML=`<div class="the" style="max-width:560px;margin:0 auto;text-align:center"><div style="font-size:48px">${bieuTuongTep(f)}</div><b>${esc(f.ten)}</b><div style="margin-top:6px">Loại tệp này không xem trước được – bấm <b>⬇ Tải về</b> để mở bằng Word / Excel trên máy.</div></div>`; }
+  else cuon.innerHTML=`<div class="the" style="max-width:560px;margin:0 auto;text-align:center"><div style="font-size:48px">${bieuTuongTep(f)}</div><b>${esc(f.ten)}</b><div style="margin-top:6px">Loại tệp này không xem trước được – bấm <b>⬇ Tải về</b> để mở bằng Word / Excel trên máy.</div></div>`;
+  cuon.oncontextmenu=e=>{ if(m.querySelector('.dau-mh')) e.preventDefault(); }; }
 /* bản 83: xem PDF trên điện thoại / iPad – vẽ trang khi cuộn tới (nhẹ máy, không sập Safari khi PDF nhiều trang), nét theo mật độ điểm ảnh,
    nút − / ＋ phóng to (cuộn ngang được), vẫn chụm 2 ngón phóng to như thường. */
 let XEM_PDF=null;
