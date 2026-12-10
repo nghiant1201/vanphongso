@@ -1518,3 +1518,20 @@ details.lt-khoi>summary{font-size:15.5px}
 @media print{ .ky-man:has(.dau-mh) .ky-cuon{display:none} }   /* tệp bảo mật: không in ra giấy / PDF */
 .bang-nkt .nw{white-space:nowrap}
 @media (max-width:1100px){ .bang-nkt .cot-ip{display:none} }
+
+/* bản 135: 🖥️ Tình trạng máy chủ */
+.luoi-mc{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.luoi-mc .the{margin:0}
+.o-so-mc{display:flex;flex-direction:column;gap:2px;min-width:0}
+.o-so-mc>div{overflow:hidden;text-overflow:ellipsis}
+.dong-mc{display:flex;gap:8px;align-items:baseline;padding:5px 0;border-bottom:1px solid #eee;flex-wrap:wrap}
+.dong-mc>span{flex:1 1 200px;min-width:0;overflow-wrap:anywhere}
+.cot-mc{display:flex;gap:6px;align-items:flex-end;margin-top:6px;overflow-x:auto}
+.cot-mc>div{display:flex;flex-direction:column;align-items:center;min-width:34px}
+.cot-mc span{width:18px;background:#0b6e99;border-radius:3px 3px 0 0}
+.cot-mc small{font-size:12px}
+.bang-mc td{overflow-wrap:anywhere}
+@media (max-width:1100px){.luoi-mc{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:600px){.luoi-mc{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cuon-mc{overflow-x:auto;max-width:100%}
+.luoi-2>.luoi>.the{min-width:0}

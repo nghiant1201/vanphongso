@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 135,
+   "ngay": "10/12/2026",
+   "tom": "Nút trong hộp tài khoản thành 🖥️ Tình trạng máy chủ: xem tấn công, IP bị chặn, yêu cầu chậm, sao lưu ngay trong app",
+   "muc": [
+    {
+     "l": "chung",
+     "k": "moi",
+     "t": "Màn 🖥️ Tình trạng máy chủ (chỉ Quản trị hệ thống, máy chủ kiểm quyền): sức khoẻ máy chủ, tấn công & IP bị chặn, lịch sử chặn 7 ngày, yêu cầu chậm / lỗi, sao lưu, kiểm tra CSDL – Node – SQL, nhật ký thao tác. Chỉ xem, tự cập nhật mỗi phút; không qua Cockpit 9090, không đăng nhập lần 2.",
+     "anh": {
+      "chung": "Quản trị hệ thống bấm tên mình → 🖥️ Tình trạng máy chủ"
+     },
+     "dl": "Không đổi dữ liệu",
+     "kt": "VPS cần bộ hẹn giờ vanphongso-tinhtrang.timer (caidat.sh)"
+    }
+   ]
+  },
+  {
    "ban": 134,
    "ngay": "10/12/2026",
    "tom": "Tệp bảo mật cao: chọn người được xem – người khác không mở được, không ai tải về",

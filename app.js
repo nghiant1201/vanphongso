@@ -3,7 +3,7 @@ let KEY = 'vanphongso_banmau';   // bản máy chủ: dongbo.js đổi thành kh
 /* PB_APP = số phiên bản app (khớp tên bộ nhớ đệm trong sw.js: vps-banmau-<PB_APP>). Cập nhật app KHÔNG xoá dữ liệu đang thử:
    chỉ tạo dữ liệu mẫu khi máy CHƯA có dữ liệu; phần mới thêm bằng các bước bổ sung trong taiDuLieu();
    trước mỗi lần lên bản mới, giữ 1 bản dữ liệu cũ ở KEY+'_truoc_capnhat' để khôi phục nếu cần. */
-const PB_APP = 134, PB_DL = 8;
+const PB_APP = 135, PB_DL = 8;
 /* bản 56: lời chào theo giới tính — u.gt (nam / nu) ghi ở Sửa tài khoản; người mẫu có sẵn bảng dưới */
 const GT_MAU = {u1:'nam',u2:'nu',u3:'nam',u4:'nam',u5:'nu',u6:'nam',u7:'nu',u8:'nam',u9:'nu',u10:'nam',u11:'nam',u12:'nu',u13:'nam',u14:'nu',u15:'nam',u16:'nu',u17:'nam',u18:'nu',u19:'nam',u20:'nu',
                  u21:'nu',u22:'nu',u23:'nam',u24:'nam',u25:'nu',u26:'nu',u27:'nu',u28:'nu'};
@@ -210,6 +210,7 @@ const TRANG = {
   thanhtoan:{ten:'Đề nghị thanh toán', fn:()=>trangThanhToan()},
   loaidx:{ten:'Loại đề xuất', fn:()=>trangLoaiDX()},
   nhatkytai:{ten:'Nhật ký tải tệp', fn:()=>trangNhatKyTai()},
+  maychu:{ten:'Tình trạng máy chủ', fn:()=>trangMayChuTT()},
   totrinh:{ten:'Tờ trình', fn:()=>trangToTrinh()},
   thamso:{ten:'Tham số KPI', fn:()=>giaiThich('thamso')+trangThamSo()},
   chuky:{ten:'Hồ sơ & chữ ký của tôi', fn:()=>trangChuKy()},
@@ -264,28 +265,25 @@ function veThanhDuoi(t){ const qh=S.tasks.filter(x=>laNguoiLam(x)&&quaHan(x)).le
   const on=k=>nhom[k]&&nhom[k].includes(t)?'on':'';
   const a=(k,href,ic,ten,so,extra='')=>`<a href="${href}" class="${on(k)}" ${extra}><span class="ic">${ic}</span>${ten}${so?`<span class="so-hieu">${so}</span>`:''}</a>`;
   return a('homnay','#homnay','🏠','Hôm nay')+a('chat','#chat','💬','Chat',cd,`onclick="UI.chatXem='ds'"`)+a('viec','#viec','✅','Việc',qh)+a('congvan','#congvan','📄','Công văn',viecCV().length)
-    +`<a onclick="moThem()" class="${['nhansu','quantri','chidao','kpi-cham','kpi-the','kpi-phu','kpi-tudien','thamso','chuky','taikhoan','bangtin','lich','lichld','thongbao','thanhtoan','totrinh','dexuat','loaidx','nhatkytai','huongdan','thungrac'].includes(t)?'on':''}"><span class="ic">☰</span>Thêm${soTTTr()?`<span class="so-hieu">${soTTTr()}</span>`:''}</a>`; }
+    +`<a onclick="moThem()" class="${['nhansu','quantri','chidao','kpi-cham','kpi-the','kpi-phu','kpi-tudien','thamso','chuky','taikhoan','bangtin','lich','lichld','thongbao','thanhtoan','totrinh','dexuat','loaidx','nhatkytai','maychu','huongdan','thungrac'].includes(t)?'on':''}"><span class="ic">☰</span>Thêm${soTTTr()?`<span class="so-hieu">${soTTTr()}</span>`:''}</a>`; }
 const soTTTr = () => soDXTT()+(typeof viecTTr==='function'?viecTTr().length:0);
 /* Quản trị máy chủ (trang Cockpit: bảo mật, sao lưu, dịch vụ) – anh chốt 08/12/2026: nút riêng, chỉ Quản trị hệ thống (người ĐĂNG NHẬP, không theo vai đang xem).
    Bảo vệ thật nằm ở máy chủ: Cockpit đòi đăng nhập tài khoản Linux "quantri" + cổng 9090 chỉ mở cho IP văn phòng. Chạy thử trên máy IT: localhost:8767. */
 /* bản 132 (anh 10/12/2026: "nút này là link tới quản trị hệ thống, bạn đang link tới con VPS"): nút trong hộp tài khoản / màn Thêm mở trang Quản trị hệ thống CỦA APP;
-   Cockpit VPS chỉ P.CNTT vào bằng MoQuanTri_VPS.bat, app không còn nút tới VPS. moQTMC giữ lại nhưng không gắn nút. */
+   Cockpit VPS chỉ P.CNTT vào bằng MoQuanTri_VPS.bat, app không còn nút tới VPS.
+   bản 135 (anh: "nút kiểm tra tình trạng server, các cuộc tấn công ddos"): nút = 🖥️ Tình trạng máy chủ (#maychu, tinhtrangmc.js), chỉ đọc. */
 const laQTMC = () => { try{ const u=nguoiDN(); return !!u && typeof laQTHT==='function' && laQTHT(u); }catch(e){ return false; } };
-function diaChiQTMC(){ const h=location.hostname, thu=!h || /^(localhost|127\.|\[::1\])/.test(h) || /github\.io$/.test(h);
-  return thu ? 'http://localhost:8767/vanphongso/' : 'https://'+h+':9090/vanphongso'; }
-function moQTMC(){ if(!laQTMC()){ toast('Chỉ Quản trị hệ thống mới mở được Quản trị máy chủ'); return; }
-  const a=document.createElement('a'); a.href=diaChiQTMC(); a.target='_blank'; a.rel='noopener noreferrer'; document.body.appendChild(a); a.click(); a.remove(); }
 /* bản 124 (anh 09/12/2026 "để qua tab nào vẫn thấy tên của mình"): nút tên + ảnh trên THANH TRÊN mọi trang, cả máy tính (trước chỉ điện thoại).
    Máy tính bấm ⇒ hộp Tài khoản của tôi (hồ sơ, đổi mật khẩu, đăng nhập tài khoản khác, thùng rác, quản trị hệ thống, đăng xuất); điện thoại / iPad vẫn mở màn Thêm.
    Bản 127 (anh chốt 09/12/2026): bỏ khối tài khoản ở chân menu trái – mọi thứ đó nằm trong hộp này, chân menu chỉ còn số phiên bản. */
 function bamNutVai(){ if(matchMedia('(max-width:900px)').matches){ moThem(); return; } moMenuToi(); }
 function moMenuToi(){ const dn=nguoiDN(), u=toi(), o=O(u.org);
   hopNho(`<div class="hang" style="gap:12px;flex-wrap:nowrap;margin-bottom:14px">${anh(u,48)}<div style="min-width:0"><b style="font-size:18px">${esc(u.name)}</b><div>${esc(u.title||'')}${o?' · '+esc(tenNgan(o)):''}</div>${S.me!==dn.id?`<div><b>Đăng nhập: ${esc(dn.name)}</b> – đang xem với vai này</div>`:''}</div></div>
-    <div class="menu-toi"><a href="#chuky" onclick="dongHopNho()">👤 Hồ sơ & chữ ký của tôi</a><a onclick="dongHopNho();moDoiMK()">🔑 Đổi mật khẩu</a>${(typeof DB!=='undefined'&&DB.bat)?'<a onclick="dongHopNho();moTabDNKhac()">➕ Đăng nhập tài khoản khác (tab mới)</a>':''}<a href="#thungrac" onclick="dongHopNho()">🗑️ Thùng rác</a>${laQTMC()?`<a href="#${UI.qtTab||'quantri'}" onclick="dongHopNho()">🛠️ Quản trị hệ thống</a>`:''}<a onclick="dongHopNho();dangXuat()">🚪 Đăng xuất</a></div>`); }
+    <div class="menu-toi"><a href="#chuky" onclick="dongHopNho()">👤 Hồ sơ & chữ ký của tôi</a><a onclick="dongHopNho();moDoiMK()">🔑 Đổi mật khẩu</a>${(typeof DB!=='undefined'&&DB.bat)?'<a onclick="dongHopNho();moTabDNKhac()">➕ Đăng nhập tài khoản khác (tab mới)</a>':''}<a href="#thungrac" onclick="dongHopNho()">🗑️ Thùng rác</a>${laQTMC()?'<a href="#maychu" onclick="dongHopNho()">🖥️ Tình trạng máy chủ</a>':''}<a onclick="dongHopNho();dangXuat()">🚪 Đăng xuất</a></div>`); }
 function moThem(){ const l=(h,ic,ten)=>`<a href="${h}" onclick="dongHop()"><span>${ic}</span><span>${ten}</span></a>`;
   moHop(`<div class="dau"><h2 style="margin:0">Thêm</h2><button class="nut" style="margin-left:auto" onclick="dongHop()">Đóng</button></div><div class="than">
   <div class="the" style="margin-bottom:12px"><div>👤 Đăng nhập: <b>${esc(nguoiDN().name)}</b></div>${duocDoiVai()?`<b style="display:block;margin-top:8px">Xem với vai (chế độ kiểm thử):</b><select class="vaitro" style="width:100%;max-width:none;margin-top:6px;font-size:16px;padding:8px" onchange="dongHop();doiVaiTro(this.value)">${S.users.map(u=>`<option value="${u.id}" ${u.id===S.me?'selected':''}>${esc(u.name)} — ${esc(u.title)}${u.trangThai==='khoa'?' (đã khoá)':''}</option>`).join('')}</select>`:''}
-    <div class="hang" style="margin-top:10px"><button class="nut to" onclick="moDoiMK()">🔑 Đổi mật khẩu</button><button class="nut to" onclick="dangXuat()">🚪 Đăng xuất</button>${(typeof DB!=='undefined'&&DB.bat)?'<button class="nut to" onclick="moTabDNKhac()">➕ Tài khoản khác (tab mới)</button>':''}${laQTMC()?`<button class="nut to" onclick="dongHop();location.hash='#'+(UI.qtTab||'quantri')">🛠️ Quản trị hệ thống</button>`:''}</div></div>
+    <div class="hang" style="margin-top:10px"><button class="nut to" onclick="moDoiMK()">🔑 Đổi mật khẩu</button><button class="nut to" onclick="dangXuat()">🚪 Đăng xuất</button>${(typeof DB!=='undefined'&&DB.bat)?'<button class="nut to" onclick="moTabDNKhac()">➕ Tài khoản khác (tab mới)</button>':''}${laQTMC()?`<button class="nut to" onclick="dongHop();location.hash='#maychu'">🖥️ Tình trạng máy chủ</button>`:''}</div></div>
   <div class="them-ds">${l('#'+(UI.dxTab||'dexuat'),'📝','Đề nghị, Đề xuất'+(soDXTT()?' ('+soDXTT()+' chờ tôi)':''))}${l('#totrinh','📑','Tờ trình'+(viecTTr().length?' ('+viecTTr().length+' chờ tôi)':''))}${l('#thongbao','🔔','Thông báo'+(soTB()?' ('+soTB()+' chưa đọc)':''))}${l('#lich','📅','Lịch của tôi'+(soLichConLai()?' ('+soLichConLai()+' hôm nay)':''))}${typeof xemLichLD==='function'&&xemLichLD()?l('#lichld','🗓️','Lịch lãnh đạo'+(typeof soDKCho==='function'&&soDKCho()?' ('+soDKCho()+' chờ)':'')):''}${l('#bangtin','📰','Bảng tin nội bộ'+(tinChuaXem()?' ('+tinChuaXem()+' mới)':''))}${l('#huongdan','📘','Hướng dẫn sử dụng – quy định')}${l('#nhansu','👥','Danh bạ & tổ chức')}${l('#chuky','📷','Hồ sơ & chữ ký của tôi'+(toi().anhDD?'':' (chưa có ảnh)'))}${duocChiDao()?l('#chidao','📌','Theo dõi chỉ đạo'):''}${KPI_AN?'':l('#'+(UI.kpiTab||'kpi-cham'),'🎯','KPI')}${l('#thungrac','🗑️','Thùng rác – khôi phục mục đã xoá')}${l('#'+(UI.qtTab||'quantri'),'🛠️','Quản trị hệ thống')}</div>
   <div class="hang" style="margin-top:14px"><b>Cỡ chữ:</b><button class="nut to" onclick="coChu(-1)">A−</button><button class="nut to" onclick="coChu(1)">A+</button></div>
   <div class="ghi-chu" style="margin-top:14px"><b>Cài lên màn hình điện thoại:</b> mở bằng Chrome (Android) → ⋮ → <b>Thêm vào màn hình chính</b>; iPhone mở bằng Safari → nút Chia sẻ → <b>Thêm vào MH chính</b>. Biểu tượng logo Phú Tài hiện như một app.</div><div style="margin-top:10px;font-size:14px">Phiên bản <b>${PB_APP}</b> · cập nhật không xoá dữ liệu đang thử</div></div>`); }
