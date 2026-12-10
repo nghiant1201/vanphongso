@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 134,
+   "ngay": "10/12/2026",
+   "tom": "Tệp bảo mật cao: chọn người được xem – người khác không mở được, không ai tải về",
+   "muc": [
+    {
+     "l": "chung",
+     "k": "moi",
+     "t": "Tích 🔒 Tệp bảo mật cao (hộp ⬇ Tải về, cả tab xem tệp) ⇒ mở hộp 👥 chọn người được xem (tìm tên hoặc thêm cả phòng). Chỉ người tải tệp lên / người đặt bảo mật và người được chọn mới mở được tệp – máy chủ không gửi tệp cho người khác, kể cả quản trị; không ai tải về được. Máy nào lỡ còn bản cũ thì tự xoá khi mở. Đổi danh sách bằng nút 👥 Chọn người được xem.",
+     "anh": {
+      "chung": "Tệp bảo mật cao có danh sách người được xem"
+     },
+     "dl": "Máy chủ: thêm cột xem cho bảng tep_chixem (không đổi dữ liệu cũ; tệp đã khoá trước đây vẫn: ai thấy tin đều xem, không tải)",
+     "kt": "Gán 1 người ⇒ người đó xem được, người khác cùng kênh mở tệp báo 🔒 không có tên; không ai tải được"
+    }
+   ]
+  },
+  {
    "ban": 133,
    "ngay": "10/12/2026",
    "tom": "Sửa lỗi tải bản có dấu chìm khi mở tệp ở tab riêng; tab xem tệp có ô 🔒 Tệp bảo mật cao; chặn chuột phải lưu ảnh",

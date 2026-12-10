@@ -61,6 +61,7 @@ function dongTep(){ if(history.state&&history.state.xemTep) history.back(); else
 function boXemPdf(){ if(XEM_PDF&&XEM_PDF.obs) XEM_PDF.obs.disconnect(); XEM_PDF=null; }
 addEventListener('popstate',()=>{ const m=$('#ky-man'); if(m&&m.dataset.tep){ m.remove(); boXemPdf(); } });
 async function moTepTai(id){ boXemPdf(); const m=document.createElement('div'); $('#ky-man')?.remove(); m.id='ky-man'; m.className='ky-man'; m.dataset.tep='1';
+  if(typeof kiemXemTai==='function'&&!(await kiemXemTai(id))){ toast(BAO_KHONG_XEM); return; }   /* bản 134: tệp bảo mật – chỉ người được gán */
   const f=timMucTep(id)||{ten:'Tệp',loai:''}; const blob=await layTep(id);
   if(!blob){ toast('Tệp chỉ có trên máy đã gửi (bản mẫu lưu trong trình duyệt). Bản thật tải từ máy chủ.'); return; }
   const url=URL.createObjectURL(blob);

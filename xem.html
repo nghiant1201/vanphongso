@@ -70,12 +70,15 @@ function hopTai(){ const f={ten,loai}, dau=APP.coDauChimTai(f,KY); $('#hop')?.re
       <select id="ly" style="width:100%;margin:6px 0;font:inherit;padding:6px" onchange="$('#khac').hidden=this.value!=='khac'">${APP.LY_DO_GOC.map(l=>`<option>${esc(l)}</option>`).join('')}<option value="khac">Khác – ghi rõ…</option></select>
       <input id="khac" hidden maxlength="300" placeholder="Ghi rõ lý do tải bản gốc" style="width:100%;margin-bottom:6px;font:inherit;padding:6px">
       <button class="nut${dau?'':' chinh'}" style="width:100%" onclick="taiGoc()">📎 Tải bản gốc</button></div>`}
-    ${TT.sua?`<label style="display:flex;gap:8px;align-items:flex-start;margin-top:12px"><input type="checkbox" ${TT.chiXem?'checked':''} onchange="doiKhoaXem(this.checked)"><span><b>🔒 Tệp bảo mật cao</b> – chỉ cho xem trong app, không ai tải được (kể cả bản gốc)</span></label>`:''}
+    ${TT.sua?`<label style="display:flex;gap:8px;align-items:flex-start;margin-top:12px"><input type="checkbox" ${TT.chiXem?'checked':''} onchange="doiKhoaXem(this.checked)"><span><b>🔒 Tệp bảo mật cao</b> – chỉ người được gán mới xem, không ai tải được (kể cả bản gốc)</span></label>
+      ${TT.chiXem?`<div style="margin-top:6px"><b>👥 Người được xem:</b> ${TT.xem&&TT.xem.length?esc(APP.tenDsXemTai(TT.xem)):'<b style="color:#c62828">chưa gán – mọi người thấy tin vẫn xem được</b>'}<div><button class="nut" style="margin-top:6px" onclick="chonXem()">👥 Chọn người được xem</button></div></div>`:''}`:''}
     <div style="margin-top:10px">Mọi lần tải đều được ghi nhật ký (người tải, giờ, máy).</div><div id="bao" style="margin-top:6px;font-weight:600"></div>
     <div style="text-align:right;margin-top:10px"><button class="nut" onclick="$('#hop').remove()">Đóng</button></div></div>`; document.body.appendChild(h); }
 /* bản 133: luôn chặn chuột phải / kéo ảnh – tải chỉ qua nút ⬇ Tải về (có ghi vết) */
 ['contextmenu','dragstart'].forEach(k=>document.addEventListener(k,e=>{ if(e.target.closest&&e.target.closest('img,canvas,#cuon')) e.preventDefault(); }));
-async function doiKhoaXem(bat){ const bao=$('#bao'); try{ if(await APP.datChiXemTai(id,bat)){ bao.textContent=bat?'🔒 Đã đặt tệp bảo mật cao – đang tải lại…':'Đã bỏ khoá – đang tải lại…'; setTimeout(()=>location.reload(),600); } }catch(e){ bao.textContent=e.message||'Không đổi được'; } }
+function chonXem(){ const me=APP.nguoiTaiTep().u.id; APP.hopChonXemTai(document,(TT.xem||[]).filter(x=>x!==me),async ds=>{ if(await APP.datChiXemTai(id,true,ds)){ $('#bao').textContent='Đã lưu người được xem – đang tải lại…'; setTimeout(()=>location.reload(),500); } }); }
+async function doiKhoaXem(bat){ if(bat){ APP.hopChonXemTai(document,[],async ds=>{ if(await APP.datChiXemTai(id,true,ds)){ $('#bao').textContent='🔒 Đã đặt tệp bảo mật cao – đang tải lại…'; setTimeout(()=>location.reload(),500); } }); return; }
+  const bao=$('#bao'); try{ if(await APP.datChiXemTai(id,bat)){ bao.textContent=bat?'🔒 Đã đặt tệp bảo mật cao – đang tải lại…':'Đã bỏ khoá – đang tải lại…'; setTimeout(()=>location.reload(),600); } }catch(e){ bao.textContent=e.message||'Không đổi được'; } }
 function luuTep(b,tenTai){ const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=tenTai; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },4000); }
 async function taiDau(){ const bao=$('#bao'); bao.textContent='Đang đóng dấu chìm…';
   try{ const ma=await APP.xinMaTai(id,'dau','',ten), b=/pdf$/i.test(loai)||/\.pdf$/i.test(ten)?await APP.dauChimPdf(await BLOB.arrayBuffer(),ma):await APP.dauChimAnh(BLOB,ma);
@@ -86,6 +89,7 @@ async function taiGoc(){ const s=$('#ly').value, ly=s==='khac'?$('#khac').value.
   try{ await APP.xinMaTai(id,'goc',ly,ten); luuTep(BLOB,ten); $('#hop').remove(); }catch(e){ bao.textContent=e.message||'Không tải được'; } }
 (async()=>{
   document.title=ten+' – Văn phòng số'; $('#ten').textContent=ten;
+  if(id&&APP&&APP.kiemXemTai&&!(await APP.kiemXemTai(id))){ $('#cuon').innerHTML=`<div class="the"><div style="font-size:42px">🔒</div><b>${esc(ten)}</b><p>${esc(APP.BAO_KHONG_XEM)}</p><button class="nut" onclick="dong()">Quay lại</button></div>`; return; }   /* bản 134 */
   const blob=id?(await layTep(id)||await layTepMC(id)):null, cuon=$('#cuon');
   if(!blob){ cuon.innerHTML=`<div class="the"><div style="font-size:42px">📄</div><b>${esc(ten)}</b><p>Không tìm thấy nội dung tệp trên máy này. Bản mẫu chỉ lưu tệp trong trình duyệt của máy đã gửi; bản thật sẽ tải từ máy chủ.</p><button class="nut" onclick="dong()">Quay lại</button></div>`; return; }
   const url=URL.createObjectURL(blob);

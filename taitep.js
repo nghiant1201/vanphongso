@@ -9,12 +9,37 @@ const MAU_DAU_CHIM = [11/255,110/255,153/255];
 function nguoiTaiTep(){ const u=(typeof nguoiDN==='function'&&nguoiDN())||toi()||{}; const o=O(u.org)||{}; return {u, ten:u.name||'', tk:u.tk||u.id||'', dv:o.name||''}; }
 function laPdfKySo(buf){ try{ const s=new TextDecoder('latin1').decode(new Uint8Array(buf)); return /\/ByteRange\s*\[/.test(s)||/\/Encrypt\b/.test(s); }catch(e){ return true; } }
 
-async function ttTepTai(id){   // {chiXem, sua, ai, luc}
-  if(typeof DB!=='undefined'&&DB.bat&&DB.token){ try{ const d=await apiDB('/api/taitep/tt?id='+encodeURIComponent(id)); if(d.ok) return d; }catch(e){} return {chiXem:false, sua:false, loi:true}; }
-  const k=(S.tepChiXem||{})[id]; return {chiXem:!!k, ai:k&&k.u, luc:k&&k.at, sua:true}; }
-async function datChiXemTai(id, bat){
-  if(typeof DB!=='undefined'&&DB.bat&&DB.token){ const d=await apiDB('/api/taitep/khoa',{json:{id,bat:!!bat}}); if(!d.ok){ toast(d.loi||'Không đổi được'); return false; } return true; }
-  S.tepChiXem=S.tepChiXem||{}; if(bat) S.tepChiXem[id]={u:nguoiTaiTep().u.id, at:new Date().toISOString()}; else delete S.tepChiXem[id]; luu(); return true; }
+async function ttTepTai(id){   // {chiXem, sua, ai, luc, xem:[uid], khongXem}
+  if(typeof DB!=='undefined'&&DB.bat&&DB.token){ try{ const d=await apiDB('/api/taitep/tt?id='+encodeURIComponent(id)); if(d.ok) return d; if(d._ma===403) return {khongXem:true, chiXem:true, sua:false}; }catch(e){} return {chiXem:false, sua:false, loi:true}; }
+  const k=(S.tepChiXem||{})[id], me=nguoiTaiTep().u.id, xem=(k&&k.xem)||[];
+  return {chiXem:!!k, ai:k&&k.u, luc:k&&k.at, sua:!k||k.u===me||laQuanTri(U(me)), xem, khongXem:!!(k&&xem.length&&k.u!==me&&!xem.includes(me))}; }
+async function datChiXemTai(id, bat, xem){ xem=[...new Set(xem||[])]; if(bat&&!xem.length) xem=[nguoiTaiTep().u.id];   /* chưa chọn ai ⇒ chỉ mình xem (danh sách rỗng ở máy chủ = kiểu cũ: ai thấy tin đều xem) */
+  if(typeof DB!=='undefined'&&DB.bat&&DB.token){ const d=await apiDB('/api/taitep/khoa',{json:{id,bat:!!bat,xem}}); if(!d.ok){ toast(d.loi||'Không đổi được'); return false; } return true; }
+  S.tepChiXem=S.tepChiXem||{}; if(bat) S.tepChiXem[id]={u:nguoiTaiTep().u.id, at:new Date().toISOString(), xem}; else delete S.tepChiXem[id]; luu(); return true; }
+/* bản 134 (anh chốt 10/12/2026): tệp bảo mật cao CHỈ NGƯỜI ĐƯỢC GÁN MỚI XEM. Máy chủ không đưa tệp cho người ngoài danh sách (duocXemTep);
+   máy này lỡ còn bản cũ (đã mở trước khi khoá) ⇒ xoá luôn. Trả true = được xem. */
+async function boTepMayTai(id){ try{ KHO_MEM.delete(id); const db=await moKho(); db.transaction('tep','readwrite').objectStore('tep').delete(id); }catch(e){} }
+async function kiemXemTai(id){ const tt=await ttTepTai(id); if(!tt.khongXem) return true; await boTepMayTai(id); return false; }
+var BAO_KHONG_XEM = '🔒 Tệp bảo mật cao – chỉ những người được gán mới xem. Anh/chị không có tên trong danh sách.';
+function tenDsXemTai(xem){ const me=nguoiTaiTep().u.id, k=(xem||[]).filter(id=>id!==me); return k.length?k.map(id=>(U(id)||{}).name||id).join(', '):(xem&&xem.length?'chỉ anh/chị':''); }
+/* hộp chọn người được xem – vẽ vào tài liệu bất kỳ (app hoặc tab xem.html) */
+function hopChonXemTai(doc, dsDau, xong){ const W=doc.defaultView, chon=new Set(dsDau||[]), me=nguoiTaiTep().u.id;
+  const h=doc.createElement('div'); h.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:flex;align-items:center;justify-content:center;padding:10px';
+  h.innerHTML=`<div style="background:#fff;color:#000;border-radius:12px;padding:14px;width:min(480px,96vw);max-height:88vh;display:flex;flex-direction:column;gap:8px;font:15px system-ui,sans-serif">
+    <b style="font-size:17px">👥 Ai được xem tệp bảo mật?</b><div>Chỉ người được chọn (và anh/chị) mới mở được tệp. Không ai tải về được.</div>
+    <select class="cx-dv" style="font:inherit;padding:6px"><option value="">＋ Thêm cả phòng / đơn vị…</option>${S.org.map(o=>`<option value="${esc(o.id)}">${esc(tenNgan(o))}</option>`).join('')}</select>
+    <input class="cx-tim" placeholder="Tìm tên…" style="font:inherit;padding:7px;border:1px solid #c5ccd3;border-radius:6px">
+    <div class="cx-ds" style="overflow:auto;flex:1;min-height:160px;border:1px solid #d5dbe1;border-radius:8px;padding:4px 8px"></div>
+    <div class="cx-so" style="font-weight:600"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="cx-huy nut" style="font:inherit;padding:7px 14px">Huỷ</button><button class="cx-ok nut chinh" style="font:inherit;padding:7px 14px;background:#0b6e99;color:#fff;border:0;border-radius:6px">Lưu</button></div></div>`;
+  doc.body.appendChild(h); const $h=c=>h.querySelector(c);
+  const ve=()=>{ const q=($h('.cx-tim').value||'').toLowerCase().trim(), ds=S.users.filter(u=>u.id!==me&&u.trangThai!=='khoa'&&(!q||(u.name+' '+(u.title||'')).toLowerCase().includes(q)))
+      .sort((a,b)=>(chon.has(b.id)-chon.has(a.id))||a.name.localeCompare(b.name,'vi')).slice(0,80);
+    $h('.cx-ds').innerHTML=ds.map(u=>`<label style="display:flex;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid #eef1f4"><input type="checkbox" data-u="${esc(u.id)}" ${chon.has(u.id)?'checked':''}><span><b>${esc(u.name)}</b> – ${esc(u.title||'')}</span></label>`).join('')||'<div style="padding:8px">Không tìm thấy</div>';
+    $h('.cx-so').textContent=chon.size?'Đã chọn '+chon.size+' người':'Chưa chọn ai – chỉ anh/chị xem được'; };
+  h.addEventListener('change',e=>{ const t=e.target; if(t.dataset&&t.dataset.u){ t.checked?chon.add(t.dataset.u):chon.delete(t.dataset.u); ve(); }
+    else if(t.classList.contains('cx-dv')&&t.value){ cayDuoi(t.value).forEach(o=>thanhVien(o).forEach(u=>{ if(u.id!==me&&u.trangThai!=='khoa') chon.add(u.id); })); t.value=''; ve(); } });
+  $h('.cx-tim').addEventListener('input',ve); $h('.cx-huy').onclick=()=>h.remove(); $h('.cx-ok').onclick=()=>{ h.remove(); xong([...chon]); }; ve(); $h('.cx-tim').focus(); }
 async function xinMaTai(id, kieu, lydo, ten){
   if(typeof DB!=='undefined'&&DB.bat&&DB.token){ const d=await apiDB('/api/taitep',{json:{id,kieu,lydo,ten}}); if(!d.ok) throw new Error(d.loi||'Máy chủ chưa ghi được nhật ký tải'); return d.ma; }
   if((S.tepChiXem||{})[id]) throw new Error('Tệp bảo mật – chỉ được xem trong app, không cho tải về');
@@ -64,7 +89,9 @@ async function moHopTai(id, tenGoi){ const f=timMucTep(id)||{ten:tenGoi||'Tệp'
         <select id="tai-ly" style="width:100%;margin:6px 0" onchange="$('#tai-khac').hidden=this.value!=='khac'">${LY_DO_GOC.map(l=>`<option>${esc(l)}</option>`).join('')}<option value="khac">Khác – ghi rõ…</option></select>
         <input id="tai-khac" hidden maxlength="300" placeholder="Ghi rõ lý do tải bản gốc" style="width:100%;margin-bottom:6px">
         <button class="nut to${dau?'':' chinh'}" style="width:100%" onclick="taiGocTai()">📎 Tải bản gốc</button></div>`}
-    ${tt.sua?`<label style="display:flex;gap:8px;align-items:flex-start;margin-top:12px"><input type="checkbox" ${tt.chiXem?'checked':''} onchange="doiChiXemTai(this.checked)"><span><b>🔒 Tệp bảo mật cao</b> – chỉ cho xem trong app, không ai tải được (kể cả bản gốc)</span></label>`:''}
+    ${tt.sua?`<label style="display:flex;gap:8px;align-items:flex-start;margin-top:12px"><input type="checkbox" ${tt.chiXem?'checked':''} onchange="doiChiXemTai(this.checked)"><span><b>🔒 Tệp bảo mật cao</b> – chỉ người được gán mới xem, không ai tải được (kể cả bản gốc)</span></label>
+      ${tt.chiXem?`<div style="margin-top:6px"><b>👥 Người được xem:</b> ${tt.xem&&tt.xem.length?esc(tenDsXemTai(tt.xem)):'<b style="color:#c62828">chưa gán – mọi người thấy tin vẫn xem được</b>'}
+        <div><button class="nut" style="margin-top:6px" onclick="chonXemTai()">👥 Chọn người được xem</button></div></div>`:''}`:''}
     <div style="margin-top:10px">Mọi lần tải đều được ghi nhật ký (người tải, giờ, máy).</div>
     <div class="hang phai-hang" style="margin-top:10px"><button class="nut to" onclick="dongHopNho()">Đóng</button></div>`);
   const m=$('#man-nho'), h=$('#hop-nho'); if(m) m.style.zIndex=60; if(h) h.style.zIndex=61; }
@@ -76,7 +103,9 @@ async function taiGocTai(){ const T=TAI_TEP; if(!T) return; const s=$('#tai-ly')
   if(ly.length<3){ toast('Ghi rõ lý do tải bản gốc'); $('#tai-khac').focus(); return; }
   try{ const ma=await xinMaTai(T.id,'goc',ly,T.f.ten); taiBlob(T.blob,T.f.ten||'tep'); dongHopNho(); toast('Đã tải bản gốc – đã ghi nhật ký (mã '+ma+')'); }
   catch(e){ toast(e.message||'Không tải được'); } }
+function chonXemTai(){ const T=TAI_TEP; if(!T) return; hopChonXemTai(document,((T.tt&&T.tt.xem)||[]).filter(x=>x!==nguoiTaiTep().u.id),async ds=>{ if(await datChiXemTai(T.id,true,ds)){ toast(ds.length?'Đã gán '+ds.length+' người được xem':'Chưa gán ai – chỉ anh/chị xem được'); moHopTai(T.id); } }); }
 async function doiChiXemTai(bat){ const T=TAI_TEP; if(!T) return;
+  if(bat){ hopChonXemTai(document,[],async ds=>{ if(await datChiXemTai(T.id,true,ds)){ toast('🔒 Đã đặt tệp bảo mật cao – '+(ds.length?ds.length+' người được xem':'chỉ anh/chị xem')+', không ai tải được'); moHopTai(T.id); const m=$('#ky-man'); if(m&&m.dataset.tep) dauManHinhTai(T.id,m); } }); return; }
   if(await datChiXemTai(T.id,bat)){ toast(bat?'🔒 Đã đặt tệp bảo mật cao – chỉ xem, không cho tải':'Đã bỏ khoá – tệp tải được (có ghi vết)'); moHopTai(T.id); const m=$('#ky-man'); if(m&&m.dataset.tep) dauManHinhTai(T.id,m); } }
 
 /* ---- xem tệp bảo mật: dấu chìm phủ lên màn hình xem ---- */
