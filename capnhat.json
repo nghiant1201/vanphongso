@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 146,
+   "ngay": "10/12/2026",
+   "tom": "Trợ lý PTB có biểu tượng mới: robot gỗ – đá Phú Tài",
+   "muc": [
+    {
+     "l": "chung",
+     "k": "giaodien",
+     "t": "Biểu tượng PTB mới (ptb.svg): robot đầu và thân bằng gỗ có vân, tai và ăng-ten bằng đá – trên nút Hỏi PTB, đầu hộp, lời chào và cạnh mỗi câu trả lời.",
+     "anh": {
+      "chung": "Nhận diện trợ lý PTB"
+     },
+     "dl": "Không đổi dữ liệu",
+     "kt": "Kiểm 375 / 768 / 1440 không tràn"
+    }
+   ]
+  },
+  {
    "ban": 145,
    "ngay": "10/12/2026",
    "tom": "Trợ lý PTB cấp độ 1: hỏi công việc hôm nay, việc quá hạn, văn bản / tờ trình chờ xử lý, lịch, tìm hồ sơ, cách dùng app",

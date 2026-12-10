@@ -11,9 +11,9 @@ const TL_GOI_Y = ['Hôm nay tôi cần xử lý gì?', 'Đề nghị thanh toán
 if(window.claude&&typeof claude.use==='function') claude.use('sample').then(s=>{ if(s){ TL_AI.s=s; veNutTL(); } }).catch(()=>{});
 
 function veNutTL(){ if($('#tl-nut')) return;   /* bản 145: luôn có nút – không có AI thật thì PTB cấp 1 (ptb.js) trả lời */ const b=document.createElement('button'); b.id='tl-nut'; b.className='tl-nut'; b.type='button';
-  b.innerHTML='🤖 <span>Hỏi PTB</span>'; b.setAttribute('aria-label','Hỏi trợ lý PTB'); b.onclick=moTL; document.body.appendChild(b); }
+  b.innerHTML='<img class="ptb-anh" src="ptb.svg" alt=""><span>Hỏi PTB</span>'; b.setAttribute('aria-label','Hỏi trợ lý PTB'); b.onclick=moTL; document.body.appendChild(b); }
 function moTL(){ if(TL_AI.u!==S.me){ TL_AI.ds=[]; TL_AI.u=S.me; } $('#tl-hop')?.remove(); const m=document.createElement('div'); m.id='tl-hop'; m.className='tl-hop';
-  m.innerHTML=`<div class="tl-dau"><div style="flex:1;min-width:0"><b>🤖 PTB – Trợ lý Phú Tài</b><div class="tl-phu">${TL_AI.s?'Có AI hỗ trợ – trả lời có thể sai, bấm vào hồ sơ để kiểm tra lại.':'Cấp độ 1 · chỉ đọc dữ liệu anh/chị được xem · không gửi ra ngoài'}</div></div>
+  m.innerHTML=`<div class="tl-dau"><img class="ptb-anh to" src="ptb.svg" alt=""><div style="flex:1;min-width:0"><b>PTB – Trợ lý Phú Tài</b><div class="tl-phu">${TL_AI.s?'Có AI hỗ trợ – trả lời có thể sai, bấm vào hồ sơ để kiểm tra lại.':'Cấp độ 1 · chỉ đọc dữ liệu anh/chị được xem · không gửi ra ngoài'}</div></div>
       <button class="nut" onclick="lamMoiTL()" title="Hỏi lại từ đầu">↺ Mới</button><button class="nut" onclick="dongTL()" aria-label="Đóng">✕</button></div>
     <div class="tl-ds" id="tl-ds"></div>
     <div class="tl-duoi"><textarea id="tl-o" rows="1" placeholder="Nhập câu hỏi…" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();guiTL()}"></textarea><button class="nut chinh" id="tl-gui" onclick="guiTL()">${TL_AI.dang?'■ Dừng':'Gửi'}</button></div>`;
@@ -25,9 +25,9 @@ function lamMoiTL(){ if(TL_AI.ab) TL_AI.ab.abort(); TL_AI.ds=[]; TL_AI.dang=fals
 function dinhDangTL(t){ return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')
   .replace(/\[\[(tt|tr|dx|cv|viec|hd):([A-Za-z0-9_.-]{1,60})\|([^\]]{1,80})\]\]/g,(_,k,id,nh)=>`<a class="tl-lk" onclick="moHoSoTL('${k}','${id}')">${nh}</a>`).replace(/\n/g,'<br>'); }
 function veDsTL(){ const ds=$('#tl-ds'); if(!ds) return; const me=U(S.me);
-  ds.innerHTML = TL_AI.ds.length ? TL_AI.ds.map(x=>`<div class="tl-tin ${x.role==='user'?'toi':''}">${x.role==='user'?esc(x.content):dinhDangTL(x.content||'…')}</div>`).join('')
+  ds.innerHTML = TL_AI.ds.length ? TL_AI.ds.map(x=>(x.role==='user'?`<div class="tl-tin toi">${esc(x.content)}</div>`:`<div class="tl-hang"><img class="ptb-anh" src="ptb.svg" alt=""><div class="tl-tin">${dinhDangTL(x.content||'…')}</div></div>`)).join('')
       + (!TL_AI.s&&typeof PTB_GOI_Y!=='undefined' ? `<div class="tl-goiy">${PTB_GOI_Y.filter(g=>g!==(TL_AI.ds[TL_AI.ds.length-2]||{}).content).slice(0,4).map(g=>`<button class="nut" onclick="guiTL(${esc(JSON.stringify(g))})">${esc(g)}</button>`).join('')}</div>` : '')   /* bản 145: câu hỏi nhanh sau mỗi trả lời */
-    : `<div class="tl-chao">Chào <b>${esc(me?me.name:'')}</b>. PTB trả lời từ dữ liệu anh/chị <b>được quyền xem</b>: công việc, văn bản, tờ trình, việc chờ xử lý, lịch, và cách dùng app. Bấm một câu bên dưới hoặc gõ câu hỏi.</div>
+    : `<div class="tl-chao"><img class="ptb-anh lon" src="ptb.svg" alt="">Chào <b>${esc(me?me.name:'')}</b>. PTB trả lời từ dữ liệu anh/chị <b>được quyền xem</b>: công việc, văn bản, tờ trình, việc chờ xử lý, lịch, và cách dùng app. Bấm một câu bên dưới hoặc gõ câu hỏi.</div>
        <div class="tl-goiy">${(TL_AI.s?TL_GOI_Y:PTB_GOI_Y).map(g=>`<button class="nut" onclick="guiTL(${esc(JSON.stringify(g))})">${esc(g)}</button>`).join('')}</div>`;
   ds.scrollTop=ds.scrollHeight; const g=$('#tl-gui'); if(g) g.textContent=TL_AI.dang?'■ Dừng':'Gửi'; }
 function moHoSoTL(k,id){

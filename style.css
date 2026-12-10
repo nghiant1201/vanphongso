@@ -1571,3 +1571,12 @@ select.lvb-them{color:#000}
 @media (max-width:700px){ .lvb-b>select.o-nhap{flex:1 1 100%} .lvb-nut{margin-left:0} .lvb-tien{flex-wrap:wrap} }
 /* bản 142: chú thích bắt buộc PDF khi soạn công văn */
 .ghi-pdf-cv{margin-top:6px;font-size:14px;line-height:1.45;color:#000}
+/* bản 146: biểu tượng PTB – robot gỗ đá (ptb.svg) */
+.ptb-anh{width:30px;height:30px;flex:0 0 auto;display:block}
+.tl-nut{padding:7px 16px 7px 8px}.tl-nut .ptb-anh{width:34px;height:34px;background:#fff;border-radius:50%;padding:2px}
+.tl-dau .ptb-anh.to{width:40px;height:40px}
+.tl-chao .ptb-anh.lon{width:64px;height:64px;float:left;margin:0 10px 4px 0}
+.tl-chao::after{content:'';display:block;clear:both}
+.tl-hang{display:flex;gap:6px;align-items:flex-start;max-width:94%}.tl-hang .tl-tin{max-width:none;flex:1;min-width:0}
+.tl-hang .ptb-anh{width:28px;height:28px;margin-top:2px}
+@media (max-width:767px){ .tl-nut{padding:6px}.tl-nut .ptb-anh{width:40px;height:40px} }
