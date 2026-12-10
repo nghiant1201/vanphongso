@@ -12,7 +12,9 @@ function laPdfKySo(buf){ try{ const s=new TextDecoder('latin1').decode(new Uint8
 async function ttTepTai(id){   // {chiXem, sua, ai, luc, xem:[uid], khongXem}
   if(typeof DB!=='undefined'&&DB.bat&&DB.token){ try{ const d=await apiDB('/api/taitep/tt?id='+encodeURIComponent(id)); if(d.ok) return d; if(d._ma===403) return {khongXem:true, chiXem:true, sua:false}; }catch(e){} return {chiXem:false, sua:false, loi:true}; }
   const k=(S.tepChiXem||{})[id], me=nguoiTaiTep().u.id, xem=(k&&k.xem)||[];
-  return {chiXem:!!k, ai:k&&k.u, luc:k&&k.at, sua:!k||k.u===me||laQuanTri(U(me)), xem, khongXem:!!(k&&xem.length&&k.u!==me&&!xem.includes(me))}; }
+  return {chiXem:!!k, ai:k&&k.u, luc:k&&k.at, sua:!k||k.u===me||laQuanTri(U(me)), xem, khongXem:!!(k&&xem.length&&k.u!==me&&!xem.includes(me)&&!laLDXemTai(U(me)))}; }
+/* bản 136 (anh chốt 10/12/2026): HĐQT + Ban Tổng Giám đốc (hangCD 0–4) xem được MỌI tệp bảo mật cao – vẫn không tải. Máy chủ: __vai.ld */
+function laLDXemTai(u){ return !!u&&typeof hangCD==='function'&&hangCD(u)<=4; }
 async function datChiXemTai(id, bat, xem){ xem=[...new Set(xem||[])]; if(bat&&!xem.length) xem=[nguoiTaiTep().u.id];   /* chưa chọn ai ⇒ chỉ mình xem (danh sách rỗng ở máy chủ = kiểu cũ: ai thấy tin đều xem) */
   if(typeof DB!=='undefined'&&DB.bat&&DB.token){ const d=await apiDB('/api/taitep/khoa',{json:{id,bat:!!bat,xem}}); if(!d.ok){ toast(d.loi||'Không đổi được'); return false; } return true; }
   S.tepChiXem=S.tepChiXem||{}; if(bat) S.tepChiXem[id]={u:nguoiTaiTep().u.id, at:new Date().toISOString(), xem}; else delete S.tepChiXem[id]; luu(); return true; }
@@ -26,14 +28,14 @@ function tenDsXemTai(xem){ const me=nguoiTaiTep().u.id, k=(xem||[]).filter(id=>i
 function hopChonXemTai(doc, dsDau, xong){ const W=doc.defaultView, chon=new Set(dsDau||[]), me=nguoiTaiTep().u.id;
   const h=doc.createElement('div'); h.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:flex;align-items:center;justify-content:center;padding:10px';
   h.innerHTML=`<div style="background:#fff;color:#000;border-radius:12px;padding:14px;width:min(480px,96vw);max-height:88vh;display:flex;flex-direction:column;gap:8px;font:15px system-ui,sans-serif">
-    <b style="font-size:17px">👥 Ai được xem tệp bảo mật?</b><div>Chỉ người được chọn (và anh/chị) mới mở được tệp. Không ai tải về được.</div>
+    <b style="font-size:17px">👥 Ai được xem tệp bảo mật?</b><div>Chỉ người được chọn (và anh/chị) mới mở được tệp. <b>Hội đồng quản trị và Ban Tổng Giám đốc luôn xem được.</b> Không ai tải về được.</div>
     <select class="cx-dv" style="font:inherit;padding:6px"><option value="">＋ Thêm cả phòng / đơn vị…</option>${S.org.map(o=>`<option value="${esc(o.id)}">${esc(tenNgan(o))}</option>`).join('')}</select>
     <input class="cx-tim" placeholder="Tìm tên…" style="font:inherit;padding:7px;border:1px solid #c5ccd3;border-radius:6px">
     <div class="cx-ds" style="overflow:auto;flex:1;min-height:160px;border:1px solid #d5dbe1;border-radius:8px;padding:4px 8px"></div>
     <div class="cx-so" style="font-weight:600"></div>
     <div style="display:flex;gap:8px;justify-content:flex-end"><button class="cx-huy nut" style="font:inherit;padding:7px 14px">Huỷ</button><button class="cx-ok nut chinh" style="font:inherit;padding:7px 14px;background:#0b6e99;color:#fff;border:0;border-radius:6px">Lưu</button></div></div>`;
   doc.body.appendChild(h); const $h=c=>h.querySelector(c);
-  const ve=()=>{ const q=($h('.cx-tim').value||'').toLowerCase().trim(), ds=S.users.filter(u=>u.id!==me&&u.trangThai!=='khoa'&&(!q||(u.name+' '+(u.title||'')).toLowerCase().includes(q)))
+  const ve=()=>{ const q=($h('.cx-tim').value||'').toLowerCase().trim(), ds=S.users.filter(u=>u.id!==me&&u.trangThai!=='khoa'&&!laLDXemTai(u)&&(!q||(u.name+' '+(u.title||'')).toLowerCase().includes(q)))
       .sort((a,b)=>(chon.has(b.id)-chon.has(a.id))||a.name.localeCompare(b.name,'vi')).slice(0,80);
     $h('.cx-ds').innerHTML=ds.map(u=>`<label style="display:flex;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid #eef1f4"><input type="checkbox" data-u="${esc(u.id)}" ${chon.has(u.id)?'checked':''}><span><b>${esc(u.name)}</b> – ${esc(u.title||'')}</span></label>`).join('')||'<div style="padding:8px">Không tìm thấy</div>';
     $h('.cx-so').textContent=chon.size?'Đã chọn '+chon.size+' người':'Chưa chọn ai – chỉ anh/chị xem được'; };
