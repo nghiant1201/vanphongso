@@ -11,7 +11,7 @@ const banSo = b => typeof b==='number' ? b : 29;
 const xemCapNhatDen = () => ((S.cnXem||{})[S.me]) || 51;   /* chưa từng xem: coi như đã biết tới bản 51 (bản có lịch sử cập nhật là 52) */
 const laQTCapNhat = u => coQuyen(u,'saoLuu') || coQuyen(u,'taiKhoan') || coQuyen(u,'xemTatCa');
 /* Quản trị hệ thống: chỉ ghi số phiên bản + tóm tắt ngắn (anh chốt 07/12/2026); chi tiết tác động từng luồng ở Cockpit */
-const dongBanCN = b => `<div class="cn-dong"><b>Bản ${b.ban}</b> · ${ngayVN(b.ngay)}${b.ban===PB_APP?' <span class="nhan xanh">đang chạy</span>':''} — ${esc(b.tom||b.muc.map(m=>m.t).join(' '))}</div>`;
+const dongBanCN = b => `<div class="cn-dong"><b>Bản ${b.ban}</b> · ${/\//.test(b.ngay||'')?b.ngay:ngayVN(b.ngay)}${b.ban===PB_APP?' <span class="nhan xanh">đang chạy</span>':''} — ${esc(b.tom||b.muc.map(m=>m.t).join(' '))}</div>`;
 function theCapNhat(){ const moi=CAP_NHAT.filter(b=>banSo(b.ban)>xemCapNhatDen()).length, ds=UI.cnTatCa?CAP_NHAT:CAP_NHAT.slice(0,5);
   return `<div class="the"><div class="dau-the"><h2>🆕 Phiên bản app: bản ${PB_APP}</h2><div class="phai">${moi?`<button class="nut" onclick="daXemCapNhat()">✓ Đã xem (${moi} bản mới)</button>`:''}</div></div>
     ${ds.map(dongBanCN).join('')}

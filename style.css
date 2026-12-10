@@ -1569,3 +1569,5 @@ select.lvb-them{color:#000}
 @media (max-width:700px){ .lvb-the button{min-width:calc(50% - 6px)} .lvb-n .lvb-nut{flex-basis:100%} }
 .lvb-soan{border:1px solid var(--vien);border-radius:8px;padding:8px 10px;margin-top:10px;display:grid;gap:4px}
 @media (max-width:700px){ .lvb-b>select.o-nhap{flex:1 1 100%} .lvb-nut{margin-left:0} .lvb-tien{flex-wrap:wrap} }
+/* bản 142: chú thích bắt buộc PDF khi soạn công văn */
+.ghi-pdf-cv{margin-top:6px;font-size:14px;line-height:1.45;color:#000}

@@ -57,7 +57,7 @@ const LOAI_DX_GOC = [
     truong:[t_('f1','Ngày đi','ngay',1), t_('f2','Giờ đi','gio',1), t_('f3','Nơi đến','text',1), t_('f4','Số người đi','so',1), t_('f5','Ngày về','ngay')]},
   {id:'taikhoan', ic:'💻', ten:'Đề nghị cấp tài khoản / quyền phần mềm', nhom:'Công nghệ thông tin', moTa:'SAP, Văn phòng số, email…', luong:['tp','cntt'], xuLy:'cntt', luongNeu:[{k:'f1',gt:'SAP',vai:'gd',truoc:'cntt'}],
     truong:[t_('f1','Phần mềm','chon',1,['SAP','Văn phòng số','Email Công ty','Khác']), t_('f2','Người được cấp','text',1), t_('f3','Quyền / chức năng cần cấp','dai',1)]},
-  {id:'hotro', ic:'🛠️', ten:'Yêu cầu hỗ trợ CNTT', nhom:'Công nghệ thông tin', moTa:'Máy tính, mạng, phần mềm bị lỗi – gửi thẳng Phòng CNTT', luong:[], xuLy:'cntt',
+  {id:'hotro', ic:'🛠️', ten:'Yêu cầu hỗ trợ CNTT', nhom:'Công nghệ thông tin', moTa:'Máy tính, mạng, phần mềm bị lỗi – Trưởng phòng CNTT xác nhận rồi xử lý', luong:['cntt'], xuLy:'cntt',   /* bản 142 (UAT ĐX 16, anh chốt 10/12/2026): thêm bước TP CNTT xác nhận */
     truong:[t_('f1','Thiết bị / phần mềm','text',1), t_('f2','Mô tả lỗi','dai',1)]},
   {id:'khac', ic:'📝', ten:'Đề xuất / đề nghị khác', nhom:'Trình duyệt – khác', moTa:'Nội dung chưa có loại riêng – hoặc tải file đề nghị của đơn vị lên', luong:['tp','gd'], xuLy:'', truong:[]}];
 const DXr = id => (S.dx||[]).find(d=>d.id===id);

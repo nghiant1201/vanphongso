@@ -117,6 +117,74 @@
  },
  "ban": [
   {
+   "ban": 142,
+   "ngay": "10/12/2026",
+   "tom": "Sửa theo kiểm thử UAT: phân hệ đổi tên Văn bản, chỉ văn thư cấp số, bắt buộc PDF khi trình ký, Hỗ trợ CNTT có bước TP CNTT; Luồng văn bản chuyển vào Quản trị hệ thống",
+   "muc": [
+    {
+     "l": "cv",
+     "k": "sua",
+     "t": "Chỉ văn thư của sổ được cấp số & phát hành (sổ chưa có văn thư thì người ký tự cấp). Trước đây Ban Giám đốc có quyền xem tất cả nên Tổng Giám đốc vẫn thấy nút Cấp số.",
+     "anh": {
+      "cv": "TGĐ / BGĐ không còn nút Cấp số"
+     },
+     "dl": "không",
+     "kt": "Vai TGĐ mở văn bản đã ký chờ cấp số: không có nút Cấp số; vai văn thư Công ty: có"
+    },
+    {
+     "l": "cv",
+     "k": "giaodien",
+     "t": "Tab Đến chỉ có nút 📥 Vào sổ văn bản đến (bên ngoài), tab Đi chỉ có nút ＋ Soạn văn bản – không còn hiện lẫn hai nút.",
+     "anh": {
+      "cv": "muốn soạn thì chuyển sang tab 📤 Văn bản đi"
+     },
+     "dl": "không",
+     "kt": "Bấm lần lượt Nội bộ / Bên ngoài × Đến / Đi"
+    },
+    {
+     "l": "cv",
+     "k": "sua",
+     "t": "Trình ký bắt buộc có bản dự thảo PDF (lưu nháp thì không); thêm dòng chú thích dưới ô tệp đính kèm.",
+     "anh": {
+      "cv": "văn bản trình ký luôn có PDF để lãnh đạo ký, văn thư đóng số"
+     },
+     "dl": "không",
+     "kt": "Soạn không đính PDF rồi bấm Trình ký: báo cần PDF"
+    },
+    {
+     "l": "cv",
+     "k": "giaodien",
+     "t": "Đổi tên phân hệ Công văn thành Văn bản (menu, thanh dưới điện thoại, tab Văn bản đến / đi); bỏ loại Tờ trình khỏi màn soạn vì đã có phân hệ 📑 Tờ trình riêng – Báo cáo giữ nguyên.",
+     "anh": {
+      "cv": "văn bản cũ loại Tờ trình vẫn xem bình thường"
+     },
+     "dl": "không",
+     "kt": "Menu hiện Văn bản; màn soạn không còn nút Tờ trình"
+    },
+    {
+     "l": "dx",
+     "k": "sua",
+     "t": "Yêu cầu hỗ trợ CNTT thêm bước Trưởng phòng CNTT xác nhận rồi mới chuyển người thực hiện.",
+     "anh": {
+      "dx": "phiếu đang chạy giữ luồng cũ; phiếu gửi mới có bước TP CNTT"
+     },
+     "dl": "di trú cờ dxHtV: bộ loại đề xuất đã lưu mà Hỗ trợ CNTT chưa có bước nào thì thêm bước TP CNTT",
+     "kt": "Gửi Yêu cầu hỗ trợ CNTT: luồng hiện TP CNTT"
+    },
+    {
+     "l": "qt",
+     "k": "giaodien",
+     "t": "📐 Luồng văn bản chuyển thành 1 tab của Quản trị hệ thống (sau Tài khoản & phân quyền); bỏ nút ở trang Văn bản. Danh sách phiên bản hết hiện ngày lỗi “undefined”.",
+     "anh": {
+      "qt": "người cấu hình luồng vào Quản trị hệ thống → 📐 Luồng văn bản",
+      "cv": "trang Văn bản không còn nút 📐"
+     },
+     "dl": "không",
+     "kt": "Mở Quản trị hệ thống: có tab 📐 Luồng văn bản; danh sách phiên bản ghi đúng ngày"
+    }
+   ]
+  },
+  {
    "ban": 141,
    "ngay": "10/12/2026",
    "tom": "Màn Luồng duyệt gọn hơn: chia 4 thẻ, vẽ sơ đồ có tên người từng bước; máy chủ chặn ghi bước duyệt công văn thay người khác",

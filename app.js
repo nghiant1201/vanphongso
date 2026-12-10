@@ -3,7 +3,7 @@ let KEY = 'vanphongso_banmau';   // bản máy chủ: dongbo.js đổi thành kh
 /* PB_APP = số phiên bản app (khớp tên bộ nhớ đệm trong sw.js: vps-banmau-<PB_APP>). Cập nhật app KHÔNG xoá dữ liệu đang thử:
    chỉ tạo dữ liệu mẫu khi máy CHƯA có dữ liệu; phần mới thêm bằng các bước bổ sung trong taiDuLieu();
    trước mỗi lần lên bản mới, giữ 1 bản dữ liệu cũ ở KEY+'_truoc_capnhat' để khôi phục nếu cần. */
-const PB_APP = 141, PB_DL = 8;
+const PB_APP = 142, PB_DL = 8;
 /* bản 56: lời chào theo giới tính — u.gt (nam / nu) ghi ở Sửa tài khoản; người mẫu có sẵn bảng dưới */
 const GT_MAU = {u1:'nam',u2:'nu',u3:'nam',u4:'nam',u5:'nu',u6:'nam',u7:'nu',u8:'nam',u9:'nu',u10:'nam',u11:'nam',u12:'nu',u13:'nam',u14:'nu',u15:'nam',u16:'nu',u17:'nam',u18:'nu',u19:'nam',u20:'nu',
                  u21:'nu',u22:'nu',u23:'nam',u24:'nam',u25:'nu',u26:'nu',u27:'nu',u28:'nu'};
@@ -53,6 +53,8 @@ function taiDuLieu(){ let goc=null; try{ goc=localStorage.getItem(KEY); S = JSON
   /* bản 61: thêm cấp Hội đồng quản trị trên Công ty CP Phú Tài, Chủ tịch đứng đầu */
   if(!S.hdqtV && typeof diTruHDQT==='function'){ try{ diTruHDQT(); }catch(e){ console.warn('diTruHDQT',e); } S.hdqtV=1; }
   if(!S.tkyV && typeof diTruThuKy==='function'){ try{ diTruThuKy(); }catch(e){ console.warn('diTruThuKy',e); } S.tkyV=1; }
+  /* bản 142 (UAT ĐX 16): máy đã lưu bộ loại đề xuất riêng ⇒ Yêu cầu hỗ trợ CNTT chưa có bước nào thì thêm bước TP CNTT; đã tự đặt luồng thì giữ */
+  if(!S.dxHtV){ try{ const h=(S.loaiDX||[]).find(l=>l&&l.id==='hotro'); if(h&&!(h.luong||[]).length) h.luong=['cntt']; }catch(e){} S.dxHtV=1; }
   /* bản 77 (anh chốt 07/12/2026): thư ký Ban TGĐ (u28) và văn thư Công ty (u20) thuộc Phòng Hành chính – Nhân sự, không đứng thẳng dưới Cơ quan Công ty.
      Chỉ chuyển người còn ở 'CQ' (anh đã tự xếp chỗ khác thì giữ nguyên). */
   if(!S.hcnsV && O('CQ-HCNS')){ try{ ['u20','u28'].forEach(id=>{ const u=S.users.find(x=>x.id===id); if(u&&u.org==='CQ') u.org='CQ-HCNS'; }); }catch(e){ console.warn('hcnsV',e); } S.hcnsV=1; }
@@ -206,7 +208,7 @@ const TRANG = {
   'kpi-phu':{ten:'KPI – Ma trận phủ mục tiêu', fn:()=>giaiThich('phu')+trangKpiPhu()},
   'kpi-tudien':{ten:'KPI – Từ điển', fn:()=>giaiThich('tudien')+trangKpiTuDien()},
   nhansu:{ten:'Danh bạ & tổ chức', fn:()=>trangNhanSu()},
-  congvan:{ten:'Công văn', fn:()=>trangCongVan()},
+  congvan:{ten:'Văn bản', fn:()=>trangCongVan()},
   dexuat:{ten:'Đề nghị, Đề xuất', fn:()=>trangDeXuat()},
   thanhtoan:{ten:'Đề nghị thanh toán', fn:()=>trangThanhToan()},
   loaidx:{ten:'Loại đề xuất', fn:()=>trangLoaiDX()},
@@ -228,7 +230,7 @@ const KPI_AN = true;
 const KPI_TAB = [['kpi-the','🎯','Thẻ & rã chỉ tiêu'],['kpi-cham','📝','Chấm điểm kỳ'],['kpi-phu','🧩','Ma trận phủ mục tiêu'],['kpi-tudien','📖','Từ điển KPI']];
 const laKpi = t => KPI_TAB.some(x=>x[0]===t);
 /* Quản trị: 1 mục trên menu, bên trong 3 tab (nhớ tab dùng gần nhất) – anh dặn 04/12/2026 */
-const QT_TAB = [['quantri','🛠️','Hệ thống'],['taikhoan','🔐','Tài khoản & phân quyền'],['thamso','⚙️','Tham số KPI'],['loaidx','📝','Loại đề xuất'],['nhatkytai','📥','Nhật ký tải tệp']].filter(x=>!(KPI_AN&&x[0]==='thamso'));
+const QT_TAB = [['quantri','🛠️','Hệ thống'],['taikhoan','🔐','Tài khoản & phân quyền'],['luongvb','📐','Luồng văn bản'],['thamso','⚙️','Tham số KPI'],['loaidx','📝','Loại đề xuất'],['nhatkytai','📥','Nhật ký tải tệp']].filter(x=>!(KPI_AN&&x[0]==='thamso'));
 /* bản 79: nhóm “Đề nghị, Đề xuất” thay mục Đề nghị thanh toán – 2 tab */
 const DX_TAB = [['dexuat','📝','Các đề xuất'],['thanhtoan','💰','Thanh toán – tạm ứng']];
 const laDXt = t => DX_TAB.some(x=>x[0]===t);
@@ -264,7 +266,7 @@ function veThanhDuoi(t){ const qh=S.tasks.filter(x=>laNguoiLam(x)&&quaHan(x)).le
   const nhom={homnay:['homnay'],chat:['chat'],viec:['viec','chidao'],congvan:['congvan']};
   const on=k=>nhom[k]&&nhom[k].includes(t)?'on':'';
   const a=(k,href,ic,ten,so,extra='')=>`<a href="${href}" class="${on(k)}" ${extra}><span class="ic">${ic}</span>${ten}${so?`<span class="so-hieu">${so}</span>`:''}</a>`;
-  return a('homnay','#homnay','🏠','Hôm nay')+a('chat','#chat','💬','Chat',cd,`onclick="UI.chatXem='ds'"`)+a('viec','#viec','✅','Việc',qh)+a('congvan','#congvan','📄','Công văn',viecCV().length)
+  return a('homnay','#homnay','🏠','Hôm nay')+a('chat','#chat','💬','Chat',cd,`onclick="UI.chatXem='ds'"`)+a('viec','#viec','✅','Việc',qh)+a('congvan','#congvan','📄','Văn bản',viecCV().length)
     +`<a onclick="moThem()" class="${['nhansu','quantri','chidao','kpi-cham','kpi-the','kpi-phu','kpi-tudien','thamso','chuky','taikhoan','bangtin','lich','lichld','thongbao','thanhtoan','totrinh','dexuat','loaidx','nhatkytai','huongdan','thungrac'].includes(t)?'on':''}"><span class="ic">☰</span>Thêm${soTTTr()?`<span class="so-hieu">${soTTTr()}</span>`:''}</a>`; }
 const soTTTr = () => soDXTT()+(typeof viecTTr==='function'?viecTTr().length:0);
 /* Quản trị máy chủ (trang Cockpit: bảo mật, sao lưu, dịch vụ) – anh chốt 08/12/2026: nút riêng, chỉ Quản trị hệ thống (người ĐĂNG NHẬP, không theo vai đang xem).
@@ -299,7 +301,7 @@ function veMenu(t){
   return a('homnay','Hôm nay','🏠')
    + a('chat','Chat công việc','💬', cd?`<span class="sap" style="background:#c62828">${cd}</span>`:'')
    + a('viec','Giao việc','✅', qh?`<span class="sap" style="background:#c62828">${qh}</span>`:'')
-   + a('congvan','Công văn','📄', (typeof viecCV==='function'&&viecCV().length)?`<span class="sap" style="background:#c62828">${viecCV().length}</span>`:'')
+   + a('congvan','Văn bản','📄', (typeof viecCV==='function'&&viecCV().length)?`<span class="sap" style="background:#c62828">${viecCV().length}</span>`:'')
    + `<a href="#${UI.dxTab||'dexuat'}" class="${laDXt(t)?'on':''}"><span>📝</span>Đề nghị, Đề xuất${soDXTT()?`<span class="sap" style="background:#c62828">${soDXTT()}</span>`:''}</a>`
    + a('totrinh','Tờ trình','📑', (typeof viecTTr==='function'&&viecTTr().length)?`<span class="sap" style="background:#c62828">${viecTTr().length}</span>`:'')
    + (duocChiDao()?a('chidao','Theo dõi chỉ đạo','📌'):'')   /* bản 131: chỉ người được chỉ đạo thấy mục này */

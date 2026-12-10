@@ -60,7 +60,8 @@ function loaiBatVB(so,k,cfg){ cfg=cfg||cfgVB(so); if(cfg.loai&&k in cfg.loai) re
   return (x.macDinh||[]).includes(so); }
 const loaiCuaSoVB = so => [...Object.keys(LOAI_CV_GOC), ...(S.loaiVB||[]).filter(x=>x.chu==='*'||x.chu===so||so==='_mau'&&x.chu==='*').map(x=>x.id)];
 /* nút loại ở màn Soạn công văn: chỉ loại đơn vị bật (+ loại đang chọn để không mất) */
-function loaiCVDung(so, giu){ napLoaiVB(); const ds=loaiCuaSoVB(so).filter(k=>loaiBatVB(so,k)||k===giu); return ds.map(k=>[k, LOAI_CV[k]||k]); }
+/* bản 142 (UAT CV 00, anh chốt 10/12/2026): bỏ Tờ trình khỏi nút loại – tờ trình soạn ở phân hệ 📑 Tờ trình; nháp cũ loại TTr vẫn giữ */
+function loaiCVDung(so, giu){ napLoaiVB(); const ds=loaiCuaSoVB(so).filter(k=>(k!=='TTr'&&loaiBatVB(so,k))||k===giu); return ds.map(k=>[k, LOAI_CV[k]||k]); }
 
 /* ---------- tìm người theo vị trí ---------- */
 function nguoiVaiVB(b, soan, so){ const nd=U(soan)||{}, dv=O(so)||{};
