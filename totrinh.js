@@ -21,7 +21,7 @@ const phongThamMuu = () => con('CQ').filter(o=>o.loai==='Phòng'&&o.head&&U(o.he
 const thieuYK = d => (d.yKien||[]).filter(y=>!y.y);
 const chuTich = () => U(S.ttrChuTich) || S.users.find(u=>/chủ tịch/i.test(u.title||'')&&u.trangThai!=='khoa') || U(O('PT').head);
 const tenTr = d => d.dv==='PT'?tenNgan(O(d.org)):O(d.dv).name;
-const kyTTrDS = (dv,org) => dv==='PT' ? [...new Set([O(org)&&O(org).head].filter(Boolean))].map(U).filter(Boolean) : lanhDaoSo(dv);
+const kyTTrDS = (dv,org) => (typeof kyTTrCauHinh==='function'&&kyTTrCauHinh(dv,org)) || (dv==='PT' ? [...new Set([O(org)&&O(org).head].filter(Boolean))].map(U).filter(Boolean) : lanhDaoSo(dv));
 const capCuoi = d => d.loai==='ct'?'ct':'tgd';
 const buocTr = d => d.status==='trinh' ? d.luong[d.buoc] : null;
 const laNguoiBuoc = (b,u=S.me) => !!b && (b.vai==='vt' ? laVTCty(u) : b.u===u);
@@ -36,7 +36,7 @@ function luongTTr(d){ const r=[]; const them=(vai,u,org)=>{ if(vai==='vt'||U(u))
   them(d.dv==='PT'?'tp':'ld', d.nguoiKy);
   if(d.dv!=='PT'&&O(d.chuTri)) them('tm', O(d.chuTri).head, d.chuTri);
   r.push(...th('cty'));
-  them('tgd', O('PT').head); if(d.loai==='ct') them('ct', (chuTich()||{}).id);
+  them('tgd', O('PT').head); if(d.loai==='ct'){ r.push(...th('ct')); them('ct', (chuTich()||{}).id); }   /* bản 140: bước trước Chủ tịch HĐQT */
   them('vt', null);
   return r.filter((b,i)=>!(b.vai!=='vt'&&r[i+1]&&r[i+1].vai!=='vt'&&r[i+1].u===b.u)); }   // 1 người 2 cấp liền nhau ⇒ ký 1 lần ở cấp sau
 

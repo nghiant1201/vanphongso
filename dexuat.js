@@ -65,7 +65,7 @@ const loaiDXds = () => (S.loaiDX&&S.loaiDX.length) ? S.loaiDX : LOAI_DX_GOC;   /
 const LDX = id => loaiDXds().find(l=>l.id===id) || {id, ic:'📝', ten:'Đề xuất', truong:[], luong:['tp','gd'], xuLy:''};
 /* thuộc tính mới (bản 116) của loại đã lưu từ trước: chưa có thì lấy theo loại gốc cùng mã */
 const thuocLDX = (l,k) => l[k]!==undefined ? l[k] : (LOAI_DX_GOC.find(g=>g.id===l.id)||{})[k];
-const buocLuongDX = (l,dv) => ((l.luongDV&&l.luongDV[dv]) || l.luong || []).slice();
+const buocLuongDX = (l,dv) => ((typeof dxCuaDVLVB==='function'&&dxCuaDVLVB(dv,l.id)) || (l.luongDV&&l.luongDV[dv]) || l.luong || []).slice();   /* bản 140: đơn vị tự đặt ở 📐 Luồng văn bản – ưu tiên nhất */
 const buocTheoDoiDX = (l,dv) => ((l.theoDoiDV&&l.theoDoiDV[dv]) || l.theoDoi || []).slice();
 /* người theo dõi mặc định của 1 đề xuất (không gồm người tạo, người duyệt) */
 function theoDoiMacDinhDX(d){ const duyet=new Set((d.duyet||[]).map(b=>b.u)), r=new Set();

@@ -117,6 +117,24 @@
  },
  "ban": [
   {
+   "ban": 140,
+   "ngay": "10/12/2026",
+   "tom": "Tờ trình và đề xuất cũng tự chỉnh luồng theo từng đơn vị ở 📐 Luồng văn bản",
+   "muc": [
+    {
+     "l": "cv",
+     "k": "moi",
+     "t": "Màn Luồng văn bản: tờ trình chọn được người ký của đơn vị; Công ty đặt thêm các bước sau TGĐ, trước Chủ tịch HĐQT; mục mới 4. Luồng đề xuất – đơn vị đặt cấp duyệt riêng cho từng loại đề xuất (thêm, bỏ, đổi thứ tự, chỉ định người).",
+     "anh": {
+      "cv": "tờ trình: người ký theo cấu hình đơn vị, bước trước Chủ tịch",
+      "dx": "luồng đề xuất của đơn vị (đặt ở Luồng văn bản) được ưu tiên hơn luồng riêng Quản trị đặt ở Loại đề xuất"
+     },
+     "dl": "luongVB thêm ttrKy, ttrCT, dx; không di trú",
+     "kt": "Đặt luồng riêng 1 loại đề xuất cho đơn vị → lập đề xuất ở đơn vị đó thấy đúng cấp duyệt; tờ trình trình Chủ tịch có bước trước Chủ tịch"
+    }
+   ]
+  },
+  {
    "ban": 139,
    "ngay": "10/12/2026",
    "tom": "Công văn Công ty trình Chủ tịch HĐQT (qua Tổng giám đốc duyệt) như tờ trình",
