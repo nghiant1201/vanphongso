@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 144,
+   "ngay": "10/12/2026",
+   "tom": "Tệp bảo mật cao: người được gán xem và tải được (ghi lý do, có nhật ký); người khác không mở, không tải",
+   "muc": [
+    {
+     "l": "tep",
+     "k": "sua",
+     "t": "Tệp bảo mật cao: người được gán (và người đặt bảo mật) tải được bản gốc / bản dấu chìm, bắt ghi lý do, mọi lần tải vào nhật ký; người không được gán vẫn không mở được; HĐQT / Ban TGĐ vẫn xem được nhưng chỉ tải được nếu có tên trong danh sách. Chọn người được xem có cả lãnh đạo. Sửa: bấm Huỷ ở hộp chọn người thì ô 🔒 không còn dấu tích.",
+     "anh": {
+      "chat": "Tệp gửi trong chat đặt bảo mật cao: người được gán tải được, có ghi vết"
+     },
+     "dl": "Không đổi dữ liệu",
+     "kt": "Máy chủ chặn tải với người không có tên (403)"
+    }
+   ]
+  },
+  {
    "ban": 143,
    "ngay": "10/12/2026",
    "tom": "Máy chủ kiểm quyền cấp số văn bản và bắt buộc PDF khi trình ký (trước chỉ ẩn nút ở giao diện)",
