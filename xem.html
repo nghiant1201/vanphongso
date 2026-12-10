@@ -57,21 +57,25 @@ let TT={chiXem:false}, BLOB=null, KY=false;
 async function ganTaiXem(blob){ BLOB=blob; const t=$('#tai');
   if(!APP){ t.innerHTML=`<span class="nut" title="Đóng tab này, bấm lại tệp trong app để tải">⬇ Tải từ app</span>`; return; }
   try{ TT=await APP.ttTepTai(id); }catch(e){}
-  if(TT.chiXem){ t.innerHTML=`<span class="nut">🔒 Chỉ xem</span>`; dauMH(); return; }
+  if(TT.chiXem){ t.innerHTML=TT.sua?`<button class="nut" onclick="hopTai()" title="Tệp bảo mật cao – bấm để bỏ khoá">🔒 Chỉ xem</button>`:`<span class="nut">🔒 Chỉ xem</span>`; dauMH(); return; }
   try{ KY=/pdf$/i.test(loai)||/\.pdf$/i.test(ten)?APP.laPdfKySo(await blob.arrayBuffer()):false; }catch(e){ KY=true; }
   t.innerHTML=`<button class="nut chinh" onclick="hopTai()">⬇ Tải về</button>`; }
 function dauMH(){ const ten=APP?APP.nguoiTaiTep().ten:''; const d=document.createElement('div'); d.className='dau-mh'; d.innerHTML='<div>'+Array.from({length:60},()=>`<span>NỘI BỘ PHÚ TÀI · ${esc(ten)}</span>`).join('')+'</div>'; document.body.appendChild(d);
   document.addEventListener('contextmenu',e=>e.preventDefault()); }
 function hopTai(){ const f={ten,loai}, dau=APP.coDauChimTai(f,KY); $('#hop')?.remove(); const h=document.createElement('div'); h.id='hop'; h.className='hop';
   h.innerHTML=`<div class="hop-trong"><b style="font-size:17px">⬇ Tải tệp</b><div style="margin:4px 0 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>${esc(ten)}</b></div>
-    ${dau?`<button class="nut chinh" style="width:100%" onclick="taiDau()">⬇ Tải bản có dấu chìm</button><div style="margin:4px 0 12px">Mỗi trang có dấu "Nội bộ Phú Tài – tên bạn" và dòng ghi vết nhỏ ở chân trang.</div>`
+    ${TT.chiXem?`<div style="border:1px solid #c62828;border-radius:8px;padding:8px;margin-bottom:6px"><b>🔒 Tệp bảo mật cao – chỉ xem trong app, không cho tải về.</b></div>`:`${dau?`<button class="nut chinh" style="width:100%" onclick="taiDau()">⬇ Tải bản có dấu chìm</button><div style="margin:4px 0 12px">Mỗi trang có dấu "Nội bộ Phú Tài – tên bạn" và dòng ghi vết nhỏ ở chân trang.</div>`
       :`<div style="margin-bottom:10px">${KY?'<b>PDF có chữ ký số</b> – đóng dấu sẽ làm mất hiệu lực chữ ký, nên chỉ tải bản gốc.':'Loại tệp này (Word, Excel, hoá đơn XML…) không đóng dấu chìm được – chỉ tải bản gốc.'}</div>`}
     <div style="border-top:1px solid #d5dbe1;padding-top:10px"><b>📎 Tải bản gốc</b> (nguyên vẹn, không dấu) – ghi lý do:
       <select id="ly" style="width:100%;margin:6px 0;font:inherit;padding:6px" onchange="$('#khac').hidden=this.value!=='khac'">${APP.LY_DO_GOC.map(l=>`<option>${esc(l)}</option>`).join('')}<option value="khac">Khác – ghi rõ…</option></select>
       <input id="khac" hidden maxlength="300" placeholder="Ghi rõ lý do tải bản gốc" style="width:100%;margin-bottom:6px;font:inherit;padding:6px">
-      <button class="nut${dau?'':' chinh'}" style="width:100%" onclick="taiGoc()">📎 Tải bản gốc</button></div>
+      <button class="nut${dau?'':' chinh'}" style="width:100%" onclick="taiGoc()">📎 Tải bản gốc</button></div>`}
+    ${TT.sua?`<label style="display:flex;gap:8px;align-items:flex-start;margin-top:12px"><input type="checkbox" ${TT.chiXem?'checked':''} onchange="doiKhoaXem(this.checked)"><span><b>🔒 Tệp bảo mật cao</b> – chỉ cho xem trong app, không ai tải được (kể cả bản gốc)</span></label>`:''}
     <div style="margin-top:10px">Mọi lần tải đều được ghi nhật ký (người tải, giờ, máy).</div><div id="bao" style="margin-top:6px;font-weight:600"></div>
     <div style="text-align:right;margin-top:10px"><button class="nut" onclick="$('#hop').remove()">Đóng</button></div></div>`; document.body.appendChild(h); }
+/* bản 133: luôn chặn chuột phải / kéo ảnh – tải chỉ qua nút ⬇ Tải về (có ghi vết) */
+['contextmenu','dragstart'].forEach(k=>document.addEventListener(k,e=>{ if(e.target.closest&&e.target.closest('img,canvas,#cuon')) e.preventDefault(); }));
+async function doiKhoaXem(bat){ const bao=$('#bao'); try{ if(await APP.datChiXemTai(id,bat)){ bao.textContent=bat?'🔒 Đã đặt tệp bảo mật cao – đang tải lại…':'Đã bỏ khoá – đang tải lại…'; setTimeout(()=>location.reload(),600); } }catch(e){ bao.textContent=e.message||'Không đổi được'; } }
 function luuTep(b,tenTai){ const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=tenTai; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },4000); }
 async function taiDau(){ const bao=$('#bao'); bao.textContent='Đang đóng dấu chìm…';
   try{ const ma=await APP.xinMaTai(id,'dau','',ten), b=/pdf$/i.test(loai)||/\.pdf$/i.test(ten)?await APP.dauChimPdf(await BLOB.arrayBuffer(),ma):await APP.dauChimAnh(BLOB,ma);

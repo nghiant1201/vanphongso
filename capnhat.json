@@ -117,6 +117,33 @@
  },
  "ban": [
   {
+   "ban": 133,
+   "ngay": "10/12/2026",
+   "tom": "Sửa lỗi tải bản có dấu chìm khi mở tệp ở tab riêng; tab xem tệp có ô 🔒 Tệp bảo mật cao; chặn chuột phải lưu ảnh",
+   "muc": [
+    {
+     "l": "chung",
+     "k": "loi",
+     "t": "Tải bản có dấu chìm báo lỗi “`pdf` must be of type … NaN” khi mở tệp PDF (chat, việc, công văn) ở tab xem riêng trên máy tính – đã sửa: nội dung tệp chép sang bộ nhớ của app trước khi đóng dấu. Không đóng dấu được thì báo bằng tiếng Việt, gợi ý tải bản gốc.",
+     "anh": {
+      "chung": "Tải bản có dấu chìm chạy được ở mọi nơi mở tệp"
+     },
+     "dl": "Không đổi dữ liệu",
+     "kt": "Mở PDF trong chat ở tab mới → Tải về → Tải bản có dấu chìm ⇒ tải được tệp _noibo.pdf"
+    },
+    {
+     "l": "chung",
+     "k": "moi",
+     "t": "Tab xem tệp (máy tính) có ô 🔒 Tệp bảo mật cao trong hộp ⬇ Tải về cho người tải tệp lên / quản trị; tệp đã khoá thì nút “🔒 Chỉ xem” bấm được để bỏ khoá. Chặn chuột phải / kéo thả trên ảnh và trang PDF để không “Lưu hình ảnh” bỏ qua ghi vết. Tệp đính kèm trong Việc được nhận đúng loại (PDF / ảnh).",
+     "anh": {
+      "chung": "Đặt / bỏ tệp bảo mật ngay ở tab xem tệp"
+     },
+     "dl": "Không đổi dữ liệu",
+     "kt": "Người gửi tệp tích ô bảo mật ⇒ người khác chỉ thấy 🔒 Chỉ xem, không tải được"
+    }
+   ]
+  },
+  {
    "ban": 132,
    "ngay": "10/12/2026",
    "tom": "Nút trong hộp tài khoản đổi thành 🛠️ Quản trị hệ thống, mở trang quản trị của app",

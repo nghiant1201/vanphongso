@@ -24,7 +24,12 @@ async function xinMaTai(id, kieu, lydo, ten){
 /* ---- đóng dấu chìm ---- */
 function chuChanTai(ma, i, n){ const x=nguoiTaiTep(), d=new Date(), p=v=>String(v).padStart(2,'0');
   return `Tải từ Văn phòng số: ${x.ten} (${x.tk})${x.dv?' – '+x.dv:''} – ${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())} – Mã tải ${ma}${n>1?` – Trang ${i}/${n}`:''}`; }
-async function dauChimPdf(buf, ma){ const L=await napThuVien('pdf-lib/1.17.1/pdf-lib.min.js','PDFLib'); const doc=await L.PDFDocument.load(buf.slice(0));
+/* bản 133: pdf-lib chỉ nhận ArrayBuffer / Uint8Array CÙNG cửa sổ – anh gặp lỗi "`pdf` must be of type … but was actually of type NaN" khi tải tệp PDF
+   trong chat ⇒ luôn chép byte sang Uint8Array mới của trang này (nhận cả Blob, ArrayBuffer, Uint8Array, buffer từ khung / cửa sổ khác). */
+async function byteTai(x){ if(x&&typeof x.arrayBuffer==='function') x=await x.arrayBuffer();
+  const v=ArrayBuffer.isView(x)?new Uint8Array(x.buffer,x.byteOffset,x.byteLength):new Uint8Array(x||0); const u=new Uint8Array(v.length); u.set(v);
+  if(!u.length) throw new Error('Tệp rỗng hoặc chưa tải xong – đóng hộp rồi mở lại tệp'); return u; }
+async function dauChimPdf(buf, ma){ const L=await napThuVien('pdf-lib/1.17.1/pdf-lib.min.js','PDFLib'); const doc=await L.PDFDocument.load(await byteTai(buf),{ignoreEncryption:true});
   const {f,uni}=await phongPdf(doc,L), viet=s=>uni?s:chuWinAnsi(s), x=nguoiTaiTep(), cheo=viet('NỘI BỘ PHÚ TÀI · '+x.ten), ps=doc.getPages();
   ps.forEach((pg,k)=>{ const {width:w,height:h}=pg.getSize(), co=Math.max(14,Math.min(w,h)/16), rong=f.widthOfTextAtSize(cheo,co);
     for(const t of [0.22,0.5,0.78]){ const cx=w/2, cy=h*t, a=Math.PI*35/180;
@@ -64,9 +69,9 @@ async function moHopTai(id, tenGoi){ const f=timMucTep(id)||{ten:tenGoi||'Tệp'
     <div class="hang phai-hang" style="margin-top:10px"><button class="nut to" onclick="dongHopNho()">Đóng</button></div>`);
   const m=$('#man-nho'), h=$('#hop-nho'); if(m) m.style.zIndex=60; if(h) h.style.zIndex=61; }
 async function taiDauChimTai(){ const T=TAI_TEP; if(!T) return; toast('Đang đóng dấu chìm…');
-  try{ const ma=await xinMaTai(T.id,'dau','',T.f.ten), b=laPdf(T.f)?await dauChimPdf(await T.blob.arrayBuffer(),ma):await dauChimAnh(T.blob,ma);
+  try{ const ma=await xinMaTai(T.id,'dau','',T.f.ten), b=laPdf(T.f)?await dauChimPdf(T.blob,ma):await dauChimAnh(T.blob,ma);
     taiBlob(b,tenDauChim(T.f.ten)); dongHopNho(); toast('Đã tải bản có dấu chìm – mã tải '+ma); }
-  catch(e){ toast(e.message||'Không tải được'); } }
+  catch(e){ console.warn('dấu chìm',e); toast(/must be of type|could not be decoded|No PDF header|Failed to parse/i.test(e.message||'')?'Không đóng dấu chìm được tệp này – dùng “📎 Tải bản gốc” (ghi lý do)':(e.message||'Không tải được')); } }
 async function taiGocTai(){ const T=TAI_TEP; if(!T) return; const s=$('#tai-ly').value, ly=s==='khac'?$('#tai-khac').value.trim():s;
   if(ly.length<3){ toast('Ghi rõ lý do tải bản gốc'); $('#tai-khac').focus(); return; }
   try{ const ma=await xinMaTai(T.id,'goc',ly,T.f.ten); taiBlob(T.blob,T.f.ten||'tep'); dongHopNho(); toast('Đã tải bản gốc – đã ghi nhật ký (mã '+ma+')'); }
@@ -110,3 +115,7 @@ async function xuatNhatKyTai(){ if(!DS_NKT||!DS_NKT.length){ toast('Không có d
   const X=await napXlsx().catch(()=>null); if(!X){ toast('Không tải được bộ xuất Excel'); return; }
   const ws=X.utils.json_to_sheet(DS_NKT.map(r=>({'Lúc':gioVN(r.luc),'Người tải':(U(r.u)||{}).name||r.u,'Tài khoản':(U(r.u)||{}).tk||'','Tệp':r.ten||r.tep,'Mã tệp':r.tep,'Kiểu':r.kieu==='goc'?'Bản gốc':'Dấu chìm','Lý do':r.lydo||'','Mã tải':r.ma,'IP':r.ip||'','Thiết bị':r.may||''})));
   const wb=X.utils.book_new(); X.utils.book_append_sheet(wb,ws,'Nhat ky tai tep'); X.writeFile(wb,'NhatKyTaiTep_'+new Date().toISOString().slice(0,10)+'.xlsx'); }
+/* bản 133 (anh: "kiểm soát tất cả"): chặn chuột phải / kéo thả trên ảnh và trang PDF (canvas) – tránh “Lưu hình ảnh” bỏ qua dấu chìm + nhật ký.
+   Tải chỉ qua nút ⬇ Tải về. Chụp màn hình thì không chặn được – dấu chìm trên màn hình (tệp bảo mật) để truy vết. */
+function chanLuuAnhTai(e){ const t=e.target; if(t&&t.closest&&t.closest('img,canvas,video,.ky-cuon')&&!t.closest('input,textarea,[contenteditable]')){ e.preventDefault(); if(e.type==='contextmenu') toast('Tải tệp bằng nút ⬇ Tải về (có ghi vết)'); } }
+document.addEventListener('contextmenu',chanLuuAnhTai); document.addEventListener('dragstart',chanLuuAnhTai);
