@@ -10,10 +10,10 @@ const TL_AI = {s:null, ds:[], dang:false, ab:null, u:null};
 const TL_GOI_Y = ['Hôm nay tôi cần xử lý gì?', 'Đề nghị thanh toán của tôi đang ở đâu?', 'Tôi còn nợ tạm ứng bao nhiêu?', 'Trả lại đề nghị thanh toán thế nào?', 'Lịch họp tuần này của tôi'];
 if(window.claude&&typeof claude.use==='function') claude.use('sample').then(s=>{ if(s){ TL_AI.s=s; veNutTL(); } }).catch(()=>{});
 
-function veNutTL(){ if(!TL_AI.s||$('#tl-nut')) return; const b=document.createElement('button'); b.id='tl-nut'; b.className='tl-nut'; b.type='button';
-  b.innerHTML='💬 <span>Hỏi trợ lý</span>'; b.setAttribute('aria-label','Hỏi trợ lý AI'); b.onclick=moTL; document.body.appendChild(b); }
+function veNutTL(){ if($('#tl-nut')) return;   /* bản 145: luôn có nút – không có AI thật thì PTB cấp 1 (ptb.js) trả lời */ const b=document.createElement('button'); b.id='tl-nut'; b.className='tl-nut'; b.type='button';
+  b.innerHTML='🤖 <span>Hỏi PTB</span>'; b.setAttribute('aria-label','Hỏi trợ lý PTB'); b.onclick=moTL; document.body.appendChild(b); }
 function moTL(){ if(TL_AI.u!==S.me){ TL_AI.ds=[]; TL_AI.u=S.me; } $('#tl-hop')?.remove(); const m=document.createElement('div'); m.id='tl-hop'; m.className='tl-hop';
-  m.innerHTML=`<div class="tl-dau"><div style="flex:1;min-width:0"><b>💬 Trợ lý Văn phòng số</b><div class="tl-phu">Bản trình diễn – dữ liệu giả. Trả lời có thể sai, bấm vào hồ sơ để kiểm tra lại.</div></div>
+  m.innerHTML=`<div class="tl-dau"><div style="flex:1;min-width:0"><b>🤖 PTB – Trợ lý Phú Tài</b><div class="tl-phu">${TL_AI.s?'Có AI hỗ trợ – trả lời có thể sai, bấm vào hồ sơ để kiểm tra lại.':'Cấp độ 1 · chỉ đọc dữ liệu anh/chị được xem · không gửi ra ngoài'}</div></div>
       <button class="nut" onclick="lamMoiTL()" title="Hỏi lại từ đầu">↺ Mới</button><button class="nut" onclick="dongTL()" aria-label="Đóng">✕</button></div>
     <div class="tl-ds" id="tl-ds"></div>
     <div class="tl-duoi"><textarea id="tl-o" rows="1" placeholder="Nhập câu hỏi…" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();guiTL()}"></textarea><button class="nut chinh" id="tl-gui" onclick="guiTL()">${TL_AI.dang?'■ Dừng':'Gửi'}</button></div>`;
@@ -23,13 +23,17 @@ function lamMoiTL(){ if(TL_AI.ab) TL_AI.ab.abort(); TL_AI.ds=[]; TL_AI.dang=fals
 
 /* hiển thị: thoát HTML, **đậm**, xuống dòng, [[loại:id|nhãn]] thành liên kết mở hồ sơ */
 function dinhDangTL(t){ return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')
-  .replace(/\[\[(tt|tr|dx|cv):([A-Za-z0-9_-]{1,40})\|([^\]]{1,80})\]\]/g,(_,k,id,nh)=>`<a class="tl-lk" onclick="moHoSoTL('${k}','${id}')">${nh}</a>`).replace(/\n/g,'<br>'); }
+  .replace(/\[\[(tt|tr|dx|cv|viec|hd):([A-Za-z0-9_.-]{1,60})\|([^\]]{1,80})\]\]/g,(_,k,id,nh)=>`<a class="tl-lk" onclick="moHoSoTL('${k}','${id}')">${nh}</a>`).replace(/\n/g,'<br>'); }
 function veDsTL(){ const ds=$('#tl-ds'); if(!ds) return; const me=U(S.me);
   ds.innerHTML = TL_AI.ds.length ? TL_AI.ds.map(x=>`<div class="tl-tin ${x.role==='user'?'toi':''}">${x.role==='user'?esc(x.content):dinhDangTL(x.content||'…')}</div>`).join('')
-    : `<div class="tl-chao">Chào <b>${esc(me?me.name:'')}</b>. Em trả lời từ dữ liệu anh/chị <b>được quyền xem</b> trong app: đề nghị thanh toán, tạm ứng, tờ trình, đề xuất, công văn, việc chờ xử lý, lịch, và cách dùng app.<br>Chưa tra quy chế / văn bản nội bộ (sẽ làm khi lên máy chủ).</div>
-       <div class="tl-goiy">${TL_GOI_Y.map(g=>`<button class="nut" onclick="guiTL(${esc(JSON.stringify(g))})">${esc(g)}</button>`).join('')}</div>`;
+      + (!TL_AI.s&&typeof PTB_GOI_Y!=='undefined' ? `<div class="tl-goiy">${PTB_GOI_Y.filter(g=>g!==(TL_AI.ds[TL_AI.ds.length-2]||{}).content).slice(0,4).map(g=>`<button class="nut" onclick="guiTL(${esc(JSON.stringify(g))})">${esc(g)}</button>`).join('')}</div>` : '')   /* bản 145: câu hỏi nhanh sau mỗi trả lời */
+    : `<div class="tl-chao">Chào <b>${esc(me?me.name:'')}</b>. PTB trả lời từ dữ liệu anh/chị <b>được quyền xem</b>: công việc, văn bản, tờ trình, việc chờ xử lý, lịch, và cách dùng app. Bấm một câu bên dưới hoặc gõ câu hỏi.</div>
+       <div class="tl-goiy">${(TL_AI.s?TL_GOI_Y:PTB_GOI_Y).map(g=>`<button class="nut" onclick="guiTL(${esc(JSON.stringify(g))})">${esc(g)}</button>`).join('')}</div>`;
   ds.scrollTop=ds.scrollHeight; const g=$('#tl-gui'); if(g) g.textContent=TL_AI.dang?'■ Dừng':'Gửi'; }
-function moHoSoTL(k,id){ const ok=k==='tt'?DN(id)&&thayTT(DN(id)):k==='tr'?TR(id)&&thayTTr(TR(id)):k==='dx'?(S.dx||[]).find(x=>x.id===id)&&thayDX((S.dx||[]).find(x=>x.id===id)):k==='cv'?CVv(id)&&thayCV(CVv(id)):false;
+function moHoSoTL(k,id){
+  if(k==='viec'){ if(!S.tasks.some(t=>t.id===id)){ toast('Không tìm thấy việc này'); return; } if(innerWidth<768) dongTL(); moViec(id); return; }
+  if(k==='hd'){ if(innerWidth<768) dongTL(); if(typeof moHD==='function') moHD(id); return; }
+  const ok=k==='tt'?DN(id)&&thayTT(DN(id)):k==='tr'?TR(id)&&thayTTr(TR(id)):k==='dx'?(S.dx||[]).find(x=>x.id===id)&&thayDX((S.dx||[]).find(x=>x.id===id)):k==='cv'?CVv(id)&&thayCV(CVv(id)):false;
   if(!ok){ toast('Không tìm thấy hồ sơ này hoặc anh/chị không có quyền xem'); return; } if(innerWidth<768) dongTL(); diToi({k,id}); }
 
 /* ---------- các hàm AI được gọi – đều lọc theo quyền người đang đăng nhập ---------- */
@@ -85,7 +89,9 @@ Quy tắc:
 - Câu hỏi về quy chế, chế độ, định mức, văn bản pháp luật: nói rõ bản trình diễn CHƯA tra được kho quy chế (sẽ có khi lên máy chủ), không tự đoán.
 - Không làm thay thao tác (ký, duyệt, gửi…): chỉ hướng dẫn bấm ở đâu.`; }
 async function guiTL(cau){ if(TL_AI.dang){ if(TL_AI.ab) TL_AI.ab.abort(); return; }
-  const o=$('#tl-o'), q=String(cau||(o&&o.value)||'').trim().slice(0,1000); if(!q||!TL_AI.s) return; if(o) o.value='';
+  const o=$('#tl-o'), q=String(cau||(o&&o.value)||'').trim().slice(0,1000); if(!q) return; if(o) o.value='';
+  if(!TL_AI.s){ let tra; try{ tra=typeof traLoiPTB==='function'?traLoiPTB(q):'PTB chưa sẵn sàng – tải lại trang.'; }catch(e){ tra='PTB gặp lỗi khi tra cứu – anh/chị thử lại hoặc báo Phòng CNTT.'; }
+    TL_AI.ds.push({role:'user',content:q},{role:'assistant',content:tra}); if(TL_AI.ds.length>40) TL_AI.ds.splice(0,TL_AI.ds.length-40); veDsTL(); return; }
   TL_AI.ds.push({role:'user',content:q}); const tra={role:'assistant',content:''}; TL_AI.ds.push(tra); TL_AI.dang=true; TL_AI.ab=new AbortController(); veDsTL();
   const lich=TL_AI.ds.slice(0,-1).slice(-12).map(x=>({role:x.role,content:x.content||'…'})); while(lich.length&&lich[0].role!=='user') lich.shift();
   lich[0]={role:'user',content:nhacTL()+'\n\n---\nCâu hỏi: '+lich[0].content};

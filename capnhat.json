@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 145,
+   "ngay": "10/12/2026",
+   "tom": "Trợ lý PTB cấp độ 1: hỏi công việc hôm nay, việc quá hạn, văn bản / tờ trình chờ xử lý, lịch, tìm hồ sơ, cách dùng app",
+   "muc": [
+    {
+     "l": "chung",
+     "k": "moi",
+     "t": "Nút 🤖 Hỏi PTB ở góc dưới phải: hỏi bằng tiếng Việt (gõ không dấu được) – công việc hôm nay / ngày mai / ngày dd/mm, việc quá hạn, việc đã giao, văn bản và tờ trình chờ xử lý, tờ trình của tôi đang ở đâu, lịch tuần, tìm văn bản / tờ trình / việc theo từ khoá, cách dùng app. Trả lời ngay, mỗi dòng bấm mở đúng hồ sơ; chỉ đọc dữ liệu người hỏi được xem, không gửi ra ngoài, không thao tác thay.",
+     "anh": {
+      "chung": "Lãnh đạo hỏi nhanh việc trong ngày, hồ sơ chờ ký"
+     },
+     "dl": "Không đổi dữ liệu",
+     "kt": "Cấp độ 1 không dùng AI ngoài; hỏi luật / BHXH sẽ có ở cấp độ 2"
+    }
+   ]
+  },
+  {
    "ban": 144,
    "ngay": "10/12/2026",
    "tom": "Tệp bảo mật cao: người được gán xem và tải được (ghi lý do, có nhật ký); người khác không mở, không tải",
