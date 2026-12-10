@@ -117,6 +117,33 @@
  },
  "ban": [
   {
+   "ban": 141,
+   "ngay": "10/12/2026",
+   "tom": "Màn Luồng duyệt gọn hơn: chia 4 thẻ, vẽ sơ đồ có tên người từng bước; máy chủ chặn ghi bước duyệt công văn thay người khác",
+   "muc": [
+    {
+     "l": "cv",
+     "k": "giaodien",
+     "t": "Màn 📐 Luồng duyệt chia 4 thẻ Công văn / Tờ trình / Đề xuất / Loại văn bản; mỗi luồng vẽ thành sơ đồ từ trên xuống, ghi tên người thật ở từng bước (theo người soạn mẫu chọn được); sửa / thêm bước trong hộp nhỏ; bảng tổng hợp các đơn vị ẩn sau nút.",
+     "anh": {
+      "cv": "chỉ đổi giao diện, dữ liệu luồng giữ nguyên"
+     },
+     "dl": "không",
+     "kt": "Mở Công văn → 📐 Luồng văn bản: đổi đơn vị, thêm / sửa / bỏ bước, lưu"
+    },
+    {
+     "l": "cv",
+     "k": "sua",
+     "t": "Máy chủ kiểm việc ghi bước luồng công văn (góp ý, ký nháy, thẩm định, biểu quyết, TGĐ duyệt): chỉ người tới lượt ghi bước của mình / phiếu của mình; chỉ người soạn bắt đầu luồng.",
+     "anh": {
+      "cv": "loiTaoMuc gọi loiLuongCV cho cv – cần máy chủ gọi QUYEN.loiTao khi ghi cv"
+     },
+     "dl": "không",
+     "kt": "Người ngoài luồng gửi lệnh đánh dấu xong bước ⇒ bị từ chối"
+    }
+   ]
+  },
+  {
    "ban": 140,
    "ngay": "10/12/2026",
    "tom": "Tờ trình và đề xuất cũng tự chỉnh luồng theo từng đơn vị ở 📐 Luồng văn bản",

@@ -1541,5 +1541,31 @@ details.lt-khoi>summary{font-size:15.5px}
 .lvb-mat.xong{border-color:#1b7f3b;color:#1b7f3b;font-weight:600}
 .lvb-mat.dang{border-color:#0b6e99;background:#e8f3f8;font-weight:700}
 .lvb-yk{margin-bottom:8px}
+/* bản 141: màn Luồng duyệt dạng sơ đồ */
+.lvb-dau{gap:10px;flex-wrap:wrap}
+.lvb-dau .o-nhap{max-width:420px}
+.lvb-phu{gap:8px;flex-wrap:wrap;margin-top:8px}
+.lvb-phu .o-nhap{max-width:300px}
+.lvb-the{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}
+.lvb-the button{flex:1 1 0;min-width:120px;border:1px solid var(--vien);background:#fff;border-radius:10px;padding:10px 8px;font:inherit;font-weight:600;color:#000;cursor:pointer}
+.lvb-the button.chon{background:#0b6e99;border-color:#0b6e99;color:#fff}
+.lvb-goi{margin:8px 0}
+.lvb-chon{gap:8px;flex-wrap:wrap;margin:8px 0}
+.lvb-chon .o-nhap{max-width:360px}
+.lvb-tl{display:grid;grid-template-columns:minmax(0,1fr);max-width:720px}
+.lvb-n{min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:10px;border:2px solid #0b6e99;border-radius:10px;padding:10px 12px;background:#fff}
+.lvb-n.co-dinh{border:1px solid var(--vien);background:#f3f6f8}
+.lvb-n.thieu{border-color:#c62828}
+.lvb-ic{font-size:22px;line-height:1}
+.lvb-nd{flex:1 1 220px;min-width:0}
+.lvb-ai{font-weight:700}
+.lvb-n.thieu .lvb-ai{color:#c62828}
+.lvb-ghi{margin-top:2px}
+.lvb-mui{text-align:center;font-size:18px;line-height:22px;max-width:720px}
+.lvb-them{margin-top:6px;border:2px dashed #0b6e99;background:#fff;border-radius:10px;padding:10px;font:inherit;font-weight:600;color:#0b6e99;cursor:pointer;width:100%}
+select.lvb-them{color:#000}
+.lvb-nhanh{margin-top:6px;border-left:3px solid #0b6e99;padding-left:10px}
+.lvb-doi{margin-right:auto;font-weight:700;color:#c62828}
+@media (max-width:700px){ .lvb-the button{min-width:calc(50% - 6px)} .lvb-n .lvb-nut{flex-basis:100%} }
 .lvb-soan{border:1px solid var(--vien);border-radius:8px;padding:8px 10px;margin-top:10px;display:grid;gap:4px}
 @media (max-width:700px){ .lvb-b>select.o-nhap{flex:1 1 100%} .lvb-nut{margin-left:0} .lvb-tien{flex-wrap:wrap} }
