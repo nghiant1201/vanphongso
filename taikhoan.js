@@ -13,10 +13,11 @@ const QUYEN = [
   ['bangTin','Đăng bảng tin Tổng công ty','Đăng tin cho TẤT CẢ hoặc chọn từng đơn vị; ghim, gỡ mọi tin trên Bảng tin nội bộ'],
   ['bangTinDV','Đăng bảng tin đơn vị mình','Đăng tin chỉ người trong đơn vị mình thấy (gán ở cấp đơn vị)'],
   ['nhomTatCa','Mời mọi người vào nhóm chat','Thêm người ở mọi đơn vị vào nhóm chat (ngoài quyền theo vị trí)'],
+  ['cauHinhVB','Cấu hình luồng văn bản','Bật / thêm loại văn bản, sửa luồng duyệt công văn và tờ trình của ĐƠN VỊ MÌNH (gán ở Cơ quan Công ty: sửa thêm mẫu chung, xem mọi đơn vị)'],
   ['dnttKeToan','Kế toán thanh toán','Kiểm tra chứng từ đề nghị thanh toán của đơn vị mình, đánh dấu Đã chi / quyết toán tạm ứng'],
 ];
 /* bản 49: nhóm quyền theo nghiệp vụ (màn Vai trò) + quyền rộng cần cân nhắc khi bật */
-const NHOM_QUYEN = [['🖥️ Hệ thống & tài khoản',['xemTatCa','taiKhoan','taiKhoanDV','toChuc','saoLuu']],['📄 Công văn',['cvVanThu']],['💰 Đề nghị thanh toán',['dnttKeToan']],
+const NHOM_QUYEN = [['🖥️ Hệ thống & tài khoản',['xemTatCa','taiKhoan','taiKhoanDV','toChuc','saoLuu']],['📄 Công văn',['cvVanThu','cauHinhVB']],['💰 Đề nghị thanh toán',['dnttKeToan']],
   ['🎯 KPI',['kpiBan','kpiChuDL','kpiPheDuyet']],['📢 Bảng tin & chat',['bangTin','bangTinDV','nhomTatCa']]];
 const Q_RONG = ['xemTatCa','taiKhoan','toChuc','saoLuu'];
 const tenQuyen = k => (QUYEN.find(q=>q[0]===k)||[,k])[1];

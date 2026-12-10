@@ -443,6 +443,7 @@ function xoaLoaiDX(id){ hoi('Xoá loại đề xuất này?',()=>{ const tr=boTh
 /* bản 116: MÁY CHỦ hỏi hàm này trước khi nhận chỉ đạo / việc từ chỉ đạo / đề xuất mới (quyen_worker.js lệnh 'tao').
    '' = được; chuỗi = lý do từ chối. Cùng luật với giao diện ⇒ sửa 1 chỗ. */
 function loiTaoMuc(k,v,vc,u){ const luu=S.me; S.me=u; try{
+    if((k==='luongVB'||k==='loaiVB')&&typeof loiGhiLVB==='function') return loiGhiLVB(k,v,vc,u);   /* bản 137 */
     if(k==='msgs'&&v&&v.chidao&&!(vc&&vc.chidao)&&!duocChiDao(u)) return 'Chỉ trưởng / phó đơn vị, lãnh đạo mới gửi được chỉ đạo';
     if(k==='msgs'&&v&&v.tatCa&&!(vc&&vc.tatCa)&&typeof duocTatCaCT==='function'&&!duocTatCaCT(v.ch,u)) return 'Chỉ trưởng / phó nhóm, đơn vị mới dùng được @Tất cả';
     if(k==='tasks'&&v&&v.tuChat&&!vc&&!duocChiDao(u)) return 'Chỉ trưởng / phó đơn vị, lãnh đạo mới gửi được chỉ đạo';

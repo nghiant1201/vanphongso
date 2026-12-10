@@ -117,6 +117,35 @@
  },
  "ban": [
   {
+   "ban": 137,
+   "ngay": "10/12/2026",
+   "tom": "📐 Luồng văn bản theo từng đơn vị: tự thêm loại văn bản (có Nghị quyết), tự sửa luồng duyệt công văn, tờ trình – không cần sửa mã",
+   "muc": [
+    {
+     "l": "cv",
+     "k": "moi",
+     "t": "Quyền mới “Cấu hình luồng văn bản” (gán theo đơn vị; mặc định Trưởng phòng HCNS Công ty). Người có quyền vào Công văn → 📐 Luồng văn bản: bật / tắt / thêm loại văn bản, đặt các bước trước khi ký (góp ý, ký nháy, thẩm định, biểu quyết) theo VỊ TRÍ, đặt người ký ban hành, xem thử luồng, chép luồng đơn vị khác, lấy lại bản trước. Công ty có Mẫu chung + bảng tổng hợp mọi đơn vị.",
+     "anh": {
+      "cv": "Soạn công văn hiện luồng duyệt của đơn vị; người trong luồng góp ý / thẩm định / biểu quyết rồi mới tới người ký",
+      "ttr": "Thêm bước góp ý / thẩm định trong đơn vị và ở Công ty, có điều kiện theo kinh phí",
+      "qt": "Gán vai Cấu hình luồng văn bản cho người phụ trách từng đơn vị"
+     },
+     "dl": "Thêm S.luongVB, S.loaiVB, vai cauhinhvb, loại Nghị quyết (NQ) – không đổi dữ liệu cũ; văn bản đang trình giữ luồng cũ",
+     "kt": "Máy chủ: thêm luongVB, loaiVB vào danh sách đọc chung và kiểm quyền ghi bằng loiTaoMuc (loiGhiLVB)"
+    },
+    {
+     "l": "chung",
+     "k": "loi",
+     "t": "Vá bản 136: bản đó lỡ mang dòng di trú luồng văn bản khi chưa có tệp luongvb.js – bản này chạy lại di trú bằng cờ mới.",
+     "anh": {
+      "chung": "Không thấy khác"
+     },
+     "dl": "Không đổi dữ liệu",
+     "kt": ""
+    }
+   ]
+  },
+  {
    "ban": 135,
    "ngay": "10/12/2026",
    "tom": "Nút trong hộp tài khoản thành 🖥️ Tình trạng máy chủ: xem tấn công, IP bị chặn, yêu cầu chậm, sao lưu ngay trong app",

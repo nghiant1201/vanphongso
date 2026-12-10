@@ -8,7 +8,7 @@
    Mọi cấp đều TRẢ LẠI được cấp trước (mặc định cấp ngay trước, chọn được cấp xa hơn); trả về người soạn thì sửa và trình lại.
    Quyền xem: đơn vị chỉ thấy tờ trình của đơn vị mình; VP Công ty (Cơ quan Công ty + Ban TGĐ, Chủ tịch) thấy tất cả. Nháp chỉ người soạn thấy.
    d.luong = [{vai, u, org?, ky}] · d.buoc · d.status: nhap | trinh | tralai | duyet | huy · QĐ ban hành = công văn nội bộ loại QĐ (ttrId). */
-const BUOC_TR = {nd:'Người soạn', ld:'Lãnh đạo đơn vị', tp:'Trưởng phòng', tm:'Phòng tham mưu chủ trì', tgd:'Tổng giám đốc', ct:'Chủ tịch HĐQT', vt:'Văn thư Công ty – cấp số, ban hành'};
+const BUOC_TR = {nd:'Người soạn', ld:'Lãnh đạo đơn vị', tp:'Trưởng phòng', tm:'Phòng tham mưu chủ trì', tgd:'Tổng giám đốc', ct:'Chủ tịch HĐQT', vt:'Văn thư Công ty – cấp số, ban hành', th:'Góp ý / thẩm định'};   /* th = bước đơn vị tự cấu hình (luongvb.js, bản 137) */
 const LOAI_TR = {tgd:['🏢','Trình Tổng giám đốc'], ct:['👔','Trình Chủ tịch HĐQT (qua TGĐ)']};
 const KQ_YK = {dy:['✅','Đồng ý','xanh'], dk:['⚠️','Đồng ý có điều kiện','lam'], kdy:['⛔','Không đồng ý','do']};
 const GOI_Y_PHONG = {'CQ-KH':'kế hoạch, kinh doanh, giá bán, sản lượng', 'CQ-TCKT':'tài chính, vốn vay, giá thành, thanh toán', 'CQ-HCNS':'nhân sự, lương, tổ chức, hành chính',
@@ -30,9 +30,12 @@ const tenBuocDai = b => b.vai==='tm'?O(b.org).name:tenBuoc(b);
 const qdCua = d => d.qdId && (S.cv||[]).find(c=>c.id===d.qdId);
 
 function luongTTr(d){ const r=[]; const them=(vai,u,org)=>{ if(vai==='vt'||U(u)) r.push(org?{vai,u,org,ky:null}:{vai,u,ky:null}); };
-  if(d.nguoiTao!==d.nguoiKy) them('nd',d.nguoiTao);
+  const th=doan=>typeof buocThemTTr==='function'?buocThemTTr(d,doan):[], thDV=th('dv');   /* bản 137: bước đơn vị / Công ty tự cấu hình */
+  if(d.nguoiTao!==d.nguoiKy||thDV.length) them('nd',d.nguoiTao);
+  r.push(...thDV);
   them(d.dv==='PT'?'tp':'ld', d.nguoiKy);
   if(d.dv!=='PT'&&O(d.chuTri)) them('tm', O(d.chuTri).head, d.chuTri);
+  r.push(...th('cty'));
   them('tgd', O('PT').head); if(d.loai==='ct') them('ct', (chuTich()||{}).id);
   them('vt', null);
   return r.filter((b,i)=>!(b.vai!=='vt'&&r[i+1]&&r[i+1].vai!=='vt'&&r[i+1].u===b.u)); }   // 1 người 2 cấp liền nhau ⇒ ký 1 lần ở cấp sau
@@ -47,7 +50,7 @@ function thayTTr(d,u=S.me){
 function viecTTr(u=S.me){ const r=[];
   (S.ttr||[]).forEach(d=>{ const b=buocTr(d);
     if(b&&laNguoiBuoc(b,u)) r.push({d,ten:{nd:'Trình tờ trình',ld:'Chờ bạn ký tờ trình',tp:'Chờ bạn ký tờ trình',tm:'Phòng bạn chủ trì xem xét',
-      tgd:capCuoi(d)==='tgd'?'Chờ bạn ký duyệt quyết định':'Chờ bạn duyệt, chuyển Chủ tịch',ct:'Chờ Chủ tịch ký duyệt quyết định',vt:'Cấp số, ban hành quyết định'}[b.vai]});
+      tgd:capCuoi(d)==='tgd'?'Chờ bạn ký duyệt quyết định':'Chờ bạn duyệt, chuyển Chủ tịch',ct:'Chờ Chủ tịch ký duyệt quyết định',vt:'Cấp số, ban hành quyết định',th:'Chờ bạn '+(KIEU_VB[b.kieu]||['','góp ý'])[1].toLowerCase()+' tờ trình'}[b.vai]});
     if(b&&b.vai==='tm') (d.yKien||[]).forEach(y=>{ if(!y.y&&O(y.org).head===u) r.push({d,ten:'Cho ý kiến phối hợp'}); });
     if(d.status==='tralai'&&d.nguoiTao===u) r.push({d,ten:'Bị trả lại – sửa và trình lại'}); });
   return r; }
@@ -87,7 +90,7 @@ function trangToTrinh(){
       <div class="the o-so xanh" onclick="UI.trLoc='dangxl';ve()"><span class="ten">Đang trình</span><span class="so-lon">${n(LOC.dangxl[1])}</span><span class="mo-ta">${n(d=>d.status==='trinh'&&buocTr(d).vai==='tm')} ở phòng tham mưu</span></div>
       <div class="the o-so ${n(LOC.tralai[1])?'do':'cam'}" onclick="UI.trLoc='tralai';ve()"><span class="ten">Bị trả lại</span><span class="so-lon">${n(LOC.tralai[1])}</span><span class="mo-ta">Người soạn đang sửa</span></div>
       <div class="the o-so xanh" onclick="UI.trLoc='duyet';ve()"><span class="ten">Đã ban hành</span><span class="so-lon">${n(LOC.duyet[1])}</span><span class="mo-ta">${n(LOC.ct[1])} tờ trình Chủ tịch</span></div></div>
-    ${locGD(demGD(tat,khoaTr),[['soan','Soạn / trả lại'],['ky','Lãnh đạo ĐV / trưởng phòng ký'],['tm','Phòng tham mưu'],['tgd','TGĐ'],['ct','Chủ tịch'],['vt','Văn thư cấp số'],['xong','Đã ban hành']],'trGD')}
+    ${locGD(demGD(tat,khoaTr),[['soan','Soạn / trả lại'],['th','Góp ý / thẩm định'],['ky','Lãnh đạo ĐV / trưởng phòng ký'],['tm','Phòng tham mưu'],['tgd','TGĐ'],['ct','Chủ tịch'],['vt','Văn thư cấp số'],['xong','Đã ban hành']],'trGD')}
     <div class="ghi-chu" style="margin-top:6px">Mọi cấp đều <b>trả lại được cấp trước</b>. Tờ trình đơn vị không qua văn thư – đi thẳng phòng tham mưu người soạn đã chọn. Văn thư Công ty chỉ cấp số, ban hành khi lãnh đạo đã ký duyệt.</div>
     <div class="hang hang-loc" style="margin:10px 0 6px">${Object.entries(LOC).filter(([k])=>k!=='nhap'||n(LOC.nhap[1])).map(([k,[t,f]])=>`<button class="nut nho ${UI.trLoc===k&&!UI.trGD?'chinh':''}" onclick="UI.trLoc='${k}';UI.trGD=null;ve()">${t} (${n(f)})</button>`).join('')}
       <input placeholder="Tìm trích yếu, số, đơn vị…" value="${esc(UI.trTim||'')}" data-tim oninput="UI.trTim=this.value;clearTimeout(window._t);window._t=setTimeout(()=>{ve();const i=$('[data-tim]');i.focus();i.setSelectionRange(99,99)},250)" style="border:1px solid var(--vien);border-radius:6px;padding:6px 8px;margin-left:auto;min-width:0;flex:1 1 180px;max-width:320px"></div>
@@ -116,8 +119,8 @@ function moTTr(id){ const d=TR(id); if(!d) return; if(!thayTTr(d)){ toast('Bạn
       <h3 style="margin-top:14px">Nhật ký</h3><div class="nhat-ky-cv">${d.log.map(l=>`<div>${gioVN(l.at)} · <b>${esc(U(l.u).name)}</b>: ${esc(l.t)}</div>`).join('')}</div></div>`); setTimeout(cuonLuongTT,60); }
 function luongTrHtml(d){ const ds=d.status==='nhap'||!(d.luong||[]).length?luongTTr(d):d.luong;
   return `<div class="luong-ky">${ds.map((b,i)=>{ const ht=d.status==='trinh'&&i===d.buoc, xong=!!b.ky;
-    return `<div class="lk ${xong?'xong':ht?'dang':''}"><span class="lk-ic">${xong?'✓':ht?'⏳':i+1}</span><div style="min-width:0;flex:1"><b>${esc(tenBuocDai(b))}</b> – ${esc(b.vai==='tm'?'chủ trì xem xét ('+U(b.u).name+')':BUOC_TR[b.vai])}
-      <div>${xong?`${b.vai==='nd'?'Đã trình':b.vai==='vt'?'Đã cấp số, ban hành':b.vai==='tm'?'Đã đồng ý, trình lên':'Đã ký'} ${gioVN(b.ky.at)}${b.ky.yk?` · “${esc(b.ky.yk)}”`:''}`:ht?'Đang xử lý':'Chưa tới'}</div></div>${xong&&urlAnToan(b.ky.anh)?`<img src="${urlAnToan(b.ky.anh)}" alt="">`:''}</div>`; }).join('')}</div>`; }
+    return `<div class="lk ${xong?'xong':ht?'dang':''}"><span class="lk-ic">${xong?'✓':ht?'⏳':i+1}</span><div style="min-width:0;flex:1"><b>${esc(tenBuocDai(b))}</b> – ${esc(b.vai==='tm'?'chủ trì xem xét ('+U(b.u).name+')':b.vai==='th'?(KIEU_VB[b.kieu]||['','Góp ý'])[1]+' – '+b.ten:BUOC_TR[b.vai])}
+      <div>${xong?`${b.vai==='nd'?'Đã trình':b.vai==='vt'?'Đã cấp số, ban hành':b.vai==='tm'||b.vai==='th'?'Đã đồng ý, trình lên':'Đã ký'} ${gioVN(b.ky.at)}${b.ky.yk?` · “${esc(b.ky.yk)}”`:''}`:ht?'Đang xử lý':'Chưa tới'}</div></div>${xong&&urlAnToan(b.ky.anh)?`<img src="${urlAnToan(b.ky.anh)}" alt="">`:''}</div>`; }).join('')}</div>`; }
 function yKienHtml(y){ const o=O(y.org), k=y.y&&KQ_YK[y.y.kq];
   return `<div class="tr-yk ${y.y?'':'cho'}"><div class="hang" style="gap:6px"><b>${esc(o.name)}</b> – ${esc(U(o.head).name)} ${k?`<span class="nhan ${k[2]}">${k[0]} ${k[1]}</span>`:'<span class="nhan lam">Chưa cho ý kiến</span>'}</div>
     ${y.y?`<div>${esc(y.y.nd||'')}</div><div style="font-size:13px">${gioVN(y.y.at)}${y.y.u!==o.head?' · '+esc(U(y.y.u).name):''}</div>${(y.y.files||[]).map(tepHtml).join('')}`:''}</div>`; }
@@ -129,6 +132,7 @@ function hanhDongTTr(d){ const h=[], me=S.me, b=buocTr(d), laTao=d.nguoiTao===me
   if(b&&laNguoiBuoc(b)){
     const tl=d.traLai&&d.traLai.den===d.buoc?`<div class="kiem do">↩ <b>${esc(U(d.traLai.u).name)}</b> trả lại cho bạn: ${esc(d.traLai.ly)}</div>`:'';
     const nutTL=`<button class="nut to" onclick="moTraLaiTTr('${d.id}')">↩ Trả lại cấp trước</button>`, sau=d.luong[d.buoc+1], tenSau=sau?tenBuocDai(sau):'';
+    if(b.vai==='th') h.push(hdThTTr(d,b,tl,d.buoc>0?nutTL:'',tenSau));
     if(b.vai==='ld'||b.vai==='tp') h.push(`${tl}<div>Ký tờ trình, chuyển <b>${esc(tenSau)}</b>.${d.dv==='PT'&&!(d.qd&&d.qd.trich)?' <b class="chu-do">Chưa có dự thảo quyết định.</b>':''}</div><div class="hang"><button class="nut chinh to" onclick="kyTTr('${d.id}')">✍️ Ký & gửi ${esc(tenSau)}</button>${d.buoc>0?nutTL:''}</div>`);
     if(b.vai==='tm'){ const t=thieuYK(d);
       h.push(`${tl}<div><b>${esc(O(b.org).name)}</b> chủ trì xem xét tờ trình của ${esc(tenTr(d))}${d.hanYK?`, hạn <b>${ngayVN(d.hanYK)}</b>`:''}.</div>
@@ -145,7 +149,7 @@ function hanhDongTTr(d){ const h=[], me=S.me, b=buocTr(d), laTao=d.nguoiTao===me
 
 /* ---------- CHUYỂN BƯỚC ---------- */
 function baoBuoc(d){ const b=buocTr(d); if(!b) return; const ai=b.vai==='vt'?S.users.filter(u=>u.trangThai!=='khoa'&&laVTCty(u.id)).map(u=>u.id):[b.u];
-  const v={ld:'ký tờ trình',tp:'ký tờ trình',tm:'chủ trì xem xét tờ trình',tgd:capCuoi(d)==='tgd'?'ký duyệt quyết định theo tờ trình':'duyệt tờ trình (trình Chủ tịch)',ct:'ký duyệt quyết định theo tờ trình',vt:'cấp số, ban hành quyết định theo tờ trình'}[b.vai]||'xử lý tờ trình';
+  const v={ld:'ký tờ trình',tp:'ký tờ trình',tm:'chủ trì xem xét tờ trình',tgd:capCuoi(d)==='tgd'?'ký duyệt quyết định theo tờ trình':'duyệt tờ trình (trình Chủ tịch)',ct:'ký duyệt quyết định theo tờ trình',vt:'cấp số, ban hành quyết định theo tờ trình',th:'góp ý / thẩm định tờ trình'}[b.vai]||'xử lý tờ trình';
   baoTin(ai.length?ai:['u1'],'tr',`${U(S.me).name} chuyển bạn ${v} ${d.so||''} của ${tenTr(d)}: ${d.trich}`,{k:'tr',id:d.id}); }
 function tienTTr(d,ky){ const b=d.luong[d.buoc]; b.ky=ky; d.traLai=null; d.buoc++;
   const sau=d.luong[d.buoc];
@@ -378,9 +382,9 @@ function diTruTTr2(){ S.ttr=S.ttr||[]; chuanBiTCTTr();
   diTruTTr(); }
 
 /* bản 41: tờ trình đang ở bước nào */
-const NHAN_GD_TR = {ld:'Lãnh đạo ĐV ký', tp:'Trưởng phòng ký', tm:'Phòng tham mưu', tgd:'TGĐ', ct:'Chủ tịch', vt:'Văn thư cấp số'};
+const NHAN_GD_TR = {th:'Góp ý', ld:'Lãnh đạo ĐV ký', tp:'Trưởng phòng ký', tm:'Phòng tham mưu', tgd:'TGĐ', ct:'Chủ tịch', vt:'Văn thư cấp số'};
 function gdTTr(d){ if(d.status==='huy') return null; const L=(d.luong&&d.luong.length?d.luong:luongTTr(d)).filter(b=>b.vai!=='nd');
-  const buoc=['Soạn',...L.map(b=>b.vai==='tm'&&O(b.org)?O(b.org).name.replace(/^Phòng /,'P. ').replace(/ \(Ban KPI\)/,''):NHAN_GD_TR[b.vai]||b.vai)];
+  const buoc=['Soạn',...L.map(b=>b.vai==='tm'&&O(b.org)?O(b.org).name.replace(/^Phòng /,'P. ').replace(/ \(Ban KPI\)/,''):b.vai==='th'&&typeof KIEU_VB!=='undefined'?(KIEU_VB[b.kieu]||[,'Góp ý'])[1]:NHAN_GD_TR[b.vai]||b.vai)];
   if(d.status==='duyet') return {buoc,i:buoc.length};
   if(d.status!=='trinh') return {buoc,i:0,ghi:d.status==='tralai'?'bị trả lại – người soạn sửa':'bản nháp',do:d.status==='tralai'};
   const b=d.luong[d.buoc]; if(!b||b.vai==='nd') return {buoc,i:0,ghi:'chờ người soạn trình'};

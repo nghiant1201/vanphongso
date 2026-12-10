@@ -1535,3 +1535,27 @@ details.lt-khoi>summary{font-size:15.5px}
 @media (max-width:600px){.luoi-mc{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .cuon-mc{overflow-x:auto;max-width:100%}
 .luoi-2>.luoi>.the{min-width:0}
+/* bản 137: Luồng văn bản cấu hình theo đơn vị (luongvb.js) */
+.lvb .o-nhap{width:auto;min-width:0;max-width:100%}
+.lvb-ds{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:8px}
+.lvb-b{min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px;border:1px solid var(--vien);border-radius:8px;padding:8px 10px;background:#fff}
+.lvb-b.co-dinh{background:#f3f8fb}
+.lvb-b.thieu{border-color:#c62828}
+.lvb-so{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;border-radius:50%;background:#0b6e99;color:#fff;font-size:13px}
+.lvb-b.co-dinh .lvb-so{background:none;color:#000;font-size:18px}
+.lvb-nut{display:flex;gap:4px;margin-left:auto}
+.lvb-tien{display:flex;align-items:center;gap:6px}
+.lvb-tien .o-nhap{width:150px}
+.lvb-canh{flex-basis:100%;color:#c62828;font-weight:600}
+.lvb-trong{padding:6px 0}
+.lvb-loai{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--vien);border-radius:20px;padding:6px 12px;cursor:pointer}
+.lvb-loai.on{border-color:#0b6e99;background:#e8f3f8;font-weight:600}
+.lvb-luu{position:sticky;bottom:0;display:flex;gap:10px;justify-content:flex-end;padding:10px 0;background:var(--nen,#f5f6f8);z-index:2}
+.lvb-cuon{overflow-x:auto}
+.lvb-chuoi{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.lvb-mat{border:1px solid var(--vien);border-radius:14px;padding:3px 10px;font-size:14px}
+.lvb-mat.xong{border-color:#1b7f3b;color:#1b7f3b;font-weight:600}
+.lvb-mat.dang{border-color:#0b6e99;background:#e8f3f8;font-weight:700}
+.lvb-yk{margin-bottom:8px}
+.lvb-soan{border:1px solid var(--vien);border-radius:8px;padding:8px 10px;margin-top:10px;display:grid;gap:4px}
+@media (max-width:700px){ .lvb-b>select.o-nhap{flex:1 1 100%} .lvb-nut{margin-left:0} .lvb-tien{flex-wrap:wrap} }
