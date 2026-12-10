@@ -443,6 +443,7 @@ function veSoan(){ const noibo=SO.kind==='noibo';
       ${h?`<div class="luoi luoi-2" style="gap:10px;margin-top:6px"><div><label class="nhan-o">Từ ngày <span style="font-weight:400">(trống = ngày ký)</span></label><input id="so-hltu" type="date" class="o-nhap" value="${h.tu||''}"></div>
         <div><label class="nhan-o">Đến ngày <span style="font-weight:400">(trống = không thời hạn)</span></label><input id="so-hlden" type="date" class="o-nhap" value="${h.den||''}"></div></div>
         <label class="nhan-o">Thay thế văn bản</label><select id="so-thay" class="o-nhap"><option value="">— Không thay thế —</option>${ung.map(x=>`<option value="${x.id}" ${(SO.thayThe||[])[0]===x.id?'selected':''}>${esc(x.so)} – ${esc(x.trich.slice(0,70))}</option>`).join('')}</select>`:''}`; })()}
+    ${typeof capCVHtml==='function'?capCVHtml(SO):''}
     <label class="nhan-o">${noibo?6:5}. Người ký</label><select id="so-ky" class="o-nhap">${kyDS.map(u=>`<option value="${u.id}" ${SO.nguoiKy===u.id?'selected':''}>${esc(u.name)} – ${esc(u.title)}</option>`).join('')}</select>
     <label class="nhan-o">${noibo?7:6}. Dự thảo, tệp đính kèm</label><div class="hang">${SO.files.map((f,i)=>`<span class="nhan den">📎 ${esc(f.ten)} <a onclick="docSoan();SO.files.splice(${i},1);veSoan()">✕</a></span>`).join('')}<label class="nut">📎 Chọn tệp<input type="file" multiple class="an" onchange="docSoan();SO.files=SO.files.concat([...this.files].map(nhanTepSoan));veSoan()"></label></div>
     ${typeof luongSoanHtml==='function'?luongSoanHtml(SO):''}

@@ -11,7 +11,7 @@
    • CỐ ĐỊNH, không cấu hình: người ký ban hành → VĂN THƯ CẤP SỐ (anh chốt 05/12); luồng CHỐT lúc trình (c.luongTr / d.luong).
    • Máy chủ: luongVB / loaiVB kiểm quyền ghi bằng loiGhiLVB (gọi từ loiTaoMuc). */
 const LOAI_CV_GOC = Object.assign({}, LOAI_CV);
-const KIEU_VB = {gy:['💬','Góp ý'], kn:['✒️','Ký nháy'], td:['🔍','Thẩm định'], bq:['🗳️','Biểu quyết']};
+const KIEU_VB = {gy:['💬','Góp ý'], kn:['✒️','Ký nháy'], td:['🔍','Thẩm định'], bq:['🗳️','Biểu quyết'], dy:['✅','Duyệt']};
 const VAI_VB = {tpSoan:'Trưởng phòng của người soạn', gdDV:'Giám đốc đơn vị (ở Công ty: Tổng giám đốc)', phoGD:'Phó Giám đốc đơn vị (ở Công ty: Phó TGĐ)',
   ktt:'Kế toán trưởng đơn vị', hcns:'Trưởng phòng Hành chính – Nhân sự đơn vị', phong:'Trưởng một phòng (chọn phòng)', nguoi:'Một người cụ thể (chọn người)',
   tgd:'Tổng giám đốc Công ty', ct:'Chủ tịch HĐQT', hdqt:'Các thành viên HĐQT'};
@@ -66,13 +66,23 @@ const nhanBuocVB = b => `${(KIEU_VB[b.kieu]||KIEU_VB.gy)[1]} – ${tenVaiVB(b)}`
 /* ---------- CÔNG VĂN: luồng trước khi ký ---------- */
 const buocCfgCV = (so,loai) => { const c=cfgVB(so).cv||{}; return c[loai]||c['*']||[]; };
 /* người ký theo cấu hình (danh sách ứng viên); null = giữ cách cũ */
-function kyCVCauHinh(x){ const so=soCua(x.tuOrg), k=(cfgVB(so).ky||{}), b=k[x.loai]||k['*']; if(!b||!b.vai) return null;
+/* bản 139 (anh dặn 10/12/2026): công văn Công ty trình Chủ tịch HĐQT như tờ trình – TGĐ duyệt trước, Chủ tịch ký */
+const CAP_CV = {bgd:['🏢','Ban Tổng giám đốc ký'], ct:['👔','Trình Chủ tịch HĐQT (qua TGĐ)']};
+const chuTichCV = () => { const c=typeof chuTich==='function'?chuTich():null; return c&&c.id||null; };
+const coCapCV = x => soCua(x.tuOrg)==='PT' && !!chuTichCV();
+function capMacDinhCV(x){ const k=(cfgVB('PT').ky||{}), b=k[x.loai]||k['*']; return b&&b.vai==='ct'?'ct':'bgd'; }
+function capCVHtml(x){ if(!coCapCV(x)) return ''; x.capTr=x.capTr||capMacDinhCV(x);
+  return `<label class="nhan-o">Cấp trình</label><div class="hang">${Object.entries(CAP_CV).map(([k,[ic,t]])=>`<button class="nut ${x.capTr===k?'chinh':''}" onclick="docSoan();SO.capTr='${k}';SO.nguoiKy='';veSoan()">${ic} ${t}</button>`).join('')}</div>`; }
+function buocTGDCV(c){ if(c.capTr!=='ct'||!coCapCV(c)) return null; const t=(O('PT')||{}).head, soan=c.nguoiSoan||S.me;
+  return t&&t!==soan&&t!==c.nguoiKy ? {kieu:'dy', vai:'tgd', ten:'Tổng giám đốc', ds:[t], xong:null, phieu:{}} : null; }
+function kyCVCauHinh(x){ if(coCapCV(x)){ x.capTr=x.capTr||capMacDinhCV(x); if(x.capTr==='ct') return [chuTichCV()]; }
+  const so=soCua(x.tuOrg), k=(cfgVB(so).ky||{}), b=k[x.loai]||k['*']; if(!b||!b.vai||(b.vai==='ct'&&coCapCV(x)&&x.capTr==='bgd')) return null;
   const ds=nguoiVaiVB(b, x.nguoiSoan||S.me, so); return ds.length?ds:null; }
 /* chốt luồng lúc trình: bỏ bước không có người, bỏ người soạn / người ký (ký là đủ) */
 function tinhLuongCV(c){ const so=soCua(c.tuOrg), chon=c.chonBuoc||{};
   return buocCfgCV(so,c.loai).map((b,i)=>{ let ds=nguoiVaiVB(b,c.nguoiSoan||S.me,so).filter(u=>u!==c.nguoiKy&&(b.kieu==='bq'||u!==(c.nguoiSoan||S.me)));
     if(b.kieu!=='bq'&&ds.length>1) ds=[ds.includes(chon[i])?chon[i]:ds[0]];
-    return ds.length ? {kieu:b.kieu, vai:b.vai, ten:tenVaiVB(b), ds, xong:null, phieu:{}} : null; }).filter(Boolean); }
+    return ds.length ? {kieu:b.kieu, vai:b.vai, ten:tenVaiVB(b), ds, xong:null, phieu:{}} : null; }).filter(Boolean).concat(buocTGDCV(c)||[]); }
 const buocCV = c => c && c.status==='trinh' && c.kind!=='den' ? (c.luongTr||[]).find(b=>!b.xong) || null : null;
 const tenNguoiBuoc = b => b.ds.map(u=>(U(u)||{}).name||'').join(', ');
 /* gọi khi trình: true = đã xử lý (có bước trước ký) */
@@ -94,7 +104,7 @@ function hdBuocCV(c){ const b=buocCV(c), me=S.me; if(!b) return '';
       <div class="hang">${Object.entries(PHIEU).map(([k,[ic,t]])=>`<button class="nut ${k==='tt'?'chinh':''} to" onclick="phieuCV('${c.id}','${k}')">${ic} ${t}</button>`).join('')}</div>`;
     return `${dau}<div><b>${esc(U(c.nguoiSoan).name)}</b> chuyển bạn <b>${esc(KIEU_VB[b.kieu][1].toLowerCase())}</b> trước khi trình <b>${esc(U(c.nguoiKy).name)}</b> ký.</div>
       <textarea id="lvb-yk" class="o-lon" rows="2" placeholder="Ý kiến${b.kieu==='td'?' thẩm định':''} (không bắt buộc)"></textarea>
-      <div class="hang"><button class="nut chinh to" onclick="xongBuocCV('${c.id}')">${b.kieu==='kn'?'✒️ Ký nháy & chuyển tiếp':'✔ Đồng ý & chuyển tiếp'}</button><button class="nut to" onclick="traBuocCV('${c.id}')">↩ Trả lại người soạn</button></div>`; }
+      <div class="hang"><button class="nut chinh to" onclick="xongBuocCV('${c.id}')">${b.kieu==='kn'?'✒️ Ký nháy & chuyển tiếp':b.kieu==='dy'?'✅ Duyệt & trình '+esc(U(c.nguoiKy).name)+' ký':'✔ Đồng ý & chuyển tiếp'}</button><button class="nut to" onclick="traBuocCV('${c.id}')">↩ Trả lại người soạn</button></div>`; }
   if([c.nguoiSoan,c.nguoiKy].includes(me)||b.ds.includes(me)) return `${dau}<div>Đang chờ <b>${esc(tenNguoiBuoc(b))}</b> ${esc(KIEU_VB[b.kieu][1].toLowerCase())}${b.kieu==='bq'?` (${demPhieu(b)})`:''}.</div>${c.nguoiSoan===me?`<button class="nut to" onclick="nhacBuocCV('${c.id}')">🔔 Nhắc</button>`:''}`;
   return ''; }
 /* người ký thấy ý kiến các bước trước */
@@ -118,6 +128,7 @@ function luongSoanHtml(x){ const so=soCua(x.tuOrg), cf=buocCfgCV(so,x.loai); x.c
     if(!ds.length) return '';
     const chon=b.kieu!=='bq'&&ds.length>1?`<select class="o-nhap" style="max-width:260px;display:inline-block;margin-left:6px" onchange="docSoan();SO.chonBuoc[${i}]=this.value">${ds.map(u=>`<option value="${u}" ${x.chonBuoc[i]===u?'selected':''}>${esc(U(u).name)}</option>`).join('')}</select>`:` <b>${esc(ds.map(u=>U(u).name).join(', '))}</b>`;
     return `<div>${i+1}. ${KIEU_VB[b.kieu][0]} ${esc(KIEU_VB[b.kieu][1])} – ${esc(tenVaiVB(b))}:${chon}</div>`; }).filter(Boolean);
+  const tg=buocTGDCV(Object.assign({},x,{nguoiSoan:S.me})); if(tg) dong.push(`<div>${dong.length+1}. ✅ Duyệt – Tổng giám đốc: <b>${esc(U(tg.ds[0]).name)}</b></div>`);
   return `<div class="lvb-soan"><b>Luồng duyệt của ${esc(tenSoVB(so))}${dong.length?'':': trình thẳng người ký'}</b>${dong.join('')}<div>${dong.length+1}. ✍️ Ký ban hành: <b>${esc((U(x.nguoiKy)||{}).name||'')}</b> → 🔢 văn thư cấp số</div></div>`; }
 
 /* ---------- TỜ TRÌNH: bước thêm trong đơn vị / ở Công ty ---------- */

@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 139,
+   "ngay": "10/12/2026",
+   "tom": "Công văn Công ty trình Chủ tịch HĐQT (qua Tổng giám đốc duyệt) như tờ trình",
+   "muc": [
+    {
+     "l": "cv",
+     "k": "moi",
+     "t": "Màn Soạn công văn của Công ty có thêm “Cấp trình”: 🏢 Ban Tổng giám đốc ký hoặc 👔 Trình Chủ tịch HĐQT (qua TGĐ). Chọn Chủ tịch ⇒ người ký là Chủ tịch HĐQT, thêm bước ✅ Duyệt của Tổng giám đốc ngay trước khi ký. Loại đã cấu hình người ký Chủ tịch HĐQT (Nghị quyết) mặc định chọn cấp này.",
+     "anh": {
+      "cv": "màn Luồng văn bản có thêm kiểu bước ✅ Duyệt (chọn được trong màn Luồng văn bản)"
+     },
+     "dl": "công văn có thêm trường capTr (bgd / ct); không di trú",
+     "kt": "Soạn CV Công ty → Trình Chủ tịch HĐQT → TGĐ duyệt → Chủ tịch ký → văn thư cấp số"
+    }
+   ]
+  },
+  {
    "ban": 138,
    "ngay": "10/12/2026",
    "tom": "🖥️ Tình trạng máy chủ mở tab mới: đúng trang quản trị máy chủ (tổng quan, IP bị chặn, lịch sử, CSDL & Node, chạy kiểm tra, nhật ký) ngay từ app",
