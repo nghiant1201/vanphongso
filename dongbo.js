@@ -210,7 +210,11 @@ async function guiMoiTepDB(){ try{ const db = await moKho(); const ks = await ne
 const _catTepGoc = catTep, _layTepGoc = layTep;
 catTep = async function(id, blob){ await _catTepGoc(id, blob); if(DB.bat) taiLenTepDB(id, blob); };
 layTep = async function(id){ const b = await _layTepGoc(id); if(b || !DB.bat || !DB.token) return b;
-  try{ const r = await fetch('/api/tep/'+encodeURIComponent(id), {headers:{Authorization:'Bearer '+DB.token}}); if(r.ok){ const x = await r.blob(); await _catTepGoc(id, x); return x; } }catch(e){}
+  /* bản 129: tệp cũ có thể nằm ở kho Google Drive – máy chủ lấy về mất vài giây ⇒ báo cho người dùng khỏi tưởng treo */
+  const hen = setTimeout(()=>toast('⏳ Đang lấy tệp từ kho lưu trữ…'), 900);
+  try{ const r = await fetch('/api/tep/'+encodeURIComponent(id), {headers:{Authorization:'Bearer '+DB.token}}); clearTimeout(hen);
+    if(r.ok){ const x = await r.blob(); await _catTepGoc(id, x); return x; }
+    if(r.status===503) toast('Chưa lấy được tệp từ kho lưu trữ – thử lại sau ít phút'); }catch(e){ clearTimeout(hen); }
   return null; };
 
 /* ---------- lưu: không bỏ tin khi bộ nhớ đầy, hẹn gửi lên máy chủ ---------- */

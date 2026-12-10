@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 129,
+   "ngay": "2026-12-10",
+   "tom": "Tệp cũ lưu ở kho Google Drive: mở lại tự lấy về, có báo “Đang lấy tệp từ kho lưu trữ…”.",
+   "muc": [
+    {
+     "l": "chung",
+     "k": "moi",
+     "t": "Máy chủ chuyển tệp đính kèm quá 30 ngày không ai mở sang kho Google Drive dùng chung (đã mã hoá); người dùng mở lại thì máy chủ tự lấy về sau vài giây. App báo “⏳ Đang lấy tệp từ kho lưu trữ…” khi chờ quá 1 giây, lỗi thì báo thử lại sau.",
+     "anh": {
+      "chung": "Mở tệp cũ lần đầu chờ thêm 1–3 giây; các lần sau nhanh như tệp mới"
+     },
+     "dl": "Không đổi dữ liệu trong app. Máy chủ thêm bảng tep_kho / tep_mo.",
+     "kt": "Mở 1 tệp đính kèm cũ (trên máy chủ đã bật kho Drive) ở điện thoại, iPad, máy tính."
+    }
+   ]
+  },
+  {
    "ban": 128,
    "ngay": "2026-12-09",
    "tom": "Hướng dẫn: sửa bài Đăng nhập – đổi mật khẩu nay ở hộp tài khoản (bấm tên góc trên).",
