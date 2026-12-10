@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 138,
+   "ngay": "10/12/2026",
+   "tom": "🖥️ Tình trạng máy chủ mở tab mới: đúng trang quản trị máy chủ (tổng quan, IP bị chặn, lịch sử, CSDL & Node, chạy kiểm tra, nhật ký) ngay từ app",
+   "muc": [
+    {
+     "l": "qt",
+     "k": "moi",
+     "t": "Nút 🖥️ Tình trạng máy chủ ↗ (hộp tài khoản / màn Thêm) mở tab mới với trang Quản trị máy chủ như bản chạy thử: tổng quan, cập nhật phiên bản, CSDL & Node, IP bị chặn (xem chi tiết, mở chặn, chặn vĩnh viễn, tin cậy), lịch sử chặn, chạy kiểm tra toàn bộ, nhật ký thao tác. Chỉ Quản trị hệ thống; máy chủ kiểm quyền và ghi tên người làm (app.<tài khoản>). Không qua Cockpit 9090, không đăng nhập lần 2. Thay màn chỉ xem của bản 135.",
+     "anh": {
+      "chung": "Quản trị hệ thống bấm tên mình → 🖥️ Tình trạng máy chủ ↗"
+     },
+     "dl": "Không đổi dữ liệu",
+     "kt": "VPS: dịch vụ vanphongso-qtcong + thư mục qtcong gắn vào vps-api (caidat.sh)"
+    }
+   ]
+  },
+  {
    "ban": 137,
    "ngay": "10/12/2026",
    "tom": "📐 Luồng văn bản theo từng đơn vị: tự thêm loại văn bản (có Nghị quyết), tự sửa luồng duyệt công văn, tờ trình – không cần sửa mã",
