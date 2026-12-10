@@ -43,6 +43,13 @@ function capSo(c){ return maSo(c, soMoi(soCua(c.tuOrg),'di')); }
 const coVTSo = so => S.users.some(u=>u.trangThai!=='khoa'&&laVTSo(u.id,so));
 /* bản 142 (UAT CV 04): chỉ VĂN THƯ của sổ cấp số; sổ chưa có văn thư thì người ký tự cấp. Bỏ laQuanTri – quyền 'xem tất cả' có cả Ban Giám đốc nên TGĐ thấy nút Cấp số */
 const nguoiCapSo = (c,u=S.me) => { const so=soCua(c.tuOrg); return laVTSo(u,so)||(!coVTSo(so)&&u===c.nguoiKy); };
+/* bản 143: LUẬT MÁY CHỦ (gọi qua loiTaoMuc) – ẩn nút chưa phải bảo mật.
+   1) văn bản đang chờ cấp số: chỉ người cấp số (văn thư sổ / người ký khi sổ chưa có văn thư) được cấp số – phát hành hay trả lại;
+   2) chuyển từ nháp sang trình ký / ký: phải có tệp PDF (trừ văn bản đến vào sổ, quyết định sinh từ tờ trình). */
+function loiGhiCV(v,vc,u){ if(!v||typeof v!=='object') return ''; const cu=vc&&typeof vc==='object'?vc:null;
+  if(cu&&cu.status==='chocapso'&&v.status!=='chocapso'&&!nguoiCapSo(cu,u)) return v.status==='nhap'?'Chỉ văn thư của sổ được trả lại văn bản đang chờ cấp số':'Chỉ văn thư của sổ được cấp số & phát hành';
+  if(['trinh','chocapso'].includes(v.status)&&(!cu||cu.status==='nhap')&&v.kind!=='den'&&!v.ttrId&&!(v.files||[]).some(laPdf)) return 'Cần đính kèm bản dự thảo PDF trước khi trình ký';
+  return ''; }
 const coPdfKy = c => { const k=c.chuKyDat; return k&&k.pdfKy&&(c.files||[]).find(f=>f.ten===k.pdfKy&&f.kho); };
 const thuTuCay = id => [id, ...con(id).flatMap(c=>thuTuCay(c.id))];
 function capOrg(id){ let n=0,o=O(id); while(o&&o.parent){ n++; o=O(o.parent); } return n; }
@@ -250,7 +257,8 @@ function hanhDongCV(c){ const h=[], me=S.me;
   return h.length?`<div class="cv-viec"><h3>Việc của bạn</h3>${h.join('<div class="cach"></div>')}</div>`:''; }
 
 /* ---------- THAO TÁC ---------- */
-function trinhKy(id){ const c=CVv(id); if(typeof batDauTrinhCV==='function'&&batDauTrinhCV(c)){ lamMoiCV(id); return; } c.status='trinh'; baoTin([c.nguoiKy],'cv',`${U(S.me).name} trình bạn ký: ${c.trich}`,{k:'cv',id}); ghiCV(c,'Trình ký – '+U(c.nguoiKy).name); lamMoiCV(id); toast('Đã trình '+U(c.nguoiKy).name+' ký'); }
+function trinhKy(id){ const c=CVv(id); if(c&&c.kind!=='den'&&!c.ttrId&&!(c.files||[]).some(laPdf)){ toast('Đính kèm bản dự thảo PDF trước khi trình ký – lãnh đạo ký trực tiếp trên tệp PDF'); return; }   /* bản 143 */
+  if(typeof batDauTrinhCV==='function'&&batDauTrinhCV(c)){ lamMoiCV(id); return; } c.status='trinh'; baoTin([c.nguoiKy],'cv',`${U(S.me).name} trình bạn ký: ${c.trich}`,{k:'cv',id}); ghiCV(c,'Trình ký – '+U(c.nguoiKy).name); lamMoiCV(id); toast('Đã trình '+U(c.nguoiKy).name+' ký'); }
 /* bản 41: lãnh đạo ký → văn thư sổ đó nhập số, đóng số (chữ thật) vào PDF đã ký → phát hành */
 function kyCV(id){ const c=CVv(id); c.status='chocapso'; c.ngayKy=homNay(); const so=soCua(c.tuOrg);
   ghiCV(c,'Ký duyệt – chuyển văn thư cấp số');

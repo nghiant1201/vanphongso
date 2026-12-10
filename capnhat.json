@@ -117,6 +117,33 @@
  },
  "ban": [
   {
+   "ban": 143,
+   "ngay": "10/12/2026",
+   "tom": "Máy chủ kiểm quyền cấp số văn bản và bắt buộc PDF khi trình ký (trước chỉ ẩn nút ở giao diện)",
+   "muc": [
+    {
+     "l": "cv",
+     "k": "sua",
+     "t": "Văn bản đang chờ cấp số: chỉ văn thư của sổ (hoặc người ký khi sổ chưa có văn thư) được cấp số, phát hành hay trả lại – máy chủ từ chối người khác, kể cả Ban Giám đốc.",
+     "anh": {
+      "cv": "không đổi thao tác của văn thư"
+     },
+     "dl": "không",
+     "kt": "Vai TGĐ gửi lệnh phát hành văn bản chờ cấp số: máy chủ báo chỉ văn thư được cấp số"
+    },
+    {
+     "l": "cv",
+     "k": "sua",
+     "t": "Chuyển văn bản từ nháp sang trình ký / ký phải có tệp PDF – máy chủ kiểm; nút Trình ký ở bản nháp cũng báo khi thiếu PDF (trừ văn bản đến vào sổ và quyết định sinh từ tờ trình).",
+     "anh": {
+      "cv": "văn bản đang trình từ trước không bị ảnh hưởng"
+     },
+     "dl": "không",
+     "kt": "Mở bản nháp không có PDF, bấm Trình ký: báo cần PDF"
+    }
+   ]
+  },
+  {
    "ban": 142,
    "ngay": "10/12/2026",
    "tom": "Sửa theo kiểm thử UAT: phân hệ đổi tên Văn bản, chỉ văn thư cấp số, bắt buộc PDF khi trình ký, Hỗ trợ CNTT có bước TP CNTT; Luồng văn bản chuyển vào Quản trị hệ thống",
