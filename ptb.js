@@ -5,7 +5,7 @@
    • PTB KHÔNG thao tác thay (không ký, duyệt, giao, gửi) – chỉ trả lời + liên kết mở đúng hồ sơ.
    • Trong artifact claude.ai có quyền gọi Claude ⇒ trolyai.js dùng AI thật (TL_AI.s); nơi khác ⇒ guiTL gọi traLoiPTB ở đây.
    • Cấp 2 (chưa làm): nối dịch vụ AI qua máy chủ /api/ai theo 6 lớp bảo mật – xem skill van-phong-so mục 8. */
-const PTB_GOI_Y = ['Công việc hôm nay của tôi', 'Tôi có việc nào quá hạn?', 'Văn bản chờ tôi xử lý', 'Tờ trình của tôi đang ở đâu?', 'Việc tôi đã giao', 'Lịch tuần này', 'Cách trình ký văn bản'];
+const PTB_GOI_Y = ['Công việc hôm nay của tôi', 'Tôi có việc nào quá hạn?', 'Văn bản chờ tôi xử lý', 'Tờ trình của tôi đang ở đâu?', 'Việc tôi đã giao', 'Lịch tuần này', 'Tin chat chưa đọc', 'Ai nhắc tôi hôm nay?', 'Cách trình ký văn bản'];
 const bdPTB = s => String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase().replace(/\s+/g,' ').trim();
 const coPTB = (q, ...ds) => ds.some(x=>q.includes(x));
 const lkPTB = (k,id,nh) => `[[${k}:${id}|${String(nh||'').replace(/[\[\]|]/g,' ').slice(0,78)}]]`;
@@ -63,11 +63,13 @@ function timPTB(q){ const tu=q.replace(/[?.,!:;"'()]/g,' ').split(' ').filter(w=
   if(!tu) return null; const m=w=>tu.split(' ').every(x=>khopTim(w,x));
   const cv=S.cv.filter(c=>thayCV(c)&&m([c.so,soCV(c),c.trich].join(' '))).slice(0,8), tr=(S.ttr||[]).filter(d=>thayTTr(d)&&m([d.so,d.trich,tlTen(d.nguoiTao)].join(' '))).slice(0,8);
   const vi=S.tasks.filter(t=>(laNguoiLam(t)||t.creator===S.me||(t.theoDoi||[]).includes(S.me))&&m([t.title,t.desc||''].join(' '))).slice(0,8);
-  if(!cv.length&&!tr.length&&!vi.length) return null;
+  const tc=tinThayPTB().filter(x=>m(chuTinPTB(x))).sort((a,b)=>b.at.localeCompare(a.at)).slice(0,5);   /* bản 161 */
+  if(!cv.length&&!tr.length&&!vi.length&&!tc.length) return null;
   const p=[`**🔍 Kết quả cho "${tu}"**`];
   if(cv.length) p.push('\n**Văn bản**\n'+dongPTB(cv.map(c=>`${lkPTB('cv',c.id,(c.so?soCV(c)+' – ':'')+c.trich)} – ${TL_CV[c.status]||c.status}`)));
   if(tr.length) p.push('\n**Tờ trình**\n'+dongPTB(tr.map(d=>`${lkPTB('tr',d.id,(d.so?d.so+' – ':'')+d.trich)} – ${(gdTTr(d)||{}).ghi||d.status}`)));
   if(vi.length) p.push('\n**Việc**\n'+dongPTB(vi.map(viecDongPTB)));
+  if(tc.length) p.push('\n**Tin chat**\n'+dongPTB(tc.map(dongTinPTB)));
   return p.join('\n'); }
 function hdPTB(q){ if(typeof HD==='undefined'||!HD.d) return null;
   q=q.replace(/van ban/g,'cong van').replace(/de nghi thanh toan/g,'thanh toan');
@@ -78,7 +80,44 @@ function hdPTB(q){ if(typeof HD==='undefined'||!HD.d) return null;
   const ds=HD.d.bai.map(b=>({b,d:diem(b)})).filter(x=>x.d>=3).sort((a,b)=>b.d-a.d).slice(0,3);
   if(!ds.length) return null; const b=ds[0].b;
   return `**📘 ${lkPTB('hd',b.id,b.tieu)}**\n${b.tom||''}\n`+dongPTB((b.buoc||[]).slice(0,6).map(s=>s.replace(/`/g,'')))+((b.buoc||[]).length>6?'\n… bấm tên bài để xem đủ các bước.':'')+(ds.length>1?`\n\nBài liên quan: ${ds.slice(1).map(x=>lkPTB('hd',x.b.id,x.b.tieu)).join(' · ')}`:''); }
-const KHONG_HIEU_PTB = () => 'PTB chưa hiểu câu này. Ở **cấp độ 1**, PTB trả lời được:\n'+dongPTB(['Công việc hôm nay / ngày mai / ngày 15/12 của tôi','Việc quá hạn, việc tôi đã giao','Văn bản / tờ trình chờ tôi xử lý, tờ trình của tôi đang ở đâu','Lịch tuần này','Tìm văn bản, tờ trình, việc theo từ khoá hoặc số (vd: "tìm lò sấy", "534/CVPT")','Cách dùng app (vd: "cách trình ký văn bản")']);
+/* ---- bản 161 (anh chốt 11/12/2026 "làm bản 161"): TIN CHAT – cấp 1, không gửi ra ngoài ----
+   Chỉ tìm trong cuộc trò chuyện người hỏi đang ở (kenhCuaToi + thayTin), tin ĐÃ TẢI VỀ MÁY (tin gần đây mỗi hội thoại).
+   Tệp bảo mật không có tên (khoaBM) không đưa tên tệp vào kết quả. Liên kết [[tin:id|…]] ⇒ moKenh(ch,id) nhảy tới đúng tin. */
+const BO_TU_TIN_PTB = new Set('tin nhan chat tim noi gi ve trong nhom kenh hoi thoai nao ai da gui nhac gan day moi nhat hom qua nay ngay'.split(' '));
+function tinThayPTB(){ const ks=new Set(typeof kenhCuaToi==='function'?kenhCuaToi():[]); return (S.msgs||[]).filter(m=>ks.has(m.ch)&&(typeof thayTin!=='function'||thayTin(m))&&!m.he); }
+const chuTinPTB = m => [m.t||'', ...(m.files||[]).filter(f=>!f.khoaBM).map(f=>f.ten||'')].join(' ');
+const sachPTB = s => String(s||'').replace(/[\[\]|*]/g,' ').replace(/\s+/g,' ').trim();
+function dongTinPTB(m){ const d=new Date(m.at), p=n=>String(n).padStart(2,'0'), t=sachPTB(m.t)||((m.files||[]).length?'📎 '+sachPTB((m.files[0].khoaBM?'Tệp bảo mật':m.files[0].ten)):'');
+  return `${lkPTB('tin',m.id,`${tlTen(m.u)||'?'} · ${m.ch.startsWith('r:')?'chat riêng':tenKenh(m.ch)} · ${p(d.getDate())}/${p(d.getMonth()+1)} ${p(d.getHours())}:${p(d.getMinutes())}`)}: ${t.length>110?t.slice(0,108)+'…':t}`; }
+function nguoiTrongCauPTB(q){ const ds=S.users.filter(u=>u.id!==S.me&&u.name); const du=ds.filter(u=>q.includes(bdPTB(u.name)));
+  if(du.length) return du[0];
+  const ten=ds.filter(u=>{ const w=bdPTB(u.name).split(' ').pop(); return w.length>1&&new RegExp('(^| )(anh|chi|ong|ba|em|co|chu|bac|sep)? ?'+w+'( |$)').test(q)&&/ (anh|chi|ong|ba|em|co|chu|bac) /.test(' '+q+' ')&&q.includes(' '+w); });
+  const ks=new Set(typeof kenhCuaToi==='function'?kenhCuaToi():[]), cung=ten.filter(u=>[...ks].some(c=>typeof thayKenh==='function'&&thayKenh(c,u.id)));
+  return (cung.length===1?cung[0]:ten.length===1?ten[0]:null); }
+function tinPTB(q){ const me=S.me, ng=ngayPTB(q), dsAll=tinThayPTB(), theoNgay=m=>!ng||(m.at&&new Date(m.at).toLocaleDateString('sv')===ng);
+  const cuoi=n=>n?'\n(Chỉ tìm trong tin gần đây đã tải về máy; tin cũ hơn dùng 🔍 Tìm tin trong từng cuộc trò chuyện.)':'';
+  /* 1. chỉ đạo chưa bấm nhận */
+  if(coPTB(q,'chi dao')&&coPTB(q,'chua nhan','chua bam','chua xac nhan','can nhan')){ const ds=S.tasks.filter(t=>t.tuChat&&laNguoiLam(t)&&!t.nhan&&t.status!=='xong'&&t.status!=='huy');
+    return ds.length?`**📌 Chỉ đạo anh/chị chưa bấm "Đã nhận" (${ds.length})**\n**Tóm tắt:** mở từng việc để bấm Đã nhận.\n`+dongPTB(ds.map(viecDongPTB)):'Không có chỉ đạo nào chờ anh/chị bấm "Đã nhận". 👍'; }
+  /* 2. tin chưa đọc */
+  if(coPTB(q,'chua doc','chua xem','tin moi')){ const ks=(typeof kenhCuaToi==='function'?kenhCuaToi():[]).map(c=>({c,n:soChuaDoc(c)})).filter(x=>x.n>0).sort((a,b)=>b.n-a.n);
+    if(!ks.length) return 'Anh/chị đã đọc hết tin chat. 👍';
+    const tong=ks.reduce((s,x)=>s+x.n,0);
+    return `**💬 Tin chưa đọc: ${tong} tin trong ${ks.length} cuộc trò chuyện**\n`+dongPTB(ks.slice(0,10).map(x=>{ const m=tinKenh(x.c).filter(m=>m.u!==me).pop(); return `**${sachPTB(tenKenh(x.c))}** (${x.n})${m?' – mới nhất '+dongTinPTB(m):''}`; }))+(ks.length>10?`\n… và ${ks.length-10} cuộc trò chuyện nữa.`:''); }
+  /* 3. ai nhắc tôi */
+  if(coPTB(q,'nhac toi','nhac den toi','nhac ten toi','ai nhac','tag toi','goi ten toi')){ const tu=ng?null:new Date(Date.now()-7*864e5).toISOString();
+    const ds=dsAll.filter(m=>m.u!==me&&((m.tag||[]).includes(me)||m.tatCa)&&theoNgay(m)&&(!tu||m.at>=tu)).sort((a,b)=>b.at.localeCompare(a.at));
+    return ds.length?`**📣 Tin nhắc tới anh/chị ${ng?tenNgayPTB(ng):'7 ngày qua'} (${ds.length})**\n`+dongPTB(ds.slice(0,10).map(dongTinPTB))+(ds.length>10?`\n… và ${ds.length-10} tin nữa.`:'')+cuoi(1):`Không có tin nào nhắc tới anh/chị ${ng?tenNgayPTB(ng):'trong 7 ngày qua'}.`; }
+  /* 4. tìm tin theo người / từ khoá */
+  const ai=nguoiTrongCauPTB(q); let tu=q;
+  if(ai){ tu=tu.replace(bdPTB(ai.name),' '); tu=tu.replace(new RegExp('(^| )'+bdPTB(ai.name).split(' ').pop()+'( |$)','g'),' '); }
+  const w=tu.replace(/[?.,!:;"'()]/g,' ').split(' ').filter(x=>x.length>1&&!BO_TU_PTB.has(x)&&!BO_TU_TIN_PTB.has(x)&&!/^\d{1,2}\/\d{1,2}/.test(x)&&!['ong','ba','co','chu','bac','sep','gui'].includes(x));
+  if(!ai&&!w.length&&!ng) return '**💬 Tìm tin chat** – anh/chị ghi thêm từ khoá hoặc tên người, ví dụ: "tìm tin số liệu tháng 11", "anh Nam nhắn gì hôm qua", "ai nhắc tôi hôm nay", "tin chưa đọc".';
+  const ds=dsAll.filter(m=>(!ai||m.u===ai.id)&&theoNgay(m)&&(!w.length||w.every(x=>khopTim(chuTinPTB(m),x)))).sort((a,b)=>b.at.localeCompare(a.at));
+  const tieu=[ai?'của '+ai.name:'', w.length?`có "${w.join(' ')}"`:'', ng?tenNgayPTB(ng):''].filter(Boolean).join(' ');
+  if(!ds.length) return `Không thấy tin chat nào ${tieu}.`+cuoi(1);
+  return `**💬 Tin chat ${tieu} (${ds.length})**\n**Tóm tắt:** bấm từng dòng để nhảy tới đúng tin.\n`+dongPTB(ds.slice(0,10).map(dongTinPTB))+(ds.length>10?`\n… và ${ds.length-10} tin nữa – thêm từ khoá để lọc gọn.`:'')+cuoi(1); }
+const KHONG_HIEU_PTB = () => 'PTB chưa hiểu câu này. Ở **cấp độ 1**, PTB trả lời được:\n'+dongPTB(['Công việc hôm nay / ngày mai / ngày 15/12 của tôi','Việc quá hạn, việc tôi đã giao','Văn bản / tờ trình chờ tôi xử lý, tờ trình của tôi đang ở đâu','Lịch tuần này','Tin chat: tin chưa đọc, ai nhắc tôi, chỉ đạo chưa nhận, tìm tin (vd "anh Nam nhắn gì về giá gỗ")','Tìm văn bản, tờ trình, việc theo từ khoá hoặc số (vd: "tìm lò sấy", "534/CVPT")','Cách dùng app (vd: "cách trình ký văn bản")']);
 
 /* ---- bộ hiểu câu hỏi ---- */
 function traLoiPTB(cau){ const q=bdPTB(cau);
@@ -87,6 +126,7 @@ function traLoiPTB(cau){ const q=bdPTB(cau);
   if(coPTB(q,'luat','bao hiem','bhxh','bhyt','thue tncn','nghi dinh','thong tu','che do','quy che','dinh muc'))
     return 'Câu hỏi về **pháp luật, BHXH, quy chế** thuộc **cấp độ 2** của PTB (tra kho văn bản chính thống) – chưa mở. Hiện anh/chị hỏi phòng Nhân sự / Pháp chế, hoặc xem mục 📘 Hướng dẫn – quy định.';
   if(coPTB(q,'lam sao','cach ','the nao','huong dan','o dau de','bam dau')){ const h=hdPTB(q); if(h) return h; }
+  if(coPTB(q,'tin nhan','nhan tin','tin chat','chat','nhac toi','nhac den toi','nhac ten toi','ai nhac','tag toi','chua doc','tin moi','nhan gi','noi gi','tim tin','da nhan gi')||(coPTB(q,'chi dao')&&coPTB(q,'chua nhan','chua bam','chua xac nhan'))) return tinPTB(q);   /* bản 161 */
   const ng=ngayPTB(q);
   if(coPTB(q,'qua han','tre han','tre hen')&&!coPTB(q,'da giao','toi giao')){ const ds=viecToiPTB().filter(quaHan); return ds.length?`**⏰ Việc quá hạn của anh/chị (${ds.length})**\n`+dongPTB(ds.map(viecDongPTB)):'Anh/chị không có việc nào quá hạn. 👍'; }
   if(coPTB(q,'da giao','toi giao','minh giao','giao cho nguoi','giao di')) return daGiaoPTB();

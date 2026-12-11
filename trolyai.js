@@ -23,7 +23,7 @@ function lamMoiTL(){ if(TL_AI.ab) TL_AI.ab.abort(); TL_AI.ds=[]; TL_AI.dang=fals
 
 /* hiển thị: thoát HTML, **đậm**, xuống dòng, [[loại:id|nhãn]] thành liên kết mở hồ sơ */
 function dinhDangTL(t){ return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')
-  .replace(/\[\[(tt|tr|dx|cv|viec|hd):([A-Za-z0-9_.-]{1,60})\|([^\]]{1,80})\]\]/g,(_,k,id,nh)=>`<a class="tl-lk" onclick="moHoSoTL('${k}','${id}')">${nh}</a>`).replace(/\n/g,'<br>'); }
+  .replace(/\[\[(tt|tr|dx|cv|viec|hd|tin):([A-Za-z0-9_.-]{1,60})\|([^\]]{1,80})\]\]/g,(_,k,id,nh)=>`<a class="tl-lk" onclick="moHoSoTL('${k}','${id}')">${nh}</a>`).replace(/\n/g,'<br>'); }
 function veDsTL(){ const ds=$('#tl-ds'); if(!ds) return; const me=U(S.me);
   ds.innerHTML = TL_AI.ds.length ? TL_AI.ds.map(x=>(x.role==='user'?`<div class="tl-tin toi">${esc(x.content)}</div>`:`<div class="tl-hang"><img class="ptb-anh" src="ptb.svg" alt=""><div class="tl-tin">${dinhDangTL(x.content||'…')}</div></div>`)).join('')
       + (!TL_AI.s&&typeof PTB_GOI_Y!=='undefined' ? `<div class="tl-goiy">${PTB_GOI_Y.filter(g=>g!==(TL_AI.ds[TL_AI.ds.length-2]||{}).content).slice(0,4).map(g=>`<button class="nut" onclick="guiTL(${esc(JSON.stringify(g))})">${esc(g)}</button>`).join('')}</div>` : '')   /* bản 145: câu hỏi nhanh sau mỗi trả lời */
@@ -33,6 +33,8 @@ function veDsTL(){ const ds=$('#tl-ds'); if(!ds) return; const me=U(S.me);
 function moHoSoTL(k,id){
   if(k==='viec'){ if(!S.tasks.some(t=>t.id===id)){ toast('Không tìm thấy việc này'); return; } if(innerWidth<768) dongTL(); moViec(id); return; }
   if(k==='hd'){ if(innerWidth<768) dongTL(); if(typeof moHD==='function') moHD(id); return; }
+  if(k==='tin'){ const m=(S.msgs||[]).find(x=>x.id===id); const ks=typeof kenhCuaToi==='function'?kenhCuaToi():[];   /* bản 161: nhảy tới đúng tin chat */
+    if(!m||!ks.includes(m.ch)||(typeof thayTin==='function'&&!thayTin(m))){ toast('Không tìm thấy tin này hoặc anh/chị không có quyền xem'); return; } if(innerWidth<768) dongTL(); moKenh(m.ch,m.id); return; }
   const ok=k==='tt'?DN(id)&&thayTT(DN(id)):k==='tr'?TR(id)&&thayTTr(TR(id)):k==='dx'?(S.dx||[]).find(x=>x.id===id)&&thayDX((S.dx||[]).find(x=>x.id===id)):k==='cv'?CVv(id)&&thayCV(CVv(id)):false;
   if(!ok){ toast('Không tìm thấy hồ sơ này hoặc anh/chị không có quyền xem'); return; } if(innerWidth<768) dongTL(); diToi({k,id}); }
 

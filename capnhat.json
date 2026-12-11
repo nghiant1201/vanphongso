@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 161,
+   "ngay": "11/12/2026",
+   "tom": "Trợ lý PTB tìm được tin chat: tin chưa đọc, ai nhắc tôi, chỉ đạo chưa nhận, tin của ai về việc gì",
+   "muc": [
+    {
+     "l": "chat",
+     "k": "moi",
+     "t": "Hỏi PTB về tin chat (cấp 1, không gửi ra ngoài): “Tin chat chưa đọc”, “Ai nhắc tôi hôm nay?”, “Chỉ đạo chưa nhận”, “Anh Nam nhắn gì về giá gỗ”, “Tin nhắn ngày 08/12”, “Tìm tin SAP”. Chỉ tìm trong cuộc trò chuyện người hỏi đang ở, tin gần đây đã tải về máy; bấm dòng kết quả nhảy tới đúng tin. Tìm chung (vd “tìm KPI”) có thêm mục Tin chat.",
+     "anh": {
+      "chat": "PTB đọc tin trong cuộc trò chuyện của chính người hỏi"
+     },
+     "dl": "không",
+     "kt": "Hỏi PTB “Phạm Thu Hà nhắn gì về KPI” → ra tin của chị Hà, bấm nhảy tới đúng tin"
+    }
+   ]
+  },
+  {
    "ban": 160,
    "ngay": "11/12/2026",
    "tom": "Bản trên máy chủ (VPS) cũng dùng được \"Xem với vai\" khi bật chế độ kiểm thử.",
