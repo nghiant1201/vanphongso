@@ -117,6 +117,24 @@
  },
  "ban": [
   {
+   "ban": 160,
+   "ngay": "11/12/2026",
+   "tom": "Bản trên máy chủ (VPS) cũng dùng được \"Xem với vai\" khi bật chế độ kiểm thử.",
+   "muc": [
+    {
+     "l": "qt",
+     "k": "moi",
+     "t": "Quản trị hệ thống bật chế độ kiểm thử trên VPS ⇒ đổi vai để demo; tệp bảo mật mở / tải / khoá theo vai đang chọn",
+     "anh": {
+      "qt": "Demo trên VPS không cần đăng nhập từng tài khoản",
+      "tep": "Máy chủ xét quyền tệp bảo mật theo vai đang xem (chỉ khi chế độ thử bật)"
+     },
+     "dl": "Không đổi dữ liệu; vai đang xem chỉ lưu trên máy",
+     "kt": "Tắt chế độ kiểm thử ⇒ mọi máy tự về đúng người đăng nhập"
+    }
+   ]
+  },
+  {
    "ban": 159,
    "ngay": "11/12/2026",
    "tom": "Tin chia sẻ tệp bảo mật chỉ gửi sau khi bấm Gửi, ghi đúng kênh thật sự gửi",

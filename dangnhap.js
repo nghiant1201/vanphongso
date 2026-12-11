@@ -17,7 +17,7 @@ function ghiPhien(uid, nho){ PHIEN = {u:uid, luc:new Date().toISOString()};
   try{ (nho?localStorage:sessionStorage).setItem(PHIEN_KEY, JSON.stringify(PHIEN)); (nho?sessionStorage:localStorage).removeItem(PHIEN_KEY); }catch(e){} }
 function xoaPhien(){ PHIEN = null; try{ localStorage.removeItem(PHIEN_KEY); sessionStorage.removeItem(PHIEN_KEY); }catch(e){} }
 const nguoiDN = () => (PHIEN && S && Array.isArray(S.users)) ? S.users.find(u=>u.id===PHIEN.u) || null : null;
-const duocDoiVai = () => { if(typeof DB!=='undefined' && DB.bat) return false;   // bản máy chủ: không đổi vai – thử vai = đăng nhập tài khoản đó (tab mới / đăng xuất)
+const duocDoiVai = () => {   // bản 160 (anh chốt 11/12/2026 "Mở trên VPS"): bản máy chủ cũng đổi vai được – chỉ Quản trị hệ thống khi bật chế độ kiểm thử; máy chủ xét quyền tệp theo vai (X-Vai-Thu, chỉ khi cheDoThu)
   const u = nguoiDN(); return !!(u && S.cheDoThu && laQTHT(u)); };
 
 /* ---------- mật khẩu ---------- */
