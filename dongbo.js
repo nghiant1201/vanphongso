@@ -121,7 +121,7 @@ function luuCucBoDB(){ try{ localStorage.setItem(KEY, JSON.stringify(Object.assi
 function vaiThuDB(){ try{ const dn = typeof nguoiDN==='function' && nguoiDN(); return (DB.bat && dn && S.cheDoThu && typeof laQTHT==='function' && laQTHT(dn) && S.me && S.me!==dn.id) ? S.me : ''; }catch(e){ return ''; } }
 const hdVaiDB = (h={}) => { const v = vaiThuDB(); if(v) h['X-Vai-Thu'] = v; return h; };
 async function apiDB(duong, tuyChon={}){ const h = Object.assign({}, tuyChon.headers||{});
-  if(/^\/api\/(tep|taitep)/.test(duong)) hdVaiDB(h);
+  if(/^\/api\/(tep|taitep)(\/|\?|$)/.test(duong)) hdVaiDB(h);
   if(DB.token && !tuyChon.khongTK) h.Authorization = 'Bearer ' + DB.token;
   let than = tuyChon.body; if(tuyChon.json!==undefined){ h['Content-Type']='application/json'; than=JSON.stringify(tuyChon.json); }
   const ctl = new AbortController(), hen = setTimeout(()=>ctl.abort(), tuyChon.han || 30000);
