@@ -3,7 +3,7 @@ let KEY = 'vanphongso_banmau';   // bản máy chủ: dongbo.js đổi thành kh
 /* PB_APP = số phiên bản app (khớp tên bộ nhớ đệm trong sw.js: vps-banmau-<PB_APP>). Cập nhật app KHÔNG xoá dữ liệu đang thử:
    chỉ tạo dữ liệu mẫu khi máy CHƯA có dữ liệu; phần mới thêm bằng các bước bổ sung trong taiDuLieu();
    trước mỗi lần lên bản mới, giữ 1 bản dữ liệu cũ ở KEY+'_truoc_capnhat' để khôi phục nếu cần. */
-const PB_APP = 164, PB_DL = 8;
+const PB_APP = 165, PB_DL = 8;
 /* bản 56: lời chào theo giới tính — u.gt (nam / nu) ghi ở Sửa tài khoản; người mẫu có sẵn bảng dưới */
 const GT_MAU = {u1:'nam',u2:'nu',u3:'nam',u4:'nam',u5:'nu',u6:'nam',u7:'nu',u8:'nam',u9:'nu',u10:'nam',u11:'nam',u12:'nu',u13:'nam',u14:'nu',u15:'nam',u16:'nu',u17:'nam',u18:'nu',u19:'nam',u20:'nu',
                  u21:'nu',u22:'nu',u23:'nam',u24:'nam',u25:'nu',u26:'nu',u27:'nu',u28:'nu'};
@@ -910,3 +910,16 @@ function theHoaBang(goc){ (goc||document).querySelectorAll('table.bang:not([data
     const ten=[...dau.cells].map(c=>c.textContent.trim()); dau.classList.add('dau-bang'); t.classList.add('bang-the'); if(/^Mã/.test(ten[0])) t.classList.add('co-ma');
     [...t.rows].forEach(r=>{ if(r===dau) return; let i=0; [...r.cells].forEach(c=>{ const l=ten[i]||''; if(l&&i>0){ if(/^(Chức danh|Đơn vị)$/.test(l)) c.classList.add('o-phu'); else c.dataset.l=l; } else if(!l) c.classList.add('o-nut'); i+=c.colSpan||1; }); }); }); }
 new MutationObserver(()=>theHoaBang()).observe(document.documentElement,{childList:true,subtree:true});
+/* bản 165: hàng cuộn ngang (tab, lọc, giai đoạn…) trên máy tính – lăn chuột dọc thì cuộn ngang, như vuốt trên điện thoại */
+const SEL_NGANG='.tab,.hang-loc,.loc-gd,.lb-ds,.kho-tab,.tb-chip,.fb-loc,.cuon-ngang', laChuot=()=>matchMedia('(hover:hover) and (pointer:fine)').matches;
+function muiNgang(){ if(!laChuot()) return; document.querySelectorAll(SEL_NGANG).forEach(el=>{ let t=el.querySelector(':scope>.mui-ng.trai'), p=el.querySelector(':scope>.mui-ng.phai');
+    if(el.scrollWidth<=el.clientWidth+2&&!(t&&!t.classList.contains('an'))&&!(p&&!p.classList.contains('an'))){ t&&t.remove(); p&&p.remove(); return; }
+    const nut=(c,k,d)=>{ const b=document.createElement('button'); b.type='button'; b.className='mui-ng '+c; b.textContent=k; b.title=d<0?'Xem các mục bên trái':'Xem thêm các mục bên phải';
+      b.onclick=e=>{ e.preventDefault(); e.stopPropagation(); el.scrollBy({left:d*Math.max(160,el.clientWidth*0.7),behavior:'smooth'}); }; return b; };
+    if(!t){ t=nut('trai','‹',-1); el.prepend(t); } if(!p){ p=nut('phai','›',1); el.append(p); }
+    t.classList.toggle('an', el.scrollLeft<=1); p.classList.toggle('an', el.scrollLeft>=el.scrollWidth-el.clientWidth-1); }); }
+let _hMN=0; const henMuiNgang=()=>{ cancelAnimationFrame(_hMN); _hMN=requestAnimationFrame(muiNgang); };
+new MutationObserver(henMuiNgang).observe(document.body,{childList:true,subtree:true}); addEventListener('resize',henMuiNgang);
+document.addEventListener('scroll', e=>{ const el=e.target; if(el&&el.matches&&el.matches(SEL_NGANG)) henMuiNgang(); }, true);
+document.addEventListener('wheel', e=>{ if(e.ctrlKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)) return; const el=e.target.closest&&e.target.closest(SEL_NGANG); if(!el||el.scrollWidth<=el.clientWidth+1) return;
+  const max=el.scrollWidth-el.clientWidth, moi=Math.max(0,Math.min(max,el.scrollLeft+e.deltaY)); if(moi===el.scrollLeft) return; el.scrollLeft=moi; e.preventDefault(); }, {passive:false});

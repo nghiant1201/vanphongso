@@ -1589,4 +1589,6 @@ body:has(#chat-o) .tl-nut{bottom:calc(170px + env(safe-area-inset-bottom))}
 /* bản 152: thanh Đặt bảo mật cao ngay sau khi đính kèm – nằm trên thông báo nén ảnh, trên hộp soạn */
 .bar-bm{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;width:max-content;max-width:min(calc(92vw / var(--cz,1)),520px);box-sizing:border-box;top:calc(70px + env(safe-area-inset-top));bottom:auto;z-index:190}
 .bar-bm a{color:#fff;text-decoration:underline;font-weight:700;cursor:pointer;white-space:nowrap}.bar-bm .bm-dong{text-decoration:none;padding:0 4px}
-
+/* bản 165 (anh 11/12/2026: "điện thoại vuốt qua được nhưng máy tính thì không… có thể bấm để di chuyển qua"): máy tính có chuột ⇒ nút ‹ › ở hai đầu hàng cuộn ngang (app.js muiNgang) */
+.mui-ng{position:sticky;flex:none;z-index:3;align-self:center;width:30px;height:30px;padding:0;border:1px solid var(--vien);border-radius:50%;background:#fff;color:#000;font-size:19px;font-weight:700;line-height:1;cursor:pointer;box-shadow:0 1px 5px rgba(0,0,0,.25)}
+.mui-ng.trai{left:0;margin-right:-30px} .mui-ng.phai{right:0;margin-left:-30px} .mui-ng.an{visibility:hidden} .mui-ng:hover{background:#e8f3f8}
