@@ -6,7 +6,7 @@
 var LY_DO_GOC = [   /* var: tab xem.html đọc qua window.opener */
   'Lưu chứng từ kế toán','Nộp cơ quan nhà nước','Gửi đối tác theo hợp đồng','Lưu hồ sơ của phòng'];
 const MAU_DAU_CHIM = [11/255,110/255,153/255];
-function nguoiTaiTep(){ const u=(typeof nguoiDN==='function'&&nguoiDN())||toi()||{}; const o=O(u.org)||{}; return {u, ten:u.name||'', tk:u.tk||u.id||'', dv:o.name||''}; }
+function nguoiTaiTep(){ const u=(typeof toi==='function'&&toi())||(typeof nguoiDN==='function'&&nguoiDN())||{};   /* bản 156 (anh chốt 11/12/2026 – demo “Xem với vai”): mọi thứ tính theo VAI đang xem; dùng thật thì vai = người đăng nhập */ const o=O(u.org)||{}; return {u, ten:u.name||'', tk:u.tk||u.id||'', dv:o.name||''}; }
 function laPdfKySo(buf){ try{ const s=new TextDecoder('latin1').decode(new Uint8Array(buf)); return /\/ByteRange\s*\[/.test(s)||/\/Encrypt\b/.test(s); }catch(e){ return true; } }
 
 async function ttTepTai(id){   // {chiXem, sua, ai, luc, xem:[uid], khongXem}

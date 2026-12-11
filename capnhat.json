@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 156,
+   "ngay": "11/12/2026",
+   "tom": "Demo “Xem với vai”: tệp bảo mật tính theo vai đang chọn – người khoá, người được xem, tên trên dấu chìm",
+   "muc": [
+    {
+     "l": "chung",
+     "k": "sua",
+     "t": "Khi quản trị dùng “Xem với vai”, tệp bảo mật trước đây tính theo tài khoản đăng nhập (người đặt khoá, ai được xem, tên trên dấu chìm, nhật ký tải). Nay tất cả tính theo vai đang chọn để demo đúng. Dùng thật (mỗi người đăng nhập tài khoản mình) không đổi.",
+     "anh": {
+      "chung": "tệp bảo mật theo vai đang xem"
+     },
+     "dl": "không",
+     "kt": "Xem với vai A → khoá tệp gán B → đổi vai B xem được, vai C thấy ô 🔒"
+    }
+   ]
+  },
+  {
    "ban": 155,
    "ngay": "11/12/2026",
    "tom": "Tin chia sẻ tệp bảo mật đứng tên đúng người gửi và nối tiếp vào chat riêng sẵn có",
