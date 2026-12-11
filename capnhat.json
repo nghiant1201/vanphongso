@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 173,
+   "ngay": "2026-12-11",
+   "tom": "Công văn nội bộ chỉ để biết: lãnh đạo đơn vị giao người xử lý, báo cáo nội bộ",
+   "muc": [
+    {
+     "l": "cv",
+     "k": "moi",
+     "t": "Công văn nội bộ đến KHÔNG yêu cầu phản hồi có nút “👤 Giao người xử lý”: chọn chủ trì + phối hợp, hạn báo cáo, ý kiến chỉ đạo. Người được giao bấm “📨 Báo cáo lãnh đạo”, lãnh đạo đơn vị “✅ Duyệt – hoàn thành” hoặc “↩ Trả lại”; kết quả chỉ trong đơn vị, không gửi về Công ty.",
+     "anh": {
+      "viec": "Tự tạo việc gắn công văn (chủ trì + phối hợp); việc tự chuyển Chờ duyệt / Đang làm lại / Xong theo công văn"
+     },
+     "dl": "Thêm cờ xl[đơn vị].noiBo, xl.chuTri trên công văn; không di trú",
+     "kt": "Quá hạn báo cáo hiện đỏ theo hạn đơn vị đặt; công văn có yêu cầu phản hồi chạy như cũ"
+    }
+   ]
+  },
+  {
    "ban": 172,
    "ngay": "11/12/2026",
    "tom": "Sửa chữ tràn khỏi nút: hộp chọn người, thanh trên điện thoại; trang Hướng dẫn không mở được",
