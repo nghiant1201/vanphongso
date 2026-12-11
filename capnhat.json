@@ -122,11 +122,11 @@
    "tom": "Tệp đăng trên bảng tin nay tải được bản có dấu chìm",
    "muc": [
     {
-     "l": "bangtin",
+     "l": "bt",
      "k": "sua",
      "t": "Tệp PDF / ảnh trên bảng tin mở ra mang tên “Tệp”, app không biết là PDF nên chỉ cho tải bản gốc. Đã sửa: app tìm đúng tệp của bảng tin; thiếu tên thì đọc đầu tệp để nhận PDF / ảnh – có lại nút “⬇ Tải bản có dấu chìm”.",
      "anh": {
-      "bangtin": "tải tệp bảng tin có dấu chìm"
+      "bt": "tải tệp bảng tin có dấu chìm"
      },
      "dl": "không",
      "kt": "Bảng tin → mở tệp PDF → Tải về → có Tải bản có dấu chìm"
