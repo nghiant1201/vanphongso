@@ -116,7 +116,12 @@ function apBanMayDB(ds){ let doi = false;
 function luuCucBoDB(){ try{ localStorage.setItem(KEY, JSON.stringify(Object.assign({}, S, {msgs:[]}))); DB.day=false; }catch(e){ if(!DB.day){ DB.day=true; toast('Bộ nhớ máy đầy – dữ liệu vẫn được lưu an toàn trên máy chủ'); } } }
 
 /* ---------- gọi máy chủ ---------- */
+/* bản 157 (anh chốt 11/12/2026 – demo "Xem với vai"): quản trị bật chế độ kiểm thử, xem với vai người khác ⇒ API tệp gửi kèm vai (X-Vai-Thu).
+   Máy chủ CHỈ nhận khi cheDoThu bật và người đăng nhập là quản trị hệ thống; dùng thật thì không có header này. */
+function vaiThuDB(){ try{ const dn = typeof nguoiDN==='function' && nguoiDN(); return (DB.bat && dn && S.cheDoThu && typeof laQTHT==='function' && laQTHT(dn) && S.me && S.me!==dn.id) ? S.me : ''; }catch(e){ return ''; } }
+const hdVaiDB = (h={}) => { const v = vaiThuDB(); if(v) h['X-Vai-Thu'] = v; return h; };
 async function apiDB(duong, tuyChon={}){ const h = Object.assign({}, tuyChon.headers||{});
+  if(/^\/api\/(tep|taitep)/.test(duong)) hdVaiDB(h);
   if(DB.token && !tuyChon.khongTK) h.Authorization = 'Bearer ' + DB.token;
   let than = tuyChon.body; if(tuyChon.json!==undefined){ h['Content-Type']='application/json'; than=JSON.stringify(tuyChon.json); }
   const ctl = new AbortController(), hen = setTimeout(()=>ctl.abort(), tuyChon.han || 30000);
@@ -201,7 +206,7 @@ function dongSuKienDB(){ if(DB.sk){ const c = DB.sk; DB.sk = null; c.abort(); } 
 function hangTepDB(){ try{ return JSON.parse(localStorage.getItem(DB_TEP) || '[]'); }catch(e){ return []; } }
 function ghiHangTepDB(a){ try{ localStorage.setItem(DB_TEP, JSON.stringify([...new Set(a)].slice(-500))); }catch(e){} }
 async function taiLenTepDB(id, blob){ if(!DB.bat || !DB.token || !blob) return false;
-  try{ const r = await fetch('/api/tep/'+encodeURIComponent(id), {method:'PUT', headers:{Authorization:'Bearer '+DB.token, 'Content-Type': blob.type || 'application/octet-stream', 'X-Ten-Tep': encodeURIComponent(blob.name || '')}, body:blob});
+  try{ const r = await fetch('/api/tep/'+encodeURIComponent(id), {method:'PUT', headers:hdVaiDB({Authorization:'Bearer '+DB.token, 'Content-Type': blob.type || 'application/octet-stream', 'X-Ten-Tep': encodeURIComponent(blob.name || '')}), body:blob});
     if(r.ok || r.status===409){ ghiHangTepDB(hangTepDB().filter(x => x!==id)); return true; } }catch(e){}
   ghiHangTepDB(hangTepDB().concat([id])); return false; }
 async function guiTepChoDB(){ for(const id of hangTepDB()){ const b = await _layTepGoc(id); if(b) await taiLenTepDB(id, b); else ghiHangTepDB(hangTepDB().filter(x => x!==id)); } }
@@ -213,10 +218,14 @@ layTep = async function(id){
   /* bản 151: máy chủ che tệp bảo mật cao (khoaBM) với người không có tên ⇒ xoá luôn bản đã cất trên máy (lỡ tải trước khi khoá), không đưa ra */
   const mBM = DB.bat && typeof timMucTep==='function' ? timMucTep(id) : null;
   if(mBM && mBM.khoaBM){ if(typeof boTepMayTai==='function') boTepMayTai(id); return null; }
+  /* bản 157: đang xem với vai (chế độ thử) – máy chủ không che cho quản trị nữa ⇒ hỏi quyền theo vai; tệp bảo mật lấy thẳng máy chủ, không dùng / không cất bản trên máy */
+  if(vaiThuDB() && typeof ttTepTai==='function'){ const tt = await ttTepTai(id);
+    if(tt.khongXem) return null;
+    if(tt.chiXem){ try{ const r = await fetch('/api/tep/'+encodeURIComponent(id), {headers:hdVaiDB({Authorization:'Bearer '+DB.token}), cache:'no-store'}); return r.ok ? await r.blob() : null; }catch(e){ return null; } } }
   const b = await _layTepGoc(id); if(b || !DB.bat || !DB.token) return b;
   /* bản 129: tệp cũ có thể nằm ở kho Google Drive – máy chủ lấy về mất vài giây ⇒ báo cho người dùng khỏi tưởng treo */
   const hen = setTimeout(()=>toast('⏳ Đang lấy tệp từ kho lưu trữ…'), 900);
-  try{ const r = await fetch('/api/tep/'+encodeURIComponent(id), {headers:{Authorization:'Bearer '+DB.token}}); clearTimeout(hen);
+  try{ const r = await fetch('/api/tep/'+encodeURIComponent(id), {headers:hdVaiDB({Authorization:'Bearer '+DB.token})}); clearTimeout(hen);
     if(r.ok){ const x = await r.blob(); await _catTepGoc(id, x); return x; }
     if(r.status===503) toast('Chưa lấy được tệp từ kho lưu trữ – thử lại sau ít phút'); }catch(e){ clearTimeout(hen); }
   return null; };

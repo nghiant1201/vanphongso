@@ -16,7 +16,7 @@ async function ttTepTai(id){   // {chiXem, sua, ai, luc, xem:[uid], khongXem}
 /* bản 136 (anh chốt 10/12/2026): HĐQT + Ban Tổng Giám đốc (hangCD 0–4) xem được MỌI tệp bảo mật cao – vẫn không tải. Máy chủ: __vai.ld */
 function laLDXemTai(u){ return !!u&&typeof hangCD==='function'&&hangCD(u)<=4; }
 async function datChiXemTai(id, bat, xem, truoc){ xem=[...new Set(xem||[])]; if(bat&&!xem.length) xem=[nguoiTaiTep().u.id];   /* chưa chọn ai ⇒ chỉ mình xem (danh sách rỗng ở máy chủ = kiểu cũ: ai thấy tin đều xem) */
-  if(typeof DB!=='undefined'&&DB.bat&&DB.token){ const d=await apiDB('/api/taitep/khoa',{json:{id,bat:!!bat,xem,ch:kenhCuaTepBM(id)||''}}); if(!d.ok){ toast(d.loi||'Không đổi được'); return false; } if(bat) baoNgoaiBM(id,xem,truoc); return true; }
+  if(typeof DB!=='undefined'&&DB.bat&&DB.token){ const d=await apiDB('/api/taitep/khoa',{json:{id,bat:!!bat,xem,ch:kenhCuaTepBM(id)||''}}); if(!d.ok){ toast(d.loi||'Không đổi được'); return false; } BM_VAI.clear(); if(bat) baoNgoaiBM(id,xem,truoc); return true; }
   S.tepChiXem=S.tepChiXem||{}; if(bat) S.tepChiXem[id]={u:nguoiTaiTep().u.id, at:new Date().toISOString(), xem}; else delete S.tepChiXem[id]; if(bat) baoNgoaiBM(id,xem,truoc,true); luu(); return true; }
 /* bản 153→154 (anh chốt 11/12/2026 "đổi sang nhắn riêng"): gán người xem mà người đó KHÔNG ở trong cuộc trò chuyện chứa tệp
    (VD TGĐ gửi ở kênh XNTL, gán chị Lan phòng CNTT) ⇒ app TỰ NHẮN RIÊNG cho người đó 1 tin kèm ĐÚNG tệp đó (cùng mã tệp, cùng danh sách khoá –
@@ -49,7 +49,11 @@ var BAO_KHONG_XEM = '🔒 Tệp bảo mật cao – chỉ những người đư�
 /* bản 151 (anh 11/12/2026: "bảo mật cao chỉ gán 1 người nhưng người khác vô xem vẫn được"): ẢNH THU NHỎ đi kèm tin chat / bảng tin cũng là nội dung tệp
    ⇒ tệp bảo mật cao mà mình không có tên thì KHÔNG vẽ ảnh thu nhỏ, không hiện tên tệp. Máy chủ bỏ f.url + đặt f.khoaBM=1 trước khi gửi xuống
    (không tin máy người dùng); bản mẫu không máy chủ thì xét S.tepChiXem tại chỗ. */
-function anTepBM(f){ if(!f) return false; if(f.khoaBM) return true; if(typeof DB!=='undefined'&&DB.bat) return false;
+const BM_VAI = new Map(), BM_VAI_CHO = new Set();   /* bản 157: chế độ thử + xem với vai ⇒ máy chủ không che, app tự che theo vai (hỏi /api/taitep/tt) */
+function bmVaiDB(kho){ const v=vaiThuDB(), k=v+'|'+kho; if(BM_VAI.has(k)) return BM_VAI.get(k);
+  if(!BM_VAI_CHO.has(k)){ BM_VAI_CHO.add(k); ttTepTai(kho).then(tt=>{ BM_VAI.set(k,!!tt.khongXem); BM_VAI_CHO.delete(k); if(tt.khongXem||!tt.loi){ clearTimeout(bmVaiDB.h); bmVaiDB.h=setTimeout(ve,80); } }).catch(()=>BM_VAI_CHO.delete(k)); }
+  return true; }   /* chưa biết ⇒ tạm che, có kết quả vẽ lại */
+function anTepBM(f){ if(!f) return false; if(f.khoaBM) return true; if(typeof DB!=='undefined'&&DB.bat) return !!(f.kho&&typeof vaiThuDB==='function'&&vaiThuDB()&&bmVaiDB(f.kho));
   const k=f.kho&&(S.tepChiXem||{})[f.kho], xem=(k&&k.xem)||[]; if(!xem.length) return false; const me=nguoiTaiTep().u.id;
   return k.u!==me&&!xem.includes(me)&&!laLDXemTai(U(me)); }
 /* bản 152 (anh 11/12/2026: "khi attach file thì chọn file bảo mật gán luôn"): đính kèm ở BẤT KỲ màn nào (chat, văn bản, tờ trình, đề xuất, việc…)

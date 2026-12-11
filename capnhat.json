@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 157,
+   "ngay": "11/12/2026",
+   "tom": "Demo “Xem với vai” trên máy chủ: xem, tải, khoá tệp bảo mật đều theo vai đang chọn",
+   "muc": [
+    {
+     "l": "chung",
+     "k": "sua",
+     "t": "Chế độ kiểm thử bật, quản trị xem với vai người khác ⇒ app gửi vai lên máy chủ khi xem / tải lên / tải về / khoá tệp; máy chủ xét quyền tệp bảo mật theo vai đó (người khoá, nhật ký tải ghi vai). App tự che tệp bảo mật mà vai không được xem, không dùng bản đã cất trên máy. Tắt chế độ kiểm thử thì máy chủ bỏ qua hoàn toàn.",
+     "anh": {
+      "chung": "demo tệp bảo mật theo vai trên VPS"
+     },
+     "dl": "không",
+     "kt": "Bật chế độ kiểm thử → vai A khoá tệp gán B → vai B mở được, vai C thấy ô 🔒 và mở bị chặn"
+    }
+   ]
+  },
+  {
    "ban": 156,
    "ngay": "11/12/2026",
    "tom": "Demo “Xem với vai”: tệp bảo mật tính theo vai đang chọn – người khoá, người được xem, tên trên dấu chìm",
