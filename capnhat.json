@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 148,
+   "ngay": "11/12/2026",
+   "tom": "Màn Luồng văn bản đổi chữ Công văn thành Văn bản cho khớp tên phân hệ",
+   "muc": [
+    {
+     "l": "cv",
+     "k": "giaodien",
+     "t": "Quản trị hệ thống → 📐 Luồng văn bản: thẻ đầu đổi tên 📄 Văn bản; các dòng hướng dẫn và bảng tổng hợp ghi “Văn bản” thay “Công văn”.",
+     "anh": {
+      "cv": "chỉ đổi chữ, luồng giữ nguyên"
+     },
+     "dl": "không",
+     "kt": "Mở Quản trị hệ thống → 📐 Luồng văn bản"
+    }
+   ]
+  },
+  {
    "ban": 147,
    "ngay": "10/12/2026",
    "tom": "Nút robot PTB không còn che nút ＋ Giao việc và ô nhắn tin",

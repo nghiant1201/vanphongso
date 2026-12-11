@@ -195,7 +195,7 @@ const phongSoVB = so => S.org.filter(o=>o.loai==='Phòng'&&o.head&&(so==='_mau'|
 /* ---------- bản 141 (anh: "phần điều chỉnh luồng làm sao để dễ sử dụng, hiện nhìn vào thấy rối"):
    màn chia 4 thẻ Công văn / Tờ trình / Đề xuất / Loại văn bản – mỗi lần 1 luồng, vẽ thành SƠ ĐỒ từ trên xuống,
    mỗi bước ghi tên người thật (theo người soạn mẫu), sửa bước trong hộp nhỏ. ---------- */
-const MANG_LVB = {cv:['📄','Công văn'], ttr:['📑','Tờ trình'], dx:['📝','Đề xuất'], loai:['🗂️','Loại văn bản']};
+const MANG_LVB = {cv:['📄','Văn bản'], ttr:['📑','Tờ trình'], dx:['📝','Đề xuất'], loai:['🗂️','Loại văn bản']};
 const KY_TTR_LVB = ['gdDV','phoGD','ktt','hcns','phong','nguoi'];
 const tenNguoiLVB = ds => ds.map(u=>(U(u)||{}).name).filter(Boolean).join(', ');
 /* 1 ô trên sơ đồ */
@@ -251,7 +251,7 @@ function manCVLVB(so,n,sua,bat){ const L=UI.lvb, tab=L.tab, rieng=tab!=='*'&&n.c
     <div class="lvb-tl">${ghepLVB([oLVB('📝','Người soạn',so==='_mau'?null:(U(thu)||{}).name||''), ...buoc,
       oLVB('✍️','Ký ban hành',kyDs?tenNguoiLVB(kyDs):null,{sua, phu:kyCfg?esc(tenVaiVB(kyCfg)):'lãnh đạo đơn vị, người soạn chọn', nut:sua?`<span class="lvb-nut"><button class="nut nho" onclick="moKyLVB('${tab}')">✏️ Đổi người ký</button></span>`:''}),
       oLVB('🔢','Văn thư cấp số, phát hành',null,{phu:'cố định'})])}</div>
-    ${so==='PT'?'<div class="lvb-goi">Công văn Công ty: người soạn chọn thêm <b>Trình Chủ tịch HĐQT (qua TGĐ)</b> ở màn Soạn – khi đó Tổng giám đốc duyệt trước, Chủ tịch ký.</div>':''}`; }
+    ${so==='PT'?'<div class="lvb-goi">Văn bản Công ty: người soạn chọn thêm <b>Trình Chủ tịch HĐQT (qua TGĐ)</b> ở màn Soạn – khi đó Tổng giám đốc duyệt trước, Chủ tịch ký.</div>':''}`; }
 const buocCfgFromLVB = (n,k) => (n.cv||{})[k]||[];
 /* --- thẻ Tờ trình --- */
 function manTTrLVB(so,n,sua){ const thu=UI.lvb.thu, pt=so==='PT', cty=cfgVB('PT'), mau=so==='_mau';
@@ -287,10 +287,10 @@ function manDXLVB(so,n,sua){ if(so==='_mau') return '<div class="lvb-goi">Luồn
 function manLoaiLVB(so,n,sua,loaiDs){ return `<div class="hang" style="gap:8px;flex-wrap:wrap">${loaiDs.map(k=>{ const x=(S.loaiVB||[]).find(l=>l.id===k), on=loaiBatVB(so,k,n);
       return `<label class="lvb-loai ${on?'on':''}"><input type="checkbox" ${on?'checked':''} ${sua?'':'disabled'} onchange="UI.lvb.nhap.loai['${k}']=this.checked;doiLVB()"> ${esc(LOAI_CV[k]||k)} <span>(${esc(k)})</span>${x&&sua&&soSuaLVB().includes(x.chu==='*'?'_mau':x.chu)?` <a title="Sửa tên" onclick="event.preventDefault();moLoaiVB('${k}')">✏️</a>`:''}</label>`; }).join('')}</div>
     ${sua?`<button class="nut" style="margin-top:8px" onclick="moLoaiVB()">＋ Thêm loại văn bản</button>`:''}
-    <div class="lvb-goi">Bỏ tích = nút loại đó không hiện ở màn Soạn công văn của đơn vị. Ký hiệu số của loại mới sửa ở ⚙️ Quy tắc số (mặc định <b>${esc(KH_MAC_DINH)}</b>, ví dụ 12/NQPT).</div>`; }
+    <div class="lvb-goi">Bỏ tích = nút loại đó không hiện ở màn Soạn văn bản của đơn vị. Ký hiệu số của loại mới sửa ở ⚙️ Quy tắc số (mặc định <b>${esc(KH_MAC_DINH)}</b>, ví dụ 12/NQPT).</div>`; }
 const GOI_LVB = {cv:'Các bước từ lúc người soạn bấm Trình ký tới khi văn thư cấp số. Bấm ✏️ để sửa, ＋ để thêm bước.',
   ttr:'Đường đi của tờ trình từ đơn vị lên Công ty. Các ô viền xanh là phần đơn vị tự chỉnh.',
-  dx:'Chọn loại đề xuất rồi đặt các cấp duyệt. Loại chưa đặt riêng thì dùng luồng chung.', loai:'Loại văn bản hiện ở màn Soạn công văn của đơn vị.'};
+  dx:'Chọn loại đề xuất rồi đặt các cấp duyệt. Loại chưa đặt riêng thì dùng luồng chung.', loai:'Loại văn bản hiện ở màn Soạn văn bản của đơn vị.'};
 function trangLuongVB(){ const ds=soSuaLVB(), xh=xemHetLVB();
   if(!ds.length&&!xh) return '<div class="the">Bạn chưa được cấp quyền <b>Cấu hình luồng văn bản</b>. Nhờ Quản trị hệ thống gán vai này trong Tài khoản & phân quyền.</div>';
   if(!UI.lvb||(!ds.includes(UI.lvb.so)&&!xh)) moLVB(null,true);
@@ -364,7 +364,7 @@ function bangTongLVB(){ const so=dsSo();
     return `<tr onclick="moLVB('${o.id}')" style="cursor:pointer"><td><b>${esc(tenSoVB(o.id))}</b></td><td>${x?'Luồng riêng':'<span class="chu-do">Mẫu chung</span>'}</td><td>${nLoai}</td>
       <td>${cv.length} bước${riengLoai.length?' · riêng: '+riengLoai.map(k=>esc(k)).join(', '):''}</td><td>${ky?esc(VAI_VB[ky.vai]||''):'Mặc định'}</td><td>${(cf.ttrDV||[]).length} bước${x&&x.ttrKy?' · ký: '+esc(VAI_VB[x.ttrKy.vai]||''):''}</td><td>${x&&x.dx&&Object.keys(x.dx).length?Object.keys(x.dx).length+' loại riêng':'Chung'}</td>
       <td>${thieu?`<span class="chu-do">⚠️ ${thieu} bước không có người</span>`:'✓'}</td></tr>`; }).join('');
-  return `<div class="the lvb"><h3 style="margin-top:0">📊 Tổng hợp luồng ${so.length} đơn vị</h3><div class="lvb-cuon"><table class="bang"><thead><tr><th>Đơn vị</th><th>Đang dùng</th><th>Số loại VB</th><th>Công văn – bước trước ký</th><th>Người ký</th><th>Tờ trình – bước trong ĐV</th><th>Đề xuất</th><th>Kiểm tra</th></tr></thead><tbody>${hang}</tbody></table></div>
+  return `<div class="the lvb"><h3 style="margin-top:0">📊 Tổng hợp luồng ${so.length} đơn vị</h3><div class="lvb-cuon"><table class="bang"><thead><tr><th>Đơn vị</th><th>Đang dùng</th><th>Số loại VB</th><th>Văn bản – bước trước ký</th><th>Người ký</th><th>Tờ trình – bước trong ĐV</th><th>Đề xuất</th><th>Kiểm tra</th></tr></thead><tbody>${hang}</tbody></table></div>
     <div class="ghi-chu" style="margin-top:6px">Bấm 1 dòng để xem / sửa luồng đơn vị đó.</div></div>`; }
 
 /* ---------- di trú (cờ S.lvbV2): vai + quyền, Nghị quyết, trưởng phòng HCNS Công ty được cấu hình ---------- */
