@@ -1586,3 +1586,7 @@ select.lvb-them{color:#000}
 /* bản 147: đang mở 1 cuộc chat ⇒ nút PTB không được che ô nhắn / nút Gửi: máy tính đẩy lên trên ô soạn, điện thoại + iPad ẩn (thoát cuộc chat là hiện lại) */
 body:has(#chat-o) .tl-nut{bottom:calc(170px + env(safe-area-inset-bottom))}
 @media (max-width:900px){ body:has(#chat-o) .tl-nut{bottom:calc(146px + env(safe-area-inset-bottom))} body:has(.chat-khung.xem-tin) .tl-nut{display:none} }
+/* bản 152: thanh Đặt bảo mật cao ngay sau khi đính kèm – nằm trên thông báo nén ảnh, trên hộp soạn */
+.bar-bm{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;width:max-content;max-width:min(calc(92vw / var(--cz,1)),520px);box-sizing:border-box;top:calc(70px + env(safe-area-inset-top));bottom:auto;z-index:190}
+.bar-bm a{color:#fff;text-decoration:underline;font-weight:700;cursor:pointer;white-space:nowrap}.bar-bm .bm-dong{text-decoration:none;padding:0 4px}
+

@@ -9,7 +9,9 @@ async function catTep(id, blob){ KHO_MEM.set(id,blob);
 async function layTep(id){ if(KHO_MEM.has(id)) return KHO_MEM.get(id);
   try{ const db=await moKho(); return await new Promise((ok,loi)=>{ const q=db.transaction('tep').objectStore('tep').get(id); q.onsuccess=()=>ok(q.result||null); q.onerror=()=>loi(q.error); }); }catch(e){ return null; } }
 /* File chọn từ máy → mục tệp {ten, co, loai, kho} và cất nội dung vào kho */
-function ganTep(f){ const id=uid('f'); catTep(id,f); const m={ten:f.name, co:f.size, loai:f.type||'', url:null, kho:id}; nenTepAnh(f,m); return m; }
+function ganTep(f){ const id=uid('f'); catTep(id,f); const m={ten:f.name, co:f.size, loai:f.type||'', url:null, kho:id}; nenTepAnh(f,m);
+  if(typeof ghiTepMoiBM==='function') ghiTepMoiBM(m);   /* bản 152: thanh 🔒 Đặt bảo mật cao ngay sau khi đính kèm */
+  return m; }
 /* bản 57: NÉN ẢNH TRÊN MÁY NGƯỜI DÙNG trước khi lưu / gửi — mọi luồng (chat, việc, công văn, đề nghị thanh toán, tờ trình, bảng tin) đều qua ganTep.
    Ảnh chụp điện thoại 3–5 MB ⇒ thu cạnh dài về 2048 điểm ảnh, JPEG 82% (đọc rõ chứng từ A4) ⇒ thường còn 200–500 KB.
    Không đụng: ảnh < 300 KB và đã nhỏ, GIF (ảnh động), SVG, PDF, Word, Excel (PDF đã ký số nén sẽ hỏng chữ ký), ảnh chữ ký (kyso.js đi đường riêng).

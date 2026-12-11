@@ -117,6 +117,24 @@
  },
  "ban": [
   {
+   "ban": 152,
+   "ngay": "11/12/2026",
+   "tom": "Đính kèm tệp xong bấm 🔒 Đặt bảo mật cao để chọn người được xem ngay, không phải mở tệp ra",
+   "muc": [
+    {
+     "l": "chung",
+     "k": "moi",
+     "t": "Đính kèm tệp ở bất kỳ màn nào (chat, văn bản, tờ trình, đề xuất, đề nghị thanh toán, việc, bảng tin) ⇒ hiện thanh “📎 Tệp vừa đính kèm · 🔒 Đặt bảo mật cao”. Bấm ⇒ chọn người được xem ⇒ tệp tải lên máy chủ và khoá ngay. Chat: tệp chờ gửi có dấu 🔒, nút Gửi chờ khoá xong mới gửi.",
+     "anh": {
+      "chung": "đặt bảo mật ngay lúc đính kèm",
+      "chat": "tin chỉ đi sau khi khoá xong"
+     },
+     "dl": "không",
+     "kt": "Chat → 📎 chọn tệp → bấm 🔒 Đặt bảo mật cao → chọn 1 người → Gửi"
+    }
+   ]
+  },
+  {
    "ban": 151,
    "ngay": "11/12/2026",
    "tom": "Tệp bảo mật cao: người không có tên không còn thấy ảnh thu nhỏ trong chat, bảng tin, không mở được bản đã cất trên máy",

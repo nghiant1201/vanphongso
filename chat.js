@@ -83,7 +83,7 @@ function trangChat(){
     ${gTan?`<div class="chat-soan"><div class="kiem">⛔ <b>Nhóm đã giải tán</b> ngày ${ngayVN(gTan.at.slice(0,10))} (${esc(U(gTan.u).name)}). Tin nhắn, tệp vẫn xem lại được nhưng không ai nhắn tiếp. <a onclick="moRoiNhom('${ch.slice(2)}')">Bỏ khỏi danh sách của tôi</a></div></div>`:''}
     <div class="chat-soan" ${gTan||khoaK?'style="display:none"':''}>
       ${UI.chatTraLoi?`<div class="chat-dang-tl">↪ Trả lời <b>${esc(U((S.msgs.find(m=>m.id===UI.chatTraLoi)||{}).u)?.name||'')}</b>: ${esc((S.msgs.find(m=>m.id===UI.chatTraLoi)||{}).t?.slice(0,70)||'')} <a onclick="UI.chatTraLoi=null;ve()">✕</a></div>`:''}
-      ${(UI.chatTep||[]).length?`<div class="tep-cho">${UI.chatTep.map((f,i)=>`<span class="nhan lam">${bieuTuongTep(f)} ${esc(f.ten)} <a onclick="UI.chatTep.splice(${i},1);ve()">✕</a></span>`).join('')}</div>`:''}
+      ${(UI.chatTep||[]).length?`<div class="tep-cho">${UI.chatTep.map((f,i)=>`<span class="nhan lam">${f.bm?'🔒 ':''}${bieuTuongTep(f)} ${esc(f.ten)} <a onclick="UI.chatTep.splice(${i},1);ve()">✕</a></span>`).join('')}</div>`:''}
       <div id="goi-y-tag" class="goi-y-tag an"></div>
       <div class="soan-hang">
         <label class="nut-tron" title="Gửi tệp, ảnh">📎<input type="file" multiple class="an" onchange="chonTep(this.files)"></label>
@@ -212,7 +212,8 @@ function taiTinCuCT(box,ch){ if(typeof taiTinCuDB!=='function'||typeof DB==='und
 function nhayTin(id){ UI.chatNhay=id; ve(); }
 function ghimTin(id){ const m=S.msgs.find(x=>x.id===id); m.pin=!m.pin; luu(); ve(); }
 const nhomDaTan = ch => !!(ch&&ch.startsWith('n:')&&(NH(ch.slice(2))||{}).giaiTan);
-function guiTin(){ UI.chatXaDay=false;   /* tự gửi tin ⇒ luôn xuống đáy */
+async function guiTin(){ UI.chatXaDay=false;
+  if(typeof choKhoaBM==='function') await choKhoaBM(UI.chatTep);   /* bản 152: tệp đang đặt bảo mật ⇒ chờ khoá xong mới gửi */   /* tự gửi tin ⇒ luôn xuống đáy */
   if(nhomDaTan(UI.chatKenh)){ toast('Nhóm đã giải tán, không nhắn tiếp được'); return; } if(kenhKhoa(UI.chatKenh)){ toast('Kênh đã khoá, không nhắn được'); return; } const o=$('#chat-o'); const t=o.value.trim(); const tep=UI.chatTep||[]; if(!t&&!tep.length) return;
   const tag=S.users.filter(u=>u.id!==S.me&&t.includes('@'+u.name)).map(u=>u.id);
   const mm={id:uid('m'),ch:UI.chatKenh,u:S.me,t,at:new Date().toISOString(),reply:UI.chatTraLoi,pin:false,chidao:null,seen:[],tag,files:tep};

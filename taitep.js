@@ -29,6 +29,27 @@ var BAO_KHONG_XEM = '🔒 Tệp bảo mật cao – chỉ những người đư�
 function anTepBM(f){ if(!f) return false; if(f.khoaBM) return true; if(typeof DB!=='undefined'&&DB.bat) return false;
   const k=f.kho&&(S.tepChiXem||{})[f.kho], xem=(k&&k.xem)||[]; if(!xem.length) return false; const me=nguoiTaiTep().u.id;
   return k.u!==me&&!xem.includes(me)&&!laLDXemTai(U(me)); }
+/* bản 152 (anh 11/12/2026: "khi attach file thì chọn file bảo mật gán luôn"): đính kèm ở BẤT KỲ màn nào (chat, văn bản, tờ trình, đề xuất, việc…)
+   đều đi qua ganTep ⇒ hiện thanh nhỏ "📎 N tệp vừa đính kèm · 🔒 Đặt bảo mật cao". Bấm ⇒ chọn người được xem ⇒ tải tệp lên máy chủ rồi khoá NGAY
+   (trước khi bấm Gửi / Lưu thì chưa ai thấy tệp). Chat: nút Gửi chờ khoá xong (choKhoaBM) để tin không đi trước khoá. */
+let TEP_MOI_BM = [], _henBM = 0; const KHOA_CHO_BM = new Map();
+function ghiTepMoiBM(m){ TEP_MOI_BM.push(m); clearTimeout(_henBM); _henBM = setTimeout(baoTepMoiBM, 60); }
+function baoTepMoiBM(){ const ds=TEP_MOI_BM; TEP_MOI_BM=[]; if(!ds.length) return; document.querySelectorAll('.bar-bm').forEach(x=>x.remove());
+  const d=document.createElement('div'); d.className='toast bar-bm';
+  d.innerHTML=`📎 ${ds.length>1?ds.length+' tệp':'Tệp'} vừa đính kèm <a class="bm-khoa">🔒 Đặt bảo mật cao</a> <a class="bm-dong" aria-label="Đóng">✕</a>`;
+  d.querySelector('.bm-dong').onclick=()=>d.remove();
+  d.querySelector('.bm-khoa').onclick=()=>{ d.remove(); hopChonXemTai(document, [], ds2=>khoaTepMoiBM(ds, ds2)); };
+  document.body.appendChild(d); setTimeout(()=>d.remove(), 15000); }
+async function khoaTepMoiBM(ds, xem){ const p=(async()=>{ let ok=0;
+    for(const m of ds){ if(typeof DB!=='undefined'&&DB.bat&&DB.token&&typeof taiLenTepDB==='function'){ const b=await _layTepGoc(m.kho); if(!b||!(await taiLenTepDB(m.kho,b))) continue; }
+      if(await datChiXemTai(m.kho, true, xem)){ m.bm=1; ok++; } }
+    return ok; })();
+  ds.forEach(m=>KHOA_CHO_BM.set(m.kho,p)); const ok=await p; ds.forEach(m=>KHOA_CHO_BM.delete(m.kho));
+  if(ok===ds.length) toast(`🔒 Đã đặt bảo mật cao ${ok>1?ok+' tệp ':''}– `+(xem.length?(tenDsXemTai(xem)||'chỉ anh/chị')+' được xem':'chỉ anh/chị xem'));
+  else toast(`Chỉ khoá được ${ok}/${ds.length} tệp – kiểm tra mạng rồi mở tệp → ⬇ Tải về để đặt lại`);
+  if(typeof ve==='function') ve(); }
+/* chờ các tệp đang khoá xong rồi mới gửi tin / lưu */
+async function choKhoaBM(files){ const ps=[...new Set((files||[]).map(f=>KHOA_CHO_BM.get(f.kho)).filter(Boolean))]; if(ps.length) await Promise.all(ps); }
 const tepBMHtml = () => `<div class="the-tep" onclick="toast(BAO_KHONG_XEM)"><span class="tt">🔒</span><div style="min-width:0"><b>Tệp bảo mật cao</b><div>Chỉ người được gán mới xem</div></div></div>`;
 function tenDsXemTai(xem){ const me=nguoiTaiTep().u.id, k=(xem||[]).filter(id=>id!==me); return k.length?k.map(id=>(U(id)||{}).name||id).join(', '):(xem&&xem.length?'chỉ anh/chị':''); }
 /* hộp chọn người được xem – vẽ vào tài liệu bất kỳ (app hoặc tab xem.html) */
