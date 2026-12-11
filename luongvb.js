@@ -153,7 +153,7 @@ function kyBuocCV(id){ const c=CVv(id), b=buocCV(c); if(!b||!b.ds.includes(S.me)
     w:nhay?.07:.2, viTri:nhay?{x:.6,y:.6}:null,
     goi:nhay?'Chữ ký nháy để <b>nhỏ</b> – kéo tới <b>ngay phía trên ô ký</b> của người ký ban hành (thường cuối trang, bên phải). Kéo góc ◢ để to / nhỏ.'
       :'Kéo chữ ký vào <b>ô ký của bạn</b> trên văn bản (vd “THƯ KÝ HĐQT”). Kéo góc ◢ để to / nhỏ.',
-    xong:dat=>{ const c2=CVv(id); if(dat.tep) c2.files=(c2.files||[]).filter(f=>f.ten!==dat.tep.ten).concat([dat.tep]); if(PDF_TAM&&PDF_TAM[id]) delete PDF_TAM[id];
+    xong:dat=>{ const c2=CVv(id); if(dat.tep) c2.files=(c2.files||[]).concat([dat.tep]);   /* bản 176: chỉ nối thêm – giữ bản ký nháy của người trước */ if(PDF_TAM&&PDF_TAM[id]) delete PDF_TAM[id];
       xongBuocCV(id,{yk, tep:dat.tep&&dat.tep.ten}); }}); }
 function phieuCV(id,kq){ const c=CVv(id), b=buocCV(c); if(!b||b.kieu!=='bq'||!b.ds.includes(S.me)) return; const yk=(($('#lvb-yk')||{}).value||'').trim().slice(0,500);
   if(kq==='yk'&&!yk){ toast('Ghi ý kiến khác'); return; }

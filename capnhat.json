@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 176,
+   "ngay": "2026-12-11",
+   "tom": "Khoá tệp đính kèm công văn, tờ trình: ngoài người soạn / ký / văn thư chỉ được thêm tệp",
+   "muc": [
+    {
+     "l": "cv",
+     "k": "baomat",
+     "t": "Máy chủ chặn xoá / thay / đổi tên tệp đính kèm công văn nếu không phải người soạn, người ký, văn thư sổ hoặc quản trị – người ký nháy, người ở bước duyệt chỉ được THÊM tệp. Ký nháy nhiều bước giữ đủ từng bản ký nháy.",
+     "anh": {
+      "ttr": "Tờ trình: ngoài người soạn / người ký / quản trị chỉ được thêm tệp; bản đã ký phải là tệp có trong tờ trình; không bỏ được dấu huỷ bản đã ký"
+     },
+     "dl": "Không đổi dữ liệu",
+     "kt": "Ký nháy / ký ban hành / văn thư cấp số / thẩm tra tờ trình vẫn chạy; người ngoài xoá tệp bị từ chối"
+    }
+   ]
+  },
+  {
    "ban": 175,
    "ngay": "11/12/2026",
    "tom": "Luồng văn bản: bước chỉ khi trình Chủ tịch HĐQT / tuỳ chọn; Ký nháy và Ký đóng chữ ký thật lên PDF",

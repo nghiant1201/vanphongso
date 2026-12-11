@@ -46,7 +46,18 @@ const nguoiCapSo = (c,u=S.me) => { const so=soCua(c.tuOrg); return laVTSo(u,so)|
 /* bản 143: LUẬT MÁY CHỦ (gọi qua loiTaoMuc) – ẩn nút chưa phải bảo mật.
    1) văn bản đang chờ cấp số: chỉ người cấp số (văn thư sổ / người ký khi sổ chưa có văn thư) được cấp số – phát hành hay trả lại;
    2) chuyển từ nháp sang trình ký / ký: phải có tệp PDF (trừ văn bản đến vào sổ, quyết định sinh từ tờ trình). */
+/* bản 176 (anh duyệt 11/12/2026): tệp đính kèm – người không phải người soạn / người ký / văn thư / quản trị chỉ được THÊM tệp,
+   không xoá, đổi tên hay thay tệp đã có (người ký nháy thêm *_nhay.pdf, người thẩm tra tờ trình thêm bản đã ký…). Máy chủ gọi qua loiTaoMuc. */
+const khoaTepCV = f => f&&typeof f==='object' ? JSON.stringify([f.kho||null,f.ten||null,f.co||null,f.loai||null]) : JSON.stringify(f);
+function loiChiThemTepCV(cu,moi){ cu=Array.isArray(cu)?cu:[]; moi=Array.isArray(moi)?moi:[]; const con=moi.slice();
+  for(const f of cu){ const i=con.findIndex(g=>khoaTepCV(g)===khoaTepCV(f)); if(i<0) return `Bạn chỉ được thêm tệp – không xoá / thay tệp đã có (${(f&&f.ten)||'tệp'})`;
+    if(f&&f.huy&&!con[i].huy) return 'Không được bỏ dấu huỷ của bản đã ký'; con.splice(i,1); }
+  const cuKho=new Set(cu.map(f=>f&&f.kho).filter(Boolean));
+  if(con.some(g=>!g||typeof g!=='object'||!g.kho||cuKho.has(g.kho))) return 'Tệp thêm vào không hợp lệ';
+  return ''; }
+const duocSuaTepCV = (c,u) => c.nguoiSoan===u||c.nguoiKy===u||(typeof nguoiCapSo==='function'&&nguoiCapSo(c,u))||laVTSo(u,soCua(c.tuOrg))||(c.kind==='den'&&laVT(u)&&thayCV(c,u))||laQuanTri(U(u))||(typeof laQTHT==='function'&&laQTHT(U(u)));
 function loiGhiCV(v,vc,u){ if(!v||typeof v!=='object') return ''; const cu=vc&&typeof vc==='object'?vc:null;
+  if(cu&&JSON.stringify(cu.files||[])!==JSON.stringify(v.files||[])&&!duocSuaTepCV(cu,u)){ const l=loiChiThemTepCV(cu.files,v.files); if(l) return l; }
   if(cu&&cu.status==='chocapso'&&v.status!=='chocapso'&&!nguoiCapSo(cu,u)) return v.status==='nhap'?'Chỉ văn thư của sổ được trả lại văn bản đang chờ cấp số':'Chỉ văn thư của sổ được cấp số & phát hành';
   if(['trinh','chocapso'].includes(v.status)&&(!cu||cu.status==='nhap')&&v.kind!=='den'&&!v.ttrId&&!(v.files||[]).some(laPdf)) return 'Cần đính kèm bản dự thảo PDF trước khi trình ký';
   return ''; }

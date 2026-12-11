@@ -446,7 +446,8 @@ function loiTaoMuc(k,v,vc,u){ const luu=S.me; S.me=u; try{
     if((k==='luongVB'||k==='loaiVB')&&typeof loiGhiLVB==='function') return loiGhiLVB(k,v,vc,u);   /* bản 137 */
     if(k==='__ganBM'&&typeof loiGanBM==='function') return loiGanBM(v,u);   /* bản 154: gán người xem tệp bảo mật */
     if(k==='cv'&&typeof loiLuongCV==='function'){ const l=loiLuongCV(v,vc,u); if(l) return l; }
-    if(k==='cv'&&typeof loiGhiCV==='function'){ const l=loiGhiCV(v,vc,u); if(l) return l; }   /* bản 143: cấp số + bắt buộc PDF */   /* bản 141: ghi bước luồng công văn */
+    if(k==='cv'&&typeof loiGhiCV==='function'){ const l=loiGhiCV(v,vc,u); if(l) return l; }
+    if(k==='ttr'&&typeof loiTepTTr==='function'){ const l=loiTepTTr(v,vc,u); if(l) return l; }   /* bản 176: tờ trình chỉ được thêm tệp */   /* bản 143: cấp số + bắt buộc PDF */   /* bản 141: ghi bước luồng công văn */
     if(k==='msgs'&&v&&v.chidao&&!(vc&&vc.chidao)&&!duocChiDao(u)) return 'Chỉ trưởng / phó đơn vị, lãnh đạo mới gửi được chỉ đạo';
     if(k==='msgs'&&v&&v.tatCa&&!(vc&&vc.tatCa)&&typeof duocTatCaCT==='function'&&!duocTatCaCT(v.ch,u)) return 'Chỉ trưởng / phó nhóm, đơn vị mới dùng được @Tất cả';
     if(k==='tasks'&&v&&v.tuChat&&!vc&&!duocChiDao(u)) return 'Chỉ trưởng / phó đơn vị, lãnh đạo mới gửi được chỉ đạo';

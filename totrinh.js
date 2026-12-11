@@ -47,6 +47,16 @@ function thayTTr(d,u=S.me){
   if(laVPTr(u)) return true;
   return soToi(u)===d.dv && d.dv!=='PT'; }
 
+/* bản 176: tệp tờ trình – ngoài người soạn / người ký / quản trị chỉ được THÊM tệp; bản đã ký (tepKy) phải là tệp có trong tờ trình */
+function loiTepTTr(v,vc,u){ if(!v||!vc||typeof v!=='object'||typeof vc!=='object') return ''; if(vc.nguoiTao===u||vc.nguoiKy===u||laQuanTri(U(u))||(typeof laQTHT==='function'&&laQTHT(U(u)))) return '';
+  const a=vc.files||{}, b=v.files||{};
+  for(const k of new Set([...Object.keys(a),...Object.keys(b)])){
+    if(!Array.isArray(a[k]||[])||!Array.isArray(b[k]||[])){ if(JSON.stringify(a[k])!==JSON.stringify(b[k])) return 'Không được sửa tệp của tờ trình'; continue; }
+    const l=loiChiThemTepCV(a[k],b[k]); if(l) return l; }
+  if(v.tepKy&&JSON.stringify(v.tepKy)!==JSON.stringify(vc.tepKy||null)){ const tat=Object.values(b).filter(Array.isArray).flat();
+    if(!v.tepKy.kho||!tat.some(f=>f&&f.kho===v.tepKy.kho)) return 'Bản đã ký phải là tệp có trong tờ trình'; }
+  return ''; }
+
 function viecTTr(u=S.me){ const r=[];
   (S.ttr||[]).forEach(d=>{ const b=buocTr(d);
     if(b&&laNguoiBuoc(b,u)) r.push({d,ten:{nd:'Trình tờ trình',ld:'Chờ bạn ký tờ trình',tp:'Chờ bạn ký tờ trình',tm:'Phòng bạn chủ trì xem xét',
