@@ -117,6 +117,33 @@
  },
  "ban": [
   {
+   "ban": 149,
+   "ngay": "11/12/2026",
+   "tom": "Hướng dẫn trong app: thêm bài Trợ lý PTB và Tuỳ chỉnh luồng duyệt; đổi chữ Công văn thành Văn bản",
+   "muc": [
+    {
+     "l": "chung",
+     "k": "moi",
+     "t": "📘 Hướng dẫn – quy định thêm 2 bài: 🤖 Hỏi trợ lý PTB (chat robot) và 📐 Tuỳ chỉnh luồng duyệt theo đơn vị. PTB trả lời câu “cách …” cũng đọc được 2 bài này.",
+     "anh": {
+      "chung": "thêm nội dung hướng dẫn"
+     },
+     "dl": "không",
+     "kt": "Mở Hướng dẫn – quy định → Hướng dẫn sử dụng"
+    },
+    {
+     "l": "cv",
+     "k": "giaodien",
+     "t": "Bài hướng dẫn văn bản ghi đúng nút ＋ Soạn văn bản, bắt buộc PDF trước khi trình ký, chỉ văn thư của sổ cấp số; tên quyền nhóm 📄 Văn bản.",
+     "anh": {
+      "cv": "chỉ đổi chữ"
+     },
+     "dl": "không",
+     "kt": "Hỏi PTB: Cách trình ký văn bản"
+    }
+   ]
+  },
+  {
    "ban": 148,
    "ngay": "11/12/2026",
    "tom": "Màn Luồng văn bản đổi chữ Công văn thành Văn bản cho khớp tên phân hệ",
