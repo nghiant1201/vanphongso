@@ -16,7 +16,7 @@ function vaiHD(u){ u=u||S.me; const v=[]; const t=(k,f)=>{ try{ if(f()) v.push(k
   t('vt',()=>typeof laVT==='function'&&laVT(u)); t('kt',()=>coQuyen(u,'dnttKeToan'));
   t('tk',()=>(S.thuKy||[]).some(x=>x.tk===u)); t('ld',()=>(typeof laLanhDao==='function'&&laLanhDao(U(u)))||(S.org||[]).some(o=>o.head===u));
   t('qt',()=>laQuanTri(u)); return v; }
-const hopVaiHD = (b,v) => (b.vai||[]).some(k=>v.includes(k));
+const hopVaiHD = (b,v) => [].concat(b.vai||[]).some(k=>v.includes(k));   /* bản 172: bài có vai dạng chuỗi làm trang Hướng dẫn lỗi */
 const tabHDds = () => (HD.d&&HD.d.tab)||[];
 
 function trangHD(){

@@ -1598,3 +1598,7 @@ body:has(#chat-o) .tl-nut{bottom:calc(170px + env(safe-area-inset-bottom))}
 .tl-nut.dang-keo{cursor:grabbing;opacity:.85;box-shadow:0 8px 22px rgba(0,0,0,.35)}
 /* bản 167: thu hồi chỉ đạo */
 .cd-thuhoi{margin-left:auto;color:#c62828;font-weight:700;cursor:pointer;white-space:nowrap} .cd-bo{color:#c62828;cursor:pointer;white-space:nowrap;margin-left:6px}
+/* bản 172 (anh 11/12/2026: hộp Giao người phản hồi công văn – tên người tràn khỏi nút / bị cắt): nút rộng theo tên, đủ chỗ thì giãn đều, tên quá dài mới cắt "…" */
+.chon-nhanh .nut{flex:1 1 auto;min-width:110px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nut-vai{overflow:hidden} .nut-vai>*{min-width:0}
+@media (max-width:767px){ .thanhtren .phai{flex-shrink:0} .thanhtren .tieude{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} }   /* bản 172: tiêu đề trang dài co lại (…) thay vì ép mất tên người ở góc phải */

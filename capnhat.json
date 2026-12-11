@@ -117,6 +117,33 @@
  },
  "ban": [
   {
+   "ban": 172,
+   "ngay": "11/12/2026",
+   "tom": "Sửa chữ tràn khỏi nút: hộp chọn người, thanh trên điện thoại; trang Hướng dẫn không mở được",
+   "muc": [
+    {
+     "l": "cv",
+     "k": "sua",
+     "t": "Hộp Giao người phản hồi công văn (và các hộp chọn nhanh khác): tên người tràn ra ngoài / bị cắt. Nay nút rộng theo tên, đủ chỗ giãn đều, tên quá dài mới cắt “…”.",
+     "anh": {
+      "cv": "chọn người dễ đọc"
+     },
+     "dl": "không",
+     "kt": "Công văn đến → Giao người phản hồi"
+    },
+    {
+     "l": "chung",
+     "k": "sua",
+     "t": "Điện thoại: trang có tiêu đề dài (Hồ sơ & chữ ký, Loại đề xuất, Luồng văn bản) ép mất tên người ở góc phải – nay tiêu đề co lại “…”. Trang Hướng dẫn – quy định báo lỗi với một số tài khoản – đã sửa. Đã quét toàn bộ trang + 22 hộp thường dùng ở 3 khổ máy tính / iPad / điện thoại.",
+     "anh": {
+      "chung": "không còn chữ tràn"
+     },
+     "dl": "không",
+     "kt": "Điện thoại → Hồ sơ & chữ ký của tôi"
+    }
+   ]
+  },
+  {
    "ban": 171,
    "ngay": "11/12/2026",
    "tom": "Cấp số công văn: chỉnh to / nhỏ số được tự do, hiện cỡ chữ (pt)",
