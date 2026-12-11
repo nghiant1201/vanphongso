@@ -101,7 +101,7 @@ function trangChat(){
       ${duocChiDao()?`<div class="hang cd-hang" style="margin-top:8px"><button class="nut cam-nut" onclick="moChiDao()">📌 Gửi thành chỉ đạo</button><span class="ghi-chu an-dt">Chỉ đạo = có người nhận + hạn, tự thành việc, người nhận phải bấm “Đã nhận”.</span></div>`:''}
     </div></div>${UI.chatKho?veKho(ch):''}</div>
   </div></div>`; }
-function tinHtml(m, truoc){ if(m.he) return `<div class="tin-he">${esc(m.t)} · ${gioVN(m.at)}</div>`; const u=U(m.u), laToi=m.u===S.me; const lienTiep=truoc&&truoc.u===m.u&&!m.chidao&&(new Date(m.at)-new Date(truoc.at))<5*60000;
+function tinHtml(m, truoc){ if(m.thuHoiKho&&m.thuHoiKho.some(id=>!DA_DON_TH.has(id))) setTimeout(donTepThuHoiCT,0); if(m.he) return `<div class="tin-he">${esc(m.t)} · ${gioVN(m.at)}</div>`; const u=U(m.u), laToi=m.u===S.me; const lienTiep=truoc&&truoc.u===m.u&&!m.chidao&&(new Date(m.at)-new Date(truoc.at))<5*60000;
   const goc=m.reply?S.msgs.find(x=>x.id===m.reply):null;
   return `<div class="tin ${laToi?'cua-toi':''} ${lienTiep?'lien':''} ${UI.chatNhay===m.id?'nhay':''} ${UI.tinMo===m.id?'mo':''}" id="tin-${m.id}">${laToi?'':(lienTiep?'<span class="cho-anh"></span>':anh(u,34))}<div class="tin-than">
     ${lienTiep||laToi?'':`<div class="tin-dau"><b>${esc(u.name)}</b> <span class="an-dt">· ${esc(u.title)}</span></div>`}
@@ -241,8 +241,16 @@ const GIO_THU_HOI_TIN=24;
 const thuHoiDuocTin = m => !!m&&!m.he&&!m.chidao&&m.u===S.me&&(Date.now()-new Date(m.at))<GIO_THU_HOI_TIN*3600000;
 function thuHoiTin(id){ const m=S.msgs.find(x=>x.id===id); if(!thuHoiDuocTin(m)){ toast(`Chỉ thu hồi được tin của mình trong ${GIO_THU_HOI_TIN} giờ`); return; }
   hoi('Thu hồi tin nhắn này? Mọi người trong cuộc trò chuyện sẽ không còn thấy nội dung và tệp đính kèm.',()=>{
+    const kho=(m.files||[]).map(f=>f.kho).filter(Boolean); if(kho.length) m.thuHoiKho=kho;   /* bản 170: máy khác biết tệp nào phải xoá bản lưu tạm */
     Object.assign(m,{he:true, t:`${toi().name} đã thu hồi một tin nhắn`, files:[], tag:[], pin:false, reply:null, thuHoi:new Date().toISOString()});
-    if(UI.chatTraLoi===id) UI.chatTraLoi=null; luu(); toast('Đã thu hồi tin nhắn'); ve(); }); }
+    if(UI.chatTraLoi===id) UI.chatTraLoi=null; luu(); donTepThuHoiCT(); toast('Đã thu hồi tin nhắn'); ve(); }); }
+/* bản 170: tệp của tin đã thu hồi ⇒ mọi máy xoá bản đã cất (IndexedDB + bộ nhớ), trừ khi tệp còn nằm ở bản ghi khác (đã chuyển tiếp…).
+   Máy chủ đã chặn tải (hết tham chiếu); lấy tệp luôn hỏi lại máy chủ (cache no-cache) nên bản đệm HTTP cũ không dùng lại được. */
+const DA_DON_TH=new Set();
+function donTepThuHoiCT(){ if(typeof boTepMayTai!=='function') return;
+  (S.msgs||[]).forEach(m=>(m.thuHoiKho||[]).forEach(id=>{ if(DA_DON_TH.has(id)) return; DA_DON_TH.add(id);
+    if(typeof timMucTep==='function'&&timMucTep(id)) return; boTepMayTai(id); })); }
+setTimeout(()=>{ try{ donTepThuHoiCT(); }catch(e){} },1500);
 function ghimTin(id){ const m=S.msgs.find(x=>x.id===id); m.pin=!m.pin; luu(); ve(); }
 const nhomDaTan = ch => !!(ch&&ch.startsWith('n:')&&(NH(ch.slice(2))||{}).giaiTan);
 async function guiTin(){ UI.chatXaDay=false;

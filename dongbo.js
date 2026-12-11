@@ -225,7 +225,7 @@ layTep = async function(id){
   const b = await _layTepGoc(id); if(b || !DB.bat || !DB.token) return b;
   /* bản 129: tệp cũ có thể nằm ở kho Google Drive – máy chủ lấy về mất vài giây ⇒ báo cho người dùng khỏi tưởng treo */
   const hen = setTimeout(()=>toast('⏳ Đang lấy tệp từ kho lưu trữ…'), 900);
-  try{ const r = await fetch('/api/tep/'+encodeURIComponent(id), {headers:hdVaiDB({Authorization:'Bearer '+DB.token})}); clearTimeout(hen);
+  try{ const r = await fetch('/api/tep/'+encodeURIComponent(id), {headers:hdVaiDB({Authorization:'Bearer '+DB.token}), cache:'no-cache'}); clearTimeout(hen);   /* bản 170: luôn hỏi lại máy chủ – tệp đã thu hồi / mất quyền không lấy từ bản đệm cũ */
     if(r.ok){ const x = await r.blob(); await _catTepGoc(id, x); return x; }
     if(r.status===503) toast('Chưa lấy được tệp từ kho lưu trữ – thử lại sau ít phút'); }catch(e){ clearTimeout(hen); }
   return null; };

@@ -47,7 +47,7 @@ function layTep(id){ return new Promise(ok=>{ try{ const r=indexedDB.open('vanph
 function phienMC(){ for(const [kho,k] of [[sessionStorage,'vanphongso_tab'],[localStorage,'vanphongso_token']]){ try{ const p=JSON.parse(kho.getItem(k)||'null'); if(p&&p.token) return p.token; }catch(e){} } return null; }
 async function layTepMC(id){ const tk=phienMC(); if(!tk||location.protocol==='file:') return null;
   try{ const h={Authorization:'Bearer '+tk}, v=APP&&APP.vaiThuDB?APP.vaiThuDB():''; if(v) h['X-Vai-Thu']=v;   /* bản 157: xem với vai (chế độ thử) */
-    const r=await fetch('api/tep/'+encodeURIComponent(id),{headers:h,cache:v?'no-store':'default'}); return r.ok?await r.blob():null; }catch(e){ return null; } }
+    const r=await fetch('api/tep/'+encodeURIComponent(id),{headers:h,cache:v?'no-store':'no-cache'}); return r.ok?await r.blob():null; }catch(e){ return null; } }
 function napPdfJs(){ if(window.pdfjsLib) return Promise.resolve(pdfjsLib);
   return new Promise((ok,loi)=>{ const s=document.createElement('script'); s.src=CDN+'pdf.js/3.11.174/pdf.min.js';
     s.onload=()=>{ pdfjsLib.GlobalWorkerOptions.workerSrc=CDN+'pdf.js/3.11.174/pdf.worker.min.js'; ok(pdfjsLib); };
