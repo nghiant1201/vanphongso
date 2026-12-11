@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 164,
+   "ngay": "11/12/2026",
+   "tom": "Tệp đăng trên bảng tin nay tải được bản có dấu chìm",
+   "muc": [
+    {
+     "l": "bangtin",
+     "k": "sua",
+     "t": "Tệp PDF / ảnh trên bảng tin mở ra mang tên “Tệp”, app không biết là PDF nên chỉ cho tải bản gốc. Đã sửa: app tìm đúng tệp của bảng tin; thiếu tên thì đọc đầu tệp để nhận PDF / ảnh – có lại nút “⬇ Tải bản có dấu chìm”.",
+     "anh": {
+      "bangtin": "tải tệp bảng tin có dấu chìm"
+     },
+     "dl": "không",
+     "kt": "Bảng tin → mở tệp PDF → Tải về → có Tải bản có dấu chìm"
+    }
+   ]
+  },
+  {
    "ban": 163,
    "ngay": "11/12/2026",
    "tom": "Chat – Đơn vị & phòng ban: mở ra chỉ thấy các cấp lớn, phòng con thu gọn, nhánh thu gọn hiện tổng tin chưa đọc",

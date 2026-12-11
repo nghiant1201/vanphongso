@@ -34,7 +34,7 @@
 /* Trang xem tệp mở ở TAB MỚI – app ở tab cũ giữ nguyên nội dung đang làm.
    Bản mẫu: đọc nội dung tệp từ kho IndexedDB của trình duyệt (cùng máy). Bản thật: tải từ máy chủ theo quyền. */
 const CDN='thuvien/';
-const q=new URLSearchParams(location.hash.slice(1)), id=q.get('id'), ten=q.get('ten')||'Tệp', loai=q.get('loai')||'';
+const q=new URLSearchParams(location.hash.slice(1)), id=q.get('id'); let ten=q.get('ten')||'Tệp', loai=q.get('loai')||'';
 const $=s=>document.querySelector(s), esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const coTep=n=>n>=1048576?(n/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(n/1024))+' KB';
 function dong(){ window.close(); setTimeout(()=>{ location.href='./'; },200); }
@@ -57,6 +57,7 @@ const APP=(()=>{ try{ if(window.opener&&window.opener.ttTepTai) return window.op
 let TT={chiXem:false}, BLOB=null, KY=false;
 async function ganTaiXem(blob){ BLOB=blob; const t=$('#tai');
   if(!APP){ t.innerHTML=`<span class="nut" title="Đóng tab này, bấm lại tệp trong app để tải">⬇ Tải từ app</span>`; return; }
+  if(APP.nhanLoaiTepTai){ try{ const g=await APP.nhanLoaiTepTai({ten,loai},blob); ten=g.ten; loai=g.loai; }catch(e){} }   /* bản 164: thiếu tên / loại ⇒ đọc đầu tệp (PDF / ảnh mới có bản dấu chìm) */
   try{ TT=await APP.ttTepTai(id); }catch(e){}
   if(TT.chiXem&&TT.duocTai===false){ t.innerHTML=TT.sua?`<button class="nut" onclick="hopTai()" title="Tệp bảo mật cao – bấm để bỏ khoá">🔒 Chỉ xem</button>`:`<span class="nut">🔒 Chỉ xem</span>`; dauMH(); return; }
   try{ KY=/pdf$/i.test(loai)||/\.pdf$/i.test(ten)?APP.laPdfKySo(await blob.arrayBuffer()):false; }catch(e){ KY=true; }

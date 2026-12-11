@@ -152,8 +152,15 @@ function coDauChimTai(f, laPdfKy){ return (laPdf(f)&&!laPdfKy) || /^image\/(jpeg
 function tenDauChim(ten){ const m=/^(.*?)(\.[^.]+)?$/.exec(ten||'tep'); return m[1]+'_noibo'+(m[2]||''); }
 
 /* ---- hộp tải ---- */
+/* bản 164: thiếu tên / loại (vd mở từ tab rời, tệp chỗ lạ) ⇒ đọc đầu tệp để biết là PDF hay ảnh – đúng loại mới có bản dấu chìm */
+async function nhanLoaiTepTai(f, blob){ if(laPdf(f)||/^image\//i.test(f.loai||'')) return f;
+  try{ const d=new Uint8Array(await blob.slice(0,12).arrayBuffer()), h=String.fromCharCode(...d);
+    const loai=h.startsWith('%PDF')?'application/pdf':(d[0]===0xFF&&d[1]===0xD8)?'image/jpeg':(d[0]===0x89&&h.slice(1,4)==='PNG')?'image/png':(h.startsWith('RIFF')&&h.slice(8,12)==='WEBP')?'image/webp':(blob.type||'');
+    if(!loai) return f; const duoi={'application/pdf':'.pdf','image/jpeg':'.jpg','image/png':'.png','image/webp':'.webp'}[loai]||'';
+    const ten=f.ten||'Tệp'; return Object.assign({},f,{loai, ten: duoi&&!ten.toLowerCase().endsWith(duoi)&&!/\.[a-z0-9]{2,5}$/i.test(ten)?ten+duoi:ten}); }catch(e){ return f; } }
 let TAI_TEP = null;
-async function moHopTai(id, tenGoi){ const f=timMucTep(id)||{ten:tenGoi||'Tệp', loai:''}; const blob=await layTep(id); if(!blob){ toast('Không lấy được tệp'); return; }
+async function moHopTai(id, tenGoi){ let f=timMucTep(id)||{ten:tenGoi||'Tệp', loai:''}; const blob=await layTep(id); if(!blob){ toast('Không lấy được tệp'); return; }
+  f=await nhanLoaiTepTai(f,blob);
   const tt=await ttTepTai(id), ky=laPdf(f)?laPdfKySo(await blob.arrayBuffer()):false, dau=coDauChimTai(f,ky), khoaTai=tt.chiXem&&tt.duocTai===false; TAI_TEP={id,f,blob,tt};   /* bản 144: tệp bảo mật – người được gán tải được (ghi vết) */
   const ai=tt.ai&&U(tt.ai);
   hopNho(`<h3 style="margin:0 0 4px">⬇ Tải tệp</h3><div class="mot-dong" style="margin-bottom:10px"><b>${esc(f.ten)}</b></div>

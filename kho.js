@@ -102,4 +102,8 @@ function timMucTep(id){ const tim=ds=>(ds||[]).find(f=>f.kho===id);
   if(typeof tepHoSo==='function') for(const d of [...(S.dntt||[]),...(S.ttr||[]),...(S.dx||[])]){ const x=tim(tepHoSo(d)); if(x) return x; }
   for(const t of (S.tb||[])){ const d=t.di; if(d&&d.k==='tep'&&d.id===id&&t.u===S.me) return {kho:id,ten:d.ten||'Tệp',loai:d.loai||''}; }   /* bản 153: tệp bảo mật được chia sẻ qua thông báo */
   for(const e of (S.lichHen||[])) for(const v of Object.values(e.taiLieu||{})){ const x=tim(v); if(x) return x; }   /* bản 61: tài liệu đọc trước của cuộc họp */
-  return null; }
+  for(const p of (S.tin||[])){ const x=tim(p.files)||tim(p.anh); if(x) return x; }   /* bản 164 (anh 11/12/2026): tệp bảng tin – thiếu thì mở ra tên "Tệp", không biết là PDF nên không có bản dấu chìm */
+  return timTepSau(S,id,0); }
+function timTepSau(v,id,sau){ if(sau>7||!v||typeof v!=='object') return null;   /* dự phòng: tệp nằm ở chỗ khác chưa liệt kê */
+  if(!Array.isArray(v)&&v.kho===id&&v.ten) return v;
+  for(const x of Array.isArray(v)?v:Object.values(v)){ const r=timTepSau(x,id,sau+1); if(r) return r; } return null; }
