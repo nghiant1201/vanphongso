@@ -444,6 +444,7 @@ function xoaLoaiDX(id){ hoi('Xoá loại đề xuất này?',()=>{ const tr=boTh
    '' = được; chuỗi = lý do từ chối. Cùng luật với giao diện ⇒ sửa 1 chỗ. */
 function loiTaoMuc(k,v,vc,u){ const luu=S.me; S.me=u; try{
     if((k==='luongVB'||k==='loaiVB')&&typeof loiGhiLVB==='function') return loiGhiLVB(k,v,vc,u);   /* bản 137 */
+    if(k==='__ganBM'&&typeof loiGanBM==='function') return loiGanBM(v,u);   /* bản 154: gán người xem tệp bảo mật */
     if(k==='cv'&&typeof loiLuongCV==='function'){ const l=loiLuongCV(v,vc,u); if(l) return l; }
     if(k==='cv'&&typeof loiGhiCV==='function'){ const l=loiGhiCV(v,vc,u); if(l) return l; }   /* bản 143: cấp số + bắt buộc PDF */   /* bản 141: ghi bước luồng công văn */
     if(k==='msgs'&&v&&v.chidao&&!(vc&&vc.chidao)&&!duocChiDao(u)) return 'Chỉ trưởng / phó đơn vị, lãnh đạo mới gửi được chỉ đạo';

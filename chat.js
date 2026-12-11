@@ -66,7 +66,9 @@ function trangChat(){
     <button class="nut chinh to" style="width:100%" onclick="moNhanToi()">🔍 Tìm người, đơn vị để nhắn</button>
     ${ghim.length?`<div class="chat-nhom">⭐ Hay vào</div><div class="cay">${ghim.map(c=>muc(c,icKenh(c),tenKenh(c))).join('')}</div>`:''}
     ${veLienHeBen()}
-    <div class="chat-nhom">🏢 Đơn vị & phòng ban</div><div class="cay">${cay(GOC_TC())}</div>
+    ${(()=>{ /* bản 154 (anh 11/12/2026): "Đơn vị & phòng ban" MẶC ĐỊNH THU GỌN mỗi lần vào (cả điện thoại) – bấm tiêu đề để mở; tiêu đề hiện tổng tin chưa đọc */
+      const mo=!!UI.chatCayMo, nChua=ks.filter(c=>c.startsWith('k:')).reduce((t,c)=>t+soChuaDoc(c),0);
+      return `<div class="chat-nhom hang nhom-cay" role="button" tabindex="0" aria-expanded="${mo}" onclick="UI.chatCayMo=${!mo};ve()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" style="cursor:pointer">🏢 Đơn vị & phòng ban${!mo&&nChua?` <span class="nhan lam" title="Tin chưa đọc">${nChua}</span>`:''}<span style="margin-left:auto;font-weight:700">${mo?'▾ Thu gọn':'▸ Mở'}</span></div>${mo?`<div class="cay">${cay(GOC_TC())}</div>`:''}`; })()}
     <div class="chat-nhom hang">👥 Nhóm<button class="nut nho" style="margin-left:auto" onclick="moNhom()">＋ Tạo nhóm</button></div>${nhoms.length?`<div class="cay">${nhoms.map(c=>muc(c,'👥',tenKenh(c))).join('')}</div>`:'<div class="ghi-chu">Chưa có nhóm. Tạo nhóm để mời người ở nhiều đơn vị.</div>'}
     <div class="chat-nhom">👤 Chat riêng</div>${rieng.length?`<div class="cay">${rieng.map(c=>muc(c,'👤',tenKenh(c))).join('')}</div>`:'<div class="ghi-chu">Bấm “🔍 Tìm người, đơn vị để nhắn” và gõ tên người.</div>'}
   </div>
@@ -433,10 +435,10 @@ const dsLienHe = (u=S.me) => ((S.lienHe||{})[u]||[]).filter(x=>U(x));
 const laLienHe = (a,b) => dsLienHe(a).includes(b);
 const dvsCua = uid => [...new Set([U(uid).org,...kiemNhiem(uid).map(k=>k.o.id)].map(oid=>donViCua({org:oid}).id))];   /* bản 55: tính cả đơn vị kiêm nhiệm */
 const cungDonVi = (a,b) => { const x=dvsCua(a); return dvsCua(b).some(d=>x.includes(d)); };
-function nhanDuoc(a,b){ if(a===b) return true; if(cungDonVi(a,b)||laLienHe(a,b)) return true;
+function nhanDuoc(a,b,khongLS){ if(a===b) return true; if(cungDonVi(a,b)||laLienHe(a,b)) return true;
   if(phamViThem(a).includes(U(b).org)) return true;                      /* lãnh đạo nhắn được người trong phạm vi mình, BGĐ / VP Công ty nhắn được mọi người */
   if(laBGDCty(b)||laVPCty(b)||donViDungDau(b).some(o=>cayDuoi(o.id).includes(U(a).org))) return true; /* ai cũng nhắn được cấp trên của mình, BGĐ, Văn phòng Cty */
-  return S.msgs.some(m=>m.ch===kenhRieng(a,b)&&!m.he); }                          /* đã từng nhắn thì giữ nguyên */
+  return !khongLS&&S.msgs.some(m=>m.ch===kenhRieng(a,b)&&!m.he); }                          /* đã từng nhắn thì giữ nguyên (khongLS: bản 154 – máy chủ xét không cần lịch sử tin) */
 const loiMoiGiua = (a,b) => (S.loiMoi||[]).find(x=>x.tt==='cho'&&((x.tu===a&&x.den===b)||(x.tu===b&&x.den===a)));
 const loiMoiDen = (u=S.me) => (S.loiMoi||[]).filter(x=>x.tt==='cho'&&x.den===u&&U(x.tu));
 const loiMoiDi = (u=S.me) => (S.loiMoi||[]).filter(x=>x.tt==='cho'&&x.tu===u&&U(x.den));

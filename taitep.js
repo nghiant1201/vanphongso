@@ -16,18 +16,28 @@ async function ttTepTai(id){   // {chiXem, sua, ai, luc, xem:[uid], khongXem}
 /* bản 136 (anh chốt 10/12/2026): HĐQT + Ban Tổng Giám đốc (hangCD 0–4) xem được MỌI tệp bảo mật cao – vẫn không tải. Máy chủ: __vai.ld */
 function laLDXemTai(u){ return !!u&&typeof hangCD==='function'&&hangCD(u)<=4; }
 async function datChiXemTai(id, bat, xem, truoc){ xem=[...new Set(xem||[])]; if(bat&&!xem.length) xem=[nguoiTaiTep().u.id];   /* chưa chọn ai ⇒ chỉ mình xem (danh sách rỗng ở máy chủ = kiểu cũ: ai thấy tin đều xem) */
-  if(typeof DB!=='undefined'&&DB.bat&&DB.token){ const d=await apiDB('/api/taitep/khoa',{json:{id,bat:!!bat,xem}}); if(!d.ok){ toast(d.loi||'Không đổi được'); return false; } if(bat) baoNgoaiBM(id,xem,truoc); return true; }
+  if(typeof DB!=='undefined'&&DB.bat&&DB.token){ const d=await apiDB('/api/taitep/khoa',{json:{id,bat:!!bat,xem,ch:kenhCuaTepBM(id)||''}}); if(!d.ok){ toast(d.loi||'Không đổi được'); return false; } if(bat) baoNgoaiBM(id,xem,truoc); return true; }
   S.tepChiXem=S.tepChiXem||{}; if(bat) S.tepChiXem[id]={u:nguoiTaiTep().u.id, at:new Date().toISOString(), xem}; else delete S.tepChiXem[id]; if(bat) baoNgoaiBM(id,xem,truoc,true); luu(); return true; }
-/* bản 153 (anh chốt 11/12/2026): gán người xem mà người đó KHÔNG ở trong cuộc trò chuyện chứa tệp (VD TGĐ gửi ở kênh XNTL, gán chị Lan phòng CNTT)
-   ⇒ người đó nhận thông báo "🔒 … chia sẻ tệp bảo mật", bấm là mở thẳng tệp (di.k='tep'). Họ KHÔNG được vào kênh, không đọc tin khác.
-   Chỉ báo người MỚI thêm (so với danh sách trước), không báo người đã ở trong cuộc trò chuyện. Tệp không nằm trong chat (văn bản, hồ sơ…) ⇒ báo mọi người mới thêm. */
-function kenhCuaTepBM(kho){ if(!kho) return null; const m=(S.msgs||[]).find(x=>(x.files||[]).some(f=>f.kho===kho)); if(m) return m.ch;
+/* bản 153→154 (anh chốt 11/12/2026 "đổi sang nhắn riêng"): gán người xem mà người đó KHÔNG ở trong cuộc trò chuyện chứa tệp
+   (VD TGĐ gửi ở kênh XNTL, gán chị Lan phòng CNTT) ⇒ app TỰ NHẮN RIÊNG cho người đó 1 tin kèm ĐÚNG tệp đó (cùng mã tệp, cùng danh sách khoá –
+   không tạo bản tệp mới): tìm lại được trong Chat riêng / Kho lưu trữ, trả lời được, người gửi thấy "Đã xem". Họ KHÔNG vào được kênh gốc.
+   Chỉ nhắn người MỚI thêm. MỌI NƠI (chat, văn bản, hồ sơ) chỉ gán được người cùng cuộc trò chuyện hoặc người mình NHẮN RIÊNG ĐƯỢC (nhanDuoc, không xét
+   lịch sử tin) – máy chủ kiểm lại bằng loiGanBM (không có kênh vẫn kiểm). Tệp ngoài chat: người mới thêm nhận thông báo di.k='tep' thay vì tin nhắn. */
+function duocGanBM(a,b,ch){ if(a===b) return true; const A=U(a); if(!A||!U(b)) return false; if(typeof laQTHT==='function'&&laQTHT(A)) return true;
+  if(ch&&typeof thayKenh==='function'&&thayKenh(ch,a)&&thayKenh(ch,b)) return true;
+  return typeof nhanDuoc==='function'&&nhanDuoc(a,b,true); }
+function loiGanBM(v,u){ const ch=v&&typeof v.ch==='string'?v.ch:'', sai=((v&&v.moi)||[]).filter(x=>!duocGanBM(u,String(x),ch));
+  return sai.length?'Không gán được '+sai.slice(0,5).map(x=>(U(x)||{}).name||x).join(', ')+' – chưa kết nối nhắn riêng (gửi lời mời Liên hệ trước)':''; }
+function kenhCuaTepBM(kho){ if(!kho) return null; const m=(S.msgs||[]).find(x=>!x.chiaBM&&(x.files||[]).some(f=>f.kho===kho)); if(m) return m.ch;   /* bỏ tin nhắn riêng chia sẻ (chiaBM) */
   if((UI.chatTep||[]).some(f=>f.kho===kho)&&UI.chatKenh) return UI.chatKenh; return null; }
 function trongKenhBM(ch){ return new Set(ch&&typeof thanhVienKenh==='function'?thanhVienKenh(ch).map(u=>u.id):[]); }
 function baoNgoaiBM(kho, xem, truoc, khongLuu){ try{ const me=nguoiTaiTep().u.id, cu=new Set(truoc||[]), ch=kenhCuaTepBM(kho), trong=trongKenhBM(ch);
-    const ds=(xem||[]).filter(u=>u!==me&&!cu.has(u)&&!trong.has(u)); if(!ds.length) return 0;
+    const ds=(xem||[]).filter(u=>u!==me&&!cu.has(u)&&!trong.has(u)&&U(u)); if(!ds.length) return 0;
     const f=timMucTep(kho)||(UI.chatTep||[]).find(x=>x.kho===kho)||{}, ten=(f.ten&&!f.khoaBM?f.ten:'Tệp').slice(0,120);
-    baoTin(ds,'chat',`🔒 ${U(me).name} chia sẻ tệp bảo mật “${ten}” cho anh/chị${ch?' (từ '+tenKenh(ch)+')':''} – bấm để xem`,{k:'tep',id:kho,ten,loai:f.loai||''},{nhac:1});
+    if(ch&&typeof kenhRieng==='function'){ const now=new Date().toISOString(), tep=Object.assign({},f,{kho}); delete tep.khoaBM;
+      ds.forEach(u=>{ const mm={id:uid('m'),ch:kenhRieng(me,u),u:me,t:`🔒 Chia sẻ tệp bảo mật từ “${tenKenh(ch)}” – chỉ người được gán mới xem`,at:now,reply:null,pin:false,chidao:null,seen:[],tag:[],files:[tep],chiaBM:1};
+        S.msgs.push(mm); if(typeof baoTinChat==='function') baoTinChat(mm); }); }
+    else baoTin(ds,'chat',`🔒 ${U(me).name} chia sẻ tệp bảo mật “${ten}” cho anh/chị – bấm để xem`,{k:'tep',id:kho,ten,loai:f.loai||''},{nhac:1});
     if(!khongLuu) luu(); return ds.length; }catch(e){ console.warn('baoNgoaiBM',e); return 0; } }
 function moTepTB(d){ if(!d||!d.id) return; moTep(d.id); }
 /* bản 134 (anh chốt 10/12/2026): tệp bảo mật cao CHỈ NGƯỜI ĐƯỢC GÁN MỚI XEM. Máy chủ không đưa tệp cho người ngoài danh sách (duocXemTep);
@@ -71,24 +81,25 @@ function hopChonXemTai(doc, dsDau, xong, huy, ch){ const W=doc.defaultView, chon
     <b style="font-size:17px">👥 Ai được xem tệp bảo mật?</b><div>Chỉ người được chọn (và anh/chị) mới <b>xem và tải</b> được tệp – mọi lần tải ghi vết. <b>Hội đồng quản trị và Ban Tổng Giám đốc luôn xem được</b> (tải được nếu có tên).</div>
     <select class="cx-dv" style="font:inherit;padding:6px"><option value="">＋ Thêm cả phòng / đơn vị…</option>${S.org.map(o=>`<option value="${esc(o.id)}">${esc(tenNgan(o))}</option>`).join('')}</select>
     <input class="cx-tim" placeholder="Tìm tên…" style="font:inherit;padding:7px;border:1px solid #c5ccd3;border-radius:6px">
-    ${ch?`<div>Đầu danh sách là người <b>trong “${esc(tenKenh(ch))}”</b>. Chọn người <b>ngoài</b> cuộc trò chuyện thì họ nhận <b>thông báo</b> để mở thẳng tệp (không đọc được tin khác).</div>`:''}
+    ${ch?`<div>Đầu danh sách là người <b>trong “${esc(tenKenh(ch))}”</b>. Chọn người <b>ngoài</b> cuộc trò chuyện thì app <b>nhắn riêng</b> cho họ kèm tệp (họ không đọc được tin khác). Chỉ chọn được người anh/chị nhắn riêng được.</div>`:''}
     <div class="cx-ds" style="overflow:auto;flex:1;min-height:160px;border:1px solid #d5dbe1;border-radius:8px;padding:4px 8px"></div>
     <div class="cx-so" style="font-weight:600"></div>
     <div style="display:flex;gap:8px;justify-content:flex-end"><button class="cx-huy nut" style="font:inherit;padding:7px 14px">Huỷ</button><button class="cx-ok nut chinh" style="font:inherit;padding:7px 14px;background:#0b6e99;color:#fff;border:0;border-radius:6px">Lưu</button></div></div>`;
   doc.body.appendChild(h); const $h=c=>h.querySelector(c);
-  const dong=u=>`<label style="display:flex;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid #eef1f4"><input type="checkbox" data-u="${esc(u.id)}" ${chon.has(u.id)?'checked':''}><span style="min-width:0"><b>${esc(u.name)}</b> – ${esc(u.title||'')}${ch&&!trong.has(u.id)&&chon.has(u.id)?' · <b>🔔 nhận thông báo</b>':''}</span></label>`;
+  const gan=id=>duocGanBM(me,id,ch);   /* bản 154: chỉ người cùng cuộc trò chuyện hoặc mình nhắn riêng được */
+  const dong=u=>{ const g=gan(u.id); return `<label style="display:flex;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid #eef1f4${g?'':';opacity:.55'}"><input type="checkbox" data-u="${esc(u.id)}" ${chon.has(u.id)?'checked':''} ${g||chon.has(u.id)?'':'disabled'}><span style="min-width:0"><b>${esc(u.name)}</b> – ${esc(u.title||'')}${ch&&!trong.has(u.id)?(g?(chon.has(u.id)?' · <b>💬 nhận tin nhắn riêng</b>':''):' · <b>chưa kết nối – gửi lời mời Liên hệ trước</b>'):''}</span></label>`; };
   const nhan=t=>`<div style="padding:6px 0 2px;font-weight:700">${t}</div>`;
   const ve=()=>{ const q=($h('.cx-tim').value||'').toLowerCase().trim(), ds=S.users.filter(u=>u.id!==me&&u.trangThai!=='khoa'&&(!q||(u.name+' '+(u.title||'')).toLowerCase().includes(q)))
       .sort((a,b)=>(chon.has(b.id)-chon.has(a.id))||a.name.localeCompare(b.name,'vi'));
     let html;
     if(ch){ const c=ds.filter(u=>chon.has(u.id)), a=ds.filter(u=>!chon.has(u.id)&&trong.has(u.id)).slice(0,150), b=ds.filter(u=>!chon.has(u.id)&&!trong.has(u.id)).slice(0,q?80:40);
-      html=(c.length?nhan(`✅ Đã chọn (${c.length})`)+c.map(dong).join(''):'')+(a.length?nhan(`💬 Trong cuộc trò chuyện`)+a.map(dong).join(''):'')+(b.length?nhan(q?'🔔 Ngoài cuộc trò chuyện – sẽ nhận thông báo':'🔔 Ngoài cuộc trò chuyện – gõ tên để tìm thêm')+b.map(dong).join(''):''); }
+      html=(c.length?nhan(`✅ Đã chọn (${c.length})`)+c.map(dong).join(''):'')+(a.length?nhan(`👥 Trong cuộc trò chuyện`)+a.map(dong).join(''):'')+(b.length?nhan(q?'💬 Ngoài cuộc trò chuyện – sẽ nhận tin nhắn riêng':'💬 Ngoài cuộc trò chuyện – gõ tên để tìm thêm')+b.map(dong).join(''):''); }
     else html=ds.slice(0,80).map(dong).join('');
     $h('.cx-ds').innerHTML=html||'<div style="padding:8px">Không tìm thấy</div>';
     const ngoai=ch?[...chon].filter(id=>!trong.has(id)).length:0;
-    $h('.cx-so').textContent=chon.size?'Đã chọn '+chon.size+' người'+(ngoai?` – ${ngoai} người ngoài cuộc trò chuyện sẽ nhận thông báo`:''):'Chưa chọn ai – chỉ anh/chị xem được'; };
+    $h('.cx-so').textContent=chon.size?'Đã chọn '+chon.size+' người'+(ngoai?` – ${ngoai} người ngoài cuộc trò chuyện sẽ nhận tin nhắn riêng kèm tệp`:''):'Chưa chọn ai – chỉ anh/chị xem được'; };
   h.addEventListener('change',e=>{ const t=e.target; if(t.dataset&&t.dataset.u){ t.checked?chon.add(t.dataset.u):chon.delete(t.dataset.u); ve(); }
-    else if(t.classList.contains('cx-dv')&&t.value){ cayDuoi(t.value).forEach(o=>thanhVien(o).forEach(u=>{ if(u.id!==me&&u.trangThai!=='khoa') chon.add(u.id); })); t.value=''; ve(); } });
+    else if(t.classList.contains('cx-dv')&&t.value){ let bo=0; cayDuoi(t.value).forEach(o=>thanhVien(o).forEach(u=>{ if(u.id!==me&&u.trangThai!=='khoa'){ if(gan(u.id)) chon.add(u.id); else bo++; } })); t.value=''; ve(); if(bo) $h('.cx-so').textContent+=` · bỏ qua ${bo} người chưa kết nối`; } });
   $h('.cx-tim').addEventListener('input',ve); $h('.cx-huy').onclick=()=>{ h.remove(); if(huy) huy(); }; $h('.cx-ok').onclick=()=>{ h.remove(); xong([...chon]); }; ve(); $h('.cx-tim').focus(); }
 async function xinMaTai(id, kieu, lydo, ten){
   if(typeof DB!=='undefined'&&DB.bat&&DB.token){ const d=await apiDB('/api/taitep',{json:{id,kieu,lydo,ten}}); if(!d.ok) throw new Error(d.loi||'Máy chủ chưa ghi được nhật ký tải'); return d.ma; }

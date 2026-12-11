@@ -117,6 +117,44 @@
  },
  "ban": [
   {
+   "ban": 154,
+   "ngay": "11/12/2026",
+   "tom": "Tệp bảo mật gán người ngoài cuộc trò chuyện ⇒ tự nhắn riêng kèm tệp; chỉ gán được người mình nhắn riêng được; cây Đơn vị & phòng ban mặc định thu gọn",
+   "muc": [
+    {
+     "l": "chat",
+     "k": "moi",
+     "t": "Gán tệp bảo mật cho người không ở trong cuộc trò chuyện ⇒ app tự nhắn riêng cho họ 1 tin “🔒 Chia sẻ tệp bảo mật từ …” kèm đúng tệp đó (không tạo bản tệp mới): trả lời được, có Đã xem, tìm lại trong Chat riêng.",
+     "anh": {
+      "chat": "tin nhắn riêng tự động"
+     },
+     "dl": "tin chat mới có cờ chiaBM",
+     "kt": "TGĐ gửi tệp ở kênh XNTL, gán Đinh Thị Lan → Lan thấy tin trong Chat riêng với TGĐ"
+    },
+    {
+     "l": "chat",
+     "k": "baomat",
+     "t": "Chỉ gán người xem tệp bảo mật là người cùng cuộc trò chuyện hoặc người mình nhắn riêng được (cùng đơn vị, lãnh đạo, cấp trên, Liên hệ…); người chưa kết nối hiện xám. Máy chủ kiểm lại, không có cách vượt qua bằng giao diện.",
+     "anh": {
+      "chat": "hộp chọn người xem",
+      "cv": "tệp đính kèm văn bản cũng theo luật này"
+     },
+     "dl": "không",
+     "kt": "Nhân viên gán người đơn vị khác chưa kết nối → bị chặn"
+    },
+    {
+     "l": "chat",
+     "k": "giaodien",
+     "t": "Mục 🏢 Đơn vị & phòng ban trong Chat mặc định thu gọn mỗi lần vào (cả điện thoại, iPad); tiêu đề hiện tổng tin chưa đọc, bấm ▸ Mở để xem cây.",
+     "anh": {
+      "chat": "bên trái màn Chat"
+     },
+     "dl": "không",
+     "kt": "Vào Chat → mục Đơn vị & phòng ban đang thu"
+    }
+   ]
+  },
+  {
    "ban": 153,
    "ngay": "11/12/2026",
    "tom": "Tệp bảo mật: gán cho người ngoài cuộc trò chuyện thì họ nhận thông báo, bấm mở thẳng tệp",
