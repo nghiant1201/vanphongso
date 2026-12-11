@@ -123,7 +123,7 @@ function veManKy(){ const c=KY.cfg?KY.cfg.vb:CVv(KY.id); $('#ky-man')?.remove();
       <div class="ky-kt" id="ky-kt"><img src="${KY.anh}" alt="Chữ ký" draggable="false"><span class="ky-goc" id="ky-goc">◢</span></div></div></div>
     <div class="ky-duoi"><div class="ky-goi" id="ky-goi">${KY.cfg&&KY.cfg.goi?KY.cfg.goi:KY.pdf?'Kéo chữ ký tới chỗ ký trên trang. Kéo góc ◢ để to / nhỏ.':'Kéo chữ ký vào khung <b>Khu vực ký</b>. Kéo góc ◢ để to / nhỏ.'}</div>
       <div class="hang">${nhieu?`<button class="nut" onclick="doiTrangKy(-1)">‹</button><b>Trang ${KY.trang+1}/${KY.so}</b><button class="nut" onclick="doiTrangKy(1)">›</button>`:''}
-        ${KY.cfg&&KY.cfg.thanh?KY.cfg.thanh():''}<span class="nhom-co"><button class="nut" onclick="coKy(1/1.15)" title="Nhỏ lại">−</button><b>Cỡ</b><button class="nut" onclick="coKy(1.15)" title="To lên">＋</button></span>
+        ${KY.cfg&&KY.cfg.thanh?KY.cfg.thanh():''}<span class="nhom-co"><button class="nut" onclick="coKy(1/1.15)" title="Nhỏ lại">−</button><b>Cỡ<span id="ky-pt"></span></b><button class="nut" onclick="coKy(1.15)" title="To lên">＋</button></span>
         <button class="nut" onclick="datVaoO()">${KY.cfg&&KY.cfg.nutDat?KY.cfg.nutDat:'🎯 Đặt vào ô ký'}</button>
         <button class="nut ${KY.cfg&&KY.cfg.nutPhu?'':'chinh'} to" onclick="xacNhanKy()">${KY.cfg&&KY.cfg.nutPhu?'':'✅ '}${KY.cfg?esc(KY.cfg.nut||'Ký'):'Ký duyệt – chuyển văn thư'}</button></div></div>`;
   document.body.appendChild(m); ganKeoKy();
@@ -131,8 +131,12 @@ function veManKy(){ const c=KY.cfg?KY.cfg.vb:CVv(KY.id); $('#ky-man')?.remove();
   im.complete?xong():im.onload=xong; }
 function trangRect(){ return $('#ky-trang').getBoundingClientRect(); }
 function caoKy(){ const r=trangRect(); return KY.w*KY.tl*r.width/r.height; }   // chiều cao chữ ký theo tỷ lệ chiều cao trang
+/* bản 171 (anh 11/12/2026: "chọn chỉ ghi số thì không cho nhỏ nữa"): đóng SỐ / NGÀY bằng chữ thì cho nhỏ tới ~6 pt (trước đây chặn ở 5% bề rộng trang ≈ 18 pt cho số 3 chữ số);
+   chữ ký ảnh giữ mức cũ. Cạnh chữ "Cỡ" hiện cỡ chữ (pt) sẽ ghi vào PDF */
+const nhoNhatKy = () => KY&&KY.cfg&&KY.cfg.chu ? .008 : .05;
+function ptChuKy(){ return KY&&KY.bw&&KY.tl ? KY.w*KY.bw*KY.tl/1.35 : 0; }
 function datViTri(){ const k=$('#ky-kt'); if(!k) return; const h=caoKy();
-  KY.w=Math.max(.05,Math.min(.7,KY.w)); KY.x=Math.max(0,Math.min(1-KY.w,KY.x)); KY.y=Math.max(0,Math.min(1-h,KY.y));
+  KY.w=Math.max(nhoNhatKy(),Math.min(.7,KY.w)); const pc=$('#ky-pt'); if(pc){ const pt=ptChuKy(); pc.textContent=pt?' '+(Math.round(pt*2)/2).toString().replace('.',',')+' pt':''; } KY.x=Math.max(0,Math.min(1-KY.w,KY.x)); KY.y=Math.max(0,Math.min(1-h,KY.y));
   Object.assign(k.style,{left:KY.x*100+'%',top:KY.y*100+'%',width:KY.w*100+'%'}); kiemVao(); }
 function oKyRect(){ const o=$('#o-ky'); if(!o) return null; const r=trangRect(), b=o.getBoundingClientRect(); return {x:(b.left-r.left)/r.width,y:(b.top-r.top)/r.height,w:b.width/r.width,h:b.height/r.height}; }
 function kiemVao(){ const o=oKyRect(); if(!o){ KY.vao=!!KY.pdf; return; } const h=caoKy(), cx=KY.x+KY.w/2, cy=KY.y+h/2;
@@ -143,12 +147,12 @@ function datVaoO(dau){ const o=oKyRect();
   if(!o){ const r=trangRect(); KY.w=Math.min(KY.w,.28); KY.x=.62; KY.y=Math.max(0,.86-caoKy()); datViTri(); if(!dau) toast('Đã đặt chữ ký góc dưới bên phải — kéo tới đúng chỗ ký'); return; }
   const r=trangRect(), toiDaW=o.w*.92, toiDaH=o.h*.92*r.height/r.width/KY.tl;   // vừa khung theo cả rộng lẫn cao
   KY.w=Math.min(toiDaW,toiDaH); const h=caoKy(); KY.x=o.x+(o.w-KY.w)/2; KY.y=o.y+(o.h-h)/2; datViTri(); }
-function coKy(k){ const h=caoKy(), cx=KY.x+KY.w/2, cy=KY.y+h/2; KY.w*=k; KY.w=Math.max(.05,Math.min(.7,KY.w)); KY.x=cx-KY.w/2; KY.y=cy-caoKy()/2; datViTri(); }
+function coKy(k){ const h=caoKy(), cx=KY.x+KY.w/2, cy=KY.y+h/2; KY.w*=k; KY.w=Math.max(nhoNhatKy(),Math.min(.7,KY.w)); KY.x=cx-KY.w/2; KY.y=cy-caoKy()/2; datViTri(); }
 function ganKeoKy(){ const k=$('#ky-kt'), goc=$('#ky-goc'); let bd=null;
   const xuong=(e,loai)=>{ e.preventDefault(); e.stopPropagation(); try{ k.setPointerCapture(e.pointerId); }catch(_){} bd={loai,cx:e.clientX,cy:e.clientY,x:KY.x,y:KY.y,w:KY.w,r:trangRect()}; k.classList.add('dang'); };
   goc.onpointerdown=e=>xuong(e,'co'); k.onpointerdown=e=>{ if(e.target!==goc) xuong(e,'keo'); };
   k.onpointermove=e=>{ if(!bd) return; const dx=(e.clientX-bd.cx)/bd.r.width, dy=(e.clientY-bd.cy)/bd.r.height;
-    if(bd.loai==='keo'){ KY.x=bd.x+dx; KY.y=bd.y+dy; } else KY.w=Math.max(.05,bd.w+dx); datViTri(); };
+    if(bd.loai==='keo'){ KY.x=bd.x+dx; KY.y=bd.y+dy; } else KY.w=Math.max(nhoNhatKy(),bd.w+dx); datViTri(); };
   k.onpointerup=k.onpointercancel=()=>{ if(!bd) return; bd=null; k.classList.remove('dang');
     const o=oKyRect(); if(o&&!KY.vao){ const h=caoKy(), cx=KY.x+KY.w/2, cy=KY.y+h/2, g=.06;   // thả gần ô ký thì hút vào
       if(cx>o.x-g&&cx<o.x+o.w+g&&cy>o.y-g&&cy<o.y+o.h+g){ KY.x=Math.max(o.x,Math.min(o.x+o.w-KY.w,KY.x)); KY.y=Math.max(o.y,Math.min(o.y+o.h-h,KY.y)); datViTri(); } } }; }
@@ -161,7 +165,7 @@ async function docPdfKy(f){ if(!f) return; if(!/pdf$/i.test(f.type)&&!/\.pdf$/i.
     veManKy(); }
   catch(e){ toast('Không mở được PDF: '+e.message); } }
 async function veTrangPdf(){ const p=await KY.pdf.doc.getPage(KY.trang+1), cv=$('#ky-canvas'); if(!cv) return; const t=$('#ky-trang');
-  const vp1=p.getViewport({scale:1}), rong=t.clientWidth||600, sc=rong/vp1.width*Math.min(2,(window.devicePixelRatio||1)*1.5), vp=p.getViewport({scale:sc});
+  const vp1=p.getViewport({scale:1}); KY.bw=vp1.width; const rong=t.clientWidth||600, sc=rong/vp1.width*Math.min(2,(window.devicePixelRatio||1)*1.5), vp=p.getViewport({scale:sc});
   cv.width=vp.width; cv.height=vp.height; t.style.aspectRatio=vp1.width+'/'+vp1.height; await p.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
   if(!KY||!$('#ky-kt')) return;   /* bản 84: đã đóng màn ký khi trang còn đang vẽ */
   if(KY.x==null) datVaoO(true); else datViTri(); }

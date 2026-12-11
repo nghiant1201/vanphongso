@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 171,
+   "ngay": "11/12/2026",
+   "tom": "Cấp số công văn: chỉnh to / nhỏ số được tự do, hiện cỡ chữ (pt)",
+   "muc": [
+    {
+     "l": "cv",
+     "k": "sua",
+     "t": "Khi văn thư ghi số vào PDF, chọn “Chỉ ghi số” thì số bị chặn không cho nhỏ (≈18 pt). Nay số / ngày nhỏ được tới khoảng 5 pt bằng nút − hoặc kéo góc ◢; cạnh chữ “Cỡ” hiện cỡ chữ sẽ ghi (vd 13 pt); đổi kiểu ghi (số + ký hiệu / Số: … / chỉ số) giữ nguyên cỡ đang chọn.",
+     "anh": {
+      "cv": "số công văn vừa cỡ chữ văn bản"
+     },
+     "dl": "không",
+     "kt": "Văn thư cấp số → Chỉ ghi số → bấm − đến 13 pt"
+    }
+   ]
+  },
+  {
    "ban": 170,
    "ngay": "11/12/2026",
    "tom": "Thu hồi tin: các máy đã mở tệp cũng tự xoá bản lưu tạm",

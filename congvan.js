@@ -321,7 +321,7 @@ function moDongNgay(id,n,datSo){ const c=CVv(id); if(!['du','ngay','tu'].include
     nutDat:'↗ Về chỗ ngày', viTri:{x:.5,y:.105}, nut:nutGhi, duoi:'_coso', pdfKho:datSo.tep.kho, pdfTen:datSo.tep.ten,
     xong:dat=>{ dat.coNgay=true; dat.chuNgay=chuNgayDong(); phatHanhCV(id,n,dat); }}, anhChu(chuNgayDong(),13,true))); }
 function boQuaNgay(){ const x=UI.dsCho; if(!x) return; dongKy(); phatHanhCV(x.id,x.n,x.datSo); }
-function doiKieuSo(k,khoa='dsKieu'){ if(!KY||!KY.cfg||!KY.cfg.chu) return; UI[khoa]=k; const a=anhChu(KY.cfg.chu(),13,KY.cfg.nghieng); KY.anh=a.anh; KY.w=a.w; veManKy(); }
+function doiKieuSo(k,khoa='dsKieu'){ if(!KY||!KY.cfg||!KY.cfg.chu) return; UI[khoa]=k; const pt=(typeof ptChuKy==='function'&&ptChuKy())||13, a=anhChu(KY.cfg.chu(),13,KY.cfg.nghieng); KY.anh=a.anh; KY.w=a.w*pt/13; veManKy(); }   /* bản 171: đổi kiểu ghi giữ nguyên cỡ chữ đang chọn */
 function phatHanhCV(id,n,dat){ const c=CVv(id); if(!c||c.status!=='chocapso') return; const so=soCua(c.tuOrg);
   S.soDV=S.soDV||{}; const x=S.soDV[so]=S.soDV[so]||{di:0,den:0}; chotNamSo(x,'di'); x.di=Math.max(x.di||0,n); if(so==='PT'&&S.soCV) S.soCV.di=x.di;
   c.so=maSo(c,n); c.soTT=n; c.ngay=homNay(); c.status='phathanh'; c.capSo={u:S.me,at:bayGio()};
