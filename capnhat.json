@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 155,
+   "ngay": "11/12/2026",
+   "tom": "Tin chia sẻ tệp bảo mật đứng tên đúng người gửi và nối tiếp vào chat riêng sẵn có",
+   "muc": [
+    {
+     "l": "chat",
+     "k": "sua",
+     "t": "Đăng nhập quản trị rồi “Xem với vai” người khác để gửi tệp bảo mật: tin chia sẻ tự động trước đây đứng tên tài khoản quản trị và nằm ở kênh riêng của quản trị; nay đứng tên vai đang dùng như tin chat thường. Đã có chat riêng giữa hai người thì tin chia sẻ nối tiếp vào cuộc trò chuyện đó, không tạo cuộc mới.",
+     "anh": {
+      "chat": "tên người gửi tin chia sẻ tệp bảo mật"
+     },
+     "dl": "không",
+     "kt": "Xem với vai Trưởng phòng CNTT → gửi tệp bảo mật gán người ngoài nhóm → người nhận thấy tin từ Trưởng phòng CNTT"
+    }
+   ]
+  },
+  {
    "ban": 154,
    "ngay": "11/12/2026",
    "tom": "Tệp bảo mật gán người ngoài cuộc trò chuyện ⇒ tự nhắn riêng kèm tệp; chỉ gán được người mình nhắn riêng được; cây Đơn vị & phòng ban mặc định thu gọn",

@@ -31,7 +31,8 @@ function loiGanBM(v,u){ const ch=v&&typeof v.ch==='string'?v.ch:'', sai=((v&&v.m
 function kenhCuaTepBM(kho){ if(!kho) return null; const m=(S.msgs||[]).find(x=>!x.chiaBM&&(x.files||[]).some(f=>f.kho===kho)); if(m) return m.ch;   /* bỏ tin nhắn riêng chia sẻ (chiaBM) */
   if((UI.chatTep||[]).some(f=>f.kho===kho)&&UI.chatKenh) return UI.chatKenh; return null; }
 function trongKenhBM(ch){ return new Set(ch&&typeof thanhVienKenh==='function'?thanhVienKenh(ch).map(u=>u.id):[]); }
-function baoNgoaiBM(kho, xem, truoc, khongLuu){ try{ const me=nguoiTaiTep().u.id, cu=new Set(truoc||[]), ch=kenhCuaTepBM(kho), trong=trongKenhBM(ch);
+function baoNgoaiBM(kho, xem, truoc, khongLuu){ try{ const me=S.me||nguoiTaiTep().u.id,   /* bản 155: người gửi = vai đang xem (như tin chat thường), không phải tài khoản đăng nhập */
+    cu=new Set(truoc||[]), ch=kenhCuaTepBM(kho), trong=trongKenhBM(ch);
     const ds=(xem||[]).filter(u=>u!==me&&!cu.has(u)&&!trong.has(u)&&U(u)); if(!ds.length) return 0;
     const f=timMucTep(kho)||(UI.chatTep||[]).find(x=>x.kho===kho)||{}, ten=(f.ten&&!f.khoaBM?f.ten:'Tệp').slice(0,120);
     if(ch&&typeof kenhRieng==='function'){ const now=new Date().toISOString(), tep=Object.assign({},f,{kho}); delete tep.khoaBM;
