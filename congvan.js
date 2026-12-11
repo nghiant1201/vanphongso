@@ -175,7 +175,7 @@ function trangCongVan(){
   <div class="hang hang-loc" style="margin:10px 0 6px">${[['cho',`Cần tôi xử lý (${goc.filter(c=>choIds.has(c.id)).length})`],['tatca','Tất cả']].concat(nhapToi?[['nhap',`Nháp của tôi (${nhapToi})`]]:[]).map(([k,t])=>`<button class="nut nho ${UI.cvLoc===k&&!UI.cvGD?'chinh':''}" onclick="UI.cvLoc='${k}';UI.cvGD=null;ve()">${t}</button>`).join('')}
     <input type="search" placeholder="🔍 Tìm cả sổ: tên / trích yếu, số, nơi gửi, tệp…" value="${esc(UI.cvTim||'')}" data-tim oninput="UI.cvTim=this.value;clearTimeout(window._t);window._t=setTimeout(()=>{ve();const i=$('[data-tim]');i.focus();i.setSelectionRange(99,99)},250)" style="border:1px solid var(--vien);border-radius:6px;padding:6px 8px;margin-left:auto;min-width:0;flex:1 1 220px;max-width:380px"></div>
   ${tim?`<div class="kiem" style="margin:4px 0 8px">🔍 Tìm “<b>${esc(tim)}</b>” trong <b>cả sổ ${esc(tenSo)}</b> (nội bộ + bên ngoài, đến + đi): <b>${ds.length}</b> công văn · <a onclick="UI.cvTim='';ve()">✕ Xoá tìm</a></div>`:locCV(goc.filter(c=>c.status!=='nhap'))}
-  <div>${dsTheoThang(ds)||`<div class="the">${tim?'Không tìm thấy công văn nào khớp “'+esc(tim)+'” trong sổ này.':(UI.cvNam||UI.cvThang||UI.cvHL)?'Không có công văn khớp bộ lọc năm / tháng / hiệu lực.':UI.cvLoc==='cho'?'Không có công văn nào chờ bạn xử lý. <a onclick="UI.cvLoc=\'tatca\';ve()">Xem tất cả →</a>':'Sổ này chưa có công văn '+(den?'đến':'đi')+'.'}</div>`}</div>`; }
+  <div>${dsTheoThang(ds)||`<div class="the">${tim?'Không tìm thấy công văn nào khớp “'+esc(tim)+'” trong sổ này.':(UI.cvNam||UI.cvThang||UI.cvHL||UI.cvLoai)?'Không có văn bản khớp bộ lọc loại / năm / tháng / hiệu lực.':UI.cvLoc==='cho'?'Không có công văn nào chờ bạn xử lý. <a onclick="UI.cvLoc=\'tatca\';ve()">Xem tất cả →</a>':'Sổ này chưa có công văn '+(den?'đến':'đi')+'.'}</div>`}</div>`; }
 
 /* ---------- XEM CHI TIẾT ---------- */
 function moCV(id){ const c=CVv(id); if(!c) return; docTBTheo(x=>x.k==='cv'&&x.id===id);
@@ -403,11 +403,12 @@ function traLoiDen(id){ const c=CVv(id); dongNgan(); moSoanCV('di',null,{traLoi:
 
 /* văn thư vào sổ công văn đến */
 let VS={};
-function moVaoSo(){ const so=soDangXem(); VS={so,noiGui:'',soGoc:'',ngayGoc:homNay(),trich:'',khan:'thuong',hanTL:'',lanhDao:(lanhDaoSo(so)[0]||{}).id||'u1',files:[],hlTu:'',hlDen:'',noiLuu:'',hanLuu:'',dienGiai:''}; veVaoSo(); }
+function moVaoSo(){ const so=soDangXem(); VS={so,loai:'CV',noiGui:'',soGoc:'',ngayGoc:homNay(),trich:'',khan:'thuong',hanTL:'',lanhDao:(lanhDaoSo(so)[0]||{}).id||'u1',files:[],hlTu:'',hlDen:'',noiLuu:'',hanLuu:'',dienGiai:''}; veVaoSo(); }
 function docVaoSo(){ ['noiGui','soGoc','ngayGoc','trich','hanTL','lanhDao','hlTu','hlDen','noiLuu','hanLuu','dienGiai'].forEach(k=>{ const e=$('#vs-'+k); if(e) VS[k]=e.value.trim(); }); }
 function veVaoSo(){ const o=(k,l,type='text',ph='')=>`<label class="nhan-o">${l}</label><input id="vs-${k}" type="${type}" class="o-nhap" value="${esc(VS[k])}" placeholder="${ph}">`;
   moHop(`<div class="dau"><h2 style="margin:0">📥 Vào sổ công văn đến – ${esc(O(VS.so).name)}</h2><button class="nut" style="margin-left:auto" onclick="dongHop()">Đóng</button></div><div class="than">
     ${o('noiGui','Nơi gửi','text','Ví dụ: Sở Tài chính tỉnh Bình Định')}<div class="luoi luoi-2" style="gap:10px"><div>${o('soGoc','Số, ký hiệu','text','Ví dụ: 1234/STC-QLG')}</div><div>${o('ngayGoc','Ngày văn bản','date')}</div></div>
+    <label class="nhan-o">Loại văn bản</label><select class="o-nhap" onchange="docVaoSo();VS.loai=this.value">${(typeof napLoaiVB==='function'&&napLoaiVB(),Object.entries(LOAI_CV)).map(([k,t])=>`<option value="${esc(k)}" ${VS.loai===k?'selected':''}>${esc(t)}</option>`).join('')}</select>
     <label class="nhan-o">Trích yếu</label><textarea id="vs-trich" class="o-nhap" rows="2">${esc(VS.trich)}</textarea>
     <label class="nhan-o">Diễn giải <span style="font-weight:400">– tóm tắt, lưu ý khi trình lãnh đạo</span></label><textarea id="vs-dienGiai" class="o-nhap" rows="2" placeholder="Ví dụ: Yêu cầu nộp báo cáo trước 15/12, liên quan phòng Kế toán">${esc(VS.dienGiai)}</textarea>
     <label class="nhan-o">Độ khẩn</label><div class="hang">${Object.entries(KHAN).map(([k,t])=>`<button class="nut ${VS.khan===k?'chinh':''}" onclick="docVaoSo();VS.khan='${k}';veVaoSo()">${t}</button>`).join('')}</div>
@@ -419,7 +420,7 @@ function veVaoSo(){ const o=(k,l,type='text',ph='')=>`<label class="nhan-o">${l}
     <div class="ghi-chu" style="margin-top:8px">Số đến tự cấp trong sổ ${esc(O(VS.so).name)}: <b>${soKe(VS.so,'den')}</b>. Bản thật: quét xong tải lên, hệ thống tự đọc số – ngày – nơi gửi.</div></div>
     <div class="chan"><button class="nut to" onclick="dongHop()">Huỷ</button><button class="nut chinh to" onclick="luuVaoSo()">📥 Vào sổ & trình</button></div>`); }
 function luuVaoSo(){ docVaoSo(); if(!VS.noiGui||!VS.trich){ toast('Nhập nơi gửi và trích yếu'); return; }
-  const c={id:uid('cv'),kind:'den',status:'trinh',soDV:VS.so,soDen:soMoi(VS.so,'den'),ngayDen:homNay(),noiGui:VS.noiGui,soGoc:VS.soGoc||'—',ngayGoc:VS.ngayGoc,khan:VS.khan,trich:VS.trich,hanTL:VS.hanTL||null,lanhDao:VS.lanhDao,nguoiSoan:S.me,files:VS.files,dienGiai:(VS.dienGiai||'').slice(0,2000),log:[],hieuLuc:(VS.hlTu||VS.hlDen)?{tu:VS.hlTu||VS.ngayGoc||null,den:VS.hlDen||null,bai:null}:null,luu:(VS.noiLuu||VS.hanLuu)?{[VS.so]:{noi:VS.noiLuu,han:VS.hanLuu,u:S.me,at:bayGio()}}:{}};
+  const c={id:uid('cv'),kind:'den',status:'trinh',loai:VS.loai||'CV',soDV:VS.so,soDen:soMoi(VS.so,'den'),ngayDen:homNay(),noiGui:VS.noiGui,soGoc:VS.soGoc||'—',ngayGoc:VS.ngayGoc,khan:VS.khan,trich:VS.trich,hanTL:VS.hanTL||null,lanhDao:VS.lanhDao,nguoiSoan:S.me,files:VS.files,dienGiai:(VS.dienGiai||'').slice(0,2000),log:[],hieuLuc:(VS.hlTu||VS.hlDen)?{tu:VS.hlTu||VS.ngayGoc||null,den:VS.hlDen||null,bai:null}:null,luu:(VS.noiLuu||VS.hanLuu)?{[VS.so]:{noi:VS.noiLuu,han:VS.hanLuu,u:S.me,at:bayGio()}}:{}};
   ghiCV(c,`Vào sổ đến số ${c.soDen}, trình ${U(c.lanhDao).name}${VS.noiLuu?' · lưu bản gốc: '+VS.noiLuu:''}`); S.cv.push(c); baoTin([c.lanhDao],'cv',`Công văn đến số ${c.soDen} – ${c.noiGui}: ${c.trich}`,{k:'cv',id:c.id}); dongHop(); UI.cvTab='ngoai'; UI.cvChieu='den'; UI.cvLoc='tatca'; luu(); ve(); moCV(c.id); toast('Đã vào sổ số '+c.soDen); }
 
 /* soạn công văn (nội bộ hoặc đi) */

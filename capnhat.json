@@ -117,6 +117,33 @@
  },
  "ban": [
   {
+   "ban": 150,
+   "ngay": "11/12/2026",
+   "tom": "Trang Văn bản thêm lọc theo loại văn bản (Công văn, Quyết định, Thông báo…)",
+   "muc": [
+    {
+     "l": "cv",
+     "k": "moi",
+     "t": "Bộ lọc trang Văn bản thêm ô “Mọi loại văn bản”: chọn Công văn / Quyết định / Thông báo / Kế hoạch / Báo cáo / Giấy mời / Nghị quyết… – chỉ hiện loại đang có trong sổ, kèm số đếm; dùng chung với lọc năm / tháng / hiệu lực.",
+     "anh": {
+      "cv": "thêm bộ lọc"
+     },
+     "dl": "không",
+     "kt": "Văn bản → chọn loại ở ô Mọi loại văn bản"
+    },
+    {
+     "l": "cv",
+     "k": "moi",
+     "t": "Vào sổ văn bản đến bên ngoài có thêm ô Loại văn bản (mặc định Công văn) để lọc được cả văn bản đến; văn bản đến cũ chưa ghi loại hiện ở mục “Chưa ghi loại”.",
+     "anh": {
+      "cv": "thêm 1 ô khi vào sổ"
+     },
+     "dl": "văn bản đến mới có thêm trường loai",
+     "kt": "Bên ngoài → Văn bản đến → 📥 Vào sổ"
+    }
+   ]
+  },
+  {
    "ban": 149,
    "ngay": "11/12/2026",
    "tom": "Hướng dẫn trong app: thêm bài Trợ lý PTB và Tuỳ chỉnh luồng duyệt; đổi chữ Công văn thành Văn bản",

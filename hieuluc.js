@@ -50,10 +50,17 @@ function khoiPhucHL(id){ const c=CVv(id); c.hieuLuc.bai=null; ghiCV(c,'Huỷ bã
 function locCV(goc){ const nam=[...new Set(goc.map(ngayCV).filter(Boolean).map(d=>d.slice(0,4)))].sort().reverse();
   const sel=(k,ds,tat)=>`<select onchange="UI.${k}=this.value;if(this.value)UI.cvLoc='tatca';ve()"><option value="">${tat}</option>${ds.map(([v,t])=>`<option value="${v}" ${UI[k]===v?'selected':''}>${t}</option>`).join('')}</select>`;
   const dem=k=>goc.filter(c=>tinhHL(c)===k).length;
-  return `<div class="loc-cv">${sel('cvNam',nam.map(y=>[y,'Năm '+y]),'Mọi năm')}${sel('cvThang',[...Array(12)].map((_,i)=>[String(i+1).padStart(2,'0'),'Tháng '+(i+1)]),'Mọi tháng')}
+  /* bản 150: lọc theo LOẠI văn bản (Công văn, Quyết định, Thông báo…) – chỉ liệt kê loại đang có trong sổ, kèm số đếm */
+  if(typeof napLoaiVB==='function') napLoaiVB();
+  const demLoai={}; goc.forEach(c=>{ const k=loaiLocCV(c); demLoai[k]=(demLoai[k]||0)+1; });
+  if(UI.cvLoai&&!(UI.cvLoai in demLoai)) demLoai[UI.cvLoai]=0;
+  const dsLoai=Object.keys(demLoai).sort((a,b)=>a==='_'?1:b==='_'?-1:tenLoaiLocCV(a).localeCompare(tenLoaiLocCV(b),'vi')).map(k=>[k,`${tenLoaiLocCV(k)} (${demLoai[k]})`]);
+  return `<div class="loc-cv">${sel('cvLoai',dsLoai,'Mọi loại văn bản')}${sel('cvNam',nam.map(y=>[y,'Năm '+y]),'Mọi năm')}${sel('cvThang',[...Array(12)].map((_,i)=>[String(i+1).padStart(2,'0'),'Tháng '+(i+1)]),'Mọi tháng')}
     ${sel('cvHL',['con','sap','chua','het','thay','khong'].map(k=>[k,`${HL_TEN[k]} (${dem(k)})`]),'Mọi hiệu lực')}
-    ${UI.cvNam||UI.cvThang||UI.cvHL?`<button class="nut nho" onclick="UI.cvNam=UI.cvThang=UI.cvHL='';ve()">✕ Bỏ lọc</button>`:''}</div>`; }
-const quaLocCV = c => { const d=ngayCV(c)||''; return (!UI.cvNam||d.slice(0,4)===UI.cvNam) && (!UI.cvThang||d.slice(5,7)===UI.cvThang) && (!UI.cvHL||tinhHL(c)===UI.cvHL); };
+    ${UI.cvNam||UI.cvThang||UI.cvHL||UI.cvLoai?`<button class="nut nho" onclick="UI.cvNam=UI.cvThang=UI.cvHL=UI.cvLoai='';ve()">✕ Bỏ lọc</button>`:''}</div>`; }
+const loaiLocCV = c => c.loai || '_';
+const tenLoaiLocCV = k => k==='_' ? 'Chưa ghi loại' : (LOAI_CV[k]||k);
+const quaLocCV = c => { const d=ngayCV(c)||''; return (!UI.cvNam||d.slice(0,4)===UI.cvNam) && (!UI.cvThang||d.slice(5,7)===UI.cvThang) && (!UI.cvHL||tinhHL(c)===UI.cvHL) && (!UI.cvLoai||loaiLocCV(c)===UI.cvLoai); };
 /* danh sách chia nhóm theo tháng */
 function dsTheoThang(ds){ let h='', truoc=null;
   ds.forEach(c=>{ const d=ngayCV(c); const k=d?`Tháng ${+d.slice(5,7)}/${d.slice(0,4)}`:'Chưa phát hành'; if(k!==truoc){ const n=ds.filter(x=>{ const e=ngayCV(x); return (e?`Tháng ${+e.slice(5,7)}/${e.slice(0,4)}`:'Chưa phát hành')===k; }).length; h+=`<div class="nhom-viec">${k} <span>(${n})</span></div>`; truoc=k; } h+=dongCV(c); });
