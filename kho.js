@@ -51,7 +51,8 @@ function nhanTep(f){ return f.kho?`moTep('${f.kho}')`:(urlAnToan(f.url)?`xemTep(
    Trình duyệt chặn mở tab (VD trong khung claude.ai) → xem ngay trên màn hiện tại như cũ. */
 const laMayCham = () => matchMedia('(pointer:coarse)').matches || (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);   /* điện thoại, iPad (cả iPad báo là Mac) */
 const laAppCai = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone===true;
-function moTep(id){ const f=timMucTep(id)||{ten:'Tệp',loai:''}; if(f.huy){ toast('Bản này đã huỷ (chữ ký bị huỷ do trả lại) – không mở được'); return; }
+function moTep(id){ const f=timMucTep(id)||{ten:'Tệp',loai:''}; if(f.khoaBM){ if(typeof boTepMayTai==='function') boTepMayTai(id); toast(BAO_KHONG_XEM); return; }   /* bản 151 */
+  if(f.huy){ toast('Bản này đã huỷ (chữ ký bị huỷ do trả lại) – không mở được'); return; }
   /* app đã cài ra màn hình chính (iPhone) mở tab mới sẽ sang Safari – không đọc được kho của app → xem tại chỗ */
   /* bản 83: điện thoại / iPad (các sếp hay mở ở đây) ⇒ luôn xem tại chỗ: không mở tab mới, không bị chặn cửa sổ bật lên, nút Quay lại đóng màn xem */
   let w=null; if(!laAppCai()&&!laMayCham()) try{ w=window.open('xem.html#'+new URLSearchParams({id, ten:f.ten||'Tệp', loai:f.loai||''}),'_blank'); }catch(e){}

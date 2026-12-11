@@ -111,7 +111,8 @@ function chamTin(id,e){ if(e&&e.target.closest('a,button,img,video,audio,input,t
 function noiDungTin(m){ let h=esc(m.t).replace(/https?:\/\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${u}</a>`); (m.tag||[]).forEach(id=>{ const n=U(id)?.name; if(n) h=h.split('@'+esc(n)).join(`<b class="nhac ${id===S.me?'toi':''}">@${esc(n)}</b>`); }); if(m.tatCa) h=h.split('@'+TEN_TAT_CA).join(`<b class="nhac ${m.u!==S.me?'toi':''}">@${TEN_TAT_CA}</b>`); return h; }
 const coTep = n => n<1024 ? n+' B' : n<1048576 ? Math.round(n/1024)+' KB' : (n/1048576).toFixed(1).replace('.',',')+' MB';
 function bieuTuongTep(f){ const e=(f.ten.split('.').pop()||'').toLowerCase(); if(f.loai&&f.loai.startsWith('image/')) return '🖼️'; return {pdf:'📕',xlsx:'📊',xls:'📊',csv:'📊',docx:'📝',doc:'📝',pptx:'📽️',zip:'🗜️',rar:'🗜️'}[e]||'📄'; }
-function tepHtml(f){ if(f.loai&&f.loai.startsWith('image/')&&f.url) return `<img class="anh-tin" src="${urlAnToan(f.url)}" alt="${esc(f.ten)}" onclick="${f.kho?`moTep('${f.kho}')`:'xemTep(this.src)'}">`;
+function tepHtml(f){ if(typeof anTepBM==='function'&&anTepBM(f)) return tepBMHtml(f);   /* bản 151: tệp bảo mật cao – không vẽ ảnh thu nhỏ */
+  if(f.loai&&f.loai.startsWith('image/')&&f.url) return `<img class="anh-tin" src="${urlAnToan(f.url)}" alt="${esc(f.ten)}" onclick="${f.kho?`moTep('${f.kho}')`:'xemTep(this.src)'}">`;
   return `<div class="the-tep" onclick="${nhanTep(f)}"><span class="tt">${bieuTuongTep(f)}</span><div style="min-width:0"><b>${esc(f.ten)}</b><div>${coTep(f.co||0)} · bấm để mở</div></div></div>`; }
 function xemTep(url){ hopNho(`<img src="${urlAnToan(url)}" style="display:block;max-width:100%;max-height:calc(75vh / var(--cz,1));margin:0 auto;border-radius:8px"><div class="hang phai-hang"><button class="nut to" onclick="dongHopNho()">Đóng</button></div>`); }
 /* gửi tệp: nội dung cất vào kho tệp (kho.js); ảnh nhỏ giữ thêm bản xem nhanh */

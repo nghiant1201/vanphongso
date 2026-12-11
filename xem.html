@@ -91,7 +91,8 @@ async function taiGoc(){ const s=$('#ly').value, ly=s==='khac'?$('#khac').value.
 (async()=>{
   document.title=ten+' – Văn phòng số'; $('#ten').textContent=ten;
   if(id&&APP&&APP.kiemXemTai&&!(await APP.kiemXemTai(id))){ $('#cuon').innerHTML=`<div class="the"><div style="font-size:42px">🔒</div><b>${esc(ten)}</b><p>${esc(APP.BAO_KHONG_XEM)}</p><button class="nut" onclick="dong()">Quay lại</button></div>`; return; }   /* bản 134 */
-  const blob=id?(await layTep(id)||await layTepMC(id)):null, cuon=$('#cuon');
+  /* bản 151: tab mở rời (không còn tab app để kiểm quyền) mà có phiên máy chủ ⇒ chỉ lấy tệp từ máy chủ (máy chủ kiểm quyền), không dùng bản cũ cất trên máy */
+  const blob=id?((APP||!phienMC()||location.protocol==='file:')?(await layTep(id)||await layTepMC(id)):await layTepMC(id)):null, cuon=$('#cuon');
   if(!blob){ cuon.innerHTML=`<div class="the"><div style="font-size:42px">📄</div><b>${esc(ten)}</b><p>Không tìm thấy nội dung tệp trên máy này. Bản mẫu chỉ lưu tệp trong trình duyệt của máy đã gửi; bản thật sẽ tải từ máy chủ.</p><button class="nut" onclick="dong()">Quay lại</button></div>`; return; }
   const url=URL.createObjectURL(blob);
   $('#co').textContent=coTep(blob.size);

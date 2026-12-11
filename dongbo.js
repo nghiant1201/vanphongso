@@ -209,7 +209,11 @@ async function guiMoiTepDB(){ try{ const db = await moKho(); const ks = await ne
     for(const id of ks){ const b = await _layTepGoc(id); if(b) await taiLenTepDB(String(id), b); } }catch(e){ console.warn('guiMoiTepDB', e); } }
 const _catTepGoc = catTep, _layTepGoc = layTep;
 catTep = async function(id, blob){ await _catTepGoc(id, blob); if(DB.bat) taiLenTepDB(id, blob); };
-layTep = async function(id){ const b = await _layTepGoc(id); if(b || !DB.bat || !DB.token) return b;
+layTep = async function(id){
+  /* bản 151: máy chủ che tệp bảo mật cao (khoaBM) với người không có tên ⇒ xoá luôn bản đã cất trên máy (lỡ tải trước khi khoá), không đưa ra */
+  const mBM = DB.bat && typeof timMucTep==='function' ? timMucTep(id) : null;
+  if(mBM && mBM.khoaBM){ if(typeof boTepMayTai==='function') boTepMayTai(id); return null; }
+  const b = await _layTepGoc(id); if(b || !DB.bat || !DB.token) return b;
   /* bản 129: tệp cũ có thể nằm ở kho Google Drive – máy chủ lấy về mất vài giây ⇒ báo cho người dùng khỏi tưởng treo */
   const hen = setTimeout(()=>toast('⏳ Đang lấy tệp từ kho lưu trữ…'), 900);
   try{ const r = await fetch('/api/tep/'+encodeURIComponent(id), {headers:{Authorization:'Bearer '+DB.token}}); clearTimeout(hen);

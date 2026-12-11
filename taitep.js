@@ -23,6 +23,13 @@ async function datChiXemTai(id, bat, xem){ xem=[...new Set(xem||[])]; if(bat&&!x
 async function boTepMayTai(id){ try{ KHO_MEM.delete(id); const db=await moKho(); db.transaction('tep','readwrite').objectStore('tep').delete(id); }catch(e){} }
 async function kiemXemTai(id){ const tt=await ttTepTai(id); if(!tt.khongXem) return true; await boTepMayTai(id); return false; }
 var BAO_KHONG_XEM = '🔒 Tệp bảo mật cao – chỉ những người được gán mới xem. Anh/chị không có tên trong danh sách.';
+/* bản 151 (anh 11/12/2026: "bảo mật cao chỉ gán 1 người nhưng người khác vô xem vẫn được"): ẢNH THU NHỎ đi kèm tin chat / bảng tin cũng là nội dung tệp
+   ⇒ tệp bảo mật cao mà mình không có tên thì KHÔNG vẽ ảnh thu nhỏ, không hiện tên tệp. Máy chủ bỏ f.url + đặt f.khoaBM=1 trước khi gửi xuống
+   (không tin máy người dùng); bản mẫu không máy chủ thì xét S.tepChiXem tại chỗ. */
+function anTepBM(f){ if(!f) return false; if(f.khoaBM) return true; if(typeof DB!=='undefined'&&DB.bat) return false;
+  const k=f.kho&&(S.tepChiXem||{})[f.kho], xem=(k&&k.xem)||[]; if(!xem.length) return false; const me=nguoiTaiTep().u.id;
+  return k.u!==me&&!xem.includes(me)&&!laLDXemTai(U(me)); }
+const tepBMHtml = () => `<div class="the-tep" onclick="toast(BAO_KHONG_XEM)"><span class="tt">🔒</span><div style="min-width:0"><b>Tệp bảo mật cao</b><div>Chỉ người được gán mới xem</div></div></div>`;
 function tenDsXemTai(xem){ const me=nguoiTaiTep().u.id, k=(xem||[]).filter(id=>id!==me); return k.length?k.map(id=>(U(id)||{}).name||id).join(', '):(xem&&xem.length?'chỉ anh/chị':''); }
 /* hộp chọn người được xem – vẽ vào tài liệu bất kỳ (app hoặc tab xem.html) */
 function hopChonXemTai(doc, dsDau, xong, huy){ const W=doc.defaultView, chon=new Set(dsDau||[]), me=nguoiTaiTep().u.id;

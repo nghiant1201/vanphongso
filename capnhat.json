@@ -117,6 +117,24 @@
  },
  "ban": [
   {
+   "ban": 151,
+   "ngay": "11/12/2026",
+   "tom": "Tệp bảo mật cao: người không có tên không còn thấy ảnh thu nhỏ trong chat, bảng tin, không mở được bản đã cất trên máy",
+   "muc": [
+    {
+     "l": "chung",
+     "k": "loi",
+     "t": "Tệp bảo mật cao gán riêng vài người: ảnh gửi trong chat / bảng tin trước đây vẫn hiện ảnh thu nhỏ cho mọi người trong hội thoại. Nay người không có tên chỉ thấy thẻ 🔒 Tệp bảo mật cao (máy chủ che trước khi gửi xuống); bản đã cất trên máy từ trước khi khoá bị xoá; tab xem tệp mở rời chỉ lấy tệp qua máy chủ.",
+     "anh": {
+      "chung": "chặn xem tệp bảo mật đúng danh sách gán",
+      "chat": "ảnh khoá hiện thẻ 🔒"
+     },
+     "dl": "không",
+     "kt": "Khoá một ảnh trong chat cho 1 người, đăng nhập người khác cùng nhóm ⇒ thấy thẻ 🔒"
+    }
+   ]
+  },
+  {
    "ban": 150,
    "ngay": "11/12/2026",
    "tom": "Trang Văn bản thêm lọc theo loại văn bản (Công văn, Quyết định, Thông báo…)",
