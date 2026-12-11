@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 159,
+   "ngay": "11/12/2026",
+   "tom": "Tin chia sẻ tệp bảo mật chỉ gửi sau khi bấm Gửi, ghi đúng kênh thật sự gửi",
+   "muc": [
+    {
+     "l": "chat",
+     "k": "sua",
+     "t": "Đính kèm tệp, đặt bảo mật cao rồi đổi kênh / bỏ không gửi: trước đây người ngoài cuộc trò chuyện vẫn nhận tin “Chia sẻ tệp bảo mật từ <kênh lúc đính kèm>”. Nay tin nhắn riêng chỉ đi khi tin chứa tệp thực sự được gửi, ghi đúng kênh gửi; bỏ không gửi thì không ai nhận.",
+     "anh": {
+      "chat": "tin nhắn riêng chia sẻ tệp"
+     },
+     "dl": "không",
+     "kt": "Đính kèm ở Phòng CNTT, gán người XNTL, chuyển sang kênh XNTL gửi → không ai nhận tin “từ Phòng CNTT”"
+    }
+   ]
+  },
+  {
    "ban": 158,
    "ngay": "11/12/2026",
    "tom": "Sửa bản 157: app chưa gửi vai đang xem lên máy chủ khi hỏi quyền tệp",

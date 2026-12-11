@@ -219,7 +219,7 @@ async function guiTin(){ UI.chatXaDay=false;
   if(nhomDaTan(UI.chatKenh)){ toast('Nhóm đã giải tán, không nhắn tiếp được'); return; } if(kenhKhoa(UI.chatKenh)){ toast('Kênh đã khoá, không nhắn được'); return; } const o=$('#chat-o'); const t=o.value.trim(); const tep=UI.chatTep||[]; if(!t&&!tep.length) return;
   const tag=S.users.filter(u=>u.id!==S.me&&t.includes('@'+u.name)).map(u=>u.id);
   const mm={id:uid('m'),ch:UI.chatKenh,u:S.me,t,at:new Date().toISOString(),reply:UI.chatTraLoi,pin:false,chidao:null,seen:[],tag,files:tep};
-  if(coTatCaCT(t)&&duocTatCaCT(UI.chatKenh)) mm.tatCa=1; S.msgs.push(mm); baoTinChat(mm);
+  if(coTatCaCT(t)&&duocTatCaCT(UI.chatKenh)) mm.tatCa=1; S.msgs.push(mm); baoTinChat(mm); if(typeof guiChiaBMSauGui==='function') guiChiaBMSauGui(mm);   /* bản 159 */
   UI.chatTraLoi=null; UI.chatTep=[]; UI.chatTag=[]; if(!luu()) return; ve(); setTimeout(()=>$('#chat-o')?.focus(),30); }
 function nhacToi(ch){ const t=docLuc(ch); return S.msgs.some(m=>m.ch===ch&&m.u!==S.me&&m.at>t&&((m.tag||[]).includes(S.me)||m.tatCa)&&!m.seen.includes(S.me)); }
 /* ---------- gửi chỉ đạo ---------- */
@@ -270,7 +270,7 @@ function guiChiDao(){ if(!duocChiDao()){ toast('Bạn không có quyền chỉ �
   const ch=UI.chatKenh, now=new Date().toISOString(); let goc=CD.tuTin?S.msgs.find(m=>m.id===CD.tuTin):null;
   const nhom=ch.startsWith('n:'), nguoiNhan=[...new Set(CD.ds.flatMap(n=>n.t==='u'?[n.id]:[O(n.id).head]).filter(Boolean))];
   const theoDoi=ch.startsWith('k:')?truongPho(ch.slice(2)).filter(u=>u!==S.me&&!nguoiNhan.includes(u)):[];
-  if(nhom || !goc || goc.u!==S.me || goc.chidao){ goc={id:uid('m'),ch,u:S.me,t:noi,at:now,reply:CD.tuTin&&goc?goc.id:null,pin:false,chidao:null,seen:[],files:CD.tuTin?[]:CD.files.map(f=>({...f}))}; if(nhom) goc.chiThay=[S.me,...nguoiNhan]; S.msgs.push(goc); }
+  if(nhom || !goc || goc.u!==S.me || goc.chidao){ goc={id:uid('m'),ch,u:S.me,t:noi,at:now,reply:CD.tuTin&&goc?goc.id:null,pin:false,chidao:null,seen:[],files:CD.tuTin?[]:CD.files.map(f=>({...f}))}; if(nhom) goc.chiThay=[S.me,...nguoiNhan]; S.msgs.push(goc); if(typeof guiChiaBMSauGui==='function') guiChiaBMSauGui(goc); }
   const ids=taoViec(noi.length>90?noi.slice(0,88)+'…':noi, CD.ds, CD.han, CD.gap?'cao':'tb', {desc:noi, tuChat:goc.id, files:CD.files, chung:CD.chung, theoDoi});
   goc.chidao={tasks:ids, canNhan:CD.canNhan, nhieuNoi:ids.length>1};
   /* giao cả phòng / đơn vị khác: báo vào kênh của đơn vị đó. Giao từng người: KHÔNG gửi cho cả phòng của họ */

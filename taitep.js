@@ -32,14 +32,24 @@ function kenhCuaTepBM(kho){ if(!kho) return null; const m=(S.msgs||[]).find(x=>!
   if((UI.chatTep||[]).some(f=>f.kho===kho)&&UI.chatKenh) return UI.chatKenh; return null; }
 function trongKenhBM(ch){ return new Set(ch&&typeof thanhVienKenh==='function'?thanhVienKenh(ch).map(u=>u.id):[]); }
 function baoNgoaiBM(kho, xem, truoc, khongLuu){ try{ const me=S.me||nguoiTaiTep().u.id,   /* bản 155: người gửi = vai đang xem (như tin chat thường), không phải tài khoản đăng nhập */
-    cu=new Set(truoc||[]), ch=kenhCuaTepBM(kho), trong=trongKenhBM(ch);
+    cu=new Set(truoc||[]);
+    /* bản 159 (anh 11/12/2026: "chia sẻ file từ XNTL mà sao báo phòng CNTT"): tệp ĐANG SOẠN trong ô chat (chưa bấm Gửi) ⇒ CHƯA nhắn riêng,
+       chỉ ghi nhớ; nhắn khi tin thật sự được gửi (guiChiaBMSauGui) – đúng kênh lúc gửi. Bỏ / đổi kênh mà không gửi thì không ai nhận gì. */
+    if((UI.chatTep||[]).some(x=>x.kho===kho)&&!(S.msgs||[]).some(x=>!x.chiaBM&&(x.files||[]).some(f=>f.kho===kho))){
+      CHIA_CHO_BM.set(kho,(xem||[]).filter(u=>u!==me&&!cu.has(u)&&U(u))); return 0; }
+    const ch=kenhCuaTepBM(kho), trong=trongKenhBM(ch);
     const ds=(xem||[]).filter(u=>u!==me&&!cu.has(u)&&!trong.has(u)&&U(u)); if(!ds.length) return 0;
     const f=timMucTep(kho)||(UI.chatTep||[]).find(x=>x.kho===kho)||{}, ten=(f.ten&&!f.khoaBM?f.ten:'Tệp').slice(0,120);
-    if(ch&&typeof kenhRieng==='function'){ const now=new Date().toISOString(), tep=Object.assign({},f,{kho}); delete tep.khoaBM;
-      ds.forEach(u=>{ const mm={id:uid('m'),ch:kenhRieng(me,u),u:me,t:`🔒 Chia sẻ tệp bảo mật từ “${tenKenh(ch)}” – chỉ người được gán mới xem`,at:now,reply:null,pin:false,chidao:null,seen:[],tag:[],files:[tep],chiaBM:1};
-        S.msgs.push(mm); if(typeof baoTinChat==='function') baoTinChat(mm); }); }
+    if(ch&&typeof kenhRieng==='function') nhanChiaBM(me,ds,ch,f,kho);
     else baoTin(ds,'chat',`🔒 ${U(me).name} chia sẻ tệp bảo mật “${ten}” cho anh/chị – bấm để xem`,{k:'tep',id:kho,ten,loai:f.loai||''},{nhac:1});
     if(!khongLuu) luu(); return ds.length; }catch(e){ console.warn('baoNgoaiBM',e); return 0; } }
+function nhanChiaBM(me,ds,ch,f,kho){ const now=new Date().toISOString(), tep=Object.assign({},f,{kho}); delete tep.khoaBM;
+  ds.forEach(u=>{ const mm={id:uid('m'),ch:kenhRieng(me,u),u:me,t:`🔒 Chia sẻ tệp bảo mật từ “${tenKenh(ch)}” – chỉ người được gán mới xem`,at:now,reply:null,pin:false,chidao:null,seen:[],tag:[],files:[tep],chiaBM:1};
+    S.msgs.push(mm); if(typeof baoTinChat==='function') baoTinChat(mm); }); }
+const CHIA_CHO_BM = new Map();   /* bản 159: mã tệp đang soạn → người được gán ngoài cuộc trò chuyện, chờ bấm Gửi */
+function guiChiaBMSauGui(m){ try{ if(!m||!m.ch) return; const trong=trongKenhBM(m.ch);
+    (m.files||[]).forEach(f=>{ const ds=CHIA_CHO_BM.get(f.kho); if(!ds) return; CHIA_CHO_BM.delete(f.kho);
+      const ngoai=ds.filter(u=>u!==m.u&&!trong.has(u)); if(ngoai.length) nhanChiaBM(m.u,ngoai,m.ch,f,f.kho); }); }catch(e){ console.warn('guiChiaBMSauGui',e); } }
 function moTepTB(d){ if(!d||!d.id) return; moTep(d.id); }
 /* bản 134 (anh chốt 10/12/2026): tệp bảo mật cao CHỈ NGƯỜI ĐƯỢC GÁN MỚI XEM. Máy chủ không đưa tệp cho người ngoài danh sách (duocXemTep);
    máy này lỡ còn bản cũ (đã mở trước khi khoá) ⇒ xoá luôn. Trả true = được xem. */
