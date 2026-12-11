@@ -101,7 +101,7 @@ function trangMau(c){ const dv=donViPhatHanh(c.tuOrg), ky=U(c.nguoiKy), nn=c.kin
 /* ---------- màn ký ---------- */
 function moKySo(id){ const c=CVv(id); if(!c) return;
   KY={id, anh:chuKyCua(S.me), pdf:null, so:0, trang:0, x:null, y:null, w:.22, vao:false, tl:1};
-  dongNgan(); veManKy(); if(PDF_TAM[id]){ docPdfKy(PDF_TAM[id]); return; }
+  dongNgan(); veManKy(); if(PDF_TAM[id]&&!(c.files||[]).some(f=>/_nhay\.pdf$/i.test(f.ten))){ docPdfKy(PDF_TAM[id]); return; }   /* bản 175: đã có bản ký nháy ⇒ ký tiếp trên bản đó */
   const p=(c.files||[]).filter(f=>f.kho&&laPdf(f)&&!/_daky\.pdf$/i.test(f.ten)).pop();   // dự thảo PDF đã đính kèm trước đó
   if(p&&KY.anh) layTep(p.kho).then(b=>{ if(b&&KY&&KY.id===id&&!KY.pdf) docPdfKy(new File([b],p.ten,{type:'application/pdf'})); }); }
 /* Ký dùng chung cho hồ sơ khác công văn (đề nghị thanh toán, tờ trình):
@@ -176,7 +176,7 @@ async function dongDauPdf(){ const L=await napThuVien('pdf-lib/1.17.1/pdf-lib.mi
     const {f,uni}=await phongPdf(doc,L), co=h/1.35, t=cfg.chu();
     tr.drawText(uni?t:chuWinAnsi(t),Object.assign({x:x+co/13, y:yTren-co*1.05, size:co, font:f, color:L.rgb(0,0,0)}, cfg.nghieng?{ySkew:L.degrees(12)}:{})); }
   else { const png=await doc.embedPng(KY.anh); tr.drawImage(png,{x, y:yTren-h, width:w, height:h}); }
-  const byt=await doc.save(); const ten=KY.pdf.ten.replace(/(_daky)?(_coso)?\.pdf$/i,'')+(cfg.duoi||'_daky')+'.pdf'; return {url:URL.createObjectURL(new Blob([byt],{type:'application/pdf'})), ten, byt}; }
+  const byt=await doc.save(); const ten=KY.pdf.ten.replace(/(_nhay)?(_daky)?(_coso)?\.pdf$/i,'')+(cfg.duoi||'_daky')+'.pdf'; return {url:URL.createObjectURL(new Blob([byt],{type:'application/pdf'})), ten, byt}; }
 
 async function xacNhanKy(){ if(KY.cfg&&KY.cfg.canPdf&&!KY.pdf){ toast('Đang mở file PDF – chờ một chút rồi bấm lại'); return; }   /* bản 83: TT / tờ trình chỉ ký trên PDF */
   const c=KY.cfg?null:CVv(KY.id); if(KY.x==null||!$('#ky-kt')){ toast('Trang chưa hiện xong, chờ một chút rồi bấm lại'); return; }

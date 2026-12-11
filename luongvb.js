@@ -11,7 +11,7 @@
    • CỐ ĐỊNH, không cấu hình: người ký ban hành → VĂN THƯ CẤP SỐ (anh chốt 05/12); luồng CHỐT lúc trình (c.luongTr / d.luong).
    • Máy chủ: luongVB / loaiVB kiểm quyền ghi bằng loiGhiLVB (gọi từ loiTaoMuc). */
 const LOAI_CV_GOC = Object.assign({}, LOAI_CV);
-const KIEU_VB = {gy:['💬','Góp ý'], kn:['✒️','Ký nháy'], td:['🔍','Thẩm định'], bq:['🗳️','Biểu quyết'], dy:['✅','Duyệt']};
+const KIEU_VB = {gy:['💬','Góp ý'], kn:['✒️','Ký nháy'], ky:['✍️','Ký'], td:['🔍','Thẩm định'], bq:['🗳️','Biểu quyết'], dy:['✅','Duyệt']};
 const VAI_VB = {tpSoan:'Trưởng phòng của người soạn', gdDV:'Giám đốc đơn vị (ở Công ty: Tổng giám đốc)', phoGD:'Phó Giám đốc đơn vị (ở Công ty: Phó TGĐ)',
   ktt:'Kế toán trưởng đơn vị', hcns:'Trưởng phòng Hành chính – Nhân sự đơn vị', phong:'Trưởng một phòng (chọn phòng)', nguoi:'Một người cụ thể (chọn người)',
   tgd:'Tổng giám đốc Công ty', ct:'Chủ tịch HĐQT', hdqt:'Các thành viên HĐQT'};
@@ -99,10 +99,17 @@ function kyCVCauHinh(x){ if(coCapCV(x)){ x.capTr=x.capTr||capMacDinhCV(x); if(x.
   const so=soCua(x.tuOrg), k=(cfgVB(so).ky||{}), b=k[x.loai]||k['*']; if(!b||!b.vai||(b.vai==='ct'&&coCapCV(x)&&x.capTr==='bgd')) return null;
   const ds=nguoiVaiVB(b, x.nguoiSoan||S.me, so); return ds.length?ds:null; }
 /* chốt luồng lúc trình: bỏ bước không có người, bỏ người soạn / người ký (ký là đủ) */
-function tinhLuongCV(c){ const so=soCua(c.tuOrg), chon=c.chonBuoc||{};
-  return buocCfgCV(so,c.loai).map((b,i)=>{ let ds=nguoiVaiVB(b,c.nguoiSoan||S.me,so).filter(u=>u!==c.nguoiKy&&(b.kieu==='bq'||u!==(c.nguoiSoan||S.me)));
+/* bản 175 (anh 11/12/2026: "văn bản của Chủ tịch HĐQT phải có chữ ký thư ký HĐQT… không chỉ quyết định, có thể thông báo – cho tuỳ chỉnh"):
+   mỗi bước có "Khi nào cần" (b.khi): '' luôn luôn · 'ct' chỉ khi văn bản Trình Chủ tịch HĐQT – đứng SAU Tổng giám đốc duyệt, sát trước Chủ tịch ký ·
+   'chon' người soạn tick chọn khi soạn (c.chonThem[i]). Đặt ở "Mọi loại văn bản" là áp cho QĐ, TB, CV… */
+const KHI_VB = {'':'Luôn luôn', ct:'Chỉ khi trình Chủ tịch HĐQT (sau Tổng giám đốc duyệt)', chon:'Người soạn chọn khi soạn (tick nếu cần)'};
+const canBuocVB = (b,i,x) => !b.khi ? true : b.khi==='ct' ? (x.capTr==='ct'&&coCapCV(x)) : b.khi==='chon' ? !!(x.chonThem||{})[i] : true;
+function tinhLuongCV(c){ const so=soCua(c.tuOrg), chon=c.chonBuoc||{}, cf=buocCfgCV(so,c.loai);
+  const mot=(b,i)=>{ if(!canBuocVB(b,i,c)) return null; let ds=nguoiVaiVB(b,c.nguoiSoan||S.me,so).filter(u=>u!==c.nguoiKy&&(b.kieu==='bq'||u!==(c.nguoiSoan||S.me)));
     if(b.kieu!=='bq'&&ds.length>1) ds=[ds.includes(chon[i])?chon[i]:ds[0]];
-    return ds.length ? {kieu:b.kieu, vai:b.vai, ten:tenVaiVB(b), ds, xong:null, phieu:{}} : null; }).filter(Boolean).concat(buocTGDCV(c)||[]); }
+    return ds.length ? {kieu:b.kieu, vai:b.vai, ten:tenVaiVB(b), ds, xong:null, phieu:{}} : null; };
+  const truoc=cf.map((b,i)=>b.khi==='ct'?null:mot(b,i)).filter(Boolean), sau=cf.map((b,i)=>b.khi==='ct'?mot(b,i):null).filter(Boolean);
+  return truoc.concat(buocTGDCV(c)||[], sau); }
 const buocCV = c => c && c.status==='trinh' && c.kind!=='den' ? (c.luongTr||[]).find(b=>!b.xong) || null : null;
 const tenNguoiBuoc = b => b.ds.map(u=>(U(u)||{}).name||'').join(', ');
 /* gọi khi trình: true = đã xử lý (có bước trước ký) */
@@ -124,7 +131,7 @@ function hdBuocCV(c){ const b=buocCV(c), me=S.me; if(!b) return '';
       <div class="hang">${Object.entries(PHIEU).map(([k,[ic,t]])=>`<button class="nut ${k==='tt'?'chinh':''} to" onclick="phieuCV('${c.id}','${k}')">${ic} ${t}</button>`).join('')}</div>`;
     return `${dau}<div><b>${esc(U(c.nguoiSoan).name)}</b> chuyển bạn <b>${esc(KIEU_VB[b.kieu][1].toLowerCase())}</b> trước khi trình <b>${esc(U(c.nguoiKy).name)}</b> ký.</div>
       <textarea id="lvb-yk" class="o-lon" rows="2" placeholder="Ý kiến${b.kieu==='td'?' thẩm định':''} (không bắt buộc)"></textarea>
-      <div class="hang"><button class="nut chinh to" onclick="xongBuocCV('${c.id}')">${b.kieu==='kn'?'✒️ Ký nháy & chuyển tiếp':b.kieu==='dy'?'✅ Duyệt & trình '+esc(U(c.nguoiKy).name)+' ký':'✔ Đồng ý & chuyển tiếp'}</button><button class="nut to" onclick="traBuocCV('${c.id}')">↩ Trả lại người soạn</button></div>`; }
+      <div class="hang"><button class="nut chinh to" onclick="${['kn','ky'].includes(b.kieu)?'kyBuocCV':'xongBuocCV'}('${c.id}')">${b.kieu==='kn'?'✒️ Ký nháy vào văn bản & chuyển tiếp':b.kieu==='ky'?'✍️ Ký vào văn bản & chuyển tiếp':b.kieu==='dy'?'✅ Duyệt & trình '+esc(U(c.nguoiKy).name)+' ký':'✔ Đồng ý & chuyển tiếp'}</button><button class="nut to" onclick="traBuocCV('${c.id}')">↩ Trả lại người soạn</button></div>`; }
   if([c.nguoiSoan,c.nguoiKy].includes(me)||b.ds.includes(me)) return `${dau}<div>Đang chờ <b>${esc(tenNguoiBuoc(b))}</b> ${esc(KIEU_VB[b.kieu][1].toLowerCase())}${b.kieu==='bq'?` (${demPhieu(b)})`:''}.</div>${c.nguoiSoan===me?`<button class="nut to" onclick="nhacBuocCV('${c.id}')">🔔 Nhắc</button>`:''}`;
   return ''; }
 /* người ký thấy ý kiến các bước trước */
@@ -132,8 +139,22 @@ function ykTruocKyCV(c){ const L=(c.luongTr||[]).filter(b=>b.xong); if(!L.length
   return chuoiLuongCV(c)+`<div class="lvb-yk">${L.map(b=>`<div>• <b>${esc(KIEU_VB[b.kieu][1])} – ${esc(tenNguoiBuoc(b))}:</b> ${b.kieu==='bq'?esc(demPhieu(b)):'đồng ý'}${b.xong.yk&&b.kieu!=='bq'?' – '+esc(b.xong.yk):''}</div>`).join('')}</div>`; }
 function sauBuocCV(c){ const b=buocCV(c); if(b){ baoBuocCV(c); return 'Đã chuyển '+tenNguoiBuoc(b); }
   ghiCV(c,'Xong các bước trước ký – trình '+U(c.nguoiKy).name+' ký'); baoBuocCV(c); return 'Đã chuyển '+U(c.nguoiKy).name+' ký'; }
-function xongBuocCV(id){ const c=CVv(id), b=buocCV(c); if(!b||!b.ds.includes(S.me)) return; const yk=(($('#lvb-yk')||{}).value||'').trim().slice(0,500);
-  b.xong={u:S.me,at:bayGio(),yk}; ghiCV(c,`${KIEU_VB[b.kieu][1]}: đồng ý${yk?' – '+yk:''}`); const t=sauBuocCV(c); lamMoiCV(id); toast(t); }
+function xongBuocCV(id,them){ const c=CVv(id), b=buocCV(c); if(!b||!b.ds.includes(S.me)) return; const yk=((them&&them.yk!=null?them.yk:($('#lvb-yk')||{}).value)||'').trim().slice(0,500);
+  b.xong={u:S.me,at:bayGio(),yk}; if(them&&them.tep) b.xong.tep=them.tep; ghiCV(c,`${KIEU_VB[b.kieu][1]}: đồng ý${them&&them.tep?' (đã ký trên '+them.tep+')':''}${yk?' – '+yk:''}`); const t=sauBuocCV(c); lamMoiCV(id); toast(t); }
+/* bản 175 (anh 11/12/2026: "cho ký nháy thật… ký nháy thì kéo nhỏ để ở trên ô ký; ký thật thì để lớn bỏ vào ô ký của thư ký"):
+   bước Ký nháy / Ký ⇒ đóng chữ ký thật lên PDF dự thảo (bản mới nhất), lưu tệp *_nhay.pdf vào công văn; người ký ban hành ký tiếp trên chính tệp đó.
+   Ký nháy: chữ ký nhỏ, đặt sẵn phía trên ô ký ban hành · Ký: chữ ký cỡ thường, kéo vào ô ký của mình (vd thư ký HĐQT). Không có PDF ⇒ chỉ ghi nhận như cũ. */
+const pdfMoiCV = c => (c.files||[]).filter(f=>f.kho&&laPdf(f)&&!/_daky\.pdf$/i.test(f.ten)).pop() || null;
+function kyBuocCV(id){ const c=CVv(id), b=buocCV(c); if(!b||!b.ds.includes(S.me)) return; const yk=(($('#lvb-yk')||{}).value||'').trim().slice(0,500), nhay=b.kieu==='kn';
+  const p=pdfMoiCV(c);
+  if(!p){ hoi(`Văn bản chưa có tệp PDF nên không đóng được chữ ký – chỉ ghi nhận bạn đã ${nhay?'ký nháy':'ký'} và chuyển tiếp?`,()=>xongBuocCV(id,{yk})); return; }
+  moKyChung({key:'nhay:'+id, vb:{trich:c.trich,dienGiai:c.dienGiai}, canPdf:true, mau:MAU_CHO_PDF, pdfKho:p.kho, pdfTen:p.ten, duoi:'_nhay',
+    tieuDe:nhay?'✒️ Ký nháy văn bản':'✍️ Ký văn bản (trước khi trình ký ban hành)', nut:nhay?'Ký nháy':'Ký',
+    w:nhay?.07:.2, viTri:nhay?{x:.6,y:.6}:null,
+    goi:nhay?'Chữ ký nháy để <b>nhỏ</b> – kéo tới <b>ngay phía trên ô ký</b> của người ký ban hành (thường cuối trang, bên phải). Kéo góc ◢ để to / nhỏ.'
+      :'Kéo chữ ký vào <b>ô ký của bạn</b> trên văn bản (vd “THƯ KÝ HĐQT”). Kéo góc ◢ để to / nhỏ.',
+    xong:dat=>{ const c2=CVv(id); if(dat.tep) c2.files=(c2.files||[]).filter(f=>f.ten!==dat.tep.ten).concat([dat.tep]); if(PDF_TAM&&PDF_TAM[id]) delete PDF_TAM[id];
+      xongBuocCV(id,{yk, tep:dat.tep&&dat.tep.ten}); }}); }
 function phieuCV(id,kq){ const c=CVv(id), b=buocCV(c); if(!b||b.kieu!=='bq'||!b.ds.includes(S.me)) return; const yk=(($('#lvb-yk')||{}).value||'').trim().slice(0,500);
   if(kq==='yk'&&!yk){ toast('Ghi ý kiến khác'); return; }
   b.phieu=b.phieu||{}; b.phieu[S.me]={kq,yk,at:bayGio()}; ghiCV(c,`Biểu quyết: ${PHIEU[kq][1]}${yk?' – '+yk:''}`);
@@ -144,11 +165,17 @@ function traBuocCV(id){ hoiLyDo('Lý do trả lại người soạn?', ly=>{ con
 function nhacBuocCV(id){ const c=CVv(id); baoBuocCV(c); ghiCV(c,'Nhắc '+tenNguoiBuoc(buocCV(c))); lamMoiCV(id); toast('Đã nhắc'); }
 /* xem trước luồng ở màn Soạn – chọn người khi 1 vị trí có nhiều người */
 function luongSoanHtml(x){ const so=soCua(x.tuOrg), cf=buocCfgCV(so,x.loai); x.chonBuoc=x.chonBuoc||{};
-  const dong=cf.map((b,i)=>{ const ds=nguoiVaiVB(b,S.me,so).filter(u=>u!==x.nguoiKy&&(b.kieu==='bq'||u!==S.me));
+  x.chonThem=x.chonThem||{};
+  const dong1=(b,i)=>{ if(b.khi==='ct'&&!canBuocVB(b,i,x)) return ''; const ds=nguoiVaiVB(b,S.me,so).filter(u=>u!==x.nguoiKy&&(b.kieu==='bq'||u!==S.me));
     if(!ds.length) return '';
+    const tick=b.khi==='chon'?`<label style="margin-right:6px"><input type="checkbox" ${x.chonThem[i]?'checked':''} onchange="docSoan();SO.chonThem=SO.chonThem||{};SO.chonThem[${i}]=this.checked;veSoan()"> Qua bước</label>`:'';
     const chon=b.kieu!=='bq'&&ds.length>1?`<select class="o-nhap" style="max-width:260px;display:inline-block;margin-left:6px" onchange="docSoan();SO.chonBuoc[${i}]=this.value">${ds.map(u=>`<option value="${u}" ${x.chonBuoc[i]===u?'selected':''}>${esc(U(u).name)}</option>`).join('')}</select>`:` <b>${esc(ds.map(u=>U(u).name).join(', '))}</b>`;
-    return `<div>${i+1}. ${KIEU_VB[b.kieu][0]} ${esc(KIEU_VB[b.kieu][1])} – ${esc(tenVaiVB(b))}:${chon}</div>`; }).filter(Boolean);
-  const tg=buocTGDCV(Object.assign({},x,{nguoiSoan:S.me})); if(tg) dong.push(`<div>${dong.length+1}. ✅ Duyệt – Tổng giám đốc: <b>${esc(U(tg.ds[0]).name)}</b></div>`);
+    const tat=b.khi==='chon'&&!x.chonThem[i];
+    return `<div ${tat?'style="text-decoration:line-through"':''}>${tick}#. ${KIEU_VB[b.kieu][0]} ${esc(KIEU_VB[b.kieu][1])} – ${esc(tenVaiVB(b))}:${chon}${b.khi==='chon'?' <i>(tuỳ chọn)</i>':''}</div>`; };
+  const dong=cf.map((b,i)=>b.khi==='ct'?'':dong1(b,i)).filter(Boolean);
+  const tg=buocTGDCV(Object.assign({},x,{nguoiSoan:S.me})); if(tg) dong.push(`<div>#. ✅ Duyệt – Tổng giám đốc: <b>${esc(U(tg.ds[0]).name)}</b></div>`);
+  cf.forEach((b,i)=>{ if(b.khi==='ct'){ const h=dong1(b,i); if(h) dong.push(h); } });
+  dong.forEach((h,k)=>{ dong[k]=h.replace('#.',(k+1)+'.'); });
   return `<div class="lvb-soan"><b>Luồng duyệt của ${esc(tenSoVB(so))}${dong.length?'':': trình thẳng người ký'}</b>${dong.join('')}<div>${dong.length+1}. ✍️ Ký ban hành: <b>${esc((U(x.nguoiKy)||{}).name||'')}</b> → 🔢 văn thư cấp số</div></div>`; }
 
 /* ---------- TỜ TRÌNH: bước thêm trong đơn vị / ở Công ty ---------- */
@@ -158,7 +185,15 @@ function buocThemTTr(d,doan){ const so=doan==='dv'?d.dv:'PT', cf=(doan==='cty'?c
     return {vai:'th', kieu:b.kieu==='bq'?'gy':b.kieu, u, ten:tenVaiVB(b), ky:null}; }).filter(Boolean); }
 function hdThTTr(d,b,tl,nutTL,tenSau){ return `${tl}<div><b>${esc(KIEU_VB[b.kieu][1])}</b> tờ trình (${esc(b.ten)}), xong chuyển <b>${esc(tenSau)}</b>.</div>
   <textarea id="tr-yk" class="o-lon" rows="2" placeholder="Ý kiến (không bắt buộc)"></textarea>
-  <div class="hang"><button class="nut chinh to" onclick="xongThTTr('${d.id}')">${b.kieu==='kn'?'✒️ Ký nháy & chuyển':'✔ Đồng ý & chuyển'} ${esc(tenSau)}</button>${nutTL}</div>`; }
+  <div class="hang"><button class="nut chinh to" onclick="${['kn','ky'].includes(b.kieu)?'kyThTTr':'xongThTTr'}('${d.id}')">${b.kieu==='kn'?'✒️ Ký nháy vào tờ trình & chuyển':b.kieu==='ky'?'✍️ Ký vào tờ trình & chuyển':'✔ Đồng ý & chuyển'} ${esc(tenSau)}</button>${nutTL}</div>`; }
+async function kyThTTr(id){ const d=TR(id), b=buocTr(d); if(!b||b.vai!=='th'||b.u!==S.me){ toast('Chưa tới lượt bạn'); return; }
+  const yk=(($('#tr-yk')||{}).value||'').trim().slice(0,300), nhay=b.kieu==='kn', p=await pdfKyTTr(d); if(!p) return;
+  moKyChung({key:'trnhay:'+id, vb:{trich:d.trich,dienGiai:d.noiDung}, canPdf:true, mau:MAU_CHO_PDF, pdfKho:p.kho, pdfTen:p.ten, nut:nhay?'Ký nháy':'Ký',
+    tieuDe:nhay?'✒️ Ký nháy tờ trình':'✍️ Ký tờ trình', w:nhay?.07:.2, viTri:nhay?{x:.6,y:.6}:null,
+    goi:nhay?'Chữ ký nháy để <b>nhỏ</b> – kéo tới <b>ngay phía trên ô ký</b>. Kéo góc ◢ để to / nhỏ.':'Kéo chữ ký vào <b>ô ký của bạn</b> trên tờ trình. Kéo góc ◢ để to / nhỏ.',
+    xong:dat=>{ if(dat.tep){ d.tepKy=dat.tep; d.files.daKy=(d.files.daKy||[]).concat([dat.tep]); }
+      tienTTr(d,{at:dat.at,anh:dat.anh,yk,tep:dat.tep||null}); const sau=buocTr(d);
+      ghiTTr(d,`${KIEU_VB[b.kieu][1]}${dat.tep?' trên '+dat.tep.ten:''}${yk?' – '+yk:''}${sau?' – chuyển '+tenBuocDai(sau):''}`); sauKy(id,'Đã ký, chuyển '+(sau?tenBuocDai(sau):'')); }}); }
 function xongThTTr(id){ const d=TR(id), b=buocTr(d); if(!b||b.vai!=='th'||b.u!==S.me){ toast('Chưa tới lượt bạn'); return; }
   const yk=(($('#tr-yk')||{}).value||'').trim().slice(0,300); tienTTr(d,{at:bayGio(),anh:null,yk}); const sau=buocTr(d);
   ghiTTr(d,`${KIEU_VB[b.kieu][1]}: đồng ý${yk?' – '+yk:''}${sau?' – chuyển '+tenBuocDai(sau):''}`); sauKy(id,'Đã chuyển '+(sau?tenBuocDai(sau):'')); }
@@ -209,20 +244,21 @@ function nutBuocLVB(fnSua,fnLen,fnXuong,fnBo,dau,cuoi){ return `<span class="lvb
 function buocTlLVB(p, sua, soNguoi){ const so=UI.lvb.so, a=dsBuocLVB(p), thu=UI.lvb.thu, pt=p==='ttrCty'||p==='ttrCT', soT=pt?'PT':so;
   const o=a.map((b,i)=>{ const ds=so==='_mau'?null:nguoiVaiVB(b,thu,soT).filter(u=>b.kieu==='bq'||u!==thu), thieu=ds&&!ds.length&&b.vai!=='tpSoan';
     return oLVB((KIEU_VB[b.kieu]||KIEU_VB.gy)[0], esc((KIEU_VB[b.kieu]||KIEU_VB.gy)[1]), ds?tenNguoiLVB(ds):null,
-      {sua, thieu, phu:esc(tenVaiVB(b)), ghi:b.tien?`Chỉ khi kinh phí từ <b>${Number(b.tien).toLocaleString('vi-VN')} đ</b>`:'',
+      {sua, thieu, phu:esc(tenVaiVB(b)), ghi:b.tien?`Chỉ khi kinh phí từ <b>${Number(b.tien).toLocaleString('vi-VN')} đ</b>`:b.khi==='ct'?'Chỉ khi <b>trình Chủ tịch HĐQT</b> – đứng sau Tổng giám đốc duyệt, ngay trước Chủ tịch ký':b.khi==='chon'?'<b>Tuỳ chọn</b> – người soạn tick khi cần':'',
        nut:sua?nutBuocLVB(`moBuocLVB('${p}',${i})`,`doiChoBuocLVB('${p}',${i},-1)`,`doiChoBuocLVB('${p}',${i},1)`,`xoaBuocLVB('${p}',${i})`,!i,i===a.length-1):''}); });
   if(sua) o.push(`<button class="lvb-them" onclick="moBuocLVB('${p}',-1)">＋ Thêm bước${soNguoi?' '+soNguoi:''}</button>`);
   return o; }
 /* hộp sửa 1 bước */
 function moBuocLVB(p,i){ const a=dsBuocLVB(p); UI.lvb.bb={p,i,b:i<0?{kieu:'gy',vai:'tpSoan'}:sao(a[i])}; veBuocLVB(); }
 function veBuocLVB(){ const {p,i,b}=UI.lvb.bb, so=UI.lvb.so, pt=p==='ttrCty'||p==='ttrCT', soT=pt?'PT':so;
-  const kieu=p.startsWith('cv:')?Object.keys(KIEU_VB):['gy','kn','td','dy'];
+  const kieu=p.startsWith('cv:')?Object.keys(KIEU_VB):['gy','kn','ky','td','dy'];
   const ds=so==='_mau'?null:nguoiVaiVB(b,UI.lvb.thu,soT);
   hopNho(`<div class="hoi-noi"><b>${i<0?'＋ Thêm bước':'✏️ Sửa bước'}</b></div>
     <label class="nhan-o">Việc ở bước này</label><div class="hang" style="gap:6px;flex-wrap:wrap">${kieu.map(k=>`<button class="nut ${b.kieu===k?'chinh':''}" onclick="UI.lvb.bb.b.kieu='${k}';if('${k}'!=='bq'&&UI.lvb.bb.b.vai==='hdqt')UI.lvb.bb.b.vai='tpSoan';veBuocLVB()">${KIEU_VB[k][0]} ${KIEU_VB[k][1]}</button>`).join('')}</div>
     <label class="nhan-o">Ai làm</label><select class="o-nhap" onchange="UI.lvb.bb.b.vai=this.value;delete UI.lvb.bb.b.org;delete UI.lvb.bb.b.u;veBuocLVB()">${Object.entries(VAI_VB).filter(([k])=>b.kieu==='bq'||k!=='hdqt').map(([k,t])=>`<option value="${k}" ${b.vai===k?'selected':''}>${esc(t)}</option>`).join('')}</select>
     ${b.vai==='phong'?`<select class="o-nhap" style="margin-top:6px" onchange="UI.lvb.bb.b.org=this.value;veBuocLVB()"><option value="">— Chọn phòng —</option>${phongSoVB(soT).map(o=>`<option value="${o.id}" ${b.org===o.id?'selected':''}>${esc(o.name)}</option>`).join('')}</select>`:''}
     ${b.vai==='nguoi'?`<select class="o-nhap" style="margin-top:6px" onchange="UI.lvb.bb.b.u=this.value;veBuocLVB()"><option value="">— Chọn người —</option>${nguoiSoVB(soT).map(u=>`<option value="${u.id}" ${b.u===u.id?'selected':''}>${esc(u.name)} – ${esc(u.title||'')}</option>`).join('')}</select>`:''}
+    ${p.startsWith('cv:')?`<label class="nhan-o">Khi nào cần bước này</label><select class="o-nhap" onchange="UI.lvb.bb.b.khi=this.value||undefined;veBuocLVB()">${Object.entries(KHI_VB).filter(([k])=>k!=='ct'||so==='PT'||so==='_mau').map(([k,t])=>`<option value="${k}" ${(b.khi||'')===k?'selected':''}>${esc(t)}</option>`).join('')}</select>`:''}
     ${p.startsWith('ttr')?`<label class="nhan-o">Chỉ khi kinh phí từ (đồng) – để trống = tờ trình nào cũng qua</label><input class="o-nhap" inputmode="numeric" value="${b.tien?Number(b.tien).toLocaleString('vi-VN'):''}" placeholder="mọi mức" onchange="UI.lvb.bb.b.tien=Math.max(0,Math.round(+String(this.value).replace(/\\D/g,'')||0))||null;veBuocLVB()">`:''}
     ${ds?`<div style="margin-top:8px">${ds.length?'Hiện là: <b>'+esc(tenNguoiLVB(ds))+'</b>':'<b class="chu-do">⚠️ Đơn vị không có người ở vị trí này – bước sẽ bị bỏ qua.</b>'}</div>`:''}
     <div class="hang" style="justify-content:flex-end;margin-top:10px"><button class="nut" onclick="dongHopNho()">Huỷ</button><button class="nut chinh" onclick="xongBuocLVB()">✔ Xong</button></div>`); }

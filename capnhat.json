@@ -117,6 +117,33 @@
  },
  "ban": [
   {
+   "ban": 175,
+   "ngay": "11/12/2026",
+   "tom": "Luồng văn bản: bước chỉ khi trình Chủ tịch HĐQT / tuỳ chọn; Ký nháy và Ký đóng chữ ký thật lên PDF",
+   "muc": [
+    {
+     "l": "cv",
+     "k": "moi",
+     "t": "Mỗi bước trong Luồng duyệt có “Khi nào cần bước này”: Luôn luôn · Chỉ khi trình Chủ tịch HĐQT (đứng sau Tổng giám đốc duyệt, ngay trước Chủ tịch ký) · Người soạn chọn khi soạn (tick). Đặt ở “Mọi loại văn bản” là áp cho Quyết định, Thông báo, Công văn… – vd thư ký HĐQT ký mọi văn bản trình Chủ tịch.",
+     "anh": {
+      "cv": "luồng HĐQT linh hoạt theo từng văn bản"
+     },
+     "dl": "không",
+     "kt": "Quản trị → Luồng duyệt → Công ty → ＋ Thêm bước → Khi nào cần"
+    },
+    {
+     "l": "cv",
+     "k": "moi",
+     "t": "Ký nháy nay ký THẬT: chữ ký nhỏ, đặt sẵn phía trên ô ký, đóng lên PDF. Thêm kiểu bước “Ký” (chữ ký cỡ thường, kéo vào ô ký của mình, vd THƯ KÝ HĐQT). Người ký ban hành ký tiếp trên chính bản đã có chữ ký đó. Văn bản chưa có PDF thì chỉ ghi nhận như trước. Tờ trình cũng vậy.",
+     "anh": {
+      "cv": "văn bản có đủ chữ ký nháy / thư ký"
+     },
+     "dl": "không",
+     "kt": "Văn bản trình Chủ tịch → thư ký bấm ✍️ Ký vào văn bản → Chủ tịch ký"
+    }
+   ]
+  },
+  {
    "ban": 174,
    "ngay": "2026-12-11",
    "tom": "Công ty yêu cầu bổ sung phản hồi: báo cả người được giao soạn",
