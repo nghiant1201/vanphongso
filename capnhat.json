@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 174,
+   "ngay": "2026-12-11",
+   "tom": "Công ty yêu cầu bổ sung phản hồi: báo cả người được giao soạn",
+   "muc": [
+    {
+     "l": "cv",
+     "k": "sua",
+     "t": "Công ty bấm “Yêu cầu bổ sung” phản hồi công văn nội bộ: trước chỉ báo lãnh đạo đơn vị, nay báo cả người được giao soạn phản hồi (thông báo + @nhắc trong kênh đơn vị). Danh sách ghi “↩ Công ty yêu cầu bổ sung: <lý do>”, Chờ tôi xử lý ghi “Bổ sung phản hồi”.",
+     "anh": {
+      "chat": "Tin @nhắc trong kênh đơn vị gọi cả người được giao"
+     },
+     "dl": "Không đổi dữ liệu",
+     "kt": "Người được giao nhận chuông; lãnh đạo đơn vị trả lại vẫn ghi “Bị trả lại”"
+    }
+   ]
+  },
+  {
    "ban": 173,
    "ngay": "2026-12-11",
    "tom": "Công văn nội bộ chỉ để biết: lãnh đạo đơn vị giao người xử lý, báo cáo nội bộ",
