@@ -11,7 +11,22 @@ const TL_GOI_Y = ['Hôm nay tôi cần xử lý gì?', 'Đề nghị thanh toán
 if(window.claude&&typeof claude.use==='function') claude.use('sample').then(s=>{ if(s){ TL_AI.s=s; veNutTL(); } }).catch(()=>{});
 
 function veNutTL(){ if($('#tl-nut')) return;   /* bản 145: luôn có nút – không có AI thật thì PTB cấp 1 (ptb.js) trả lời */ const b=document.createElement('button'); b.id='tl-nut'; b.className='tl-nut'; b.type='button';
-  b.innerHTML='<img class="ptb-anh" src="ptb.svg" alt=""><span>Hỏi PTB</span>'; b.setAttribute('aria-label','Hỏi trợ lý PTB'); b.onclick=moTL; document.body.appendChild(b); }
+  b.innerHTML='<img class="ptb-anh" src="ptb.svg" alt=""><span>Hỏi PTB</span>'; b.setAttribute('aria-label','Hỏi trợ lý PTB'); b.title='Hỏi PTB – kéo để dời chỗ';
+  b.onclick=e=>{ if(b._vuaKeo) return; moTL(); }; document.body.appendChild(b); keoNutTL(b); }
+/* bản 166 (anh 11/12/2026: "thu nhỏ, chiếm mất nút chỉ đạo, hoặc di chuyển được, hoặc để icon thôi"):
+   nút chỉ còn biểu tượng tròn (CSS) + KÉO ĐƯỢC tới chỗ khác; vị trí nhớ trên máy (localStorage), tự kéo về trong màn hình khi đổi cỡ cửa sổ */
+const KHOA_VT_TL='vanphongso_ptb_vitri';
+function datViTriTL(b, r, d){ const w=b.offsetWidth||52, h=b.offsetHeight||52; r=Math.max(4,Math.min(innerWidth-w-4,r)); d=Math.max(4,Math.min(innerHeight-h-4,d));
+  b.style.right=r+'px'; b.style.bottom=d+'px'; return {r,d}; }
+function keoNutTL(b){ let x0=null, y0, r0, d0, keo=false;
+  try{ const v=JSON.parse(localStorage.getItem(KHOA_VT_TL)||'null'); if(v) setTimeout(()=>datViTriTL(b,v.r,v.d),0); }catch(e){}
+  b.addEventListener('pointerdown',e=>{ if(e.button) return; const k=b.getBoundingClientRect(); x0=e.clientX; y0=e.clientY; r0=innerWidth-k.right; d0=innerHeight-k.bottom; keo=false; try{ b.setPointerCapture(e.pointerId); }catch(x){} });
+  b.addEventListener('pointermove',e=>{ if(x0===null) return; const dx=e.clientX-x0, dy=e.clientY-y0; if(!keo&&Math.hypot(dx,dy)<6) return; keo=true; b.classList.add('dang-keo'); datViTriTL(b,r0-dx,d0-dy); });
+  const tha=()=>{ if(x0===null) return; x0=null; b.classList.remove('dang-keo'); if(!keo) return;
+    const k=b.getBoundingClientRect(); try{ localStorage.setItem(KHOA_VT_TL, JSON.stringify({r:Math.round(innerWidth-k.right), d:Math.round(innerHeight-k.bottom)})); }catch(x){}
+    b._vuaKeo=true; setTimeout(()=>{ b._vuaKeo=false; },60); };
+  b.addEventListener('pointerup',tha); b.addEventListener('pointercancel',tha);
+  addEventListener('resize',()=>{ if(b.style.right) datViTriTL(b,parseFloat(b.style.right),parseFloat(b.style.bottom)); }); }
 function moTL(){ if(TL_AI.u!==S.me){ TL_AI.ds=[]; TL_AI.u=S.me; } $('#tl-hop')?.remove(); const m=document.createElement('div'); m.id='tl-hop'; m.className='tl-hop';
   m.innerHTML=`<div class="tl-dau"><img class="ptb-anh to" src="ptb.svg" alt=""><div style="flex:1;min-width:0"><b>PTB – Trợ lý Phú Tài</b><div class="tl-phu">${TL_AI.s?'Có AI hỗ trợ – trả lời có thể sai, bấm vào hồ sơ để kiểm tra lại.':'Cấp độ 1 · chỉ đọc dữ liệu anh/chị được xem · không gửi ra ngoài'}</div></div>
       <button class="nut" onclick="lamMoiTL()" title="Hỏi lại từ đầu">↺ Mới</button><button class="nut" onclick="dongTL()" aria-label="Đóng">✕</button></div>

@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 166,
+   "ngay": "11/12/2026",
+   "tom": "Nút Hỏi PTB thu nhỏ còn biểu tượng tròn và kéo được sang chỗ khác",
+   "muc": [
+    {
+     "l": "chung",
+     "k": "sua",
+     "t": "Nút 🤖 Hỏi PTB che nút Chỉ đạo trong chat. Nay chỉ còn biểu tượng tròn (rê chuột vào mới hiện chữ), bấm giữ kéo tới chỗ khác được – máy nhớ vị trí, đổi cỡ cửa sổ tự kéo về trong màn hình.",
+     "anh": {
+      "chung": "nút PTB gọn, dời được"
+     },
+     "dl": "không",
+     "kt": "Bấm giữ nút PTB kéo sang trái → thả → tải lại trang vẫn ở chỗ mới; bấm nhẹ vẫn mở PTB"
+    }
+   ]
+  },
+  {
    "ban": 165,
    "ngay": "11/12/2026",
    "tom": "Máy tính: hàng nút lọc / tab dài có nút ‹ › để bấm chuyển qua, lăn chuột cũng cuộn ngang",
