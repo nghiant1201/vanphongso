@@ -100,5 +100,6 @@ function timMucTep(id){ const tim=ds=>(ds||[]).find(f=>f.kho===id);
   for(const t of (S.tasks||[])){ const x=tim(t.files)||(t.comments||[]).map(c=>tim(c.files)).find(Boolean); if(x) return x; }   /* bản 133: tệp của việc / bình luận việc */
   for(const c of S.cv){ const x=tim(c.files)||Object.values(c.xl||{}).map(v=>tim(v.phanHoi&&v.phanHoi.files)||tim(v.tepCho)).find(Boolean); if(x) return x; }
   if(typeof tepHoSo==='function') for(const d of [...(S.dntt||[]),...(S.ttr||[]),...(S.dx||[])]){ const x=tim(tepHoSo(d)); if(x) return x; }
+  for(const t of (S.tb||[])){ const d=t.di; if(d&&d.k==='tep'&&d.id===id&&t.u===S.me) return {kho:id,ten:d.ten||'Tệp',loai:d.loai||''}; }   /* bản 153: tệp bảo mật được chia sẻ qua thông báo */
   for(const e of (S.lichHen||[])) for(const v of Object.values(e.taiLieu||{})){ const x=tim(v); if(x) return x; }   /* bản 61: tài liệu đọc trước của cuộc họp */
   return null; }

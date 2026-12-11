@@ -117,6 +117,34 @@
  },
  "ban": [
   {
+   "ban": 153,
+   "ngay": "11/12/2026",
+   "tom": "Tệp bảo mật: gán cho người ngoài cuộc trò chuyện thì họ nhận thông báo, bấm mở thẳng tệp",
+   "muc": [
+    {
+     "l": "chat",
+     "k": "moi",
+     "t": "Hộp “Ai được xem tệp bảo mật?” xếp: ✅ Đã chọn → 💬 Người trong cuộc trò chuyện → 🔔 Người ngoài (gõ tên để tìm); người ngoài được chọn ghi “nhận thông báo”.",
+     "anh": {
+      "chat": "hộp chọn người xem"
+     },
+     "dl": "không",
+     "kt": "Chat → đính kèm tệp → 🔒 Đặt bảo mật cao"
+    },
+    {
+     "l": "chat",
+     "k": "moi",
+     "t": "Người được gán mà không ở trong cuộc trò chuyện nhận thông báo “🔒 … chia sẻ tệp bảo mật … – bấm để xem”, bấm là mở thẳng tệp; vẫn không vào được kênh, không đọc tin khác.",
+     "anh": {
+      "chat": "thêm thông báo",
+      "chung": "thông báo loại tệp"
+     },
+     "dl": "thông báo mới có di.k='tep'",
+     "kt": "TGĐ gửi tệp ở kênh XNTL, gán Đinh Thị Lan → Lan bấm thông báo mở được tệp"
+    }
+   ]
+  },
+  {
    "ban": 152,
    "ngay": "11/12/2026",
    "tom": "Đính kèm tệp xong bấm 🔒 Đặt bảo mật cao để chọn người được xem ngay, không phải mở tệp ra",

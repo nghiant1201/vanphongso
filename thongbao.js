@@ -31,6 +31,7 @@ function diToi(d){ if(!d) return;
   else if(d.k==='ketnoi'){ moLienHe('den'); }
   else if(d.k==='dx'){ if(typeof diToiDX==='function') diToiDX(d.id); }
   else if(d.k==='nghi'){ if(typeof diToiNghi==='function') diToiNghi(d.id); }
+  else if(d.k==='tep'){ if(typeof moTepTB==='function') moTepTB(d); }   /* bản 153: tệp bảo mật được chia sẻ – mở thẳng tệp */
   else if(d.k==='viec') moViec(d.id); else if(d.k==='chat') moKenh(d.ch);
   else if(d.k==='lich'){ UI.lichNgay=d.ngay; UI.lichThang=d.ngay.slice(0,7); if(location.hash!=='#lich') location.hash='#lich'; else ve();
     if(d.id&&typeof LH==='function'&&LH(d.id)) setTimeout(()=>moLich(d.id,d.ngay),80); }   /* bản 58: mở thẳng lịch họp để trả lời */
