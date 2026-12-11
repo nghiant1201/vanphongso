@@ -117,6 +117,24 @@
  },
  "ban": [
   {
+   "ban": 167,
+   "ngay": "11/12/2026",
+   "tom": "Chỉ đạo trong chat: người giao thu hồi được cả chỉ đạo hoặc bỏ người chọn nhầm",
+   "muc": [
+    {
+     "l": "chat",
+     "k": "moi",
+     "t": "Thẻ chỉ đạo có nút 🗑 Thu hồi (người giao / quản trị): xoá các việc đã giao (cả việc con), tin chỉ đạo đổi thành dòng “… đã thu hồi một chỉ đạo”, người nhận được báo. Giao nhiều người thì mỗi dòng có ✕ Bỏ để gỡ riêng người chọn nhầm. Việc đã huỷ không còn hiện trong thẻ và trang Theo dõi chỉ đạo.",
+     "anh": {
+      "chat": "sửa được chỉ đạo giao nhầm",
+      "viec": "việc bị thu hồi biến khỏi danh sách"
+     },
+     "dl": "không",
+     "kt": "Chat → Chỉ đạo cho 2 người → ✕ Bỏ 1 người → 🗑 Thu hồi"
+    }
+   ]
+  },
+  {
    "ban": 166,
    "ngay": "11/12/2026",
    "tom": "Nút Hỏi PTB thu nhỏ còn biểu tượng tròn và kéo được sang chỗ khác",

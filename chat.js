@@ -173,15 +173,33 @@ function chenTag(id){ const o=$('#chat-o'); const vt=o.selectionStart; const tru
 function phimSoan(e){ const hop=$('#goi-y-tag'); if(!hop.classList.contains('an') && (e.key==='Enter'||e.key==='Tab')){ e.preventDefault(); const a=hop.querySelector('.muc-tag'); a&&a.dispatchEvent(new MouseEvent('mousedown')); return; }
   if(e.key==='Escape'){ hop.classList.add('an'); return; }
   if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); guiTin(); } }
-function theChiDao(m){ const ts=m.chidao.tasks.map(id=>S.tasks.find(t=>t.id===id)).filter(Boolean);
+function theChiDao(m){ const ts=m.chidao.tasks.map(id=>S.tasks.find(t=>t.id===id)).filter(t=>t&&t.status!=='huy');   /* bản 167: việc đã huỷ không còn tính trong thẻ */
+  const giao=duocThuHoiCD(m);
+  if(!ts.length) return `<div class="the-chidao"><div class="cd-dau"><b>📌 Chỉ đạo</b><span>Đã huỷ</span>${giao?`<a class="cd-thuhoi" onclick="thuHoiCD('${m.id}')">🗑 Gỡ khỏi chat</a>`:''}</div></div>`;
   const nhan=ts.filter(t=>t.nhan).length, xong=ts.filter(t=>t.status==='xong').length, qh=ts.filter(quaHan).length;
   const trangThai=t=> t.status==='xong'?'<span class="nhan xanh">Xong</span>'
     : quaHan(t)?`<span class="nhan do">Quá hạn ${soNgay(t.due,homNay())} ngày</span>`
     : !t.nhan?(laNguoiLam(t)?`<button class="nut chinh nho" onclick="nhanChiDao('${t.id}')">✓ Tôi đã nhận</button>`:'<span class="nhan den">Chưa nhận</span>')
     : `<span class="nhan lam">${TT[t.status]}</span>`;
   const ten=t=> t.assignee?`${anh(U(t.assignee),22)}<span class="t">${esc(U(t.assignee).name)}${(t.phoiHop||[]).length?` <small>+${t.phoiHop.length} phối hợp</small>`:''}</span>`:`🏢 <span class="t">${esc(tenNgan(O(t.assigneeOrg)))} <small>(việc chung – ${O(t.assigneeOrg).head?esc(U(O(t.assigneeOrg).head).name.split(' ').slice(-1)[0])+' nhận':'trưởng đơn vị nhận'})</small></span>`;
-  return `<div class="the-chidao ${qh?'qh':''}"><div class="cd-dau"><b>📌 Chỉ đạo</b><span>Đã nhận ${nhan}/${ts.length} · Xong ${xong}/${ts.length}${m.chidao.nhieuNoi?' · gửi nhiều nơi':''}</span>${qh?`<span class="nhan do">${qh} quá hạn</span>`:''}</div>
-    ${ts.map(t=>`<div class="cd-dong"><div class="cd-ten" title="${esc(t.assignee?U(t.assignee).name:'')}">${ten(t)}</div><span class="cd-han">${t.due?'Hạn '+ngayVN(t.due).slice(0,5):''}</span>${trangThai(t)}<a onclick="moViec('${t.id}')">Mở</a></div>`).join('')}</div>`; }
+  return `<div class="the-chidao ${qh?'qh':''}"><div class="cd-dau"><b>📌 Chỉ đạo</b><span>Đã nhận ${nhan}/${ts.length} · Xong ${xong}/${ts.length}${m.chidao.nhieuNoi?' · gửi nhiều nơi':''}</span>${qh?`<span class="nhan do">${qh} quá hạn</span>`:''}${giao?`<a class="cd-thuhoi" onclick="thuHoiCD('${m.id}')" title="Gửi nhầm / chọn sai người: thu hồi cả chỉ đạo">🗑 Thu hồi</a>`:''}</div>
+    ${ts.map(t=>`<div class="cd-dong"><div class="cd-ten" title="${esc(t.assignee?U(t.assignee).name:'')}">${ten(t)}</div><span class="cd-han">${t.due?'Hạn '+ngayVN(t.due).slice(0,5):''}</span>${trangThai(t)}<a onclick="moViec('${t.id}')">Mở</a>${giao&&ts.length>1?`<a class="cd-bo" onclick="thuHoiCD('${m.id}','${t.id}')" title="Chọn nhầm người này – bỏ khỏi chỉ đạo">✕ Bỏ</a>`:''}</div>`).join('')}</div>`; }
+/* bản 167 (anh 11/12/2026: "chỉ đạo trong chat nhưng chọn sai người, huỷ thì không xoá… người giao có thể xoá chỉ đạo"):
+   người giao (hoặc quản trị) THU HỒI cả chỉ đạo, hoặc ✕ BỎ một người chọn nhầm ⇒ xoá các việc đó (cả việc con), báo người nhận.
+   Tin chat không xoá được khi đồng bộ ⇒ hết việc thì tin chỉ đạo đổi thành dòng "… đã thu hồi một chỉ đạo" (cả các kênh nhận khi gửi nhiều nơi). */
+const duocThuHoiCD = m => !!m&&!!m.chidao&&(m.u===S.me||laQuanTri(toi()));
+function thuHoiCD(mid, tid){ const m=S.msgs.find(x=>x.id===mid); if(!duocThuHoiCD(m)){ toast('Chỉ người giao được thu hồi chỉ đạo'); return; }
+  const ids=tid?[tid]:m.chidao.tasks.slice(), ts=ids.map(id=>S.tasks.find(t=>t.id===id)).filter(Boolean);
+  const nguoi=[...new Set(ts.flatMap(t=>[t.assignee,...(t.phoiHop||[]),...(t.theoDoi||[]),t.assigneeOrg&&(O(t.assigneeOrg)||{}).head]).filter(u=>u&&u!==S.me&&U(u)))];
+  const noi=(m.t||'').slice(0,80), xong=ts.filter(t=>t.status==='xong').length;
+  const cau=tid?`Bỏ ${nguoi.map(u=>U(u).name).join(', ')||'nơi nhận này'} khỏi chỉ đạo “${noi}”? Việc đã giao cho người này bị xoá.`
+    :`Thu hồi chỉ đạo “${noi}”? ${ts.length} việc đã giao bị xoá${xong?` (có ${xong} việc đã xong)`:''}, tin chỉ đạo được gỡ khỏi chat.`;
+  hoi(cau,()=>{ const xoa=new Set(); const them=id=>{ xoa.add(id); S.tasks.filter(x=>x.parent===id).forEach(c=>them(c.id)); }; ids.forEach(them);
+    S.tasks=S.tasks.filter(t=>!xoa.has(t.id));
+    S.msgs.forEach(x=>{ if(!x.chidao) return; x.chidao.tasks=x.chidao.tasks.filter(id=>!xoa.has(id));
+      if(!x.chidao.tasks.length){ x.chidao=null; x.he=true; x.t=`${toi().name} đã thu hồi một chỉ đạo`; x.files=[]; x.pin=false; } });
+    if(nguoi.length) baoTin(nguoi,'viec',`${toi().name} đã ${tid?'bỏ anh/chị khỏi':'thu hồi'} chỉ đạo: “${noi}”`,{k:'chat',ch:m.ch});
+    luu(); toast(tid?'Đã bỏ khỏi chỉ đạo':'Đã thu hồi chỉ đạo'); ve(); }); }
 /* giữ vị trí cuộn của danh sách kênh khi chọn nhóm / quay lại danh sách (không nhảy về đầu) */
 function nhoViTriDS(){ const b=$('.chat-ben'); if(!b||!b.offsetParent) return; const n=$('#noidung');
   UI.dsTop={ben:b.scrollTop, trang:(document.scrollingElement||document.documentElement).scrollTop, than:document.body.scrollTop, nd:n?n.scrollTop:0}; }
@@ -296,7 +314,8 @@ function veNhanToi(){ const q=$('#nt-o').value; const kq=[];
 /* ---------- Theo dõi chỉ đạo ---------- */
 function trangChiDao(){ const cdd=duocChiDao(); const loc=cdd?(UI.cdLoc||'toigiao'):'toinhan';   /* bản 131: nhân viên chỉ xem chỉ đạo mình nhận */ const pv=phamVi(S.me);
   let ds=S.msgs.filter(m=>m.chidao && thayTin(m) && !(m.chidao.nhieuNoi && S.msgs.some(g=>g!==m&&g.chidao&&g.t===m.t&&g.u===m.u&&g.at===m.at&&g.chidao.tasks.length>m.chidao.tasks.length)));
-  const tasksOf=m=>m.chidao.tasks.map(id=>S.tasks.find(t=>t.id===id)).filter(Boolean);
+  const tasksOf=m=>m.chidao.tasks.map(id=>S.tasks.find(t=>t.id===id)).filter(t=>t&&t.status!=='huy');   /* bản 167: việc huỷ / thu hồi không tính */
+  ds=ds.filter(m=>tasksOf(m).length);
   if(loc==='toigiao') ds=ds.filter(m=>m.u===S.me);
   else if(loc==='toinhan') ds=ds.filter(m=>tasksOf(m).some(t=>laNguoiLam(t)||(t.assigneeOrg&&O(t.assigneeOrg).head===S.me)));
   else ds=ds.filter(m=>laQuanTri(toi())||m.u===S.me||tasksOf(m).some(t=>thayViec(t)));

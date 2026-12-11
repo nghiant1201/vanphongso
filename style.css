@@ -1596,3 +1596,5 @@ body:has(#chat-o) .tl-nut{bottom:calc(170px + env(safe-area-inset-bottom))}
 .tl-nut{padding:5px;touch-action:none;user-select:none;-webkit-user-select:none} .tl-nut span{display:none} .tl-nut .ptb-anh{width:40px;height:40px;pointer-events:none}
 @media (hover:hover) and (pointer:fine){ .tl-nut:hover span{display:inline;padding-right:10px} }
 .tl-nut.dang-keo{cursor:grabbing;opacity:.85;box-shadow:0 8px 22px rgba(0,0,0,.35)}
+/* bản 167: thu hồi chỉ đạo */
+.cd-thuhoi{margin-left:auto;color:#c62828;font-weight:700;cursor:pointer;white-space:nowrap} .cd-bo{color:#c62828;cursor:pointer;white-space:nowrap;margin-left:6px}
