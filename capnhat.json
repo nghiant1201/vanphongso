@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 168,
+   "ngay": "11/12/2026",
+   "tom": "Chỉ đạo từ tin có @nhắc tên: tự chọn đúng người được nhắc",
+   "muc": [
+    {
+     "l": "chat",
+     "k": "sua",
+     "t": "Bấm 📌 Chỉ đạo trên tin “@Ngô Minh Khoa …” trong kênh phòng, ô Giao cho lại chọn sẵn trưởng phòng. Nay tin có @nhắc tên ⇒ chọn sẵn đúng người được nhắc (chỉ người mình được chỉ đạo); không nhắc ai mới lấy mặc định của kênh.",
+     "anh": {
+      "chat": "bớt giao nhầm người"
+     },
+     "dl": "không",
+     "kt": "Kênh phòng → tin @tên → 📌 Chỉ đạo → Giao cho đúng người được @"
+    }
+   ]
+  },
+  {
    "ban": 167,
    "ngay": "11/12/2026",
    "tom": "Chỉ đạo trong chat: người giao thu hồi được cả chỉ đạo hoặc bỏ người chọn nhầm",

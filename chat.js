@@ -247,6 +247,11 @@ async function guiTin(){ UI.chatXaDay=false;
 function nhacToi(ch){ const t=docLuc(ch); return S.msgs.some(m=>m.ch===ch&&m.u!==S.me&&m.at>t&&((m.tag||[]).includes(S.me)||m.tatCa)&&!m.seen.includes(S.me)); }
 /* ---------- gửi chỉ đạo ---------- */
 let CD=null;
+/* bản 168 (anh 11/12/2026: "chỉ đạo tin @Ngô Minh Khoa mà Giao cho lại để ông Thành"): tin có @nhắc tên ⇒ chọn sẵn đúng những người được nhắc
+   (chỉ người mình được chỉ đạo); không có @ mới lấy mặc định của kênh (trưởng đơn vị / người bên kia chat riêng) */
+function nhanTagCD(m, txt){ const ids=[...new Set([...(m&&m.tag||[]), ...S.users.filter(u=>u.name&&String(txt||'').includes('@'+u.name)).map(u=>u.id)])]
+    .filter(id=>id!==S.me&&U(id)&&nhanCDDuoc(id));
+  return ids.length?ids.map(id=>({t:'u',id})):null; }
 function nhanMacDinh(ch){ if(ch.startsWith('n:')) return []; if(ch.startsWith('r:')){ const kia=ch.split(':').slice(1).find(x=>x!==S.me); return [{t:'u',id:kia}]; }
   const o=O(ch.slice(2)); return o.head&&o.head!==S.me&&nhanCDDuoc(o.head)?[{t:'u',id:o.head}]:[]; }  /* kênh phòng mình làm trưởng (hoặc phó – trưởng là cấp trên) → chưa chọn sẵn, tự chọn người */
 /* bản 131 (BUG-01, anh chốt 10/12/2026): CẤP DƯỚI KHÔNG CHỈ ĐẠO CẤP TRÊN, không chỉ đạo người ngang cấp.
@@ -270,7 +275,7 @@ function loiCapChiDao(ds,uidv=S.me){ const sai=ds.filter(n=>n.t==='u'?!nhanCDDuo
 function moChiDao(tuTin){ if(!duocChiDao()){ toast('Chỉ đạo dành cho trưởng / phó đơn vị và lãnh đạo – dùng “＋ Giao việc” để nhờ đồng nghiệp'); return; } if(nhomDaTan(UI.chatKenh)){ toast('Nhóm đã giải tán, không gửi chỉ đạo được'); return; } if(kenhKhoa(UI.chatKenh)){ toast('Kênh đã khoá, không gửi chỉ đạo được'); return; } const m=tuTin?S.msgs.find(x=>x.id===tuTin):null; const tep=m?(m.files||[]):(UI.chatTep||[]);
   const txt=(m?m.t:($('#chat-o')?.value.trim()||'')) || (tep.length?'Xử lý theo tệp đính kèm: '+tep.map(f=>f.ten).join(', '):'');
   const d=new Date(); d.setDate(d.getDate()+1);
-  CD={tuTin:tuTin||null, noi:txt, ds:nhanMacDinh(UI.chatKenh), han:d.toISOString().slice(0,10), gap:false, canNhan:true, files:tep.map(f=>({...f})), tuSoan:!m&&tep.length>0}; veChiDao(); }
+  CD={tuTin:tuTin||null, noi:txt, ds:nhanTagCD(m,txt)||nhanMacDinh(UI.chatKenh), han:d.toISOString().slice(0,10), gap:false, canNhan:true, files:tep.map(f=>({...f})), tuSoan:!m&&tep.length>0}; veChiDao(); }
 function veChiDao(){ moHop(`<div class="dau"><h2 style="margin:0">📌 Gửi chỉ đạo</h2><button class="nut" style="margin-left:auto" onclick="dongHop()">Đóng</button></div>
   <div class="than chu-to-hop">
     <label class="nhan-o">1. Nội dung chỉ đạo</label><textarea id="cd-noi" rows="3" style="width:100%" oninput="CD.noi=this.value">${esc(CD.noi)}</textarea>
