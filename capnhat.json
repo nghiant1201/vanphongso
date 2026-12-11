@@ -117,6 +117,24 @@
  },
  "ban": [
   {
+   "ban": 162,
+   "ngay": "11/12/2026",
+   "tom": "Công văn đưa vào chat / trả lời chỉ kèm bản cuối đã ký, cấp số – không gửi dự thảo và bản trung gian",
+   "muc": [
+    {
+     "l": "congvan",
+     "k": "sua",
+     "t": "Phổ biến công văn vào kênh chat và trả lời bằng công văn: trước đây kèm cả 3 tệp (dự thảo, _daky, _coso). Nay chỉ kèm bản cuối đã ký / cấp số; phụ lục và tệp khác vẫn gửi. Hồ sơ công văn vẫn lưu đủ các bản.",
+     "anh": {
+      "congvan": "tệp gửi kèm khi phổ biến / trả lời",
+      "chat": "tin công văn chỉ còn 1 tệp chính"
+     },
+     "dl": "không",
+     "kt": "Phổ biến công văn đã cấp số vào kênh chat → tin chỉ có tệp _coso.pdf"
+    }
+   ]
+  },
+  {
    "ban": 161,
    "ngay": "11/12/2026",
    "tom": "Trợ lý PTB tìm được tin chat: tin chưa đọc, ai nhắc tôi, chỉ đạo chưa nhận, tin của ai về việc gì",

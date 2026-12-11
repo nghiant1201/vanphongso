@@ -342,14 +342,19 @@ function traLaiVT(id){ const c0=CVv(id); hoiLyDo(c0&&c0.ttrId?'Lý do trả lạ
 function noiTraLoi(c){ const g=c.traLoi&&CVv(c.traLoi); if(!g||g.kind!=='noibo') return; const dv=soCua(c.tuOrg);
   ghiCV(g,`${O(dv).name} trả lời bằng công văn số ${c.so}`); if(g.chuTri) baoTin([g.chuTri],'cv',`${O(dv).name} trả lời CV ${g.so} bằng công văn số ${c.so}`,{k:'cv',id:c.id});
   const o=g.nhan.find(x=>soCua(x)===dv), x=o&&g.xl[o]; if(!x||!g.canPH||x.buoc==='daphanhoi') return;
-  x.phanHoi={noi:`Trả lời bằng công văn số ${c.so}: ${c.trich}`,files:c.files||[],u:c.nguoiSoan,at:bayGio(),duyet:{u:S.me,at:bayGio()},cv:c.id}; x.buoc='daphanhoi'; x.traLai=null; if(x.task) datViec(x.task,'xong'); }
+  x.phanHoi={noi:`Trả lời bằng công văn số ${c.so}: ${c.trich}`,files:tepGuiCV(c),u:c.nguoiSoan,at:bayGio(),duyet:{u:S.me,at:bayGio()},cv:c.id}; x.buoc='daphanhoi'; x.traLai=null; if(x.task) datViec(x.task,'xong'); }
 function traLaiCV(id){ hoiLyDo('Lý do trả lại dự thảo?', ly=>{ const c=CVv(id); c.status='nhap'; c.luongTr=null; baoTin([c.nguoiSoan],'cv',`${U(S.me).name} trả lại dự thảo: ${ly}`,{k:'cv',id}); ghiCV(c,'Trả lại dự thảo: '+ly); lamMoiCV(id); }); }
 function xoaNhap(id){ hoi('Xoá bản nháp này?', ()=>{ const tr=boThungRac('cv',S.cv.find(c=>c.id===id)); S.cv=S.cv.filter(c=>c.id!==id); luu(); dongNgan(); ve(); toastHoanTac('Đã xoá bản nháp',tr); }); }
 function daGui(id){ hopNho(`<div class="hoi-noi"><b>Đã gửi bằng cách nào?</b></div><div class="hang">${['Email','Bưu điện','Trực tiếp','Email + bưu điện'].map(k=>`<button class="nut to" onclick="xongGui('${id}','${k}')">${k}</button>`).join('')}</div>`); }
 function xongGui(id,k){ dongHopNho(); const c=CVv(id); c.guiLuc=bayGio(); c.guiCach=k; ghiCV(c,'Đã gửi ('+k+')'); lamMoiCV(id); }
 function datViec(tid,st){ const t=S.tasks.find(x=>x.id===tid); if(!t) return; t.status=st; t.doneAt=st==='xong'?homNay():null; ghiNhatKy(t,'Cập nhật từ công văn: '+TT[st]); }
 function tinKenh2(ch,t,tag,files){ if(typeof kenhKhoa==='function'&&kenhKhoa(ch)) return; S.msgs.push({id:uid('m'),ch,u:S.me,t,at:bayGio(),reply:null,pin:false,chidao:null,seen:[],tag:tag||[],files:files||[]}); }
-function phoBien(id,o){ const c=CVv(id); tinKenh2('k:'+o,`📄 Công văn ${c.so} – ${c.trich}`,[],c.files); ghiCV(c,`Phổ biến vào kênh chat ${tenNgan(O(o))}`); lamMoiCV(id); toast('Đã đưa vào kênh chat '+tenNgan(O(o))); }
+/* bản 162 (anh 11/12/2026: "gửi file cuối cùng đã ký duyệt thôi, không gửi 3 file"): công văn đưa ra ngoài (chat, phản hồi) chỉ kèm
+   BẢN CUỐI đã ký / đã cấp số (coPdfKy) – bỏ dự thảo + bản _daky trung gian cùng gốc tên; phụ lục / tệp khác vẫn giữ. Hồ sơ công văn vẫn lưu đủ các bản. */
+const gocTenCV = t => String(t||'').replace(/\.pdf$/i,'').replace(/(_daky|_coso)+$/i,'');
+function tepGuiCV(c){ const ds=c.files||[], cuoi=coPdfKy(c); if(!cuoi) return ds;
+  const g=gocTenCV(cuoi.ten); return ds.filter(f=>f===cuoi||!(laPdf(f)&&gocTenCV(f.ten)===g)); }
+function phoBien(id,o){ const c=CVv(id); tinKenh2('k:'+o,`📄 Công văn ${c.so} – ${c.trich}`,[],tepGuiCV(c)); ghiCV(c,`Phổ biến vào kênh chat ${tenNgan(O(o))}`); lamMoiCV(id); toast('Đã đưa vào kênh chat '+tenNgan(O(o))); }
 function nhacDV(id,o){ const c=CVv(id), head=O(o).head; baoTin([head],'cv',`${U(S.me).name} nhắc phản hồi CV ${c.so} – hạn ${ngayVN(c.hanPH)}`,{k:'cv',id}); tinKenh2('k:'+o,`@${U(head).name} nhắc phản hồi công văn ${c.so} (${c.trich}) – hạn ${ngayVN(c.hanPH)}.`,[head]); ghiCV(c,`Nhắc ${tenNgan(O(o))}`); lamMoiCV(id); toast('Đã nhắc trong kênh chat '+tenNgan(O(o))); }
 
 /* giao người phản hồi (lãnh đạo đơn vị nhận) */
