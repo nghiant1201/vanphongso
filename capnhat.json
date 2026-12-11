@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 163,
+   "ngay": "11/12/2026",
+   "tom": "Chat – Đơn vị & phòng ban: mở ra chỉ thấy các cấp lớn, phòng con thu gọn, nhánh thu gọn hiện tổng tin chưa đọc",
+   "muc": [
+    {
+     "l": "chat",
+     "k": "sua",
+     "t": "Cây Đơn vị & phòng ban mặc định chỉ mở Hội đồng quản trị → Công ty; Cơ quan Công ty, Ngành Gỗ, Ngành Đá… thu gọn ▸, bấm mới mở. Nhánh chứa kênh đang mở tự mở sẵn. Nhánh thu gọn hiện tổng tin chưa đọc của các phòng bên trong.",
+     "anh": {
+      "chat": "danh sách bên trái gọn hơn"
+     },
+     "dl": "không",
+     "kt": "Chat → bấm Đơn vị & phòng ban → chỉ thấy các cấp lớn, có số tin chưa đọc"
+    }
+   ]
+  },
+  {
    "ban": 162,
    "ngay": "11/12/2026",
    "tom": "Công văn đưa vào chat / trả lời chỉ kèm bản cuối đã ký, cấp số – không gửi dự thảo và bản trung gian",

@@ -49,9 +49,14 @@ function trangChat(){
   const ch=UI.chatKenh, ghim=(S.ghim[S.me]||[]).filter(c=>thayKenh(c));
   const badge=c=>{ const n=soChuaDoc(c), q=chiDaoQuaHan(c); return `${nhacToi(c)?'<span class="nhan do" title="Có người nhắc tới bạn">@</span>':''}${q?`<span class="nhan do" title="Chỉ đạo quá hạn">${q}</span>`:''}${n?`<span class="nhan lam" title="Tin chưa đọc">${n}</span>`:''}`; };
   const muc=(c,ic,ten)=>`<div class="nut-cay ${c===ch?'on':''}" onclick="moKenh('${c}')"><span class="mui">${ic}</span><span style="flex:1">${esc(ten)}</span>${badge(c)}</div>`;
-  const cay=id=>{ const vis=thayKenh('k:'+id); const cs=con(id).map(c=>cay(c.id)).filter(Boolean).join(''); if(!vis&&!cs) return '';
-    const mo=UI.chatMo[id]!==false; const o=O(id);
-    return `<div class="nut-cay ${'k:'+id===ch?'on':''}" onclick="${vis?`moKenh('k:${id}')`:''}"><span class="mui" onclick="event.stopPropagation();UI.chatMo['${id}']=${!mo};ve()">${con(id).length?(mo?'▾':'▸'):'·'}</span><span style="flex:1">${esc(o.name)}${kenhKhoa('k:'+id)?' 🔒':''}</span>${vis?badge('k:'+id):''}</div>${mo&&cs?`<div class="con">${cs}</div>`:''}`; };
+  /* bản 163 (anh 11/12/2026: "mở đơn vị phòng ban thì thấy các cấp lớn, đừng list hết các phòng con"): mặc định chỉ mở 2 cấp đầu
+     (HĐQT → Công ty) + đường dẫn tới kênh đang mở; cấp dưới thu gọn ▸, bấm mới mở. Đã bấm mở / đóng thì giữ theo người dùng. */
+  const toTienCh=new Set(); if(ch.startsWith('k:')){ let x=O(ch.slice(2)); while(x&&x.parent){ toTienCh.add(x.parent); x=O(x.parent); } }
+  const chuaDocConCay=id=>{ let n=0; const di=x=>con(x).forEach(c=>{ if(thayKenh('k:'+c.id)) n+=soChuaDoc('k:'+c.id); di(c.id); }); di(id);   /* nhánh thu gọn: tổng tin chưa đọc bên trong */
+    return n?`<span class="nhan lam" title="Tin chưa đọc trong các phòng bên trong">${n}</span>`:''; };
+  const cay=(id,sau=0)=>{ const vis=thayKenh('k:'+id); const cs=con(id).map(c=>cay(c.id,sau+1)).filter(Boolean).join(''); if(!vis&&!cs) return '';
+    const mo=UI.chatMo[id]!==undefined?UI.chatMo[id]!==false:(sau<2||toTienCh.has(id)); const o=O(id);
+    return `<div class="nut-cay ${'k:'+id===ch?'on':''}" onclick="${vis?`moKenh('k:${id}')`:''}"><span class="mui" onclick="event.stopPropagation();UI.chatMo['${id}']=${!mo};ve()">${con(id).length?(mo?'▾':'▸'):'·'}</span><span style="flex:1">${esc(o.name)}${kenhKhoa('k:'+id)?' 🔒':''}</span>${vis?badge('k:'+id):''}${!mo&&cs?chuaDocConCay(id):''}</div>${mo&&cs?`<div class="con">${cs}</div>`:''}`; };
   const laRieng=c=>c.startsWith('r:')&&!laLienHe(S.me,c.split(':').slice(1).find(x=>x!==S.me));
   const rieng=ks.filter(laRieng).concat(laRieng(ch)&&!ks.includes(ch)?[ch]:[]), nhoms=ks.filter(c=>c.startsWith('n:')).sort((a,b)=>(!!(NH(a.slice(2))||{}).giaiTan)-(!!(NH(b.slice(2))||{}).giaiTan));
   const gTan=ch.startsWith('n:')?(NH(ch.slice(2))||{}).giaiTan:null;
