@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 169,
+   "ngay": "11/12/2026",
+   "tom": "Chat: thu hồi tin nhắn của mình trong 24 giờ",
+   "muc": [
+    {
+     "l": "chat",
+     "k": "moi",
+     "t": "Tin của mình gửi trong 24 giờ có nút ↩ Thu hồi (hỏi xác nhận). Thu hồi xong mọi người chỉ còn thấy dòng “… đã thu hồi một tin nhắn”, nội dung, tệp đính kèm, @nhắc và ghim đều gỡ. Tin chỉ đạo thu hồi bằng nút 🗑 Thu hồi trong thẻ chỉ đạo.",
+     "anh": {
+      "chat": "gỡ được tin gửi nhầm"
+     },
+     "dl": "không",
+     "kt": "Chat → tin của mình → ↩ Thu hồi → Đồng ý"
+    }
+   ]
+  },
+  {
    "ban": 168,
    "ngay": "11/12/2026",
    "tom": "Chỉ đạo từ tin có @nhắc tên: tự chọn đúng người được nhắc",

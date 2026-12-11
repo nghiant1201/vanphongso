@@ -109,7 +109,7 @@ function tinHtml(m, truoc){ if(m.he) return `<div class="tin-he">${esc(m.t)} · 
       ${m.t?`<div class="tin-noi">${noiDungTin(m)}</div>`:''}${(m.files||[]).map(f=>tepHtml(f)).join('')}
       <div class="tin-gio">${gioVN(m.at)}${m.pin?' · 📍':''}${laToi?` · ${m.seen.length?'Đã xem '+m.seen.length:'Đã gửi'}`:''}</div></div>
     ${m.chidao?theChiDao(m):''}
-    <div class="tin-nut"><a onclick="UI.chatTraLoi='${m.id}';ve();setTimeout(()=>$('#chat-o').focus(),30)">↪ Trả lời</a><a onclick="ghimTin('${m.id}')">${m.pin?'Bỏ ghim':'📍 Ghim'}</a>${m.chidao||!duocChiDao()?'':`<a onclick="moChiDao('${m.id}')">📌 Chỉ đạo</a>`}</div>
+    <div class="tin-nut"><a onclick="UI.chatTraLoi='${m.id}';ve();setTimeout(()=>$('#chat-o').focus(),30)">↪ Trả lời</a><a onclick="ghimTin('${m.id}')">${m.pin?'Bỏ ghim':'📍 Ghim'}</a>${m.chidao||!duocChiDao()?'':`<a onclick="moChiDao('${m.id}')">📌 Chỉ đạo</a>`}${thuHoiDuocTin(m)?`<a class="cd-bo" onclick="thuHoiTin('${m.id}')">↩ Thu hồi</a>`:''}</div>
   </div></div>`; }
 /* điện thoại / iPad: nút Trả lời · Ghim · Chỉ đạo ẩn, chạm vào tin mới hiện (bản 101) */
 function chamTin(id,e){ if(e&&e.target.closest('a,button,img,video,audio,input,textarea,.trich,.tep')) return;
@@ -235,6 +235,14 @@ function taiTinCuCT(box,ch){ if(typeof taiTinCuDB!=='function'||typeof DB==='und
     .catch(e=>{ console.warn('taiTinCuDB',e); toast('Chưa tải được tin cũ – thử lại sau'); })
     .finally(()=>{ $('#tai-tin-cu')?.remove(); UI.chatGiuDay=null; UI.chatDangCu=false; }); }
 function nhayTin(id){ UI.chatNhay=id; ve(); }
+/* bản 169 (anh 11/12/2026: "trong tin nhắn có thể thu hồi tin đã nhắn không"): người gửi thu hồi tin của mình trong 24 giờ.
+   Tin đổi thành dòng "… đã thu hồi một tin nhắn" ở mọi máy (bỏ chữ, tệp, @nhắc, ghim). Tin chỉ đạo dùng 🗑 Thu hồi trong thẻ chỉ đạo (thuHoiCD). */
+const GIO_THU_HOI_TIN=24;
+const thuHoiDuocTin = m => !!m&&!m.he&&!m.chidao&&m.u===S.me&&(Date.now()-new Date(m.at))<GIO_THU_HOI_TIN*3600000;
+function thuHoiTin(id){ const m=S.msgs.find(x=>x.id===id); if(!thuHoiDuocTin(m)){ toast(`Chỉ thu hồi được tin của mình trong ${GIO_THU_HOI_TIN} giờ`); return; }
+  hoi('Thu hồi tin nhắn này? Mọi người trong cuộc trò chuyện sẽ không còn thấy nội dung và tệp đính kèm.',()=>{
+    Object.assign(m,{he:true, t:`${toi().name} đã thu hồi một tin nhắn`, files:[], tag:[], pin:false, reply:null, thuHoi:new Date().toISOString()});
+    if(UI.chatTraLoi===id) UI.chatTraLoi=null; luu(); toast('Đã thu hồi tin nhắn'); ve(); }); }
 function ghimTin(id){ const m=S.msgs.find(x=>x.id===id); m.pin=!m.pin; luu(); ve(); }
 const nhomDaTan = ch => !!(ch&&ch.startsWith('n:')&&(NH(ch.slice(2))||{}).giaiTan);
 async function guiTin(){ UI.chatXaDay=false;
