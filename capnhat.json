@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 181,
+   "ngay": "12/12/2026",
+   "tom": "Máy đã đăng nhập mở lúc máy chủ tạm tắt vẫn làm việc bằng bản trên máy, có mạng lại tự gửi.",
+   "muc": [
+    {
+     "l": "Sửa màn chờ kết nối",
+     "k": "chung",
+     "t": "Bản 180 làm máy đã đăng nhập và đã đồng bộ cũng kẹt ở màn “Đang kết nối máy chủ…”. Nay máy đó vào app với ⚠️, thao tác chờ gửi và tự gửi lên khi máy chủ chạy lại; chỉ máy chưa từng đồng bộ mới chờ kết nối.",
+     "anh": {
+      "chung": "Không kẹt màn chờ khi máy chủ tạm tắt"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Đã đăng nhập, tắt api rồi tải lại: vào app có ⚠️; máy mới: thấy màn chờ."
+    }
+   ]
+  },
+  {
    "ban": 180,
    "ngay": "12/12/2026",
    "tom": "Mở app lúc máy chủ khởi động lại không còn rơi về bản mẫu – chờ kết nối rồi mới làm việc.",

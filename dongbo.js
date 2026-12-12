@@ -257,9 +257,9 @@ async function khoiDongDB(){ let tt = null;
   if(location.protocol.startsWith('http')){ try{ tt = await apiDB('/api/trangthai', {khongTK:true, han:4000}); }catch(e){ tt = null; } }
   const p = location.protocol.startsWith('http') ? chonPhienDB() : null;
   if(!tt || !tt.dongbo){
-    if(!laDiaChiMauDB() && !(p && DB.may)){ choNoiDB(); return; }   // bản 180: địa chỉ máy chủ ⇒ chờ nối, không rơi về bản mẫu
+    if(p){ datKhoaDB(p.uid); napCacheDB(); DB.token = p.token; }   // nạp trước để biết DB.may (máy này từng đồng bộ chưa)
+    if(!laDiaChiMauDB() && !(p && DB.may)){ if(p){ datKhoaDB(null); DB.token = null; } choNoiDB(); return; }   // bản 180–181: địa chỉ máy chủ ⇒ chờ nối, không rơi về bản mẫu
     xongNoiDB();
-    if(p){ datKhoaDB(p.uid); napCacheDB(); DB.token = p.token; }
     if(!(p && DB.may)){ if(p){ datKhoaDB(null); DB.token = null; datLaiTTDB(); taiDuLieu(); } DB.daKiem = true; chayAppDB(); return; }   // không có máy chủ ⇒ chạy như bản mẫu
     PHIEN = {u:p.uid}; DB.bat = true; DB.daKiem = true; DB.canNapTin = true; datTTDB('mat'); chayAppDB(); henDB(5000); return; }   // từng đồng bộ, đang mất mạng ⇒ dùng bản trên máy, gửi sau
   xongNoiDB(); DB.bat = true; DB.ban = tt; document.body.classList.add('che-do-dongbo'); donCuDB(p);
