@@ -49,13 +49,16 @@ function ghimKenh(ch){ const g=S.ghim[S.me]=S.ghim[S.me]||[]; const i=g.indexOf(
 function trangChat(){
   const ks=kenhCuaToi(); if(!UI.chatKenh || !thayKenh(UI.chatKenh)) UI.chatKenh = (S.ghim[S.me]||[]).find(c=>thayKenh(c)) || 'k:'+toi().org;
   const ch=UI.chatKenh, ghim=(S.ghim[S.me]||[]).filter(c=>thayKenh(c));
-  const badge=c=>{ const n=soChuaDoc(c), q=chiDaoQuaHan(c); return `${nhacToi(c)?'<span class="nhan do" title="Có người nhắc tới bạn">@</span>':''}${q?`<span class="nhan do" title="Chỉ đạo quá hạn">${q}</span>`:''}${n?`<span class="nhan lam" title="Tin chưa đọc">${n}</span>`:''}`; };
-  const muc=(c,ic,ten)=>`<div class="nut-cay ${c===ch?'on':''}" onclick="moKenh('${c}')"><span class="mui">${ic}</span><span style="flex:1">${esc(ten)}</span>${badge(c)}</div>`;
+  const badge=c=>{ const n=soChuaDoc(c), q=chiDaoQuaHan(c); return `${nhacToi(c)?'<span class="nhan do" title="Có người nhắc tới bạn">@</span>':''}${q?`<span class="nhan do" title="Chỉ đạo quá hạn">${q}</span>`:''}${n?`<span class="nhan so-moi" title="Tin chưa đọc">${n}</span>`:''}`; };
+  const muc=(c,ic,ten)=>`<div class="nut-cay ${c===ch?'on':''} ${soChuaDoc(c)?'co-moi':''}" onclick="moKenh('${c}')"><span class="mui">${ic}</span><span class="ten-cay">${esc(ten)}</span>${badge(c)}</div>`;
+  /* bản 183: chat riêng có ảnh người kia; nhóm / chat riêng xếp: có tin chưa đọc lên đầu, rồi theo tin mới nhất */
+  const mucRieng=c=>{ const u=U(c.split(':').slice(1).find(x=>x!==S.me))||{}; return `<div class="nut-cay ${c===ch?'on':''} ${soChuaDoc(c)?'co-moi':''}" onclick="moKenh('${c}')"><span class="mui mui-anh">${anh(u,26)}</span><span class="ten-cay">${esc(u.name||tenKenh(c))}</span>${badge(c)}</div>`; };
+  const xepMoi=a=>a.slice().sort((x,y)=>(soChuaDoc(y)>0)-(soChuaDoc(x)>0)||tinCuoiCT(y).localeCompare(tinCuoiCT(x)));
   /* bản 163 (anh 11/12/2026: "mở đơn vị phòng ban thì thấy các cấp lớn, đừng list hết các phòng con"): mặc định chỉ mở 2 cấp đầu
      (HĐQT → Công ty) + đường dẫn tới kênh đang mở; cấp dưới thu gọn ▸, bấm mới mở. Đã bấm mở / đóng thì giữ theo người dùng. */
   const toTienCh=new Set(); if(ch.startsWith('k:')){ let x=O(ch.slice(2)); while(x&&x.parent){ toTienCh.add(x.parent); x=O(x.parent); } }
   const chuaDocConCay=id=>{ let n=0; const di=x=>con(x).forEach(c=>{ if(thayKenh('k:'+c.id)) n+=soChuaDoc('k:'+c.id); di(c.id); }); di(id);   /* nhánh thu gọn: tổng tin chưa đọc bên trong */
-    return n?`<span class="nhan lam" title="Tin chưa đọc trong các phòng bên trong">${n}</span>`:''; };
+    return n?`<span class="nhan so-moi" title="Tin chưa đọc trong các phòng bên trong">${n}</span>`:''; };
   const cay=(id,sau=0)=>{ const vis=thayKenh('k:'+id); const cs=con(id).map(c=>cay(c.id,sau+1)).filter(Boolean).join(''); if(!vis&&!cs) return '';
     const mo=UI.chatMo[id]!==undefined?UI.chatMo[id]!==false:(sau<2||toTienCh.has(id)); const o=O(id);
     return `<div class="nut-cay ${'k:'+id===ch?'on':''}" onclick="${vis?`moKenh('k:${id}')`:''}"><span class="mui" onclick="event.stopPropagation();UI.chatMo['${id}']=${!mo};ve()">${con(id).length?(mo?'▾':'▸'):'·'}</span><span style="flex:1">${esc(o.name)}${kenhKhoa('k:'+id)?' 🔒':''}</span>${vis?badge('k:'+id):''}${!mo&&cs?chuaDocConCay(id):''}</div>${mo&&cs?`<div class="con">${cs}</div>`:''}`; };
@@ -71,13 +74,12 @@ function trangChat(){
   return `<div class="chat-khung ${UI.chatXem==='tin'?'xem-tin':'xem-ds'}">
   <div class="chat-ben the">${bangAnhDD()}${typeof bangDayTB==='function'?bangDayTB():''}
     <button class="nut chinh to" style="width:100%" onclick="moNhanToi()">🔍 Tìm người, đơn vị để nhắn</button>
-    ${ghim.length?`<div class="chat-nhom">⭐ Hay vào</div><div class="cay">${ghim.map(c=>muc(c,icKenh(c),tenKenh(c))).join('')}</div>`:''}
+    ${ghim.length?mucCT('ghim','⭐','Hay vào',ghim,`<div class="cay">${ghim.map(c=>muc(c,icKenh(c),tenKenh(c))).join('')}</div>`,'',true):''}
     ${veLienHeBen()}
-    ${(()=>{ /* bản 154 (anh 11/12/2026): "Đơn vị & phòng ban" MẶC ĐỊNH THU GỌN mỗi lần vào (cả điện thoại) – bấm tiêu đề để mở; tiêu đề hiện tổng tin chưa đọc */
-      const mo=!!UI.chatCayMo, nChua=ks.filter(c=>c.startsWith('k:')).reduce((t,c)=>t+soChuaDoc(c),0);
-      return `<div class="chat-nhom hang nhom-cay" role="button" tabindex="0" aria-expanded="${mo}" onclick="UI.chatCayMo=${!mo};ve()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" style="cursor:pointer">🏢 Đơn vị & phòng ban${!mo&&nChua?` <span class="nhan lam" title="Tin chưa đọc">${nChua}</span>`:''}<span style="margin-left:auto;font-weight:700">${mo?'▾ Thu gọn':'▸ Mở'}</span></div>${mo?`<div class="cay">${cay(GOC_TC())}</div>`:''}`; })()}
-    <div class="chat-nhom hang">👥 Nhóm<button class="nut nho" style="margin-left:auto" onclick="moNhom()">＋ Tạo nhóm</button></div>${nhoms.length?`<div class="cay">${nhoms.map(c=>muc(c,'👥',tenKenh(c))).join('')}</div>`:'<div class="ghi-chu">Chưa có nhóm. Tạo nhóm để mời người ở nhiều đơn vị.</div>'}
-    <div class="chat-nhom">👤 Chat riêng</div>${rieng.length?`<div class="cay">${rieng.map(c=>muc(c,'👤',tenKenh(c))).join('')}</div>`:'<div class="ghi-chu">Bấm “🔍 Tìm người, đơn vị để nhắn” và gõ tên người.</div>'}
+    ${(()=>{ /* bản 154: "Đơn vị & phòng ban" MẶC ĐỊNH THU GỌN mỗi lần vào – bấm tiêu đề để mở (UI.chatCayMo, không nhớ qua lần mở app) */
+      const kd=ks.filter(c=>c.startsWith('k:')); return mucCT('cay','🏢','Đơn vị & phòng ban',kd,`<div class="cay">${cay(GOC_TC())}</div>`,'',!!UI.chatCayMo,'UI.chatCayMo='+!UI.chatCayMo+';ve()'); })()}
+    ${mucCT('nhom','👥','Nhóm',nhoms,nhoms.length?`<div class="cay">${xepMoi(nhoms).map(c=>muc(c,'👥',tenKenh(c))).join('')}</div>`:'<div class="ghi-chu">Chưa có nhóm. Tạo nhóm để mời người ở nhiều đơn vị.</div>',`<button class="nut nho" onclick="event.stopPropagation();moNhom()">＋ Tạo nhóm</button>`,true)}
+    ${mucCT('rieng','👤','Chat riêng',rieng,rieng.length?`<div class="cay">${xepMoi(rieng).map(mucRieng).join('')}</div>`:'<div class="ghi-chu">Bấm “🔍 Tìm người, đơn vị để nhắn” và gõ tên người.</div>','',true)}
   </div>
   <div class="chat-giua the">
     <div class="chat-dau"><button class="nut-lui chi-dt" onclick="UI.chatXem='ds';ve()">‹</button><div style="min-width:0"><div class="chat-ten">${icKenh(ch)} ${esc(tenKenh(ch))}</div><a class="an-dt so-tv" onclick="moKhoChat(UI.chatKho==='tv'?null:'tv')" title="Xem danh sách người trong ${ch.startsWith('n:')?'nhóm':'kênh'}">${phuDe[0]}</a><a class="chi-dt so-tv" onclick="moKhoChat(UI.chatKho==='tv'?null:'tv')">${phuDe[1]}</a></div>
@@ -593,11 +595,23 @@ function nhanDuoc(a,b,khongLS){ if(a===b) return true; if(cungDonVi(a,b)||laLien
 const loiMoiGiua = (a,b) => (S.loiMoi||[]).find(x=>x.tt==='cho'&&((x.tu===a&&x.den===b)||(x.tu===b&&x.den===a)));
 const loiMoiDen = (u=S.me) => (S.loiMoi||[]).filter(x=>x.tt==='cho'&&x.den===u&&U(x.tu));
 const loiMoiDi = (u=S.me) => (S.loiMoi||[]).filter(x=>x.tt==='cho'&&x.tu===u&&U(x.den));
+/* bản 183 (anh 12/12/2026: "sắp xếp cho dễ dùng, đẹp mắt, nhóm cũng bật mở được, thông báo cũng hiển thị"):
+   mọi mục cột trái chat có tiêu đề bấm để THU GỌN / MỞ (nhớ trên máy – localStorage, không đồng bộ), tiêu đề luôn hiện tổng tin chưa đọc
+   (+ @ khi có người nhắc mình) của cả mục, kể cả lúc đang mở. Đơn vị & phòng ban vẫn mặc định thu gọn mỗi lần vào (bản 154). */
+const MUC_CT_KHOA='vanphongso_chat_muc';
+function mucMoCT(k,mac){ try{ const o=JSON.parse(localStorage.getItem(MUC_CT_KHOA)||'{}'); return o[k]===undefined?mac:!!o[k]; }catch(e){ return mac; } }
+function doiMucCT(k,mac){ try{ const o=JSON.parse(localStorage.getItem(MUC_CT_KHOA)||'{}'); o[k]=!mucMoCT(k,mac); localStorage.setItem(MUC_CT_KHOA,JSON.stringify(o)); }catch(e){} ve(); }
+function tinCuoiCT(ch){ let t=''; for(const m of S.msgs) if(m.ch===ch&&m.at>t) t=m.at; return t; }
+function mucCT(k,ic,ten,kenh,than,nut,mac,bam){ const mo=bam?mac:mucMoCT(k,mac), n=kenh.reduce((t,c)=>t+soChuaDoc(c),0), at=kenh.some(c=>nhacToi(c));
+  const go=bam||`doiMucCT('${k}',${mac})`;
+  return `<div class="muc-ct ${mo?'mo':''}"><div class="dau-ct" role="button" tabindex="0" aria-expanded="${mo}" onclick="${go}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">
+    <span class="mui-ct">${mo?'▾':'▸'}</span><span class="ic-ct">${ic}</span><span class="ten-ct">${ten}</span>
+    ${at?'<span class="nhan do" title="Có người nhắc tới bạn">@</span>':''}${n?`<span class="nhan so-moi" title="Tin chưa đọc">${n}</span>`:''}<span class="nut-ct">${nut||''}</span></div>
+    ${mo?`<div class="than-ct">${than}</div>`:''}</div>`; }
 function veLienHeBen(){ const den=loiMoiDen(), ds=dsLienHe().map(U).sort((a,b)=>a.name.localeCompare(b.name,'vi'));
   return `${den.length?`<div class="chat-nhom">🤝 Lời mời kết nối <span class="nhan do">${den.length}</span></div>${den.map(x=>{ const u=U(x.tu); return `<div class="the-moi">${anh(u,30)}<div class="ten"><b>${esc(u.name)}</b><div class="phu">${esc(u.title)} · ${esc(tenNgan(O(u.org)))}</div>${x.loiNhan?`<div class="loi-nhan">“${esc(x.loiNhan)}”</div>`:''}<div class="hang" style="margin-top:6px"><button class="nut nho chinh" onclick="dongYKetNoi('${x.id}')">✓ Đồng ý</button><button class="nut nho" onclick="tuChoiKetNoi('${x.id}')">Để sau</button></div></div></div>`; }).join('')}`:''}
-    <div class="chat-nhom hang" title="Liên hệ làm việc – người đơn vị khác đã kết nối">📇 Liên hệ${ds.length?` <span class="nhan trang">${ds.length}</span>`:''}<button class="nut nho" style="margin-left:auto" onclick="moLienHe()">＋ Thêm</button></div>
-    ${ds.length?`<div class="cay ds-lh">${ds.map(u=>{ const c=kenhRieng(S.me,u.id); return `<div class="nut-cay ${c===UI.chatKenh?'on':''}" onclick="moChatRieng('${u.id}')"><span class="mui mui-anh">${anh(u,26)}</span><span style="flex:1;min-width:0"><span class="ten-cay" style="display:block">${esc(u.name)}</span><span class="phu-lh">${esc(tenNgan(O(u.org)))}</span></span>${soChuaDoc(c)?`<span class="nhan lam">${soChuaDoc(c)}</span>`:''}</div>`; }).join('')}</div>`
-      :'<div class="ghi-chu">Người cùng đơn vị nhắn được ngay. Muốn trao đổi với người <b>đơn vị khác</b> thường xuyên thì bấm <b>＋ Thêm</b> để gửi lời mời kết nối.</div>'}`; }
+    ${mucCT('lh','📇','Liên hệ',ds.map(u=>kenhRieng(S.me,u.id)),ds.length?`<div class="cay ds-lh">${ds.map(u=>{ const c=kenhRieng(S.me,u.id), n=soChuaDoc(c); return `<div class="nut-cay ${c===UI.chatKenh?'on':''} ${n?'co-moi':''}" onclick="moChatRieng('${u.id}')"><span class="mui mui-anh">${anh(u,26)}</span><span style="flex:1;min-width:0"><span class="ten-cay" style="display:block">${esc(u.name)}</span><span class="phu-lh">${esc(tenNgan(O(u.org)))}</span></span>${n?`<span class="nhan so-moi">${n}</span>`:''}</div>`; }).join('')}</div>`
+      :'<div class="ghi-chu">Người cùng đơn vị nhắn được ngay. Muốn trao đổi với người <b>đơn vị khác</b> thường xuyên thì bấm <b>＋ Thêm</b> để gửi lời mời kết nối.</div>',`<button class="nut nho" onclick="event.stopPropagation();moLienHe()">＋ Thêm</button>`,ds.length>0)}`; }
 /* hộp quản lý: tìm & mời · lời mời đến · đã gửi · danh sách */
 function moLienHe(tab){ UI.lhTab=tab||(loiMoiDen().length?'den':'tim'); UI.lhTim=''; veHopLienHe(); setTimeout(()=>$('#lh-tim')?.focus(),40); }
 function veHopLienHe(){ const t=UI.lhTab, den=loiMoiDen(), di=loiMoiDi(), ds=dsLienHe();

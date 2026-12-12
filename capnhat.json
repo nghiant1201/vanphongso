@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 183,
+   "ngay": "12/12/2026",
+   "tom": "Cột trái Chat gọn hơn: mục nào cũng bấm thu gọn / mở được, tiêu đề hiện số tin chưa đọc.",
+   "muc": [
+    {
+     "l": "Cột trái Chat sắp xếp lại",
+     "k": "giaodien",
+     "t": "Hay vào, Liên hệ, Đơn vị & phòng ban, Nhóm, Chat riêng thành các mục có tiêu đề bấm để thu gọn / mở (máy nhớ lựa chọn). Tiêu đề luôn hiện tổng số tin chưa đọc và dấu @ khi có người nhắc mình. Nhóm và chat riêng xếp có tin mới lên đầu; chat riêng có ảnh người nhắn; số tin chưa đọc in nền xanh đậm cho dễ thấy.",
+     "anh": {
+      "chat": "Cột trái gọn, thu gọn / mở từng mục, thấy ngay mục nào có tin mới"
+     },
+     "dl": "Không đổi dữ liệu (lựa chọn thu gọn lưu trên máy).",
+     "kt": "Vào Chat: bấm tiêu đề Nhóm → thu gọn, số tin chưa đọc vẫn hiện trên tiêu đề; tải lại vẫn giữ."
+    }
+   ]
+  },
+  {
    "ban": 182,
    "ngay": "12/12/2026",
    "tom": "Theo dõi chỉ đạo: bấm ô số để lọc như trang Hôm nay.",

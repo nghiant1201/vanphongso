@@ -1619,3 +1619,22 @@ body:has(#chat-o) .tl-nut{bottom:calc(170px + env(safe-area-inset-bottom))}
 /* bản 182: ô số đang chọn (lọc) ở Theo dõi chỉ đạo */
 .o-so-chon{outline:2px solid var(--chinh);outline-offset:-2px;background:var(--chinh-nhat)}
 .o-so:focus-visible{outline:2px solid var(--chinh)}
+
+/* bản 183: cột trái chat – mục thu gọn / mở, tiêu đề hiện tin chưa đọc */
+.muc-ct{border-top:1px solid #e3e8ec;margin-top:6px;padding-top:4px}
+.chat-ben>.muc-ct:first-of-type{border-top:0}
+.dau-ct{display:flex;align-items:center;gap:6px;padding:8px 6px;border-radius:8px;cursor:pointer;font-weight:800;font-size:15.5px;white-space:nowrap;user-select:none}
+.dau-ct:hover{background:#eef4f7}
+.dau-ct:focus-visible{outline:2px solid #0b6e99;outline-offset:1px}
+.dau-ct .mui-ct{width:14px;flex:none;text-align:center;font-size:13px}
+.dau-ct .ic-ct{flex:none}
+.dau-ct .ten-ct{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.dau-ct .nut-ct{margin-left:auto;flex:none}
+.dau-ct .nut-ct:empty{display:none}
+.dau-ct .nhan{flex:none}
+.than-ct{padding:0 0 4px 4px}
+.than-ct>.ghi-chu{margin:2px 6px 6px}
+.nhan.so-moi{background:#0b6e99;border-color:#0b6e99;color:#fff;font-weight:700;min-width:22px;text-align:center}
+.cay .nut-cay.co-moi .ten-cay{font-weight:800}
+.cay .nut-cay .ten-cay{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:700px){ .dau-ct{padding:12px 6px;font-size:17px} }
