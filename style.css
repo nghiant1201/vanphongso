@@ -1616,3 +1616,6 @@ body:has(#chat-o) .tl-nut{bottom:calc(170px + env(safe-area-inset-bottom))}
 #db-noi h2{margin:8px 0 10px;font-size:22px}
 #db-noi p{margin:0 0 10px}
 #db-noi .nut{margin-top:6px;min-height:44px}
+/* bản 182: ô số đang chọn (lọc) ở Theo dõi chỉ đạo */
+.o-so-chon{outline:2px solid var(--chinh);outline-offset:-2px;background:var(--chinh-nhat)}
+.o-so:focus-visible{outline:2px solid var(--chinh)}

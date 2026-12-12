@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 182,
+   "ngay": "12/12/2026",
+   "tom": "Theo dõi chỉ đạo: bấm ô số để lọc như trang Hôm nay.",
+   "muc": [
+    {
+     "l": "Ô số Theo dõi chỉ đạo bấm được",
+     "k": "chat",
+     "t": "Bấm ô Quá hạn / Chưa bấm nhận / Đã xong ⇒ chỉ hiện các chỉ đạo có việc ở trạng thái đó, ô đang chọn được tô viền; bấm lại, bấm ô Chỉ đạo hoặc “✕ Bỏ lọc” để xem tất cả.",
+     "anh": {
+      "chat": "Lọc nhanh chỉ đạo theo ô số"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Vào Theo dõi chỉ đạo, bấm ô Quá hạn: chỉ còn chỉ đạo có việc quá hạn."
+    }
+   ]
+  },
+  {
    "ban": 181,
    "ngay": "12/12/2026",
    "tom": "Máy đã đăng nhập mở lúc máy chủ tạm tắt vẫn làm việc bằng bản trên máy, có mạng lại tự gửi.",

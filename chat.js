@@ -440,10 +440,15 @@ function trangChiDao(){ const cdd=duocChiDao(); const loc=cdd?(UI.cdLoc||'toigia
   else if(loc==='toinhan') ds=ds.filter(m=>tasksOf(m).some(t=>laNguoiLam(t)||(t.assigneeOrg&&O(t.assigneeOrg).head===S.me)));
   else ds=ds.filter(m=>laQuanTri(toi())||m.u===S.me||tasksOf(m).some(t=>thayViec(t)));
   ds.sort((a,b)=>b.at.localeCompare(a.at));
-  const tong=ds.reduce((a,m)=>{ const ts=tasksOf(m); a.n+=ts.length; a.qh+=ts.filter(quaHan).length; a.cn+=ts.filter(t=>!t.nhan&&t.status!=='xong').length; a.x+=ts.filter(t=>t.status==='xong').length; return a; },{n:0,qh:0,cn:0,x:0});
-  return `<div class="luoi luoi-4"><div class="the o-so xanh"><span class="ten">Chỉ đạo</span><span class="so-lon">${ds.length}</span><span class="mo-ta">${tong.n} việc sinh ra</span></div>
-    <div class="the o-so do"><span class="ten">Quá hạn</span><span class="so-lon">${tong.qh}</span></div><div class="the o-so cam"><span class="ten">Chưa bấm nhận</span><span class="so-lon">${tong.cn}</span></div>
-    <div class="the o-so tim"><span class="ten">Đã xong</span><span class="so-lon">${tong.x}/${tong.n}</span></div></div>
+  const ds0=ds.length, tong=ds.reduce((a,m)=>{ const ts=tasksOf(m); a.n+=ts.length; a.qh+=ts.filter(quaHan).length; a.cn+=ts.filter(t=>!t.nhan&&t.status!=='xong').length; a.x+=ts.filter(t=>t.status==='xong').length; return a; },{n:0,qh:0,cn:0,x:0});
+  /* bản 182 (anh 12/12/2026: "các ô này không chọn được à, làm sao cho giống trang chính"): bấm ô số = lọc chỉ đạo có việc quá hạn / chưa nhận / đã xong; bấm lại hoặc ô Chỉ đạo = bỏ lọc */
+  const LOC_SO_CD={qh:['Quá hạn',quaHan],cn:['Chưa bấm nhận',t=>!t.nhan&&t.status!=='xong'],x:['Đã xong',t=>t.status==='xong']};
+  const so=LOC_SO_CD[UI.cdSo]?UI.cdSo:''; if(so) ds=ds.filter(m=>tasksOf(m).some(LOC_SO_CD[so][1]));
+  const oSo=(k,mau,ten,n,mt)=>`<div class="the o-so ${mau}${k&&so===k?' o-so-chon':''}" role="button" tabindex="0" onclick="UI.cdSo='${k&&so!==k?k:''}';ve()" onkeydown="if(event.key==='Enter')this.click()"><span class="ten">${ten}</span><span class="so-lon">${n}</span><span class="mo-ta">${mt}</span></div>`;
+  return `<div class="luoi luoi-4">${oSo('','xanh','Chỉ đạo',ds0,tong.n+' việc sinh ra'+(so?' · bấm để xem tất cả':''))}
+    ${oSo('qh','do','Quá hạn',tong.qh,tong.qh?'Bấm để xem':'Không có')}${oSo('cn','cam','Chưa bấm nhận',tong.cn,tong.cn?'Bấm để xem':'Không có')}
+    ${oSo('x','tim','Đã xong',tong.x+'/'+tong.n,tong.x?'Bấm để xem':'Chưa có')}</div>
+  ${so?`<div class="kiem" style="margin-bottom:8px">Đang lọc: <b>${LOC_SO_CD[so][0]}</b> – ${ds.length} chỉ đạo · <a onclick="UI.cdSo='';ve()">✕ Bỏ lọc</a></div>`:''}
   <div class="tab">${[['toigiao','Tôi chỉ đạo'],['toinhan','Tôi nhận'],['tatca','Tất cả trong phạm vi']].filter(x=>cdd||x[0]==='toinhan').map(([k,t])=>`<a class="${loc===k?'on':''}" onclick="UI.cdLoc='${k}';ve()">${t}</a>`).join('')}</div>
   ${ds.map(m=>{ const ts=tasksOf(m), han=[...new Set(ts.map(t=>t.due).filter(Boolean))].sort(), f=tepCD(m);
     return `<div class="the" style="margin-bottom:10px"><div class="hang" style="align-items:flex-start"><div class="cd-noi" style="flex:1;min-width:0"><span class="cd-nhan">📌 Nội dung chỉ đạo</span>${esc(noiCD(m))}</div><a style="white-space:nowrap" onclick="moKenh('${m.ch}','${m.id}')">Xem trong chat →</a></div>
