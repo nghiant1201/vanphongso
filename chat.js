@@ -190,8 +190,8 @@ function theChiDao(m, khongNoi){ const ts=m.chidao.tasks.map(id=>S.tasks.find(t=
     : `<span class="nhan lam">${TT[t.status]}</span>`;
   const ten=t=> t.assignee?`${anh(U(t.assignee),22)}<span class="t">${esc(U(t.assignee).name)}${(t.phoiHop||[]).length?` <small>+${t.phoiHop.length} phối hợp</small>`:''}</span>`:`🏢 <span class="t">${esc(tenNgan(O(t.assigneeOrg)))} <small>(việc chung – ${O(t.assigneeOrg).head?esc(U(O(t.assigneeOrg).head).name.split(' ').slice(-1)[0])+' nhận':'trưởng đơn vị nhận'})</small></span>`;
   const noiThe=!khongNoi&&!String(m.t||'').trim()?`<div class="cd-noi">${esc(noiCD(m))}</div>`:'';
-  return `<div class="the-chidao ${qh?'qh':''}">${noiThe}<div class="cd-dau"><b>📌 Chỉ đạo</b><span>Đã nhận ${nhan}/${ts.length} · Xong ${xong}/${ts.length}${m.chidao.nhieuNoi?' · gửi nhiều nơi':''}</span>${qh?`<span class="nhan do">${qh} quá hạn</span>`:''}${giao?`<a class="cd-thuhoi" onclick="thuHoiCD('${m.id}')" title="Gửi nhầm / chọn sai người: thu hồi cả chỉ đạo">🗑 Thu hồi</a>`:''}</div>
-    ${ts.map(t=>`<div class="cd-dong"><div class="cd-ten" title="${esc(t.assignee?U(t.assignee).name:'')}">${ten(t)}</div><span class="cd-han">${t.due?'Hạn '+ngayVN(t.due).slice(0,5):''}</span>${trangThai(t)}<a onclick="moViec('${t.id}')">Mở</a>${giao&&ts.length>1?`<a class="cd-bo" onclick="thuHoiCD('${m.id}','${t.id}')" title="Chọn nhầm người này – bỏ khỏi chỉ đạo">✕ Bỏ</a>`:''}</div>`).join('')}</div>`; }
+  return `<div class="the-chidao ${qh?'qh':''}">${noiThe}<div class="cd-dau"><b>${m.chidao.tk?'↘ Triển khai':'📌 Chỉ đạo'}</b><span>Đã nhận ${nhan}/${ts.length} · Xong ${xong}/${ts.length}${m.chidao.nhieuNoi?' · gửi nhiều nơi':''}</span>${qh?`<span class="nhan do">${qh} quá hạn</span>`:''}${giao?`<a class="cd-thuhoi" onclick="thuHoiCD('${m.id}')" title="Gửi nhầm / chọn sai người: thu hồi cả chỉ đạo">🗑 Thu hồi</a>`:''}</div>
+    ${ts.map(t=>`<div class="cd-dong"><div class="cd-ten" title="${esc(t.assignee?U(t.assignee).name:'')}">${ten(t)}</div><span class="cd-han">${t.due?'Hạn '+ngayVN(t.due).slice(0,5):''}</span>${trangThai(t)}<a onclick="moViec('${t.id}')">Mở</a>${giao&&ts.length>1?`<a class="cd-bo" onclick="thuHoiCD('${m.id}','${t.id}')" title="Chọn nhầm người này – bỏ khỏi chỉ đạo">✕ Bỏ</a>`:''}</div>${m.chidao.tomTat?'':nutTK(t)+cayTK(t)}`).join('')}</div>`; }
 /* bản 167 (anh 11/12/2026: "chỉ đạo trong chat nhưng chọn sai người, huỷ thì không xoá… người giao có thể xoá chỉ đạo"):
    người giao (hoặc quản trị) THU HỒI cả chỉ đạo, hoặc ✕ BỎ một người chọn nhầm ⇒ xoá các việc đó (cả việc con), báo người nhận.
    Tin chat không xoá được khi đồng bộ ⇒ hết việc thì tin chỉ đạo đổi thành dòng "… đã thu hồi một chỉ đạo" (cả các kênh nhận khi gửi nhiều nơi). */
@@ -330,6 +330,97 @@ function guiChiDao(){ if(!duocChiDao()){ toast('Bạn không có quyền chỉ �
       S.msgs.push({id:uid('m'),ch:kenhNoi,u:S.me,t:noi,at:now,reply:null,pin:false,chidao:{tasks:[ids[i]],canNhan:CD.canNhan,nhieuNoi:true,noi},seen:[]}); }); }
   const cb=$('#chat-o'); if(cb) cb.value=''; if(CD.tuSoan) UI.chatTep=[]; luu(); dongHop(); toast(ids.length>1?`Đã gửi chỉ đạo tới ${ids.length} nơi`:CD.ds.length>1?`Đã giao 1 việc chung cho ${CD.ds.length} người`:'Đã gửi chỉ đạo'); ve(); }
 
+/* ---------- bản 179: TRIỂN KHAI THEO CHỈ ĐẠO (anh duyệt 12/12/2026) ----------
+   Ví dụ: TGĐ chỉ đạo TP HCNS "triển khai cho các đơn vị". TP bấm ↘ Triển khai trên thẻ chỉ đạo ⇒ mỗi nơi nhận 1 VIỆC CON của việc TP
+   (tkTu = việc TP, cdGoc = người chỉ đạo gốc), tin "↘ Triển khai theo chỉ đạo của …" gửi vào kênh đơn vị (nếu TP thấy kênh đó) hoặc chat riêng
+   với trưởng đơn vị; kênh nhận chỉ đạo có 1 tin tóm tắt cho người chỉ đạo thấy. Phạm vi = cấp dưới của NGƯỜI CHỈ ĐẠO GỐC (TP được vượt cấp
+   vì mang chỉ đạo), trừ chính TP và cấp trên của TP; hạn không sau hạn chỉ đạo. Người chỉ đạo gốc thấy cả cây (thayViec: cdGoc).
+   Báo cáo ngược: các nơi báo xong ⇒ TP duyệt; TP bấm 📤 Báo cáo kết quả ⇒ bản tổng hợp tự gom từng nơi, gửi vào luồng chỉ đạo + việc TP chờ duyệt.
+   Máy chủ kiểm lại qua loiTaoTK (dexuat.js loiTaoMuc). */
+function viecGocTK(t){ let x=t, n=0; while(x&&x.tkTu&&n++<10) x=S.tasks.find(y=>y.id===x.tkTu); return x&&x.tuChat?x:null; }
+const giaoGocTK = t => { const g=viecGocTK(t); return g?g.creator:null; };
+const nhanTK = (t,uidv=S.me) => !!t&&(laNguoiLam(t,uidv)||(!!t.assigneeOrg&&O(t.assigneeOrg).head===uidv));
+function duocTrienKhai(t,uidv=S.me){ return !!t&&!khoaViec(t)&&t.status!=='duyet'&&nhanTK(t,uidv)&&!!viecGocTK(t)&&duocChiDao(uidv)&&giaoGocTK(t)!==uidv; }
+function capTK(uidv,G){ const s=capDuoiCD(G); chuoiCapTrenCD(uidv).forEach(x=>s.delete(x)); s.delete(uidv); s.delete(G); return s; }
+function loiCapTK(ds,uidv,G){ const s=capTK(uidv,G);
+  const sai=ds.filter(n=>{ if(n.t==='u') return !s.has(n.id)||(n.ph||[]).some(x=>!s.has(x)); const o=O(n.id); if(!o||!o.id) return true; return o.head?!s.has(o.head):!thanhVien(n.id).some(x=>s.has(x.id)); });
+  return sai.length?`Chỉ triển khai trong phạm vi chỉ đạo của ${(U(G)||{}).name||''} (không giao cho chính mình, cấp trên của mình): `+sai.map(n=>n.t==='u'?((U(n.id)||{}).name||''):tenNgan(O(n.id))).join(', '):''; }
+/* '' = được (dùng chung máy chủ): v = việc con mới, u = người tạo */
+function loiTaoTK(v,u){ const p=S.tasks.find(t=>t.id===v.tkTu); if(!p) return 'Không thấy việc nhận chỉ đạo để triển khai';
+  if(v.parent!==p.id) return 'Việc triển khai phải là việc con của việc nhận chỉ đạo';
+  if(!duocTrienKhai(p,u)) return 'Chỉ trưởng / phó đơn vị nhận chỉ đạo (chưa xong) mới triển khai được';
+  const G=giaoGocTK(p); if(v.cdGoc!==G) return 'Sai người chỉ đạo gốc';
+  const l=loiCapTK([v.assignee?{t:'u',id:v.assignee,ph:v.phoiHop||[]}:{t:'o',id:v.assigneeOrg}].filter(n=>n.id),u,G); if(l) return l;
+  if(p.due&&v.due&&v.due>p.due) return 'Hạn triển khai không được sau hạn chỉ đạo ('+ngayVN(p.due)+')';
+  return ''; }
+let TKCD=null;
+function moTrienKhai(tid){ const t=S.tasks.find(x=>x.id===tid); if(!duocTrienKhai(t)){ toast('Chỉ trưởng / phó nhận chỉ đạo (chưa xong) mới triển khai được'); return; }
+  const d=new Date(); d.setDate(d.getDate()+3); let han=d.toISOString().slice(0,10); if(t.due&&han>t.due) han=t.due;
+  TKCD={tid, noi:'', ds:[], han, files:[], canNhan:true}; veTrienKhai(); }
+function veTrienKhai(){ const t=S.tasks.find(x=>x.id===TKCD.tid), g=viecGocTK(t), G=giaoGocTK(t), mg=S.msgs.find(m=>m.id===g.tuChat);
+  const noiGoc=mg&&mg.chidao?noiCD(mg):(g.desc||g.title), loi=TKCD.ds.length?(loiNoiNhan(TKCD.ds)||loiCapTK(TKCD.ds,S.me,G)):'';
+  const nut=[[1,'Ngày mai'],[3,'3 ngày'],[7,'1 tuần']].map(([n,l])=>{ const d=new Date(); d.setDate(d.getDate()+n); const v=d.toISOString().slice(0,10); return t.due&&v>t.due?'':`<button class="nut to ${TKCD.han===v?'chinh':''}" onclick="TKCD.han='${v}';veTrienKhai()">${l}</button>`; }).join('');
+  moHop(`<div class="dau"><h2 style="margin:0">↘ Triển khai chỉ đạo</h2><button class="nut" style="margin-left:auto" onclick="dongHop()">Đóng</button></div>
+  <div class="than chu-to-hop">
+    <div class="cd-noi"><span class="cd-nhan">📌 Chỉ đạo của ${esc(U(G).name)}</span>${esc(noiGoc)}${t.due?`<div style="margin-top:4px">Hạn chỉ đạo: <b>${ngayVN(t.due)}</b></div>`:''}</div>
+    <label class="nhan-o">1. Hướng dẫn triển khai (ghi thêm cho nơi nhận)</label><textarea id="tk-noi" rows="3" style="width:100%" placeholder="Ví dụ: Các đơn vị rà soát và gửi danh sách về Phòng HCNS trước ngày …" oninput="TKCD.noi=this.value">${esc(TKCD.noi)}</textarea>
+    <label class="nhan-o">2. Triển khai cho</label><div class="hang"><button class="nut to ${TKCD.ds.length?'':'chinh'}" onclick="chonNguoiNhan(TKCD.ds,ds=>{TKCD.ds=ds;veTrienKhai()},'Triển khai cho ai?')">👤 ${TKCD.ds.length?esc(tenDsNhan(TKCD.ds))+' — bấm để đổi':'Chưa chọn — bấm để chọn đơn vị / người'}</button></div>
+    <div class="ghi-chu">Mỗi nơi nhận <b>một việc riêng</b> nằm dưới việc của bạn. Chọn cả đơn vị = trưởng đơn vị nhận rồi phân công tiếp. Được giao <b>trong phạm vi chỉ đạo của ${esc(U(G).name)}</b>, tin ghi rõ "Triển khai theo chỉ đạo của ${esc(U(G).name)}".</div>
+    ${loi?`<div class="ghi-chu"><b style="color:#c62828">⚠ ${esc(loi)}</b></div>`:''}
+    <label class="nhan-o">3. Hạn cho nơi nhận</label><div class="hang">${nut}<input type="date" value="${TKCD.han}" ${t.due?`max="${t.due}"`:''} onchange="TKCD.han=this.value;veTrienKhai()" style="border:1px solid var(--vien);border-radius:6px;padding:8px"></div>
+    ${t.due&&TKCD.han>t.due?`<div class="ghi-chu"><b style="color:#c62828">⚠ Hạn không được sau hạn chỉ đạo ${ngayVN(t.due)}</b></div>`:''}
+    <label class="nhan-o">4. Tệp gửi kèm</label><div class="hang" style="flex-wrap:wrap">${TKCD.files.map((f,i)=>`<span class="nhan den">📎 ${esc(f.ten)} <a onclick="TKCD.files.splice(${i},1);veTrienKhai()">✕</a></span>`).join('')||'<span>Chưa có tệp.</span>'}<label class="nut">📎 Thêm tệp<input type="file" multiple class="an" onchange="TKCD.files=TKCD.files.concat([...this.files].map(ganTep));veTrienKhai()"></label></div>
+    <label class="nhan-o">5. Tuỳ chọn</label><div class="hang"><label><input type="checkbox" ${TKCD.canNhan?'checked':''} onchange="TKCD.canNhan=this.checked"> Bắt buộc bấm “Đã nhận”</label></div>
+  </div><div class="chan"><button class="nut to" onclick="dongHop()">Huỷ</button><button class="nut chinh to" onclick="guiTrienKhai()">↘ Gửi triển khai</button></div>`,'min(720px,96vw)'); }
+function guiTrienKhai(){ const p=S.tasks.find(x=>x.id===TKCD.tid); if(!duocTrienKhai(p)){ toast('Bạn không triển khai được việc này'); return; }
+  const G=giaoGocTK(p), g=viecGocTK(p), mg=S.msgs.find(m=>m.id===g.tuChat);
+  if(!TKCD.ds.length){ toast('Chọn đơn vị / người nhận'); return; }
+  const loi=loiNoiNhan(TKCD.ds)||loiCapTK(TKCD.ds,S.me,G); if(loi){ toast(loi); return; }
+  if(!TKCD.han){ toast('Chọn hạn'); return; } if(p.due&&TKCD.han>p.due){ toast('Hạn không được sau hạn chỉ đạo '+ngayVN(p.due)); return; }
+  if(TKCD.ds.some(n=>n.t==='o'&&!O(n.id).head)){ toast('Đơn vị chưa có trưởng – chọn người nhận cụ thể'); return; }
+  if(typeof choGiaoNghi==='function'&&!choGiaoNghi(uidsNhan(TKCD.ds),TKCD.han,guiTrienKhai)) return;
+  const now=new Date().toISOString(), dot=uid('d'), them=(TKCD.noi||'').trim(), noiGoc=mg&&mg.chidao?noiCD(mg):(g.desc||g.title);
+  const noi=`↘ Triển khai theo chỉ đạo của ${U(G).name}: “${noiGoc}”`+(them?'\n'+them:'');
+  const tieuDe=(them||noiGoc), title=tieuDe.length>90?tieuDe.slice(0,88)+'…':tieuDe, ids=[];
+  TKCD.ds.forEach(n=>{ const nhan=n.t==='u'?n.id:O(n.id).head, kenhDV='k:'+n.id;
+    const ch=n.t==='o'&&thayKenh(kenhDV)&&!kenhKhoa(kenhDV)?kenhDV:kenhRieng(S.me,nhan);
+    const m={id:uid('m'),ch,u:S.me,t:noi,at:now,reply:null,pin:false,chidao:null,seen:[],files:TKCD.files.map(f=>({...f}))}; S.msgs.push(m);
+    const [id]=taoViec(title,[n],TKCD.han,p.priority||'tb',{desc:noi,tuChat:m.id,files:TKCD.files,parent:p.id,them:{tkTu:p.id,cdGoc:G}});
+    m.chidao={tasks:[id],canNhan:TKCD.canNhan,nhieuNoi:TKCD.ds.length>1,noi,tk:p.id,dot}; ids.push(id); });
+  if(mg&&thayKenh(mg.ch)&&!kenhKhoa(mg.ch)&&!(mg.ch.startsWith('n:')&&nhomDaTan(mg.ch))){   /* tin tóm tắt trong luồng chỉ đạo – người chỉ đạo thấy ngay */
+    const s={id:uid('m'),ch:mg.ch,u:S.me,t:`↘ Đã triển khai cho ${tenDsNhan(TKCD.ds)} – hạn ${ngayVN(TKCD.han)}`+(them?'\n'+them:''),at:now,reply:mg.id,pin:false,seen:[],chidao:{tasks:ids.slice(),canNhan:TKCD.canNhan,nhieuNoi:ids.length>1,noi,tk:p.id,dot,tomTat:1}};
+    if(mg.chiThay) s.chiThay=[...new Set([...mg.chiThay,S.me])]; S.msgs.push(s); }
+  if(!p.nhan) p.nhan=now; if(p.status==='chua') p.status='dang';
+  ghiNhatKy(p,'Triển khai cho '+tenDsNhan(TKCD.ds)+' – hạn '+ngayVN(TKCD.han));
+  luu(); dongHop(); toast(`Đã triển khai tới ${ids.length} nơi`); ve(); }
+/* cây triển khai dưới 1 việc (đệ quy, tối đa 3 tầng) */
+const conTK = t => S.tasks.filter(x=>x.tkTu===t.id&&x.status!=='huy'&&thayViec(x));
+function cayTK(t, tang=0){ const con=conTK(t); if(!con.length||tang>2) return '';
+  const xong=con.filter(x=>x.status==='xong').length, qh=con.filter(quaHan).length, mo=UI.cdMo&&UI.cdMo[t.id];
+  return `<div class="cd-tk"><div class="cd-tk-dau"><span>↘ Đã triển khai <b>${con.length}</b> nơi · Xong <b>${xong}/${con.length}</b>${qh?` · <b style="color:#c62828">${qh} quá hạn</b>`:''}</span><a onclick="(UI.cdMo=UI.cdMo||{})['${t.id}']=!${mo?1:0};ve()">${mo?'Thu gọn':'Xem từng nơi'}</a></div>
+    ${mo?con.map(x=>`<div class="cd-dong cd-dong-tk"><div class="cd-ten">${x.assignee?`${anh(U(x.assignee),20)}<span class="t">${esc(U(x.assignee).name)}</span>`:`🏢 <span class="t">${esc(tenNgan(O(x.assigneeOrg)))}</span>`}</div><span class="cd-han">${x.due?'Hạn '+ngayVN(x.due).slice(0,5):''}</span>${x.status==='xong'?'<span class="nhan xanh">Xong</span>':quaHan(x)?`<span class="nhan do">Quá hạn ${soNgay(x.due,homNay())} ngày</span>`:!x.nhan?'<span class="nhan den">Chưa nhận</span>':`<span class="nhan lam">${TT[x.status]}</span>`}<a onclick="moViec('${x.id}')">Mở</a></div>${cayTK(x,tang+1)}`).join(''):''}</div>`; }
+/* nút của người nhận chỉ đạo dưới dòng của mình */
+function nutTK(t){ if(!nhanTK(t)||khoaViec(t)) return ''; const tk=duocTrienKhai(t), bc=conTK(t).length&&t.status!=='duyet';
+  return tk||bc?`<div class="cd-tk-nut">${tk?`<button class="nut nho" onclick="moTrienKhai('${t.id}')">↘ Triển khai</button>`:''}${bc?`<button class="nut nho chinh" onclick="moBaoCaoTK('${t.id}')">📤 Báo cáo kết quả</button>`:''}</div>`:''; }
+function tongHopTK(t){ const g=viecGocTK(t)||t, con=conTK(t);
+  const dong=x=>{ const ai=x.assignee?U(x.assignee).name:tenNgan(O(x.assigneeOrg)), ck=[...(x.comments||[])].reverse().find(c=>nguoiLam(x).includes(c.u)||c.u===O(x.assigneeOrg||'').head);
+    return `- ${ai}: ${x.status==='xong'?'Xong'+(x.doneAt?' '+ngayVN(x.doneAt):''):quaHan(x)?'Quá hạn '+soNgay(x.due,homNay())+' ngày':TT[x.status]}${ck?' – '+String(ck.t).replace(/\s+/g,' ').slice(0,200):''}`; };
+  return `Kết quả triển khai “${g.desc&&g.desc.length<=160?g.desc:g.title}”: ${con.filter(x=>x.status==='xong').length}/${con.length} nơi xong.\n`+con.map(dong).join('\n'); }
+let BCTK=null;
+function moBaoCaoTK(tid){ const t=S.tasks.find(x=>x.id===tid); if(!t||!nhanTK(t)||khoaViec(t)){ toast('Không báo cáo được việc này'); return; }
+  BCTK={tid, noi:tongHopTK(t)}; const con=conTK(t), chua=con.filter(x=>x.status!=='xong').length;
+  moHop(`<div class="dau"><h2 style="margin:0">📤 Báo cáo kết quả cho ${esc(U(t.creator).name)}</h2><button class="nut" style="margin-left:auto" onclick="dongHop()">Đóng</button></div>
+  <div class="than chu-to-hop">${chua?`<div class="ghi-chu"><b style="color:#c62828">⚠ Còn ${chua}/${con.length} nơi chưa xong.</b> Vẫn báo cáo được (ghi rõ lý do).</div>`:''}
+    <label class="nhan-o">Nội dung báo cáo (đã tự gom từng nơi – sửa thêm nếu cần)</label><textarea id="bctk-noi" rows="9" style="width:100%" oninput="BCTK.noi=this.value">${esc(BCTK.noi)}</textarea>
+    <div class="ghi-chu">Gửi vào luồng chỉ đạo trong chat + ghi vào việc; việc chuyển <b>chờ ${esc(U(t.creator).name)} duyệt</b>.</div></div>
+  <div class="chan"><button class="nut to" onclick="dongHop()">Huỷ</button><button class="nut chinh to" onclick="guiBaoCaoTK()">📤 Gửi báo cáo</button></div>`,'min(720px,96vw)'); }
+function guiBaoCaoTK(){ const t=S.tasks.find(x=>x.id===BCTK.tid), noi=(BCTK.noi||'').trim(); if(!t||!noi){ toast('Nhập nội dung báo cáo'); return; }
+  const now=new Date().toISOString(); t.comments.push({u:S.me,t:'📤 Báo cáo kết quả:\n'+noi,at:now}); ghiNhatKy(t,'Báo cáo kết quả triển khai');
+  const mg=S.msgs.find(m=>m.id===t.tuChat);
+  if(mg&&thayKenh(mg.ch)&&!kenhKhoa(mg.ch)&&!(mg.ch.startsWith('n:')&&nhomDaTan(mg.ch))){ const r={id:uid('m'),ch:mg.ch,u:S.me,t:'📤 Báo cáo kết quả: '+noi,at:now,reply:mg.id,pin:false,chidao:null,seen:[]}; if(mg.chiThay) r.chiThay=mg.chiThay.slice(); S.msgs.push(r); }
+  baoTin([t.creator],'viec',`${U(S.me).name} báo cáo kết quả: ${t.title}`,{k:'viec',id:t.id});
+  dongHop(); datTrangThai.boQua=1; try{ datTrangThai(t.id,'xong'); } finally{ datTrangThai.boQua=0; } luu(); ve(); toast('Đã gửi báo cáo'); }
+
 /* ---------- Nhắn tới… (Ctrl+K) ---------- */
 function moNhanToi(){ moHop(`<div class="dau"><h2 style="margin:0">💬 Nhắn tới…</h2><button class="nut" style="margin-left:auto" onclick="dongHop()">✕ Đóng</button></div><div class="than"><input id="nt-o" class="o-lon" placeholder="Gõ tên đơn vị, phòng hoặc người — ví dụ: thắng lợi kế toán" oninput="veNhanToi()" onkeydown="if(event.key==='Enter'){const a=$('#nt-ds .muc-nt');a&&a.click()}">
   <div id="nt-ds" style="margin-top:10px"></div></div>`,'min(640px,96vw)'); veNhanToi(); setTimeout(()=>$('#nt-o')?.focus(),30); }
@@ -342,7 +433,7 @@ function veNhanToi(){ const q=$('#nt-o').value; const kq=[];
 
 /* ---------- Theo dõi chỉ đạo ---------- */
 function trangChiDao(){ const cdd=duocChiDao(); const loc=cdd?(UI.cdLoc||'toigiao'):'toinhan';   /* bản 131: nhân viên chỉ xem chỉ đạo mình nhận */ const pv=phamVi(S.me);
-  let ds=S.msgs.filter(m=>m.chidao && thayTin(m) && !(m.chidao.nhieuNoi && S.msgs.some(g=>g!==m&&g.chidao&&g.t===m.t&&g.u===m.u&&g.at===m.at&&g.chidao.tasks.length>m.chidao.tasks.length)));
+  let ds=S.msgs.filter(m=>m.chidao && thayTin(m) && !(m.chidao.nhieuNoi && S.msgs.some(g=>g!==m&&g.chidao&&g.t===m.t&&g.u===m.u&&g.at===m.at&&g.chidao.tasks.length>m.chidao.tasks.length)) && !(m.chidao.dot&&!m.chidao.tomTat&&S.msgs.some(g=>g.chidao&&g.chidao.tomTat&&g.chidao.dot===m.chidao.dot&&thayTin(g))));   /* bản 179 */
   const tasksOf=m=>m.chidao.tasks.map(id=>S.tasks.find(t=>t.id===id)).filter(t=>t&&t.status!=='huy');   /* bản 167: việc huỷ / thu hồi không tính */
   ds=ds.filter(m=>tasksOf(m).length);
   if(loc==='toigiao') ds=ds.filter(m=>m.u===S.me);

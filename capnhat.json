@@ -117,6 +117,45 @@
  },
  "ban": [
   {
+   "ban": 179,
+   "ngay": "12/12/2026",
+   "tom": "Người nhận chỉ đạo bấm ↘ Triển khai để giao tiếp cho các đơn vị, rồi 📤 Báo cáo kết quả gom từng nơi gửi ngược lên.",
+   "muc": [
+    {
+     "l": "↘ Triển khai theo chỉ đạo",
+     "k": "moi",
+     "t": "Trên thẻ chỉ đạo, người nhận (trưởng / phó) bấm ↘ Triển khai: chọn đơn vị / người, ghi hướng dẫn, hạn không sau hạn chỉ đạo. Mỗi nơi nhận 1 việc con, tin ghi rõ \"Triển khai theo chỉ đạo của …\"; được giao vượt cấp trong phạm vi của người chỉ đạo gốc (ví dụ TP HCNS triển khai cho giám đốc các đơn vị theo chỉ đạo TGĐ).",
+     "anh": {
+      "chat": "Thẻ chỉ đạo có nút ↘ Triển khai và cây tiến độ từng nơi",
+      "viec": "Việc triển khai là việc con của việc nhận chỉ đạo; người chỉ đạo gốc xem được"
+     },
+     "dl": "Không đổi dữ liệu cũ; việc mới có thêm trường tkTu, cdGoc.",
+     "kt": "TGĐ chỉ đạo TP HCNS → TP bấm Triển khai cho 3 đơn vị → giám đốc đơn vị nhận việc + tin chat riêng; TGĐ thấy cây 3 nơi trên thẻ chỉ đạo."
+    },
+    {
+     "l": "📤 Báo cáo kết quả",
+     "k": "moi",
+     "t": "Người triển khai bấm 📤 Báo cáo kết quả: app tự gom trạng thái + ghi chú cuối của từng nơi thành bản báo cáo (sửa được), gửi vào luồng chỉ đạo trong chat, việc chuyển chờ người chỉ đạo duyệt.",
+     "anh": {
+      "chat": "Báo cáo hiện ngay dưới tin chỉ đạo gốc",
+      "viec": "Việc của người triển khai chuyển Chờ duyệt"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "TP HCNS bấm Báo cáo kết quả → TGĐ thấy tin báo cáo trong kênh + thông báo, duyệt việc."
+    },
+    {
+     "l": "Máy chủ kiểm quyền triển khai",
+     "k": "baomat",
+     "t": "Máy chủ chỉ nhận việc triển khai khi người tạo đang nhận chỉ đạo đó (chưa xong), nơi nhận nằm trong phạm vi người chỉ đạo gốc (không phải chính mình / cấp trên của mình) và hạn không sau hạn chỉ đạo.",
+     "anh": {
+      "chung": "Không giả được việc triển khai để giao vượt cấp"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Gửi việc triển khai cho cấp trên / sai người chỉ đạo gốc ⇒ bị từ chối."
+    }
+   ]
+  },
+  {
    "ban": 178,
    "ngay": "12/12/2026",
    "tom": "Kênh chat Công ty mở cho trưởng/phó các đơn vị; kênh HĐQT chỉ thành viên HĐQT và thư ký.",

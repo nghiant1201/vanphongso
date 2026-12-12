@@ -361,6 +361,12 @@ h1{font-size:21px} h2{font-size:17px}
 .cd-ten span.t{overflow:hidden;text-overflow:ellipsis}
 .cd-han{font-size:13px;white-space:nowrap}
 .cd-dong a{white-space:nowrap;font-size:13.5px}
+/* bản 179: triển khai theo chỉ đạo – cây tiến độ + nút của người nhận */
+.cd-tk{margin:2px 0 6px 14px;padding-left:10px;border-left:3px solid #0b6e99}
+.cd-tk-dau{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;padding:4px 0}
+.cd-tk-dau span{flex:1;min-width:0}
+.cd-dong-tk{border-top:1px dashed #d5dbe1}
+.cd-tk-nut{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 8px}
 @media (max-width:900px){
   body{font-size:16px}
   .menu a{font-size:16px}

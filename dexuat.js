@@ -451,7 +451,8 @@ function loiTaoMuc(k,v,vc,u){ const luu=S.me; S.me=u; try{
     if(k==='msgs'&&v&&v.chidao&&!(vc&&vc.chidao)&&!duocChiDao(u)) return 'Chỉ trưởng / phó đơn vị, lãnh đạo mới gửi được chỉ đạo';
     if(k==='msgs'&&v&&v.tatCa&&!(vc&&vc.tatCa)&&typeof duocTatCaCT==='function'&&!duocTatCaCT(v.ch,u)) return 'Chỉ trưởng / phó nhóm, đơn vị mới dùng được @Tất cả';
     if(k==='tasks'&&v&&v.tuChat&&!vc&&!duocChiDao(u)) return 'Chỉ trưởng / phó đơn vị, lãnh đạo mới gửi được chỉ đạo';
-    if(k==='tasks'&&v&&v.tuChat&&!vc&&typeof loiCapChiDao==='function'){ const l=loiCapChiDao([v.assignee?{t:'u',id:v.assignee}:{t:'o',id:v.assigneeOrg}].concat((v.phoiHop||[]).map(id=>({t:'u',id}))).filter(n=>n.id),u); if(l) return l; }   /* bản 131: cấp dưới không chỉ đạo cấp trên */
+    if(k==='tasks'&&v&&v.tuChat&&!vc&&v.tkTu){ const l=typeof loiTaoTK==='function'?loiTaoTK(v,u):'Không kiểm được quyền triển khai'; if(l) return l; }   /* bản 179: triển khai theo chỉ đạo – phạm vi của người chỉ đạo gốc */
+    else if(k==='tasks'&&v&&v.tuChat&&!vc&&typeof loiCapChiDao==='function'){ const l=loiCapChiDao([v.assignee?{t:'u',id:v.assignee}:{t:'o',id:v.assigneeOrg}].concat((v.phoiHop||[]).map(id=>({t:'u',id}))).filter(n=>n.id),u); if(l) return l; }   /* bản 131: cấp dưới không chỉ đạo cấp trên */
     if(k==='dx'&&v&&!vc&&v.nguoiTao===u&&!duocTaoDX(LDX(v.loai),u)) return 'Loại đề xuất này chỉ dành cho: '+(AI_TAO_DX[thuocLDX(LDX(v.loai),'aiTao')]||'nhóm được phép');
     return ''; } finally{ S.me=luu; } }
 

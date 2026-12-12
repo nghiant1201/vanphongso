@@ -3,7 +3,7 @@ let KEY = 'vanphongso_banmau';   // bản máy chủ: dongbo.js đổi thành kh
 /* PB_APP = số phiên bản app (khớp tên bộ nhớ đệm trong sw.js: vps-banmau-<PB_APP>). Cập nhật app KHÔNG xoá dữ liệu đang thử:
    chỉ tạo dữ liệu mẫu khi máy CHƯA có dữ liệu; phần mới thêm bằng các bước bổ sung trong taiDuLieu();
    trước mỗi lần lên bản mới, giữ 1 bản dữ liệu cũ ở KEY+'_truoc_capnhat' để khôi phục nếu cần. */
-const PB_APP = 178, PB_DL = 8;
+const PB_APP = 179, PB_DL = 8;
 /* bản 56: lời chào theo giới tính — u.gt (nam / nu) ghi ở Sửa tài khoản; người mẫu có sẵn bảng dưới */
 const GT_MAU = {u1:'nam',u2:'nu',u3:'nam',u4:'nam',u5:'nu',u6:'nam',u7:'nu',u8:'nam',u9:'nu',u10:'nam',u11:'nam',u12:'nu',u13:'nam',u14:'nu',u15:'nam',u16:'nu',u17:'nam',u18:'nu',u19:'nam',u20:'nu',
                  u21:'nu',u22:'nu',u23:'nam',u24:'nam',u25:'nu',u26:'nu',u27:'nu',u28:'nu'};
@@ -344,7 +344,7 @@ function kiemNhiem(uid){ const u=U(uid); if(!u) return [];
 const TEN_VKN = {truong:'Trưởng', pho:'Phó', phutrach:'Phụ trách'};
 const chuKiem = uid => kiemNhiem(uid).map(k=>k.ten).join('; ');
 const quaHan = t => t.due && t.due < homNay() && !['xong','huy'].includes(t.status);
-function thayViec(t, uidv){ uidv=uidv||S.me; if(laNguoiLam(t,uidv)||laTheoDoi(t,uidv)||t.creator===uidv) return true;
+function thayViec(t, uidv){ uidv=uidv||S.me; if(laNguoiLam(t,uidv)||laTheoDoi(t,uidv)||t.creator===uidv||(t.cdGoc&&t.cdGoc===uidv)) return true;   /* bản 179: người chỉ đạo gốc thấy mọi việc triển khai từ chỉ đạo của mình */
   const pv=phamVi(uidv); if(nguoiLam(t).some(x=>pv.includes(U(x).org))) return true; if(t.assigneeOrg && pv.includes(t.assigneeOrg)) return true; return false; }
 function nguoiNhanHtml(t){ const ph=t.phoiHop||[]; if(t.assignee) return `${anh(U(t.assignee),20)} ${esc(U(t.assignee).name)}${ph.length?` <span class="nhan trang" title="Phối hợp: ${esc(ph.map(x=>U(x).name).join(', '))}">👥 +${ph.length} phối hợp</span>`:''}`;
   if(t.assigneeOrg) return `<span class="nhan tim">🏢 ${esc(tenNgan(O(t.assigneeOrg)))} – chờ phân công</span>`; return '—'; }
@@ -454,7 +454,7 @@ function nhacTrung(ds){ const o=ds.filter(n=>n.t==='o'); const trung=ds.filter(n
 function taoViec(title, ds, due, priority, x={}){ if(!ds.length) ds=[{t:'u',id:S.me}]; const ids=[];
   if(x.chung && ds.length>1 && ds.every(n=>n.t==='u')) ds=[{t:'u',id:ds[0].id,ph:ds.slice(1).map(n=>n.id)}];   /* 1 việc chung: người đầu chủ trì */
   const dot=ds.length>1?uid('d'):null;   /* bản 54: cùng 1 lần giao cho nhiều nơi ⇒ chung mã đợt, danh sách gom thành 1 dòng */
-  ds.forEach(n=>{ const t={id:uid('w'),title,desc:x.desc||'',creator:S.me,assignee:n.t==='u'?n.id:null,assigneeOrg:n.t==='o'?n.id:null,phoiHop:n.ph||[],theoDoi:(x.theoDoi||[]).filter(u=>u!==(n.t==='u'?n.id:O(n.id).head)&&!(n.ph||[]).includes(u)),due:due||null,status:'chua',priority:priority||'tb',parent:x.parent||null,kpi:x.kpi||null,repeat:x.repeat||null,doneAt:null,created:new Date().toISOString(),comments:[],log:[],files:(x.files||[]).map(f=>({...f})),tuChat:x.tuChat||null,nhan:n.t==='u'&&n.id===S.me?new Date().toISOString():null};
+  ds.forEach(n=>{ const t={id:uid('w'),title,desc:x.desc||'',creator:S.me,assignee:n.t==='u'?n.id:null,assigneeOrg:n.t==='o'?n.id:null,phoiHop:n.ph||[],theoDoi:(x.theoDoi||[]).filter(u=>u!==(n.t==='u'?n.id:O(n.id).head)&&!(n.ph||[]).includes(u)),due:due||null,status:'chua',priority:priority||'tb',parent:x.parent||null,kpi:x.kpi||null,repeat:x.repeat||null,doneAt:null,created:new Date().toISOString(),comments:[],log:[],files:(x.files||[]).map(f=>({...f})),tuChat:x.tuChat||null,nhan:n.t==='u'&&n.id===S.me?new Date().toISOString():null,...(x.them||{})};   /* bản 179: x.them = trường riêng (triển khai: tkTu, cdGoc) – có ngay từ lần ghi đầu để máy chủ kiểm */
     if(t.theoDoi.length) baoTin(t.theoDoi,'viec',`${U(S.me).name} giao “${title}” cho ${n.t==='u'?U(n.id).name:tenNgan(O(n.id))} – bạn được gán theo dõi`,{k:'viec',id:t.id});
     if(dot) t.dot=dot;
     ghiNhatKy(t,'Tạo việc, giao cho '+(n.t==='u'?U(n.id).name+(n.ph?' (chủ trì), phối hợp: '+n.ph.map(i=>U(i).name).join(', '):''):tenNgan(O(n.id)))); S.tasks.push(t); ids.push(t.id);
