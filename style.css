@@ -1602,3 +1602,5 @@ body:has(#chat-o) .tl-nut{bottom:calc(170px + env(safe-area-inset-bottom))}
 .chon-nhanh .nut{flex:1 1 auto;min-width:110px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nut-vai{overflow:hidden} .nut-vai>*{min-width:0}
 @media (max-width:767px){ .thanhtren .phai{flex-shrink:0} .thanhtren .tieude{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} }   /* bản 172: tiêu đề trang dài co lại (…) thay vì ép mất tên người ở góc phải */
+/* bản 177: Theo dõi chỉ đạo mô tả rõ nội dung */
+.cd-noi{font-size:16px;font-weight:700;white-space:pre-wrap;word-break:break-word} .cd-nhan{display:block;font-size:13px;font-weight:700;color:var(--chinh);margin-bottom:2px} .cd-tep{margin:6px 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center} .cd-tt{margin:4px 0 8px}

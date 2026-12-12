@@ -173,7 +173,12 @@ function chenTag(id){ const o=$('#chat-o'); const vt=o.selectionStart; const tru
 function phimSoan(e){ const hop=$('#goi-y-tag'); if(!hop.classList.contains('an') && (e.key==='Enter'||e.key==='Tab')){ e.preventDefault(); const a=hop.querySelector('.muc-tag'); a&&a.dispatchEvent(new MouseEvent('mousedown')); return; }
   if(e.key==='Escape'){ hop.classList.add('an'); return; }
   if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); guiTin(); } }
-function theChiDao(m){ const ts=m.chidao.tasks.map(id=>S.tasks.find(t=>t.id===id)).filter(t=>t&&t.status!=='huy');   /* bản 167: việc đã huỷ không còn tính trong thẻ */
+/* bản 177 (anh 12/12/2026: thẻ Theo dõi chỉ đạo trống tiêu đề – "cần mô tả rõ trong công việc"): nội dung chỉ đạo lấy theo thứ tự
+   chidao.noi → chữ của tin → mô tả / tên việc; tệp lấy từ tin hoặc việc đầu tiên */
+const viecCD = m => (m.chidao.tasks||[]).map(id=>S.tasks.find(t=>t.id===id)).filter(Boolean);
+function noiCD(m){ const t=viecCD(m)[0]||{}; return String(m.chidao.noi||m.t||t.desc||t.title||'').trim() || '(Chỉ đạo không ghi nội dung)'; }
+function tepCD(m){ const f=(m.files||[]).length?m.files:(viecCD(m)[0]||{}).files||[]; return f; }
+function theChiDao(m, khongNoi){ const ts=m.chidao.tasks.map(id=>S.tasks.find(t=>t.id===id)).filter(t=>t&&t.status!=='huy');   /* bản 167: việc đã huỷ không còn tính trong thẻ */
   const giao=duocThuHoiCD(m);
   if(!ts.length) return `<div class="the-chidao"><div class="cd-dau"><b>📌 Chỉ đạo</b><span>Đã huỷ</span>${giao?`<a class="cd-thuhoi" onclick="thuHoiCD('${m.id}')">🗑 Gỡ khỏi chat</a>`:''}</div></div>`;
   const nhan=ts.filter(t=>t.nhan).length, xong=ts.filter(t=>t.status==='xong').length, qh=ts.filter(quaHan).length;
@@ -182,7 +187,8 @@ function theChiDao(m){ const ts=m.chidao.tasks.map(id=>S.tasks.find(t=>t.id===id
     : !t.nhan?(laNguoiLam(t)?`<button class="nut chinh nho" onclick="nhanChiDao('${t.id}')">✓ Tôi đã nhận</button>`:'<span class="nhan den">Chưa nhận</span>')
     : `<span class="nhan lam">${TT[t.status]}</span>`;
   const ten=t=> t.assignee?`${anh(U(t.assignee),22)}<span class="t">${esc(U(t.assignee).name)}${(t.phoiHop||[]).length?` <small>+${t.phoiHop.length} phối hợp</small>`:''}</span>`:`🏢 <span class="t">${esc(tenNgan(O(t.assigneeOrg)))} <small>(việc chung – ${O(t.assigneeOrg).head?esc(U(O(t.assigneeOrg).head).name.split(' ').slice(-1)[0])+' nhận':'trưởng đơn vị nhận'})</small></span>`;
-  return `<div class="the-chidao ${qh?'qh':''}"><div class="cd-dau"><b>📌 Chỉ đạo</b><span>Đã nhận ${nhan}/${ts.length} · Xong ${xong}/${ts.length}${m.chidao.nhieuNoi?' · gửi nhiều nơi':''}</span>${qh?`<span class="nhan do">${qh} quá hạn</span>`:''}${giao?`<a class="cd-thuhoi" onclick="thuHoiCD('${m.id}')" title="Gửi nhầm / chọn sai người: thu hồi cả chỉ đạo">🗑 Thu hồi</a>`:''}</div>
+  const noiThe=!khongNoi&&!String(m.t||'').trim()?`<div class="cd-noi">${esc(noiCD(m))}</div>`:'';
+  return `<div class="the-chidao ${qh?'qh':''}">${noiThe}<div class="cd-dau"><b>📌 Chỉ đạo</b><span>Đã nhận ${nhan}/${ts.length} · Xong ${xong}/${ts.length}${m.chidao.nhieuNoi?' · gửi nhiều nơi':''}</span>${qh?`<span class="nhan do">${qh} quá hạn</span>`:''}${giao?`<a class="cd-thuhoi" onclick="thuHoiCD('${m.id}')" title="Gửi nhầm / chọn sai người: thu hồi cả chỉ đạo">🗑 Thu hồi</a>`:''}</div>
     ${ts.map(t=>`<div class="cd-dong"><div class="cd-ten" title="${esc(t.assignee?U(t.assignee).name:'')}">${ten(t)}</div><span class="cd-han">${t.due?'Hạn '+ngayVN(t.due).slice(0,5):''}</span>${trangThai(t)}<a onclick="moViec('${t.id}')">Mở</a>${giao&&ts.length>1?`<a class="cd-bo" onclick="thuHoiCD('${m.id}','${t.id}')" title="Chọn nhầm người này – bỏ khỏi chỉ đạo">✕ Bỏ</a>`:''}</div>`).join('')}</div>`; }
 /* bản 167 (anh 11/12/2026: "chỉ đạo trong chat nhưng chọn sai người, huỷ thì không xoá… người giao có thể xoá chỉ đạo"):
    người giao (hoặc quản trị) THU HỒI cả chỉ đạo, hoặc ✕ BỎ một người chọn nhầm ⇒ xoá các việc đó (cả việc con), báo người nhận.
@@ -316,10 +322,10 @@ function guiChiDao(){ if(!duocChiDao()){ toast('Bạn không có quyền chỉ �
   const theoDoi=ch.startsWith('k:')?truongPho(ch.slice(2)).filter(u=>u!==S.me&&!nguoiNhan.includes(u)):[];
   if(nhom || !goc || goc.u!==S.me || goc.chidao){ goc={id:uid('m'),ch,u:S.me,t:noi,at:now,reply:CD.tuTin&&goc?goc.id:null,pin:false,chidao:null,seen:[],files:CD.tuTin?[]:CD.files.map(f=>({...f}))}; if(nhom) goc.chiThay=[S.me,...nguoiNhan]; S.msgs.push(goc); if(typeof guiChiaBMSauGui==='function') guiChiaBMSauGui(goc); }
   const ids=taoViec(noi.length>90?noi.slice(0,88)+'…':noi, CD.ds, CD.han, CD.gap?'cao':'tb', {desc:noi, tuChat:goc.id, files:CD.files, chung:CD.chung, theoDoi});
-  goc.chidao={tasks:ids, canNhan:CD.canNhan, nhieuNoi:ids.length>1};
+  goc.chidao={tasks:ids, canNhan:CD.canNhan, nhieuNoi:ids.length>1, noi};   /* bản 177: giữ nội dung chỉ đạo (tin gốc có thể chỉ có tệp, không chữ) */
   /* giao cả phòng / đơn vị khác: báo vào kênh của đơn vị đó. Giao từng người: KHÔNG gửi cho cả phòng của họ */
   if(ids.length>1){ CD.ds.forEach((n,i)=>{ if(n.t!=='o') return; const kenhNoi='k:'+n.id; if(kenhNoi===ch||kenhKhoa(kenhNoi)) return;
-      S.msgs.push({id:uid('m'),ch:kenhNoi,u:S.me,t:noi,at:now,reply:null,pin:false,chidao:{tasks:[ids[i]],canNhan:CD.canNhan,nhieuNoi:true},seen:[]}); }); }
+      S.msgs.push({id:uid('m'),ch:kenhNoi,u:S.me,t:noi,at:now,reply:null,pin:false,chidao:{tasks:[ids[i]],canNhan:CD.canNhan,nhieuNoi:true,noi},seen:[]}); }); }
   const cb=$('#chat-o'); if(cb) cb.value=''; if(CD.tuSoan) UI.chatTep=[]; luu(); dongHop(); toast(ids.length>1?`Đã gửi chỉ đạo tới ${ids.length} nơi`:CD.ds.length>1?`Đã giao 1 việc chung cho ${CD.ds.length} người`:'Đã gửi chỉ đạo'); ve(); }
 
 /* ---------- Nhắn tới… (Ctrl+K) ---------- */
@@ -346,8 +352,10 @@ function trangChiDao(){ const cdd=duocChiDao(); const loc=cdd?(UI.cdLoc||'toigia
     <div class="the o-so do"><span class="ten">Quá hạn</span><span class="so-lon">${tong.qh}</span></div><div class="the o-so cam"><span class="ten">Chưa bấm nhận</span><span class="so-lon">${tong.cn}</span></div>
     <div class="the o-so tim"><span class="ten">Đã xong</span><span class="so-lon">${tong.x}/${tong.n}</span></div></div>
   <div class="tab">${[['toigiao','Tôi chỉ đạo'],['toinhan','Tôi nhận'],['tatca','Tất cả trong phạm vi']].filter(x=>cdd||x[0]==='toinhan').map(([k,t])=>`<a class="${loc===k?'on':''}" onclick="UI.cdLoc='${k}';ve()">${t}</a>`).join('')}</div>
-  ${ds.map(m=>`<div class="the" style="margin-bottom:10px"><div class="hang"><b style="font-size:16px;flex:1">${esc(m.t)}</b><a onclick="moKenh('${m.ch}','${m.id}')">Xem trong chat →</a></div>
-    <div style="margin:4px 0 6px">${esc(U(m.u).name)} · ${gioVN(m.at)} · kênh <b>${esc(tenKenh(m.ch))}</b></div>${theChiDao(m)}</div>`).join('')||'<div class="the">Chưa có chỉ đạo nào trong mục này.</div>'}`; }
+  ${ds.map(m=>{ const ts=tasksOf(m), han=[...new Set(ts.map(t=>t.due).filter(Boolean))].sort(), f=tepCD(m);
+    return `<div class="the" style="margin-bottom:10px"><div class="hang" style="align-items:flex-start"><div class="cd-noi" style="flex:1;min-width:0"><span class="cd-nhan">📌 Nội dung chỉ đạo</span>${esc(noiCD(m))}</div><a style="white-space:nowrap" onclick="moKenh('${m.ch}','${m.id}')">Xem trong chat →</a></div>
+    ${f.length?`<div class="cd-tep"><b>Tệp kèm:</b> ${f.map(x=>tepHtml(x)).join('')}</div>`:''}
+    <div class="cd-tt">Người giao: <b>${esc(U(m.u).name)}</b> · ${gioVN(m.at)} · kênh <b>${esc(tenKenh(m.ch))}</b>${han.length?` · Hạn: <b>${han.map(h=>ngayVN(h)).join(', ')}</b>`:''}${m.chidao.canNhan?' · Bắt buộc bấm “Đã nhận”':''}</div>${theChiDao(m,1)}</div>`; }).join('')||'<div class="the">Chưa có chỉ đạo nào trong mục này.</div>'}`; }
 
 /* ---------- NHÓM CHAT: mời người nhiều đơn vị, quyền thêm người theo cấp ----------
    Ban Giám đốc Công ty (TGĐ, Phó TGĐ): thêm mọi người · Văn phòng Công ty (Cơ quan Công ty): thêm người mọi đơn vị

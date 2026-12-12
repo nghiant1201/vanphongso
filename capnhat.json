@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 177,
+   "ngay": "12/12/2026",
+   "tom": "Theo dõi chỉ đạo: mô tả rõ nội dung, tệp kèm, người giao, hạn",
+   "muc": [
+    {
+     "l": "chat",
+     "k": "sua",
+     "t": "Thẻ Theo dõi chỉ đạo bị trống tiêu đề khi chỉ đạo gắn vào tin chỉ có tệp. Nay mỗi thẻ ghi rõ 📌 Nội dung chỉ đạo (đủ chữ), tệp kèm (bấm mở), người giao, giờ, kênh, hạn, có bắt buộc bấm “Đã nhận” không. Trong chat, tin không có chữ thì thẻ chỉ đạo cũng hiện nội dung.",
+     "anh": {
+      "chat": "người nhận biết rõ phải làm gì"
+     },
+     "dl": "không",
+     "kt": "Theo dõi chỉ đạo → thẻ có nội dung + tệp"
+    }
+   ]
+  },
+  {
    "ban": 176,
    "ngay": "2026-12-11",
    "tom": "Khoá tệp đính kèm công văn, tờ trình: ngoài người soạn / ký / văn thư chỉ được thêm tệp",
