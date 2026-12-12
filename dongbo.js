@@ -240,14 +240,29 @@ batDauPhien = function(){ if(!DB.daKiem){ khoiDongDB(); return false; }
   if(DB.bat && !DB.token){ xoaPhien(); veDN(); return false; }
   return _batDauGocDB(); };
 function chayAppDB(){ if(!batDauPhien()) return; if(location.hash!=='#homnay') history.replaceState(null,'',location.pathname+location.search+'#homnay'); ve(); setTimeout(kiemNhacLich,1500); }
+/* bản 180 (anh 12/12/2026: "trên server, thu hồi ông thành cũng ko thấy"): tab mở đúng lúc máy chủ khởi động lại từng rơi IM LẶNG về bản mẫu
+   ngay trên địa chỉ máy chủ ⇒ mọi thao tác chỉ ghi vào máy. Nay chế độ bản mẫu quyết theo ĐỊA CHỈ: chỉ file:, *.github.io, claude, localhost / 127.0.0.1.
+   Địa chỉ máy chủ thật mà chưa gọi được /api/trangthai ⇒ màn "Đang kết nối máy chủ…", tự thử lại giãn dần, KHÔNG BAO GIỜ chạy bản mẫu. */
+const laDiaChiMauDB = () => !location.protocol.startsWith('http') || /(^|\.)github\.io$|claude|^localhost$|^127\.0\.0\.1$|^\[::1\]$/i.test(location.hostname);
+DB.lanNoi = 0;
+function choNoiDB(){ DB.lanNoi++; const giay = Math.min(30, 2*DB.lanNoi); let e = document.getElementById('db-noi');
+  if(!e){ e = document.createElement('div'); e.id = 'db-noi'; document.body.appendChild(e); }
+  e.innerHTML = `<div class="db-noi-hop"><div style="font-size:40px">⏳</div><h2>Đang kết nối máy chủ…</h2>
+    <p>Máy chủ đang khởi động lại hoặc mạng chập chờn. App <b>tự thử lại sau ${giay} giây</b> (lần ${DB.lanNoi}).</p>
+    <p>Chưa nối được thì chưa làm việc được – để tránh thao tác chỉ lưu trên máy mà không gửi lên máy chủ.</p>
+    <button class="nut" onclick="clearTimeout(DB._noi);khoiDongDB()">🔄 Thử lại ngay</button></div>`;
+  clearTimeout(DB._noi); DB._noi = setTimeout(khoiDongDB, giay*1000); }
+function xongNoiDB(){ clearTimeout(DB._noi); DB.lanNoi = 0; document.getElementById('db-noi')?.remove(); }
 async function khoiDongDB(){ let tt = null;
   if(location.protocol.startsWith('http')){ try{ tt = await apiDB('/api/trangthai', {khongTK:true, han:4000}); }catch(e){ tt = null; } }
   const p = location.protocol.startsWith('http') ? chonPhienDB() : null;
   if(!tt || !tt.dongbo){
+    if(!laDiaChiMauDB() && !(p && DB.may)){ choNoiDB(); return; }   // bản 180: địa chỉ máy chủ ⇒ chờ nối, không rơi về bản mẫu
+    xongNoiDB();
     if(p){ datKhoaDB(p.uid); napCacheDB(); DB.token = p.token; }
     if(!(p && DB.may)){ if(p){ datKhoaDB(null); DB.token = null; datLaiTTDB(); taiDuLieu(); } DB.daKiem = true; chayAppDB(); return; }   // không có máy chủ ⇒ chạy như bản mẫu
     PHIEN = {u:p.uid}; DB.bat = true; DB.daKiem = true; DB.canNapTin = true; datTTDB('mat'); chayAppDB(); henDB(5000); return; }   // từng đồng bộ, đang mất mạng ⇒ dùng bản trên máy, gửi sau
-  DB.bat = true; DB.ban = tt; document.body.classList.add('che-do-dongbo'); donCuDB(p);
+  xongNoiDB(); DB.bat = true; DB.ban = tt; document.body.classList.add('che-do-dongbo'); donCuDB(p);
   if(!p){ DB.daKiem = true; xoaPhien(); veDN(); return; }
   datKhoaDB(p.uid); DB.token = p.token; napCacheDB();
   try{ if(DB.may!==tt.may || DB.doi!==tt.doi || !DB.seq) await keoToanBoDB(); else { await guiDB(); await keoDB(); await napTinDB(); } datTTDB('ok'); }

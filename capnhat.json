@@ -117,6 +117,24 @@
  },
  "ban": [
   {
+   "ban": 180,
+   "ngay": "12/12/2026",
+   "tom": "Mở app lúc máy chủ khởi động lại không còn rơi về bản mẫu – chờ kết nối rồi mới làm việc.",
+   "muc": [
+    {
+     "l": "Chờ kết nối máy chủ",
+     "k": "chung",
+     "t": "Trên địa chỉ máy chủ, nếu lúc mở app chưa gọi được máy chủ (đang khởi động lại, mạng chập chờn) thì hiện màn “Đang kết nối máy chủ…”, tự thử lại giãn dần (2 → 30 giây) và có nút Thử lại ngay. Trước đây app im lặng chạy như bản mẫu: thao tác (chỉ đạo, thu hồi tin…) chỉ lưu trên máy, không lên máy chủ.",
+     "anh": {
+      "chung": "Không còn thao tác “giả” chỉ lưu trên máy",
+      "chat": "Thu hồi / chỉ đạo luôn lên máy chủ"
+     },
+     "dl": "Không đổi dữ liệu. Thao tác đã làm trong lúc rơi về bản mẫu không tự gửi lên – phải làm lại.",
+     "kt": "Tắt api rồi mở app: thấy màn chờ; bật api: tự vào app, biểu tượng ☁️ hiện."
+    }
+   ]
+  },
+  {
    "ban": 179,
    "ngay": "12/12/2026",
    "tom": "Người nhận chỉ đạo bấm ↘ Triển khai để giao tiếp cho các đơn vị, rồi 📤 Báo cáo kết quả gom từng nơi gửi ngược lên.",
