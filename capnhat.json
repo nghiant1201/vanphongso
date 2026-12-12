@@ -117,6 +117,34 @@
  },
  "ban": [
   {
+   "ban": 178,
+   "ngay": "12/12/2026",
+   "tom": "Kênh chat Công ty mở cho trưởng/phó các đơn vị; kênh HĐQT chỉ thành viên HĐQT và thư ký.",
+   "muc": [
+    {
+     "l": "Kênh Công ty CP Phú Tài",
+     "k": "chat",
+     "t": "Kênh Công ty CP Phú Tài hết khoá: thành kênh điều hành – chỉ Ban TGĐ, trưởng/phó Cơ quan Công ty và giám đốc/phó các Ngành, Đơn vị thấy và nhắn; nhân viên không thấy.",
+     "anh": {
+      "chat": "Kênh Công ty nhắn được, chỉ lãnh đạo các đơn vị thấy"
+     },
+     "dl": "Không đổi dữ liệu; kênh quản trị đã chỉnh tay giữ nguyên.",
+     "kt": "Đăng nhập trưởng phòng / giám đốc đơn vị: vào được kênh Công ty; nhân viên: không thấy."
+    },
+    {
+     "l": "Kênh Hội đồng quản trị",
+     "k": "chat",
+     "t": "Kênh Hội đồng quản trị chỉ thành viên HĐQT và thư ký của họ thấy – kể cả người có quyền “Xem tất cả” cũng không vào. Quản trị chỉnh được ở 💬 Kênh chat (mục mới “Chỉ người thuộc cấp này + thư ký của họ”).",
+     "anh": {
+      "chat": "Kênh HĐQT kín",
+      "qt": "Thêm lựa chọn người thấy kênh"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Đăng nhập Chủ tịch / thư ký: thấy kênh HĐQT; TGĐ, quản trị: không thấy."
+    }
+   ]
+  },
+  {
    "ban": 177,
    "ngay": "12/12/2026",
    "tom": "Theo dõi chỉ đạo: mô tả rõ nội dung, tệp kèm, người giao, hạn",

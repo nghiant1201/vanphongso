@@ -4,29 +4,31 @@ const kenhRieng = (a,b) => 'r:'+[a,b].sort((x,y)=>+x.slice(1)-+y.slice(1)).join(
 const icKenh = ch => ch.startsWith('k:')?'🏢':ch.startsWith('n:')?'👥':'👤';
 function tenKenh(ch){ if(ch.startsWith('n:')){ const g=NH(ch.slice(2))||{}; return (g.ten||'Nhóm')+(g.giaiTan?' (đã giải tán)':''); } if(ch.startsWith('k:')) return tenNgan(O(ch.slice(2))); const [,a,b]=ch.split(':'); const kia=a===S.me?b:a; return U(kia)?U(kia).name:ch; }
 function thayKenh(ch, uidv){ uidv=uidv||S.me; if(ch.startsWith('n:')){ const g=NH(ch.slice(2)); return !!g&&g.tv.includes(uidv); } if(ch.startsWith('r:')) return ch.split(':').includes(uidv);
-  const id=ch.slice(2); if(kenhKhoa(ch)) return laQuanTri(U(uidv)); return phamVi(uidv).includes(id) || thanhVienDV(id).includes(uidv); }
+  const id=ch.slice(2); if(kenhKhoa(ch)) return laQuanTri(U(uidv)); if(cheKenh(O(id)).den==='tk') return thanhVienDV(id).includes(uidv); /* bản 178: kênh HĐQT kín – cả người “Xem tất cả” cũng không vào */ return phamVi(uidv).includes(id) || thanhVienDV(id).includes(uidv); }
 /* bản 51: AI THẤY KÊNH ĐƠN VỊ — chỉnh trên màn hình (Quản trị hệ thống → Tài khoản & phân quyền → 💬 Kênh chat), lưu ở o.kenh / o.kenhDen.
    che: 'khoa' = khoá, không ai nhắn (chỉ người có quyền "Xem tất cả" xem lại tin cũ)
         'dh'   = kênh điều hành: người thuộc thẳng cấp đó + trưởng/phó cấp trực thuộc (Khối tính xuyên qua), thêm theo kenhDen:
                  'truc' chỉ cấp trực thuộc · 'dv' + trưởng/phó mọi Ngành/Đơn vị bên dưới · 'phong' + trưởng/phó mọi phòng bên dưới
         'tatca'= mọi người trong cấp đó và các cấp dưới.
-   Chưa chỉnh thì theo mặc định anh chốt 07/12/2026: Công ty mẹ khoá · Ngành điều hành tới trưởng/phó phòng · Khối, Đơn vị điều hành cấp trực thuộc · Phòng mọi người.
+   Chưa chỉnh thì theo mặc định anh chốt 07/12/2026 (bản 178, 12/12/2026: Công ty mẹ hết khoá ⇒ điều hành, chỉ Ban TGĐ + trưởng/phó Cơ quan Công ty và giám đốc/phó mọi Ngành, Đơn vị thấy; Hội đồng quản trị chỉ thành viên HĐQT + thư ký của họ – den 'tk') · Ngành điều hành tới trưởng/phó phòng · Khối, Đơn vị điều hành cấp trực thuộc · Phòng mọi người.
    Người đứng đầu cấp trên vẫn xem được kênh cấp dưới (phamVi). Thông báo toàn thể → Bảng tin. */
 const CHE_KENH = { khoa:['🔒','Khoá – không chat'], dh:['🔐','Điều hành – chỉ lãnh đạo'], tatca:['👥','Mọi người trong đơn vị'] };
-const DEN_KENH = { truc:'Trưởng/phó các cấp trực thuộc', dv:'+ Giám đốc/phó các Ngành, Đơn vị bên dưới', phong:'+ Trưởng/phó mọi phòng bên dưới' };
-function cheMacDinh(o){ if(!con(o.id).length) return {che:'tatca'}; if(o.loai==='Công ty mẹ') return {che:'khoa'}; if(o.loai==='Ngành') return {che:'dh',den:'phong'}; return {che:'dh',den:'truc'}; }
+const DEN_KENH = { truc:'Trưởng/phó các cấp trực thuộc', dv:'+ Giám đốc/phó các Ngành, Đơn vị bên dưới', phong:'+ Trưởng/phó mọi phòng bên dưới', tk:'Chỉ người thuộc cấp này + thư ký của họ' };
+function cheMacDinh(o){ if(!con(o.id).length) return {che:'tatca'}; if(o.loai==='Công ty mẹ') return {che:'dh',den:'dv'}; if(o.loai==='Hội đồng quản trị') return {che:'dh',den:'tk'}; if(o.loai==='Ngành') return {che:'dh',den:'phong'}; return {che:'dh',den:'truc'}; }
 function cheKenh(o){ if(!o) return {che:'khoa'}; const m=cheMacDinh(o); if(!o.kenh) return m; return {che:o.kenh, den:o.kenh==='dh'?(o.kenhDen||'truc'):undefined, rieng:true}; }
 const kenhKhoa = ch => !!(ch&&ch.startsWith('k:')&&cheKenh(O(ch.slice(2))).che==='khoa');
 const laKenhDH = id => cheKenh(O(id)).che==='dh';
 function conDH(id){ return con(id).flatMap(c=>c.loai==='Khối'?[c,...conDH(c.id)]:[c]); }
 function thanhVienDV(id){ const o=O(id), m=cheKenh(o); if(!o||m.che==='khoa') return [];
   if(m.che==='tatca') return [...new Set(cayDuoi(id).flatMap(x=>thanhVien(x).map(u=>u.id).concat(truongPho(x))))].filter(x=>U(x));
-  const s=new Set(thanhVien(id).map(u=>u.id).concat(truongPho(id))); conDH(id).forEach(c=>truongPho(c.id).forEach(x=>s.add(x)));
+  const s=new Set(thanhVien(id).map(u=>u.id).concat(truongPho(id)));
+  if(m.den==='tk'){ if(typeof thuKyCua==='function') [...s].forEach(u=>thuKyCua(u).forEach(t=>s.add(t))); return [...s].filter(x=>U(x)); }
+  conDH(id).forEach(c=>truongPho(c.id).forEach(x=>s.add(x)));
   if(m.den!=='truc') cayDuoi(id).filter(x=>x!==id&&(m.den==='phong'||['Ngành','Đơn vị','Công ty mẹ'].includes(O(x).loai))).forEach(x=>truongPho(x).forEach(u=>s.add(u)));
   return [...s].filter(x=>U(x)); }
 function moTaKenh(o){ const m=cheKenh(o);
   return m.che==='khoa'?'Khoá: không ai nhắn tin trong kênh này':m.che==='tatca'?'Mọi người trong đơn vị và các cấp dưới':
-    'Lãnh đạo '+o.name+' + '+({truc:'trưởng/phó các cấp trực thuộc',dv:'trưởng/phó các cấp trực thuộc và giám đốc/phó các ngành, đơn vị bên dưới',phong:'trưởng/phó các cấp trực thuộc và trưởng/phó mọi phòng bên dưới'})[m.den]; }
+    m.den==='tk'?'Chỉ người thuộc '+o.name+' và thư ký của họ':'Lãnh đạo '+o.name+' + '+({truc:'trưởng/phó các cấp trực thuộc',dv:'trưởng/phó các cấp trực thuộc và giám đốc/phó các ngành, đơn vị bên dưới',phong:'trưởng/phó các cấp trực thuộc và trưởng/phó mọi phòng bên dưới'})[m.den]; }
 /* tin chỉ đạo trong NHÓM chat: chỉ người giao + người được giao thấy (m.chiThay) */
 const thayTin = m => !m.chiThay || m.chiThay.includes(S.me);
 const tinKenh = ch => S.msgs.filter(m=>m.ch===ch&&thayTin(m)).sort((a,b)=>a.at.localeCompare(b.at));
@@ -150,7 +152,7 @@ const TEN_TAT_CA = 'Tất cả';
 function duocTatCaCT(ch,uidv=S.me){ const u=U(uidv); if(!ch||!u||u.trangThai==='khoa') return false;
   if(ch.startsWith('r:')) return false;
   if(ch.startsWith('n:')){ const g=NH(ch.slice(2)); if(!g||g.giaiTan) return false; return g.tao===uidv||(g.qt||[]).includes(uidv)||laQuanTri(u); }
-  if(ch.startsWith('k:')){ const oid=ch.slice(2); if(typeof kenhKhoa==='function'&&kenhKhoa(ch)) return false; return laQuanTri(u)||truongPho(oid).includes(uidv)||phamVi(uidv).includes(oid); }
+  if(ch.startsWith('k:')){ const oid=ch.slice(2); if(typeof kenhKhoa==='function'&&kenhKhoa(ch)) return false; if(!thayKenh(ch,uidv)) return false; return laQuanTri(u)||truongPho(oid).includes(uidv)||phamVi(uidv).includes(oid); }
   return false; }
 /* người nhận @Tất cả = đúng những người nhận báo của hội thoại (kênh: thanhVienDV – không gồm cấp trên chỉ xem) */
 function nguoiTatCaCT(ch){ const tru=a=>[...new Set(a)].filter(u=>u&&u!==S.me&&U(u)&&U(u).trangThai!=='khoa');
