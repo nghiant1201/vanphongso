@@ -122,7 +122,7 @@ function viecDX(u=S.me){ const r=[];
     if(d.status==='tralai'&&d.nguoiTao===u) r.push({d,ten:'Bị trả lại – bổ sung và gửi lại'}); });
   return r; }
 function dongDXCho(x,D=''){ const d=x.d, l=LDX(d.loai);
-  return `<div class="dong-viec" onclick="${D}diToiDX('${d.id}')"><span>${l.ic}</span><div class="ten"><div class="t">${esc(x.ten)}: ${esc(d.tieuDe)}</div><div class="phu"><b>${esc(d.so||'')}</b> · ${esc(l.ten)} · ${esc(U(d.nguoiTao).name)}</div></div><button class="nut nho">Mở</button></div>`; }
+  return `<div class="dong-viec" onclick="${D}diToiDX('${d.id}')"><span>${l.ic}</span><div class="ten"><div class="t">${esc(x.ten)}: ${esc(d.tieuDe)}</div><div class="phu"><b>${esc(d.so||'')}</b> · ${esc(l.ten)} · ${esc(tenNg(d.nguoiTao))}</div></div><button class="nut nho">Mở</button></div>`; }
 function diToiDX(id){ UI.dxTab='dexuat'; if(location.hash!=='#dexuat'){ location.hash='#dexuat'; setTimeout(()=>moDX(id),80); } else { ve(); moDX(id); } }
 
 /* ---------- 1) HỘP CHỌN LOẠI ---------- */
@@ -198,7 +198,7 @@ function veLapDX(){ const l=LDX(DXF.loai), dsLoai=loaiDXds().filter(x=>(!x.tat&&
     </div>
     <details class="lt-them lt-khoi" ${them?'open':''}><summary>＋ Theo dõi, hạn duyệt, liên kết <span class="lb-ghi">(${them?them+' mục':'không bắt buộc'})</span></summary>
       <label class="nhan-o">Người theo dõi <span class="lb-ghi">– được báo khi có kết quả</span></label>
-      <div class="hang">${DXF.theoDoi.map((u,i)=>`<span class="nhan den">${esc(U(u).name)} <a onclick="docLapDX();DXF.theoDoi.splice(${i},1);veLapDX()">✕</a></span>`).join('')}</div>
+      <div class="hang">${DXF.theoDoi.map((u,i)=>`<span class="nhan den">${esc(tenNg(u))} <a onclick="docLapDX();DXF.theoDoi.splice(${i},1);veLapDX()">✕</a></span>`).join('')}</div>
       <div class="hang" style="flex-wrap:nowrap;margin-top:4px">${chonNguoiDX('dx-them-td',[S.me,...DXF.theoDoi])}<button class="nut" onclick="const v=$('#dx-them-td').value;if(!v)return;docLapDX();DXF.theoDoi.push(v);veLapDX()" title="Thêm người theo dõi">＋<span class="chu-nut"> Thêm</span></button></div>
       <div class="luoi luoi-2 lt-2"><div><label class="nhan-o" for="dx-han">Mong muốn duyệt trước</label><input id="dx-han" type="date" class="o-nhap" min="${homNay()}" value="${esc(DXF.han||'')}"></div>
         <div><label class="nhan-o" for="dx-lk">Liên kết với đề xuất</label><select id="dx-lk" class="o-nhap"><option value="">— không —</option>${lk.map(d=>`<option value="${d.id}" ${DXF.lienKet===d.id?'selected':''}>${esc(d.so||'')} – ${esc(d.tieuDe.slice(0,60))}</option>`).join('')}</select></div></div>
@@ -235,13 +235,13 @@ function guiDX(d,dat){ const lan2=d.status==='tralai'; if(!d.so) d.so=`${soMoi(d
   if(dat){ d.kyND={at:dat.at, pdf:!!dat.tep, tep:dat.tep||null}; if(dat.tep) d.tepKy=dat.tep; }   /* chữ ký người đề xuất – người duyệt ký nối tiếp trên bản này */
   ghiDX(d,(lan2?'Bổ sung và gửi lại':'Gửi duyệt')+(dat&&dat.tep?' – đã ký trên '+dat.tep.ten:''));
   if(!d.duyet.length){ xongDuyetDX(d); toast('Đã gửi – không cần duyệt'); return; }
-  d.status='trinh'; baoTin([d.duyet[0].u],'dx',`${U(S.me).name} gửi đề xuất “${d.tieuDe}” (${LDX(d.loai).ten.toLowerCase()}), chờ bạn duyệt`,{k:'dx',id:d.id});
-  toast('Đã gửi tới '+U(d.duyet[0].u).name); }
+  d.status='trinh'; baoTin([d.duyet[0].u],'dx',`${tenNg(S.me)} gửi đề xuất “${d.tieuDe}” (${LDX(d.loai).ten.toLowerCase()}), chờ bạn duyệt`,{k:'dx',id:d.id});
+  toast('Đã gửi tới '+tenNg(d.duyet[0].u)); }
 function xongDuyetDX(d){ d.status='duyet'; const ng=[d.nguoiTao,...(d.theoDoi||[])];
-  if(d.xuLy){ baoTin([d.xuLy],'dx',`Đề xuất “${d.tieuDe}” đã duyệt – chờ bạn thực hiện`,{k:'dx',id:d.id}); ghiDX(d,'Duyệt xong – chuyển '+U(d.xuLy).name+' thực hiện'); }
+  if(d.xuLy){ baoTin([d.xuLy],'dx',`Đề xuất “${d.tieuDe}” đã duyệt – chờ bạn thực hiện`,{k:'dx',id:d.id}); ghiDX(d,'Duyệt xong – chuyển '+tenNg(d.xuLy)+' thực hiện'); }
   else { d.status='xong'; ghiDX(d,'Duyệt xong – hoàn tất'); }
-  baoTin(ng,'dx',`✅ Đề xuất “${d.tieuDe}” đã được duyệt${d.xuLy?' – '+U(d.xuLy).name+' thực hiện':''}`,{k:'dx',id:d.id});
-  const bao=nguoiBaoDX(d).filter(u=>!ng.includes(u)&&u!==d.xuLy); if(bao.length){ d.daBao=bao; baoTin(bao,'dx',`🔔 ${LDX(d.loai).ten} “${d.tieuDe}” của ${U(d.nguoiTao).name} đã duyệt – nhờ bố trí`,{k:'dx',id:d.id}); ghiDX(d,'Đã báo '+bao.map(u=>U(u).name).join(', ')); } }
+  baoTin(ng,'dx',`✅ Đề xuất “${d.tieuDe}” đã được duyệt${d.xuLy?' – '+tenNg(d.xuLy)+' thực hiện':''}`,{k:'dx',id:d.id});
+  const bao=nguoiBaoDX(d).filter(u=>!ng.includes(u)&&u!==d.xuLy); if(bao.length){ d.daBao=bao; baoTin(bao,'dx',`🔔 ${LDX(d.loai).ten} “${d.tieuDe}” của ${tenNg(d.nguoiTao)} đã duyệt – nhờ bố trí`,{k:'dx',id:d.id}); ghiDX(d,'Đã báo '+bao.map(u=>tenNg(u)).join(', ')); } }
 /* người nhận thông báo khi duyệt xong (bản 116) – VD đặt xe ⇒ đội xe / tài xế của đơn vị */
 function nguoiBaoDX(d){ const r=new Set(); (thuocLDX(LDX(d.loai),'bao')||[]).forEach(v=>{ (v==='doixe'?doiXeDV(d.dv):[nguoiVaiDX(v,d)]).forEach(u=>{ if(conHoatDong(u)) r.add(u); }); }); return [...r]; }
 
@@ -252,33 +252,33 @@ function bangXemDX(b){ if(!b||!b.length) return '—';
     <tr><td colspan="4"><b>Tổng cộng</b></td><td><b>${so(tongBangDX(b))}</b></td></tr></tbody></table></div>`; }
 function moDX(id){ const d=DXr(id); if(!d) return; if(!thayDX(d)){ toast('Anh/chị không có quyền xem đề xuất này'); return; }
   docTBTheo(x=>x.k==='dx'&&x.id===id); const l=LDX(d.loai), b=buocDX(d), me=S.me, laToi=d.nguoiTao===me, lk=d.lienKet&&DXr(d.lienKet);
-  const ky=d.duyet.map((x,i)=>`<div class="dx-nd"><span class="dx-stt">${i+1}</span>${anh(U(x.u),22)}<div class="ten"><b>${esc(U(x.u).name)}</b><div class="phu">${x.kq==='dy'?`<span class="nhan xanh">✔ Đồng ý</span> ${gioVN(x.at)}`:x.kq==='kdy'?`<span class="nhan do">✗ Không đồng ý</span> ${gioVN(x.at)}`:x.kq==='tl'?`<span class="nhan cam">↩ Trả lại</span> ${gioVN(x.at)}`:d.status==='trinh'&&i===d.buoc?'<b>⏳ Đang chờ duyệt</b>':'Chưa tới lượt'}${x.yk?` · “${esc(x.yk)}”`:''}</div></div></div>`).join('');
+  const ky=d.duyet.map((x,i)=>`<div class="dx-nd"><span class="dx-stt">${i+1}</span>${anh(U(x.u),22)}<div class="ten"><b>${esc(tenNg(x.u))}</b><div class="phu">${x.kq==='dy'?`<span class="nhan xanh">✔ Đồng ý</span> ${gioVN(x.at)}`:x.kq==='kdy'?`<span class="nhan do">✗ Không đồng ý</span> ${gioVN(x.at)}`:x.kq==='tl'?`<span class="nhan cam">↩ Trả lại</span> ${gioVN(x.at)}`:d.status==='trinh'&&i===d.buoc?'<b>⏳ Đang chờ duyệt</b>':'Chưa tới lượt'}${x.yk?` · “${esc(x.yk)}”`:''}</div></div></div>`).join('');
   const nut=[];
   if(b&&b.u===me) nut.push(`<button class="nut xanh" onclick="dongYDX('${id}')">✔ Đồng ý</button>`,`<button class="nut" onclick="traLaiDX('${id}')">↩ Trả lại bổ sung</button>`,`<button class="nut do-chu" onclick="khongDYDX('${id}')">✗ Không đồng ý</button>`);
   if(d.status==='duyet'&&(d.xuLy===me||laQuanTri(toi()))) nut.push(`<button class="nut xanh" onclick="xongThucHienDX('${id}')">✔ Đã thực hiện xong</button>`);
   if(laToi&&['nhap','tralai'].includes(d.status)) nut.push(`<button class="nut chinh" onclick="dongHop();moLapDX(null,'${id}')">✏️ Sửa${d.status==='tralai'?' & gửi lại':''}</button>`);
   if(laToi&&d.status==='nhap') nut.push(`<button class="nut chinh" onclick="guiNhapDX('${id}')">📨 Gửi duyệt</button>`,`<button class="nut do-chu" onclick="xoaNhapDX('${id}')">🗑️ Xoá nháp</button>`);
-  if(laToi&&d.status==='trinh') nut.push(`<button class="nut" onclick="nhacDX('${id}')">🔔 Nhắc ${esc(U(b.u).name)}</button>`);
+  if(laToi&&d.status==='trinh') nut.push(`<button class="nut" onclick="nhacDX('${id}')">🔔 Nhắc ${esc(tenNg(b.u))}</button>`);
   if(laToi&&['trinh','tralai'].includes(d.status)) nut.push(`<button class="nut" onclick="huyDX('${id}')">✖ Huỷ đề xuất</button>`);
   moHop(`<div class="dau"><h2 style="margin:0">${l.ic} ${esc(d.tieuDe)}</h2><button class="nut" style="margin-left:auto" onclick="dongHop()">✕ Đóng</button></div><div class="than">
     <div class="hang" style="margin-bottom:8px;flex-wrap:wrap">${nhanTTDX(d)} <b>${esc(d.so||'Chưa có số')}</b> · ${esc(l.ten)}</div>
     ${d.status!=='huy'?`<div class="lt-luong ct">${chuoiLuongDX(d,true)}${(d.duyet||[]).length?`<a class="lb-xem" onclick="document.getElementById('dx-luong-ct')?.scrollIntoView({block:'start',behavior:'smooth'})">Xem ý kiến người duyệt ▾</a>`:''}</div>`:''}
     ${nut.length?`<div class="nhom-nut" style="margin:0 0 12px">${nut.join('')}</div>`:''}
     <div class="truong">
-      <label>Người đề xuất</label><div>${anh(U(d.nguoiTao),20)} <b>${esc(U(d.nguoiTao).name)}</b> · ${esc(tenNgan(O(d.org)))}</div>
+      <label>Người đề xuất</label><div>${anh(U(d.nguoiTao),20)} <b>${esc(tenNg(d.nguoiTao))}</b> · ${esc(tenNgan(O(d.org)))}</div>
       ${l.truong.filter(t=>t.kieu==='bang'?(d.bang||[]).length:d.f[t.k]!=null&&d.f[t.k]!=='').map(t=>`<label>${esc(t.ten)}</label><div>${t.kieu==='bang'?bangXemDX(d.bang):giaTriDX(t,d.f[t.k])}</div>`).join('')}
       ${d.noiDung?`<label>${l.truong.length?'Ghi chú':'Nội dung'}</label><div style="white-space:pre-wrap">${esc(d.noiDung)}</div>`:''}
       ${d.files.length?`<label>File đề xuất</label><div class="hang">${d.files.map(f=>`<a class="nhan den" onclick="${nhanTep(f)}">📎 ${esc(f.ten)}</a>`).join('')}</div>`:''}
       ${d.tepKy?`<label>Bản đã ký</label><div class="hang"><button class="nut" onclick="moTep('${d.tepKy.kho}')">📄 Bản PDF đã ký mới nhất (${(d.duyet||[]).filter(x=>x.ky&&x.ky.tep).length+(d.kyND&&d.kyND.tep?1:0)} chữ ký${d.kyND&&d.kyND.tep?', có chữ ký người đề xuất':''})</button></div>`:''}
       ${d.han?`<label>Mong muốn duyệt trước</label><div>${ngayVN(d.han)}${d.status==='trinh'&&d.han<homNay()?' <b class="chu-do">– đã quá hạn</b>':''}</div>`:''}
       ${lk?`<label>Liên kết</label><div><a onclick="moDX('${lk.id}')">${esc(lk.so||'')} – ${esc(lk.tieuDe)}</a></div>`:''}
-      ${d.xuLy?`<label>Người thực hiện</label><div>${esc(U(d.xuLy).name)}${d.ketQua?` · <span class="nhan xanh">✔ xong ${gioVN(d.ketQua.at)}</span>${d.ketQua.gc?' – '+esc(d.ketQua.gc):''}`:''}</div>`:''}
-      ${(d.theoDoi||[]).length?`<label>Người theo dõi</label><div>${d.theoDoi.map(u=>esc(U(u).name)).join(', ')}</div>`:''}
-      ${d.traLai&&d.status==='tralai'?`<label>Lý do trả lại</label><div><b>${esc(U(d.traLai.u).name)}:</b> ${esc(d.traLai.ly)}</div>`:''}
+      ${d.xuLy?`<label>Người thực hiện</label><div>${esc(tenNg(d.xuLy))}${d.ketQua?` · <span class="nhan xanh">✔ xong ${gioVN(d.ketQua.at)}</span>${d.ketQua.gc?' – '+esc(d.ketQua.gc):''}`:''}</div>`:''}
+      ${(d.theoDoi||[]).length?`<label>Người theo dõi</label><div>${d.theoDoi.map(u=>esc(tenNg(u))).join(', ')}</div>`:''}
+      ${d.traLai&&d.status==='tralai'?`<label>Lý do trả lại</label><div><b>${esc(tenNg(d.traLai.u))}:</b> ${esc(d.traLai.ly)}</div>`:''}
     </div>
     <h3 id="dx-luong-ct">Người duyệt</h3>${ky||'<div>Không cần duyệt.</div>'}
     ${['xong','tuchoi','huy'].includes(d.status)||d.status==='duyet'?`<div class="kiem" style="margin-top:10px">🔒 Đề xuất ${TT_DX[d.status][0].toLowerCase()} – không sửa được.</div>`:''}
-    <h3>Nhật ký</h3>${(d.log||[]).slice().reverse().map(x=>`<div class="nhat-ky">${gioVN(x.at)} · <b>${esc(U(x.u).name)}</b>: ${esc(x.t)}</div>`).join('')}</div>`); setTimeout(cuonLuongTT,60); }
+    <h3>Nhật ký</h3>${(d.log||[]).slice().reverse().map(x=>`<div class="nhat-ky">${gioVN(x.at)} · <b>${esc(tenNg(x.u))}</b>: ${esc(x.t)}</div>`).join('')}</div>`); setTimeout(cuonLuongTT,60); }
 function lamMoiDX(id){ luu(); ve(); if($('#hop')) moDX(id); }
 function dongYDX(id){ const d=DXr(id), b=d&&buocDX(d); if(!b||b.u!==S.me){ toast('Chưa tới lượt bạn duyệt'); return; }
   hopNho(`<div class="hoi-noi"><b>✔ Đồng ý đề xuất “${esc(d.tieuDe)}”</b></div><textarea id="dx-yk" class="o-lon" rows="2" style="width:100%" placeholder="Ý kiến (không bắt buộc)"></textarea>
@@ -289,14 +289,14 @@ const pdfKyDX = d => d.tepKy || (d.files||[]).find(f=>f.kho&&laPdf(f)) || (d.fil
 function xongDongYDX(id){ const d=DXr(id), b=d&&buocDX(d); if(!b||b.u!==S.me) return; const yk=($('#dx-yk')?.value||'').trim().slice(0,300); dongHopNho();
   if(pdfKyDX(d)) kyPdfDX(id,yk); else chotDongYDX(id,yk,null); }
 async function kyPdfDX(id,yk){ const d=DXr(id); let p=pdfKyDX(d);
-  try{ p=await damBaoPdf(p,[LDX(d.loai).ten, 'Số: '+(d.so||'……'), 'Người đề xuất: '+U(d.nguoiTao).name+' – '+tenNgan(O(d.org)), 'Nội dung: '+(d.tieuDe||'')]); }
+  try{ p=await damBaoPdf(p,[LDX(d.loai).ten, 'Số: '+(d.so||'……'), 'Người đề xuất: '+tenNg(d.nguoiTao)+' – '+tenNgan(O(d.org)), 'Nội dung: '+(d.tieuDe||'')]); }
   catch(e){ toast('Không mở được file PDF: '+e.message); return; }
   moKyChung({key:'dx:'+id, vb:{trich:d.tieuDe,dienGiai:d.noiDung}, canPdf:true, mau:MAU_CHO_PDF, nut:'Ký & đồng ý', pdfKho:p.kho, pdfTen:p.ten, xong:dat=>chotDongYDX(id,yk,dat)}); }
 /* bản 109 (anh: "người gửi đề xuất chưa cho gán chữ ký vào file đề nghị up lên"): bấm Gửi duyệt mà có file PDF ⇒ mở màn ký cho người đề xuất,
    ký xong mới gửi; file đã có chữ ký sẵn ⇒ "Gửi không ký". Đóng màn ký ⇒ đề xuất nằm ở nháp, bấm Gửi duyệt lại. */
 const pdfDauDX = d => (d.files||[]).find(f=>f.kho&&laPdf(f)) || (d.files||[]).find(f=>laPdf(f));
 async function kyGuiDX(id){ const d=DXr(id); if(!d||d.nguoiTao!==S.me||!['nhap','tralai'].includes(d.status)) return; let p=pdfDauDX(d);
-  try{ p=await damBaoPdf(p,[LDX(d.loai).ten, 'Số: '+(d.so||'……'), 'Người đề xuất: '+U(d.nguoiTao).name+' – '+tenNgan(O(d.org)), 'Nội dung: '+(d.tieuDe||'')]); }
+  try{ p=await damBaoPdf(p,[LDX(d.loai).ten, 'Số: '+(d.so||'……'), 'Người đề xuất: '+tenNg(d.nguoiTao)+' – '+tenNgan(O(d.org)), 'Nội dung: '+(d.tieuDe||'')]); }
   catch(e){ toast('Không mở được file PDF để ký: '+e.message+' – đề xuất đã lưu nháp'); moDX(id); return; }
   toast('Ký vào file đề xuất rồi bấm “Ký & gửi duyệt” – file đã ký sẵn thì bấm “Gửi không ký”');
   moKyChung({key:'dxg:'+id, vb:{trich:d.tieuDe,dienGiai:d.noiDung}, canPdf:true, mau:MAU_CHO_PDF, nut:'Ký & gửi duyệt', pdfKho:p.kho, pdfTen:p.ten,
@@ -308,42 +308,42 @@ function chotDongYDX(id,yk,dat){ const d=DXr(id), b=d&&buocDX(d); if(!b||b.u!==S
   Object.assign(b,{kq:'dy',yk,at:bayGio()}); if(dat){ b.ky={at:dat.at, pdf:!!dat.tep, tep:dat.tep||null}; if(dat.tep) d.tepKy=dat.tep; }
   ghiDX(d,'Đồng ý'+(yk?': '+yk:'')+(dat&&dat.tep?' – đã ký trên '+dat.tep.ten:'')); d.buoc++;
   if(d.buoc>=d.duyet.length) xongDuyetDX(d);
-  else { const k=d.duyet[d.buoc]; baoTin([k.u],'dx',`Đề xuất “${d.tieuDe}” của ${U(d.nguoiTao).name} chờ bạn duyệt`,{k:'dx',id}); baoTin([d.nguoiTao],'dx',`${U(S.me).name} đồng ý đề xuất “${d.tieuDe}” – chuyển ${U(k.u).name}`,{k:'dx',id}); }
+  else { const k=d.duyet[d.buoc]; baoTin([k.u],'dx',`Đề xuất “${d.tieuDe}” của ${tenNg(d.nguoiTao)} chờ bạn duyệt`,{k:'dx',id}); baoTin([d.nguoiTao],'dx',`${tenNg(S.me)} đồng ý đề xuất “${d.tieuDe}” – chuyển ${tenNg(k.u)}`,{k:'dx',id}); }
   toast('Đã đồng ý'); lamMoiDX(id); }
 function traLaiDX(id){ const d=DXr(id), b=d&&buocDX(d); if(!b||b.u!==S.me) return;
   hoiLyDo('Cần bổ sung / sửa gì?', ly=>{ Object.assign(b,{kq:'tl',yk:ly,at:bayGio()}); d.status='tralai'; d.traLai={u:S.me,ly,at:bayGio()}; ghiDX(d,'Trả lại: '+ly);
-    baoTin([d.nguoiTao],'dx',`${U(S.me).name} trả lại đề xuất “${d.tieuDe}”: ${ly}`,{k:'dx',id}); toast('Đã trả lại người đề xuất'); lamMoiDX(id); }); }
+    baoTin([d.nguoiTao],'dx',`${tenNg(S.me)} trả lại đề xuất “${d.tieuDe}”: ${ly}`,{k:'dx',id}); toast('Đã trả lại người đề xuất'); lamMoiDX(id); }); }
 function khongDYDX(id){ const d=DXr(id), b=d&&buocDX(d); if(!b||b.u!==S.me) return;
   hoiLyDo('Lý do không đồng ý?', ly=>{ Object.assign(b,{kq:'kdy',yk:ly,at:bayGio()}); d.status='tuchoi'; ghiDX(d,'Không đồng ý: '+ly);
-    baoTin([d.nguoiTao,...(d.theoDoi||[])],'dx',`✗ ${U(S.me).name} không đồng ý đề xuất “${d.tieuDe}”: ${ly}`,{k:'dx',id}); toast('Đã ghi không đồng ý'); lamMoiDX(id); }); }
+    baoTin([d.nguoiTao,...(d.theoDoi||[])],'dx',`✗ ${tenNg(S.me)} không đồng ý đề xuất “${d.tieuDe}”: ${ly}`,{k:'dx',id}); toast('Đã ghi không đồng ý'); lamMoiDX(id); }); }
 function xongThucHienDX(id){ const d=DXr(id); if(!d||d.status!=='duyet') return;
   hopNho(`<div class="hoi-noi"><b>✔ Đã thực hiện xong “${esc(d.tieuDe)}”</b></div><textarea id="dx-gc" class="o-lon" rows="2" style="width:100%" placeholder="Kết quả (không bắt buộc) – VD: đã mua đủ, giao Phòng KD ngày 10/12"></textarea>
     <div class="hang phai-hang" style="margin-top:10px"><button class="nut" onclick="dongHopNho()">Huỷ</button><button class="nut xanh" onclick="xongTH2DX('${id}')">✔ Xác nhận</button></div>`); }
 function xongTH2DX(id){ const d=DXr(id); if(!d||d.status!=='duyet') return; const gc=($('#dx-gc')?.value||'').trim().slice(0,300); dongHopNho();
   d.status='xong'; d.ketQua={u:S.me,at:bayGio(),gc}; ghiDX(d,'Đã thực hiện xong'+(gc?': '+gc:''));
-  baoTin([d.nguoiTao,...(d.theoDoi||[])],'dx',`✅ ${U(S.me).name} đã thực hiện xong đề xuất “${d.tieuDe}”${gc?': '+gc:''}`,{k:'dx',id}); toast('Đã hoàn tất'); lamMoiDX(id); }
+  baoTin([d.nguoiTao,...(d.theoDoi||[])],'dx',`✅ ${tenNg(S.me)} đã thực hiện xong đề xuất “${d.tieuDe}”${gc?': '+gc:''}`,{k:'dx',id}); toast('Đã hoàn tất'); lamMoiDX(id); }
 function guiNhapDX(id){ const d=DXr(id); if(!d||d.nguoiTao!==S.me) return; dongHop(); moLapDX(null,id); setTimeout(()=>luuDX(true),30); }
 function xoaNhapDX(id){ hoi('Xoá bản nháp này?',()=>{ const tr=boThungRac('dx',S.dx.find(d=>d.id===id)); S.dx=S.dx.filter(d=>d.id!==id); luu(); dongHop(); ve(); toastHoanTac('Đã xoá bản nháp',tr); }); }
-function nhacDX(id){ const d=DXr(id), b=buocDX(d); if(!b) return; baoTin([b.u],'dx',`${U(S.me).name} nhắc duyệt đề xuất “${d.tieuDe}”`,{k:'dx',id}); ghiDX(d,'Nhắc '+U(b.u).name); toast('Đã nhắc '+U(b.u).name); lamMoiDX(id); }
+function nhacDX(id){ const d=DXr(id), b=buocDX(d); if(!b) return; baoTin([b.u],'dx',`${tenNg(S.me)} nhắc duyệt đề xuất “${d.tieuDe}”`,{k:'dx',id}); ghiDX(d,'Nhắc '+tenNg(b.u)); toast('Đã nhắc '+tenNg(b.u)); lamMoiDX(id); }
 function huyDX(id){ const d=DXr(id); if(!d||d.nguoiTao!==S.me) return;
-  hoiLyDo('Lý do huỷ đề xuất?', ly=>{ const b=buocDX(d); d.status='huy'; ghiDX(d,'Huỷ: '+ly); if(b) baoTin([b.u],'dx',`${U(S.me).name} đã huỷ đề xuất “${d.tieuDe}”`,{k:'dx',id}); lamMoiDX(id); }); }
+  hoiLyDo('Lý do huỷ đề xuất?', ly=>{ const b=buocDX(d); d.status='huy'; ghiDX(d,'Huỷ: '+ly); if(b) baoTin([b.u],'dx',`${tenNg(S.me)} đã huỷ đề xuất “${d.tieuDe}”`,{k:'dx',id}); lamMoiDX(id); }); }
 
 /* ---------- 4) TRANG ---------- */
 function dongDX(d){ const l=LDX(d.loai), b=buocDX(d), tong=(l.truong.some(t=>t.kieu==='bang')?tongBangDX(d.bang):0)||(+(Object.entries(d.f||{}).find(([k])=>(l.truong.find(t=>t.k===k)||{}).kieu==='tien')||[])[1]||0);
   return `<div class="dong-viec" onclick="moDX('${d.id}')"><span class="cv-ic">${l.ic}</span>
-    <div class="ten"><div class="t">${esc(d.tieuDe)}</div><div class="phu"><b>${esc(d.so||'Nháp')}</b> · ${esc(l.ten)} · ${esc(U(d.nguoiTao).name)} · ${esc(tenNgan(O(d.org)))} ${nhanTTDX(d)}${b?` chờ <b>${esc(U(b.u).name)}</b>`:''}${d.status==='duyet'&&d.xuLy?` chờ <b>${esc(U(d.xuLy).name)}</b> thực hiện`:''}${d.status==='trinh'&&d.han&&d.han<homNay()?' <b class="chu-do">quá hạn duyệt</b>':''}</div></div>
+    <div class="ten"><div class="t">${esc(d.tieuDe)}</div><div class="phu"><b>${esc(d.so||'Nháp')}</b> · ${esc(l.ten)} · ${esc(tenNg(d.nguoiTao))} · ${esc(tenNgan(O(d.org)))} ${nhanTTDX(d)}${b?` chờ <b>${esc(tenNg(b.u))}</b>`:''}${d.status==='duyet'&&d.xuLy?` chờ <b>${esc(tenNg(d.xuLy))}</b> thực hiện`:''}${d.status==='trinh'&&d.han&&d.han<homNay()?' <b class="chu-do">quá hạn duyệt</b>':''}</div></div>
     ${tong?`<div class="tt-tien">${tien(tong)}</div>`:''}</div>`; }
 function trangDeXuat(){ S.dx=S.dx||[]; const vc=viecDX(), cho=new Set(vc.map(x=>x.d.id)), tat=S.dx.filter(d=>thayDX(d));
   if(!UI.dxLoc) UI.dxLoc=vc.length?'cho':'cuatoi';
   const LOC={cho:['Cần tôi xử lý',d=>cho.has(d.id)], cuatoi:['Của tôi',d=>d.nguoiTao===S.me], dangduyet:['Đang duyệt',d=>d.status==='trinh'], chothuchien:['Chờ thực hiện',d=>d.status==='duyet'], xong:['Hoàn tất',d=>d.status==='xong'], tuchoi:['Không duyệt / huỷ',d=>['tuchoi','huy'].includes(d.status)], tatca:['Tất cả',d=>d.status!=='nhap'||d.nguoiTao===S.me]};
-  const ds=tat.filter(LOC[UI.dxLoc][1]).filter(d=>!UI.dxLoai||d.loai===UI.dxLoai).filter(d=>khopTim([d.tieuDe,d.so,d.noiDung,LDX(d.loai).ten,U(d.nguoiTao).name,tenNgan(O(d.org))].join(' '),UI.dxTim||'')).sort((a,b)=>(b.capNhat||'').localeCompare(a.capNhat||''));
+  const ds=tat.filter(LOC[UI.dxLoc][1]).filter(d=>!UI.dxLoai||d.loai===UI.dxLoai).filter(d=>khopTim([d.tieuDe,d.so,d.noiDung,LDX(d.loai).ten,tenNg(d.nguoiTao),tenNgan(O(d.org))].join(' '),UI.dxTim||'')).sort((a,b)=>(b.capNhat||'').localeCompare(a.capNhat||''));
   const cuaToi=tat.filter(d=>d.nguoiTao===S.me), dangCho=cuaToi.filter(d=>d.status==='trinh'), daDuyet=cuaToi.filter(d=>['duyet','xong'].includes(d.status)), traLai=cuaToi.filter(d=>['tralai','tuchoi'].includes(d.status));
   const loaiCo=[...new Set(tat.map(d=>d.loai))].map(LDX);
   /* bản 96 (UAT anh Vũ): đơn xin nghỉ phép tạo từ trang này cũng hiện trong danh sách – bấm mở đơn (dữ liệu vẫn ở S.nghi, lịch vẫn thấy) */
   const LOC_NG={cho:n=>n.tt==='cho'&&n.duyet===S.me, cuatoi:n=>n.u===S.me, dangduyet:n=>n.tt==='cho', chothuchien:()=>false, xong:n=>n.tt==='duyet', tuchoi:n=>['tuchoi','huy'].includes(n.tt), tatca:()=>true};
   const ngXem=(typeof xemDuocNghi==='function'?(S.nghi||[]).filter(xemDuocNghi):[]);
   if(ngXem.length) loaiCo.push({id:'@nghi', ic:'🌴', ten:'Đơn xin nghỉ phép'});
-  const ngDs=(!UI.dxLoai||UI.dxLoai==='@nghi')?ngXem.filter(LOC_NG[UI.dxLoc]).filter(n=>khopTim([tenNghi(n),'nghỉ phép',U(n.u).name,n.lyDo].join(' '),UI.dxTim||'')):[];
+  const ngDs=(!UI.dxLoai||UI.dxLoai==='@nghi')?ngXem.filter(LOC_NG[UI.dxLoc]).filter(n=>khopTim([tenNghi(n),'nghỉ phép',tenNg(n.u),n.lyDo].join(' '),UI.dxTim||'')):[];
   const dsTron=[...ds.filter(()=>UI.dxLoai!=='@nghi').map(d=>({k:d.capNhat||'',h:()=>dongDX(d)})), ...ngDs.map(n=>({k:(n.log&&n.log.length?n.log[n.log.length-1].at:n.at)||'',h:()=>dongNghiDX(n)}))].sort((a,b)=>b.k.localeCompare(a.k));
   const demLoc=k=>tat.filter(LOC[k][1]).length+ngXem.filter(LOC_NG[k]).length;
   return `<div class="hang" style="margin-bottom:10px;flex-wrap:wrap;gap:10px"><div>Mọi loại đề xuất – đề nghị tạo ở <b>một chỗ</b>: chọn loại là ra đúng biểu mẫu.</div>
@@ -362,7 +362,7 @@ function trangDeXuat(){ S.dx=S.dx||[]; const vc=viecDX(), cho=new Set(vc.map(x=>
     <div class="ghi-chu" style="margin-top:10px">Đề nghị thanh toán / tạm ứng / hoàn ứng và tờ trình có quy trình ký riêng – xem ở tab <a href="#thanhtoan">💰 Thanh toán – tạm ứng</a> và <a href="#totrinh">📑 Tờ trình</a>. Đơn xin nghỉ phép hiện cả ở đây và trong <a href="#lich">📅 Lịch của tôi</a>.</div>`; }
 function dongNghiDX(n){ const cho=n.tt==='cho'&&n.duyet;
   return `<div class="dong-viec" onclick="moNghi('${n.id}')"><span class="cv-ic">🌴</span>
-    <div class="ten"><div class="t">Đơn xin nghỉ phép – ${esc(tenNghi(n))} · ${esc(khoangNghi(n))}</div><div class="phu"><b>${soNgayNghi(n).toString().replace('.',',')} ngày</b> · ${esc(U(n.u).name)} · ${esc(tenNgan(O(U(n.u).org)))} ${nhanTTNghi(n)}${cho?` chờ <b>${esc(U(n.duyet).name)}</b>`:''}</div></div></div>`; }
+    <div class="ten"><div class="t">Đơn xin nghỉ phép – ${esc(tenNghi(n))} · ${esc(khoangNghi(n))}</div><div class="phu"><b>${soNgayNghi(n).toString().replace('.',',')} ngày</b> · ${esc(tenNg(n.u))} · ${esc(tenNgan(O((U(n.u)||{}).org)))} ${nhanTTNghi(n)}${cho?` chờ <b>${esc(tenNg(n.duyet))}</b>`:''}</div></div></div>`; }
 
 /* ---------- 5) QUẢN TRỊ: LOẠI ĐỀ XUẤT ---------- */
 const sauLoaiDX = () => { if(!S.loaiDX||!S.loaiDX.length) S.loaiDX=JSON.parse(JSON.stringify(LOAI_DX_GOC)); return S.loaiDX; };
@@ -420,8 +420,8 @@ function themBuocLD(k){ const v=$('#ld-them-'+k)?.value; if(!v) return; docSuaLo
 const dsDonViDX = () => S.org.filter(o=>['Công ty mẹ','Đơn vị'].includes(o.loai));
 function moTaGiaoVai(dv,vai){ const g=((S.vaiDX||{})[dv]||{})[vai];
   if(g){ if(g.startsWith('o:')){ const o=O(g.slice(2)); return `<b>${esc(o?o.name:'(phòng đã xoá)')}</b>${o&&o.head&&U(o.head)?' – '+esc(tenDauDV(o.head)):''}`; } const u=U(g.slice(2)); return `<b>${esc(u&&u.id?u.name:'(người đã xoá)')}</b>${u&&u.id?' – '+esc(u.title||''):''}`; }
-  if(vai==='doixe'){ const ds=doiXeDV(dv); return ds.length?'Tự động: '+ds.map(u=>esc(U(u).name)).join(', '):'Chưa có tài xế – không báo'; }
-  const u=nguoiVaiDX(vai,{dv,org:dv,nguoiTao:null,boGiao:true}); return u&&U(u)?'Tự động: '+esc(U(u).name)+' – '+esc(U(u).title||''):(vai==='hcns'?'Chưa có – Giám đốc đơn vị duyệt thay':'Chưa có – bỏ bước này'); }
+  if(vai==='doixe'){ const ds=doiXeDV(dv); return ds.length?'Tự động: '+ds.map(u=>esc(tenNg(u))).join(', '):'Chưa có tài xế – không báo'; }
+  const u=nguoiVaiDX(vai,{dv,org:dv,nguoiTao:null,boGiao:true}); return u&&U(u)?'Tự động: '+esc(tenNg(u))+' – '+esc((U(u)||{}).title||''):(vai==='hcns'?'Chưa có – Giám đốc đơn vị duyệt thay':'Chưa có – bỏ bước này'); }
 function theVaiDV(qt){ const ds=dsDonViDX(); if(!ds.length) return '';
   return `<div class="the"><div class="dau-the"><h2>👥 Người đảm nhận theo đơn vị</h2></div>
     <div class="ghi-chu" style="margin-bottom:8px">Luồng duyệt tự tìm người theo vai. Đơn vị không có phòng riêng (VD <b>Phòng Kế toán kiêm HC-NS</b>) thì chỉ định ở đây <b>một lần</b> – mọi loại đề xuất của đơn vị đó tự dùng.${qt?'':' <b>Chỉ quản trị sửa được.</b>'}</div>

@@ -41,7 +41,7 @@ function baoNgoaiBM(kho, xem, truoc, khongLuu){ try{ const me=S.me||nguoiTaiTep(
     const ds=(xem||[]).filter(u=>u!==me&&!cu.has(u)&&!trong.has(u)&&U(u)); if(!ds.length) return 0;
     const f=timMucTep(kho)||(UI.chatTep||[]).find(x=>x.kho===kho)||{}, ten=(f.ten&&!f.khoaBM?f.ten:'Tệp').slice(0,120);
     if(ch&&typeof kenhRieng==='function') nhanChiaBM(me,ds,ch,f,kho);
-    else baoTin(ds,'chat',`🔒 ${U(me).name} chia sẻ tệp bảo mật “${ten}” cho anh/chị – bấm để xem`,{k:'tep',id:kho,ten,loai:f.loai||''},{nhac:1});
+    else baoTin(ds,'chat',`🔒 ${tenNg(me)} chia sẻ tệp bảo mật “${ten}” cho anh/chị – bấm để xem`,{k:'tep',id:kho,ten,loai:f.loai||''},{nhac:1});
     if(!khongLuu) luu(); return ds.length; }catch(e){ console.warn('baoNgoaiBM',e); return 0; } }
 function nhanChiaBM(me,ds,ch,f,kho){ const now=new Date().toISOString(), tep=Object.assign({},f,{kho}); delete tep.khoaBM;
   ds.forEach(u=>{ const mm={id:uid('m'),ch:kenhRieng(me,u),u:me,t:`🔒 Chia sẻ tệp bảo mật từ “${tenKenh(ch)}” – chỉ người được gán mới xem`,at:now,reply:null,pin:false,chidao:null,seen:[],tag:[],files:[tep],chiaBM:1};

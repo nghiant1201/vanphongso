@@ -148,7 +148,7 @@ function luuTK(){ docTK(); const me=toi(), pv=phamViQT(me), x=TK.id?U(TK.id):nul
   else { if(u.org!==TK.org) ghi.push(`chuyển ${tenNgan(O(u.org))} → ${tenNgan(O(TK.org))}`); if(doi.length) ghi.push('vai trò: '+(TK.vai.map(v=>VT(v).ten).join(', ')||'không')); if(u.title!==TK.title) ghi.push('chức danh: '+TK.title); }
   if(x&&(u.gt||'')!==(TK.gt||'')) ghi.push('giới tính: '+(TK.gt==='nu'?'Nữ':TK.gt==='nam'?'Nam':'chưa ghi'));
   Object.assign(u,{name:TK.name, ma:TK.ma, tk:TK.tk, dt:TK.dt, email:TK.email, title:TK.title, gt:TK.gt||'', org:TK.org, role:TK.role, vai:TK.vai.slice()});
-  if(TK.truong&&O(TK.org).head!==u.id){ const cuT=O(TK.org).head; O(TK.org).head=u.id; ghi.push(`làm trưởng ${tenNgan(O(TK.org))}${cuT?' thay '+U(cuT).name:''}`); }
+  if(TK.truong&&O(TK.org).head!==u.id){ const cuT=O(TK.org).head; O(TK.org).head=u.id; ghi.push(`làm trưởng ${tenNgan(O(TK.org))}${cuT?' thay '+tenNg(cuT):''}`); }
   if(x){ ghiNK(`Sửa tài khoản ${u.name}${ghi.length?': '+ghi.join('; '):''}`); dongHop(); luu(); ve(); toast('Đã lưu '+u.name); return; }
   ghiNK(`Tạo tài khoản ${u.name} (${u.tk}) – ${u.title}, ${tenNgan(O(u.org))}${u.vai.length?', vai trò '+u.vai.map(v=>VT(v).ten).join(', '):''}${ghi.length?'; '+ghi.join('; '):''}`);
   dongHop(); luu(); ve(); hienMK(u,'Đã tạo tài khoản'); }
@@ -218,7 +218,7 @@ function tabToChuc(){ const me=toi(), sua=coQuyen(me,'toChuc'), pv=phamViQT(me),
     return `<span class="tc-nut"><button class="nut nho" title="Thêm đơn vị / phòng con" onclick="moSuaDV(null,'${o.id}')">＋</button>${laGoc?'':`<button class="nut nho" title="Sửa" onclick="moSuaDV('${o.id}')">✏️</button>`}${laGoc||['PT','HDQT'].includes(o.id)?'':`<button class="nut nho" title="Gộp vào đơn vị khác" onclick="moGopDV('${o.id}')">⇢</button><button class="nut nho" title="Xoá" onclick="xoaDV('${o.id}')">🗑</button>`}</span>`; };
   const ve=(o,d)=>{ const tv=thanhVien(o.id), h=o.head&&U(o.head);
     return `<div class="tc-dong" style="padding-left:${d*22+8}px"><span class="tc-ic">${IC_DV[o.loai]||'•'}</span><div class="ten"><b class="mot-dong">${esc(o.name)}</b>
-      <div class="phu">${esc(o.loai)}${nhanLoaiDV(o)} · ${tv.length} người · Trưởng: ${h?`<b>${esc(h.name)}</b>${h.org!==o.id&&o.loai!=='Khối'?' <span class="nhan lam">kiêm nhiệm</span>':''}${h.trangThai==='khoa'?' <span class="nhan do">đã khoá</span>':''}`:'<span class="nhan do">chưa có</span>'}${phoKiem(o.id).length?` · Phó kiêm nhiệm: <b>${phoKiem(o.id).map(x=>esc(U(x).name)).join(', ')}</b>`:''}</div></div>${nut(o)}</div>`
+      <div class="phu">${esc(o.loai)}${nhanLoaiDV(o)} · ${tv.length} người · Trưởng: ${h?`<b>${esc(h.name)}</b>${h.org!==o.id&&o.loai!=='Khối'?' <span class="nhan lam">kiêm nhiệm</span>':''}${h.trangThai==='khoa'?' <span class="nhan do">đã khoá</span>':''}`:'<span class="nhan do">chưa có</span>'}${phoKiem(o.id).length?` · Phó kiêm nhiệm: <b>${phoKiem(o.id).map(x=>esc(tenNg(x))).join(', ')}</b>`:''}</div></div>${nut(o)}</div>`
       + con(o.id).filter(c=>pv.includes(c.id)).map(c=>ve(c,d+1)).join(''); };
   return `<div class="the">${sua?'':'<div class="ghi-chu">Bạn chỉ xem; sửa sơ đồ cần quyền “Sửa sơ đồ tổ chức”.</div>'}
     <div class="ghi-chu" style="margin-bottom:8px">Kênh chat, phạm vi giao việc, nơi nhận công văn và quyền theo cấp đều <b>tự đi theo sơ đồ này</b>: thêm phòng là có kênh chat phòng; đổi trưởng là người mới nhận việc duyệt / phản hồi của đơn vị.</div>
@@ -257,9 +257,9 @@ function luuDV(){ const name=$('#dv-name').value.trim(), vt=$('#dv-vt').value.tr
   if(DV.id&&!_thayOk){ const o0=O(DV.id); if(o0.head&&o0.head!==head&&U(o0.head)){ hopThayTruong(o0.id,o0.head,head?tenDauDV(head):'',()=>{ _thayOk=true; try{ luuDV(); } finally{ _thayOk=false; } }); return; } }
   if(DV.id){ const o=O(DV.id), ghi=[]; if(o.name!==name) ghi.push(`đổi tên “${o.name}” → “${name}”`); if(o.parent!==cha) ghi.push('chuyển sang '+O(cha).name); if(o.loai!==loai) ghi.push('loại '+loai);
     if((o.head||null)!==head) ghi.push('trưởng: '+(head?tenDauDV(head):'bỏ trống'));
-    Object.assign(o,{name,vt,loai,parent:cha,head}); if(!vt) delete o.vt; if(head&&U(head).org!==o.id&&headTen) o.headTen=headTen; else delete o.headTen;
+    Object.assign(o,{name,vt,loai,parent:cha,head}); if(!vt) delete o.vt; if(head&&(U(head)||{}).org!==o.id&&headTen) o.headTen=headTen; else delete o.headTen;
     ghi.push(...docLoaiDV(o));   /* bản 186 */
-    if(head&&U(head).org!==o.id&&(o.head!==DV.head)) ghi.push('trưởng kiêm nhiệm'); if(o.pho) o.pho=o.pho.filter(x=>x.u!==head); ghiNK(`Sửa ${name}${ghi.length?': '+ghi.join('; '):''}`); }
+    if(head&&(U(head)||{}).org!==o.id&&(o.head!==DV.head)) ghi.push('trưởng kiêm nhiệm'); if(o.pho) o.pho=o.pho.filter(x=>x.u!==head); ghiNK(`Sửa ${name}${ghi.length?': '+ghi.join('; '):''}`); }
   else { const tat=boDau2(name).replace(/^(Phong|Phan xuong|Cong ty|Nha may|Xi nghiep)\s+/i,'').split(/\s+/).map(x=>x[0]||'').join('').toUpperCase().slice(0,4)||'DV';
     let id=cha+'-'+tat, i=2; while(O(id)) id=cha+'-'+tat+(i++);
     const moi={id,name,loai,parent:cha,head:null,...(vt?{vt}:{})};
@@ -284,7 +284,7 @@ function gopDV(id, dich){ const o=O(id), d=O(dich), n=thanhVien(id).length;
 /* ---------- bản 55: KIÊM NHIỆM trong hộp tài khoản ---------- */
 function veKN(uid){ const pv=phamViQT(), ds=kiemNhiem(uid);
   return `${ds.map(k=>`<div class="kn-dong"><span class="nhan lam">${TEN_VKN[k.vai]}</span><div class="ten"><b class="mot-dong">${esc(k.ten)}</b><div class="mot-dong">${esc(k.o.name)} · ${esc(k.o.loai)}</div></div>${pv.includes(k.o.id)?`<button class="nut nho" title="Thôi kiêm nhiệm" onclick="boKN('${uid}','${k.o.id}','${k.vai}')">✕ Thôi</button>`:''}</div>`).join('')||'<div style="margin:4px 0">Chưa kiêm nhiệm nơi nào.</div>'}
-    <div class="kn-them"><select class="o" id="kn-org">${danhSachDV(pv.filter(id=>id!==U(uid).org),null)}</select>
+    <div class="kn-them"><select class="o" id="kn-org">${danhSachDV(pv.filter(id=>id!==(U(uid)||{}).org),null)}</select>
       <select class="o" id="kn-vai"><option value="truong">Trưởng (đứng đầu)</option><option value="pho">Phó</option><option value="phutrach">Phụ trách (Phó TGĐ / BGĐ)</option></select>
       <input class="o" id="kn-ten" placeholder="Chức danh kiêm nhiệm (VD Giám đốc Cty Nhôm sắt) – để trống tự đặt">
       <button class="nut" onclick="themKN('${uid}')">＋ Thêm kiêm nhiệm</button></div>`; }

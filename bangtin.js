@@ -11,15 +11,15 @@ const dangTCT = (u=S.me) => coQuyen(u,'bangTin');
 /* đơn vị người này đăng được: Tổng công ty → mọi đơn vị (và “Tất cả”); quyền đơn vị → đơn vị của mình */
 function dvDangDuoc(u=S.me){ if(U(u).trangThai==='khoa') return [];
   if(dangTCT(u)) return S.org.filter(o=>o.id!=='PT'&&(o.loai==='Đơn vị'||o.parent==='CQ'||o.id==='CQ')).map(o=>o.id);
-  if(coQuyen(u,'bangTinDV')){ const g=donViCua(U(u)); return g&&g.id!=='PT'?[g.id]:[U(u).org]; } return []; }
+  if(coQuyen(u,'bangTinDV')){ const g=donViCua(U(u)); return g&&g.id!=='PT'?[g.id]:[(U(u)||{}).org]; } return []; }
 const coQuyenDang = (u=S.me) => dangTCT(u) || dvDangDuoc(u).length>0;
 const dsPham = p => p.pham==='PT'?['PT']:[].concat(p.pham);
 /* ai thấy tin: “Tất cả” → mọi người; tin đơn vị → người trong đơn vị đó (cả phòng bên dưới) + người quản lý đơn vị + quản trị */
 function thayBT(p, u=S.me){ if(p.pham==='PT' || p.u===u || laQuanTri(U(u))) return true;
-  return dsPham(p).some(id=>cayDuoi(id).includes(U(u).org) || phamVi(u).includes(id)); }
+  return dsPham(p).some(id=>cayDuoi(id).includes((U(u)||{}).org) || phamVi(u).includes(id)); }
 /* người THUỘC phạm vi tin (để gửi thông báo): người trong đơn vị nhận + người đứng đầu cấp trên trực tiếp; quản trị xem được nhưng không bị báo */
 function trongPham(p,u){ if(p.pham==='PT') return true; const ql=new Set(); donViDungDau(u).forEach(o=>cayDuoi(o.id).forEach(x=>ql.add(x)));
-  return dsPham(p).some(id=>cayDuoi(id).includes(U(u).org)||ql.has(id)); }
+  return dsPham(p).some(id=>cayDuoi(id).includes((U(u)||{}).org)||ql.has(id)); }
 const suaDuocTin = p => p.u===S.me || laQuanTri(toi()) || dangTCT();
 const goDuocTin = p => !!p && (p.u===S.me || laQuanTri(toi()));   /* bản 207: chỉ người đăng / quản trị gỡ được tin (máy chủ cũng chặn) */
 const tinChuaXem = () => (S.tin||[]).filter(p=>thayBT(p)&&p.u!==S.me&&!(p.xem||[]).includes(S.me)).length;
@@ -27,7 +27,7 @@ const tenPham = ph => { const d=ph==='PT'?['PT']:[].concat(ph); if(d[0]==='PT') 
 
 function trangBangTin(){ S.tin=S.tin||[]; const loc=UI.btLoai||'', pv=UI.btPham||'';
   let ds=S.tin.filter(p=>thayBT(p)).filter(p=>!loc||p.loai===loc).filter(p=>!pv||(pv==='PT'?p.pham==='PT':p.pham!=='PT'))
-    .filter(p=>khopTim((p.tieuDe||'')+' '+p.noi+' '+U(p.u).name,UI.btTim||''));
+    .filter(p=>khopTim((p.tieuDe||'')+' '+p.noi+' '+tenNg(p.u),UI.btTim||''));
   ds.sort((a,b)=>(b.ghim?1:0)-(a.ghim?1:0)||b.at.localeCompare(a.at));
   /* mở trang = đã xem các tin đang hiện */
   let doi=false; ds.forEach(p=>{ p.xem=p.xem||[]; if(!p.xem.includes(S.me)){ p.xem.push(S.me); doi=true; } }); if(doi){ luu(); setTimeout(()=>{ $('#menu').innerHTML=veMenu('bangtin'); },0); }
@@ -50,7 +50,7 @@ function trangBangTin(){ S.tin=S.tin||[]; const loc=UI.btLoai||'', pv=UI.btPham|
 
 function theTin(p){ const tg=U(p.u), noi=p.noi||'', dai=noi.length>360, mo=(UI.btMo||{})[p.id];
   const thich=p.thich||[], toiThich=thich.includes(S.me), bl=p.bl||[], hienBL=(UI.btBL||{})[p.id]?bl:bl.slice(-2);
-  const tenThich=thich.length?(toiThich?'Bạn'+(thich.length>1?` và ${thich.length-1} người khác`:''):U(thich[thich.length-1]).name.split(' ').slice(-2).join(' ')+(thich.length>1?` và ${thich.length-1} người khác`:'')):'';
+  const tenThich=thich.length?(toiThich?'Bạn'+(thich.length>1?` và ${thich.length-1} người khác`:''):tenNg(thich[thich.length-1]).split(' ').slice(-2).join(' ')+(thich.length>1?` và ${thich.length-1} người khác`:'')):'';
   const anhs=(p.anh||[]);
   return `<div class="the fb-tin" id="tin-${p.id}">
     ${p.ghim?'<div class="fb-ghim">📌 Tin đã ghim</div>':''}
@@ -63,13 +63,13 @@ function theTin(p){ const tg=U(p.u), noi=p.noi||'', dai=noi.length>360, mo=(UI.b
     <div class="fb-dem"><span>${thich.length?`<i class="fb-like">👍</i> ${esc(tenThich)}`:''}</span><span>${bl.length?`<a onclick="UI.btBL=UI.btBL||{};UI.btBL['${p.id}']=1;ve()">${bl.length} bình luận</a> · `:''}${(p.xem||[]).length} đã xem</span></div>
     <div class="fb-nut"><button class="${toiThich?'on':''}" onclick="thichTin('${p.id}')">👍 ${toiThich?'Đã thích':'Thích'}</button><button onclick="$('#bl-${p.id}').focus()">💬 Bình luận</button></div>
     ${bl.length>2&&!(UI.btBL||{})[p.id]?`<a class="fb-xembl" onclick="UI.btBL=UI.btBL||{};UI.btBL['${p.id}']=1;ve()">Xem ${bl.length-2} bình luận trước</a>`:''}
-    ${hienBL.map(b=>`<div class="fb-bl">${anh(U(b.u),30)}<div><div class="bong"><b>${esc(U(b.u).name)}</b><div>${esc(b.t)}</div></div><div class="phu">${gioVN(b.at)}</div></div></div>`).join('')}
+    ${hienBL.map(b=>`<div class="fb-bl">${anh(U(b.u),30)}<div><div class="bong"><b>${esc(tenNg(b.u))}</b><div>${esc(b.t)}</div></div><div class="phu">${gioVN(b.at)}</div></div></div>`).join('')}
     <div class="fb-viet">${anh(toi(),30)}<input id="bl-${p.id}" placeholder="Viết bình luận…" onkeydown="if(event.key==='Enter')guiBL('${p.id}')"><button title="Gửi" onclick="guiBL('${p.id}')">➤</button></div>
   </div>`; }
 
-function thichTin(id){ const p=TIN(id); p.thich=p.thich||[]; const i=p.thich.indexOf(S.me); if(i>=0) p.thich.splice(i,1); else { p.thich.push(S.me); baoTin([p.u],'tin',`${U(S.me).name} thích tin: ${p.tieuDe||p.noi.slice(0,50)}`,{k:'tin',id}); } luu(); ve(); }
+function thichTin(id){ const p=TIN(id); p.thich=p.thich||[]; const i=p.thich.indexOf(S.me); if(i>=0) p.thich.splice(i,1); else { p.thich.push(S.me); baoTin([p.u],'tin',`${tenNg(S.me)} thích tin: ${p.tieuDe||p.noi.slice(0,50)}`,{k:'tin',id}); } luu(); ve(); }
 function guiBL(id){ const o=$('#bl-'+id), t=o.value.trim(); if(!t) return; const p=TIN(id); p.bl=p.bl||[]; p.bl.push({u:S.me,t,at:new Date().toISOString()});
-  baoTin([p.u,...p.bl.map(b=>b.u)],'tin',`${U(S.me).name} bình luận tin “${(p.tieuDe||p.noi).slice(0,50)}”: ${t.slice(0,60)}`,{k:'tin',id}); luu(); ve(); setTimeout(()=>$('#bl-'+id)?.focus(),30); }
+  baoTin([p.u,...p.bl.map(b=>b.u)],'tin',`${tenNg(S.me)} bình luận tin “${(p.tieuDe||p.noi).slice(0,50)}”: ${t.slice(0,60)}`,{k:'tin',id}); luu(); ve(); setTimeout(()=>$('#bl-'+id)?.focus(),30); }
 function menuTin(id){ const p=TIN(id);
   hopNho(`<div class="hoi-noi"><b>${esc(p.tieuDe||'Tin')}</b></div><div style="display:flex;flex-direction:column;gap:6px">
     <button class="nut to" onclick="dongHopNho();ghimTinBT('${id}')">${p.ghim?'📌 Bỏ ghim':'📌 Ghim lên đầu'}</button>
@@ -111,11 +111,11 @@ function luuTin(){ docDangTin(); BT.tieuDe=BT.tieuDe.trim(); BT.noi=BT.noi.trim(
   S.tin=S.tin||[]; let p=BT.id?TIN(BT.id):null;
   if(p){ Object.assign(p,{loai:BT.loai,pham:BT.pham,tieuDe:BT.tieuDe,noi:BT.noi,anh:BT.anh,files:BT.files,ghim:BT.ghim,sua:new Date().toISOString()}); toast('Đã lưu tin'); }
   else { p={id:uid('tin'),u:S.me,tu:dangTCT()?'PT':donViCua(toi()).id,at:new Date().toISOString(),loai:BT.loai,pham:BT.pham,tieuDe:BT.tieuDe,noi:BT.noi,anh:BT.anh,files:BT.files,ghim:BT.ghim,thich:[],bl:[],xem:[S.me]}; S.tin.push(p);
-    if(BT.bao){ const nguoi=S.users.filter(u=>u.trangThai!=='khoa'&&trongPham(p,u.id)).map(u=>u.id); baoTin(nguoi,'tin',`📰 ${U(S.me).name} đăng tin: ${p.tieuDe||p.noi.slice(0,60)}`,{k:'tin',id:p.id}); toast(`Đã đăng tin, báo cho ${nguoi.filter(x=>x!==S.me).length} người`); } else toast('Đã đăng tin'); }
+    if(BT.bao){ const nguoi=S.users.filter(u=>u.trangThai!=='khoa'&&trongPham(p,u.id)).map(u=>u.id); baoTin(nguoi,'tin',`📰 ${tenNg(S.me)} đăng tin: ${p.tieuDe||p.noi.slice(0,60)}`,{k:'tin',id:p.id}); toast(`Đã đăng tin, báo cho ${nguoi.filter(x=>x!==S.me).length} người`); } else toast('Đã đăng tin'); }
   if(!luu()) return; dongHop(); UI.btLoai=''; UI.btPham=''; if(location.hash!=='#bangtin') location.hash='#bangtin'; else ve(); }
 
 /* thẻ “Bảng tin” trên trang Hôm nay: 3 tin mới nhất */
 function theBangTinHomNay(){ const ds=(S.tin||[]).filter(p=>thayBT(p)).sort((a,b)=>(b.ghim?1:0)-(a.ghim?1:0)||b.at.localeCompare(a.at)).slice(0,3); if(!ds.length) return '';
   const moi=tinChuaXem();
   return `<div class="the"><div class="dau-the"><h2>📰 Bảng tin nội bộ</h2><div class="phai">${moi?`<span class="nhan do">${moi} tin mới</span>`:''}<a href="#bangtin">Xem tất cả →</a></div></div>
-    ${ds.map(p=>`<div class="dong-tin" onclick="location.hash='#bangtin'">${p.ghim?'📌 ':''}<b>${esc(p.tieuDe||p.noi.slice(0,80))}</b><div class="phu">${esc(U(p.u).name)} · ${esc(tenPham(p.pham))} · ${gioVN(p.at)}${!(p.xem||[]).includes(S.me)&&p.u!==S.me?' · <span class="nhan do">mới</span>':''}</div></div>`).join('')}</div>`; }
+    ${ds.map(p=>`<div class="dong-tin" onclick="location.hash='#bangtin'">${p.ghim?'📌 ':''}<b>${esc(p.tieuDe||p.noi.slice(0,80))}</b><div class="phu">${esc(tenNg(p.u))} · ${esc(tenPham(p.pham))} · ${gioVN(p.at)}${!(p.xem||[]).includes(S.me)&&p.u!==S.me?' · <span class="nhan do">mới</span>':''}</div></div>`).join('')}</div>`; }

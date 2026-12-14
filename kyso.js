@@ -192,7 +192,7 @@ async function xacNhanKy(){ if(KY.cfg&&KY.cfg.canPdf&&!KY.pdf){ toast('Đang m�
 /* ---------- xem bản đã ký ---------- */
 const fkDaKy = c => { const k=c.chuKyDat; return k&&k.pdfKy&&(c.files||[]).find(f=>f.ten===k.pdfKy&&f.kho) || null; };   /* bản 130: tải bản đã ký cũng qua hộp tải có ghi vết */
 function dongDaKy(c){ const k=c.chuKyDat; if(!k) return ''; const r=PDF_DA_KY[c.id];
-  return `<div class="cv-daky"><img src="${k.anh}" alt=""><div style="flex:1;min-width:0"><b>Đã ký: ${esc(U(k.u).name)}</b><div>${gioVN(k.at)}${k.pdf?' · trên tệp '+esc(k.pdf):' · trên văn bản mẫu'}</div></div>
+  return `<div class="cv-daky"><img src="${k.anh}" alt=""><div style="flex:1;min-width:0"><b>Đã ký: ${esc(tenNg(k.u))}</b><div>${gioVN(k.at)}${k.pdf?' · trên tệp '+esc(k.pdf):' · trên văn bản mẫu'}</div></div>
     <div class="hang"><button class="nut" onclick="xemDaKy('${c.id}')">👁 Xem bản đã ký</button>${fkDaKy(c)?`<button class="nut" onclick="moHopTai('${esc(fkDaKy(c).kho)}')">⬇ Tải PDF</button>`:''}</div></div>`; }
 async function xemDaKy(id){ const c=CVv(id), k=c.chuKyDat, r=PDF_DA_KY[id]; const fk=k.pdfKy&&(c.files||[]).find(f=>f.ten===k.pdfKy&&f.kho); if(fk&&!r){ moTep(fk.kho); return; } $('#ky-man')?.remove(); const m=document.createElement('div'); m.id='ky-man'; m.className='ky-man';
   m.innerHTML=`<div class="ky-dau"><div style="flex:1;min-width:0"><b>Bản đã ký${c.so?' – '+esc(c.so):''}</b><div class="mot-dong">${esc(c.trich)}</div></div>${fkDaKy(c)?`<button class="nut" onclick="moHopTai('${esc(fkDaKy(c).kho)}')">⬇ Tải PDF</button>`:''}<button class="nut" onclick="dongKy()">✕</button></div>

@@ -12,7 +12,7 @@ function tinhHL(c){ const h=c.hieuLuc; if(!h && !c.thayBoi) return 'khong'; if(c
 function nhanHL(c){ const k=tinhHL(c); return k==='khong'?'':`<span class="nhan ${HL_MAU[k]}">${HL_TEN[k]}</span>`; }
 function moTaHL(c){ const h=c.hieuLuc, k=tinhHL(c); const p=[];
   if(h){ const tu=h.tu||ngayCV(c); p.push(`Từ ${tu?ngayVN(tu):'ngày ký'} – ${h.den?'đến '+ngayVN(h.den):'không thời hạn'}`); }
-  if(h&&h.bai) p.push(`bãi bỏ ngày ${ngayVN(h.bai.at.slice(0,10))} (${esc(U(h.bai.u).name)}: ${esc(h.bai.ly)})`);
+  if(h&&h.bai) p.push(`bãi bỏ ngày ${ngayVN(h.bai.at.slice(0,10))} (${esc(tenNg(h.bai.u))}: ${esc(h.bai.ly)})`);
   if(c.thayBoi&&CVv(c.thayBoi)) p.push(`bị thay thế bởi <a onclick="moCV('${c.thayBoi}')">${esc(soNgan(CVv(c.thayBoi)))}</a>`);
   (c.thayThe||[]).filter(CVv).forEach(id=>p.push(`thay thế <a onclick="moCV('${id}')">${esc(soNgan(CVv(id)))}</a>`));
   return `${k!=='khong'?nhanHL(c)+' ':''}${p.join(' · ')||'Văn bản thường, không áp dụng hiệu lực'}`; }

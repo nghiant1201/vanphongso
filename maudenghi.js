@@ -41,7 +41,7 @@ const kinhGui = dv => dv==='PT' ? 'Tổng Giám đốc Công ty CP Phú Tài' : 
 const TEN_MAU_TT = {tt:'giấy đề nghị thanh toán (Mẫu 05-TT)', tu:'giấy đề nghị tạm ứng (Mẫu 03-TT)', hu:'giấy thanh toán tiền tạm ứng (Mẫu 04-TT)'};
 function taiMauTT(){ const d=LT, nd=U(d.nguoiTao), l=luongTT(d), so=d.soTien, tu=d.tuUng&&DN(d.tuUng);
   const NH={nd:d.loai==='tu'?'Người đề nghị tạm ứng':'Người đề nghị thanh toán', tp:'Trưởng phòng', kt:'Kế toán kiểm tra', ktt:'Kế toán trưởng', gd:'Giám đốc', tct:'Ban TGĐ'};
-  const ky=l.map(b=>[NH[b.vai]||BUOC_TT[b.vai], U(b.u).name]);
+  const ky=l.map(b=>[NH[b.vai]||BUOC_TT[b.vai], tenNg(b.u)]);
   const kem=(d.hoaDon||[]).length+(d.files.hoaDon||[]).length+(d.files.chungTu||[]).length;
   let than;
   if(d.loai==='tu') than=`${dauCT(d.dv,d.org,'03')}<p class="ten">GIẤY ĐỀ NGHỊ TẠM ỨNG</p><p class="c"><i>${ngayChu()}</i></p><p class="c">Số: ${cham(d.so,12)}</p><br>
@@ -87,7 +87,7 @@ function taiMauDXGoc(d,l){ const nd=U(d.nguoiTao);
         ${((d.bang||[]).filter(r=>r&&r.ten).length?d.bang.filter(r=>r&&r.ten):[{},{},{}]).map((r,i)=>`<tr><td class="c">${i+1}</td><td>${esc(r.ten||'')}</td><td class="c">${esc(r.dvt||'')}</td><td class="r">${r.sl!=null&&r.sl!==''?so(r.sl):''}</td><td class="r">${r.gia!=null&&r.gia!==''?so(r.gia):''}</td><td class="r">${r.sl&&r.gia?so(r.sl*r.gia):''}</td></tr>`).join('')}
         <tr><td colspan="5" class="c"><b>Tổng cộng</b></td><td class="r"><b>${tongBangDX(d.bang)?so(tongBangDX(d.bang)):''}</b></td></tr></table>`
     : `<p>${esc(t.ten)}: ${t.kieu==='tien'&&d.f[t.k]?'<b>'+so(d.f[t.k])+' đồng</b> ('+docSoChu(d.f[t.k]).toLowerCase()+')':t.kieu==='ngay'&&d.f[t.k]?ngayVN(d.f[t.k]):cham(d.f[t.k])}</p>`).join('');
-  const ky=[['Người đề xuất',nd.name], ...luongMacDinhDX(d).map(b=>[VAI_DX[b.vai]||'Người duyệt', U(b.u).name])];
+  const ky=[['Người đề xuất',nd.name], ...luongMacDinhDX(d).map(b=>[VAI_DX[b.vai]||'Người duyệt', tenNg(b.u)])];
   const than=`${dauVB(d.dv,d.org,'ĐX-'+d.dv)}<p class="ten">${esc(l.ten.toUpperCase())}</p>${d.tieuDe?`<p class="c"><b>${esc(d.tieuDe)}</b></p>`:''}<br>
     <p>Kính gửi: <b>${esc(kinhGui(d.dv))}</b></p><p>Họ và tên người đề xuất: <b>${esc(nd.name)}</b> – ${esc(nd.title||'')}</p><p>Bộ phận: ${esc(O(d.org).name)}</p>
     ${truong}<p>${l.truong.length?'Ghi chú':'Nội dung đề xuất'}: ${d.noiDung?esc(d.noiDung).replace(/\n/g,'<br>'):'.'.repeat(l.truong.length?60:200)}</p>

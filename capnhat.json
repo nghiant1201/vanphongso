@@ -117,6 +117,26 @@
  },
  "ban": [
   {
+   "ban": 217,
+   "ngay": "14/12/2026",
+   "tom": "Soát lỗi toàn app: không còn trắng màn hình khi dữ liệu nhắc tới người / đơn vị không còn.",
+   "muc": [
+    {
+     "l": "Soát lỗi toàn app",
+     "k": "chung",
+     "t": "Chạy mọi tài khoản × 26 trang + hộp soạn văn bản, thông báo, lịch, đề nghị, tờ trình, chờ xử lý, chat, mở việc / công văn, trên dữ liệu bị làm xấu (đơn vị chưa có người đứng đầu, sổ rỗng, tin / việc / lịch / công văn của người đã xoá, tài khoản trỏ đơn vị đã mất). Sửa 350 chỗ đọc tên / đơn vị của người không còn ⇒ hiện “(người đã xoá)” thay vì lỗi.",
+     "anh": {
+      "chat": "Tin người đã xoá vẫn hiện",
+      "viec": "Việc của người đã xoá vẫn mở",
+      "cv": "Công văn mở được",
+      "lich": "Lịch mời bởi người đã xoá vẫn hiện"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Mở các trang chính ⇒ không trắng màn hình."
+    }
+   ]
+  },
+  {
    "ban": 216,
    "ngay": "14/12/2026",
    "tom": "Giữ bộ đếm số công văn khi sổ chưa có công văn nào.",

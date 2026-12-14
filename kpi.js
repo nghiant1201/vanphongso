@@ -15,11 +15,11 @@ const kyTen = ky => ky.includes('-Q') ? 'Quý '+['I','II','III','IV'][+ky.slice(
 const theCua = (ot,oid,ky) => S.cards.find(c=>c.ot===ot&&c.oid===oid&&c.ky===ky);
 function layThe(ot,oid,ky){ let c=theCua(ot,oid,ky); if(!c){ c={id:`${ot}:${oid}:${ky}`,ot,oid,ky,khoa:false,rows:[]}; if(ky.includes('-Q')){c.khoa=true;c.stage='dangky';c.hanhvi=null;} S.cards.push(c); } return c; }
 function dongKpi(ref){ const c=ref&&C(ref.card); return c&&c.rows.find(r=>r.id===ref.row); }
-const tenChuThe = c => c.ot==='o' ? O(c.oid).name : U(c.oid).name;
-const tenChuTheDai = c => c.ot==='o' ? tenNgan(O(c.oid)) : `${U(c.oid).name} (${tenNgan(O(U(c.oid).org))})`;
+const tenChuThe = c => c.ot==='o' ? O(c.oid).name : tenNg(c.oid);
+const tenChuTheDai = c => c.ot==='o' ? tenNgan(O(c.oid)) : `${tenNg(c.oid)} (${tenNgan(O((U(c.oid)||{}).org))})`;
 function nguoiNhanRa(card){ if(card.ot!=='o') return []; const o=O(card.oid);
   return con(o.id).map(x=>({ot:'o',oid:x.id})).concat(thanhVien(o.id).filter(u=>u.id!==o.head).map(u=>({ot:'u',oid:u.id}))); }
-const tenNoiNhan = n => n.ot==='o' ? O(n.oid).name : U(n.oid).name;
+const tenNoiNhan = n => n.ot==='o' ? O(n.oid).name : tenNg(n.oid);
 function conCuaDong(card,row){ return S.cards.filter(c=>c.ky===card.ky).flatMap(c=>c.rows.filter(r=>r.parent&&r.parent.card===card.id&&r.parent.row===row.id).map(r=>({c,r}))); }
 function suaQuyen(card){ const me=toi(); if(laQuanTri(me)) return true; if(card.khoa) return false;
   if(card.ot==='o'){ const o=O(card.oid); if(o.head===S.me) return true; const cha=O(o.parent); return !!(cha&&cha.head===S.me); }
@@ -97,7 +97,7 @@ function trangKpiThe(){
     <div class="cay an-dt">${cayHtml('PT',id=>`UI.kpiNode='${id}';ve()`,node,true,dem)}</div>
     <div class="ghi-chu an-dt" style="margin-top:10px"><span class="nhan xanh">n</span> = số KPI, đã cân · <span class="nhan do">n</span> = chưa cân (trọng số ≠ 100% hoặc rã thiếu)</div></div><div>`;
   if(!card){ const coThe=(ot==='o'&&raQuyen({ot,oid}))||laQuanTri(toi());
-    h+=`<div class="the"><h2>${esc(ot==='o'?O(oid).name:U(oid).name)} – ${kyTen(ky)}</h2><div>Chưa có thẻ KPI cho kỳ này. Thẻ sẽ tự tạo khi cấp trên rã chỉ tiêu xuống, hoặc tạo thủ công để thêm KPI đặc thù.</div><div class="cach"></div>
+    h+=`<div class="the"><h2>${esc(ot==='o'?O(oid).name:tenNg(oid))} – ${kyTen(ky)}</h2><div>Chưa có thẻ KPI cho kỳ này. Thẻ sẽ tự tạo khi cấp trên rã chỉ tiêu xuống, hoặc tạo thủ công để thêm KPI đặc thù.</div><div class="cach"></div>
       <button class="nut chinh" ${coThe||suaQuyen({ot,oid,khoa:false})?'':'disabled'} onclick="layThe('${ot}','${oid}','${ky}');luu();ve()">Tạo thẻ KPI</button></div></div></div>`; return h; }
   const kt=kiemThe(card), sua=suaQuyen(card), ra=raQuyen(card)&&!card.khoa;
   const nhom=['TC','KH','VH','PT'];
@@ -210,7 +210,7 @@ function trangKpiPhu(){ const node=UI.phuNode||'PT', ky=UI.kpiKy==='2026-Q4'?'20
 
 /* ---------- TRANG: Chấm điểm kỳ ---------- */
 function trangKpiCham(){ const ky='2026-Q4'; const pv=phamVi(S.me);
-  const thay=c=> c.ky===ky && (laQuanTri(toi()) || (c.ot==='u'&&(c.oid===S.me||pv.includes(U(c.oid).org))) || (c.ot==='o'&&(pv.includes(c.oid)||O(c.oid).head===S.me)) || nguoiXuLyBuoc(c).includes(S.me));
+  const thay=c=> c.ky===ky && (laQuanTri(toi()) || (c.ot==='u'&&(c.oid===S.me||pv.includes((U(c.oid)||{}).org))) || (c.ot==='o'&&(pv.includes(c.oid)||O(c.oid).head===S.me)) || nguoiXuLyBuoc(c).includes(S.me));
   const ds=S.cards.filter(thay);
   if(!UI.chamCard || !ds.find(c=>c.id===UI.chamCard)) UI.chamCard = (ds.find(c=>c.id===`u:${S.me}:${ky}`)||ds[0]||{}).id;
   let h=`<div class="the"><div class="dau-the"><h2>Bảng tổng hợp đánh giá ${kyTen(ky)}</h2><div class="phai"><span>Hạn tự đánh giá <b>${ngayVN(S.thamso.hanBuoc.tudanhgia)}</b></span></div></div>
@@ -221,12 +221,12 @@ function trangKpiCham(){ const ky='2026-Q4'; const pv=phamVi(S.me);
   const kq=ketQuaCaNhan(c), ai=nguoiXuLyBuoc(c), laToi=ai.includes(S.me);
   const nhapTH=(c.stage==='tudanhgia'&&laToi)||(c.stage==='xacnhan'&&laToi);
   const i=BUOC.indexOf(c.stage), hn=homNay();
-  h+=`<div class="the"><div class="dau-the"><div><h2>${esc(tenChuTheDai(c))} – ${kyTen(ky)}</h2><div>${c.ot==='u'?esc(U(c.oid).title):'Thẻ KPI phòng / đơn vị'}</div></div>
+  h+=`<div class="the"><div class="dau-the"><div><h2>${esc(tenChuTheDai(c))} – ${kyTen(ky)}</h2><div>${c.ot==='u'?esc((U(c.oid)||{}).title):'Thẻ KPI phòng / đơn vị'}</div></div>
     <div class="phai">${laToi&&BUOC_NUT[c.stage]?`<button class="nut chinh" onclick="chuyenBuoc('${c.id}')">${BUOC_NUT[c.stage]}</button>`:''}${laToi&&['xacnhan','qldanhgia','raSoat','pheduyet'].includes(c.stage)?`<button class="nut" onclick="traLaiThe('${c.id}')">↩ Trả lại</button>`:''}</div></div>
   <div class="buoc">${BUOC.filter(b=>b!=='dangky'&&b!=='khoa').map(b=>{ const j=BUOC.indexOf(b); const han=S.thamso.hanBuoc[b]; const tre=j===i&&han&&han<hn;
     return `<div class="${j<i?'xong':j===i?(tre?'tre':'dang'):''}">${BUOC_TEN[b]}${han?`<small>hạn ${ngayVN(han)}</small>`:''}${tre?`<small><b>Trễ ${soNgay(han,hn)} ngày – khấu trừ ${soNgay(han,hn)>1?20:10}% thưởng</b></small>`:''}</div>`; }).join('')}</div>
   ${laToi?`<div class="kiem cam">Đến lượt anh/chị: <b>${BUOC_TEN[c.stage]}</b>.</div>`:`<div class="kiem xanh">Đang chờ: <b>${esc(ai.map(x=>U(x)?.name).join(', ')||'—')}</b> (${BUOC_TEN[c.stage]}).</div>`}`;
-  if(c.ot==='u' && kq.laTruong){ const cp=theCua('o',U(c.oid).org,ky);
+  if(c.ot==='u' && kq.laTruong){ const cp=theCua('o',(U(c.oid)||{}).org,ky);
     h+=`<div class="ghi-chu" style="margin-bottom:8px"><b>Trưởng phòng / người đứng đầu:</b> KPI = ${kq.tyKpi}% × KPI phòng + ${kq.tyHv}% × Thái độ hành vi (Điều 22, PTB.A6.05). Thẻ phòng: ${cp?`<a onclick="UI.chamCard='${cp.id}';ve()">${esc(tenNgan(O(cp.oid)))} – ${so(diemThe(cp).diem,1)}%</a>`:'chưa có'}.</div>`; }
   else { h+=`<table class="bang"><tr><th>Mã</th><th>KPI</th><th>Loại</th><th class="so">Trọng số</th><th class="so">Kế hoạch</th><th class="so">Thực hiện</th><th class="so">Điểm</th><th class="so">× Trọng số</th><th>Bằng chứng</th></tr>`;
     c.rows.forEach(r=>{ const k=K(r.code), th=thucHien(c,r), d=diemDong(c,r);
@@ -245,7 +245,7 @@ function trangKpiCham(){ const ky='2026-Q4'; const pv=phamVi(S.me);
     ${c.ot==='u'&&c.hanhvi==null?'<div class="kiem cam">Chưa có điểm thái độ – hành vi (quản lý chấm ở bước Quản lý đánh giá).</div>':''}
   </div><div class="the" style="text-align:center"><div>Xếp loại quý (dự kiến)</div><div class="xeploai"><span class="nhan ${mauXL(kq.xepLoai)}" style="font-size:22px;padding:6px 16px">${kq.xepLoai}</span></div>
     <div class="ghi-chu" style="margin-top:8px">${S.thamso.xlQuy.map(x=>`${esc(x.ten)}: ${x.tu?'≥ '+x.tu+'%':'dưới '+S.thamso.xlQuy[2].tu+'%'}`).join(' · ')}<br>Từ 80% trở lên được xét thưởng KPI quý (Điều 25).</div></div></div>
-  <h3 style="margin-top:14px">Nhật ký</h3>${(c.log||[]).slice().reverse().map(l=>`<div class="nhat-ky">${gioVN(l.at)} · <b>${esc(U(l.u).name)}</b>: ${esc(l.t)}</div>`).join('')||'<div class="nhat-ky">—</div>'}</div>`;
+  <h3 style="margin-top:14px">Nhật ký</h3>${(c.log||[]).slice().reverse().map(l=>`<div class="nhat-ky">${gioVN(l.at)} · <b>${esc(tenNg(l.u))}</b>: ${esc(l.t)}</div>`).join('')||'<div class="nhat-ky">—</div>'}</div>`;
   return h; }
 function nhapThucHien(cid,rid,v){ const c=C(cid), r=c.rows.find(x=>x.id===rid); const cu=r.th; r.th=docSo(v); if(c.stage==='xacnhan') (c.log=c.log||[]).push({u:S.me,t:`Chủ dữ liệu sửa ${r.code}: ${so(cu,2)} → ${so(r.th,2)}`,at:new Date().toISOString()}); luu(); ve(); }
 function nhapBangChung(cid,rid,v){ C(cid).rows.find(x=>x.id===rid).bc=v; luu(); }
