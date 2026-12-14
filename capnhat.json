@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 218,
+   "ngay": "14/12/2026",
+   "tom": "Sửa trang Hôm nay / Giao việc bị trắng khi máy chủ chưa có thẻ KPI",
+   "muc": [
+    {
+     "l": "Sửa lỗi",
+     "k": "chung",
+     "t": "Máy chủ thật chưa có thẻ KPI nào ⇒ trang Hôm nay (thẻ Phòng tôi) và Giao việc của người quản lý báo lỗi; nay coi như danh sách rỗng",
+     "anh": {
+      "chung": "Hôm nay, Giao việc"
+     },
+     "dl": "Không đổi dữ liệu",
+     "kt": "Chạy 81 tài khoản thật × 25 trang trên dữ liệu VPS: 0 lỗi"
+    }
+   ]
+  },
+  {
    "ban": 217,
    "ngay": "14/12/2026",
    "tom": "Soát lỗi toàn app: không còn trắng màn hình khi dữ liệu nhắc tới người / đơn vị không còn.",

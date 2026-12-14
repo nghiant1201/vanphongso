@@ -3,7 +3,7 @@ let KEY = 'vanphongso_banmau';   // bản máy chủ: dongbo.js đổi thành kh
 /* PB_APP = số phiên bản app (khớp tên bộ nhớ đệm trong sw.js: vps-banmau-<PB_APP>). Cập nhật app KHÔNG xoá dữ liệu đang thử:
    chỉ tạo dữ liệu mẫu khi máy CHƯA có dữ liệu; phần mới thêm bằng các bước bổ sung trong taiDuLieu();
    trước mỗi lần lên bản mới, giữ 1 bản dữ liệu cũ ở KEY+'_truoc_capnhat' để khôi phục nếu cần. */
-const PB_APP = 217, PB_DL = 8;
+const PB_APP = 218, PB_DL = 8;
 /* bản 56: lời chào theo giới tính — u.gt (nam / nu) ghi ở Sửa tài khoản; người mẫu có sẵn bảng dưới */
 const GT_MAU = {u1:'nam',u2:'nu',u3:'nam',u4:'nam',u5:'nu',u6:'nam',u7:'nu',u8:'nam',u9:'nu',u10:'nam',u11:'nam',u12:'nu',u13:'nam',u14:'nu',u15:'nam',u16:'nu',u17:'nam',u18:'nu',u19:'nam',u20:'nu',
                  u21:'nu',u22:'nu',u23:'nam',u24:'nam',u25:'nu',u26:'nu',u27:'nu',u28:'nu'};
@@ -22,7 +22,7 @@ function taiDuLieu(nap){ const dongBo = typeof DB!=='undefined' && DB.bat; let g
     else S = DU_LIEU_MAU(); }
   if(dongBo) CO_MAU_DB.forEach(f=>{ if(!S[f]) S[f]=1; });
   else if(S.banApp!==PB_APP && goc){ try{ localStorage.setItem(KEY+'_truoc_capnhat', goc); }catch(e){} }
-  S.phienban=PB_DL; if(!S.cv) S.cv=[]; if(!S.soCV) S.soCV={di:0,den:0};   /* bản 216: S.cv rỗng (máy chủ không còn công văn) KHÔNG được đặt lại bộ đếm số */  S.nhom=S.nhom||[]; S.tb=S.tb||[];
+  S.phienban=PB_DL; if(!S.cv) S.cv=[]; if(!S.soCV) S.soCV={di:0,den:0};   /* bản 216: S.cv rỗng (máy chủ không còn công văn) KHÔNG được đặt lại bộ đếm số */  S.nhom=S.nhom||[]; S.tb=S.tb||[]; S.cards=S.cards||[];   /* bản 218: máy chủ thật chưa có thẻ KPI nào ⇒ S.cards không có, Hôm nay / Giao việc của người quản lý bị trắng */
   /* bổ sung văn bản lưu trữ + hiệu lực cho dữ liệu đã có (không xoá dữ liệu anh đang thử) */
   if(!S.cvHL && window.CV_LUU_TRU){ CV_LUU_TRU().forEach(c=>{ if(!S.cv.some(x=>x.id===c.id)) S.cv.push(c); });
     const c1=S.cv.find(c=>c.id==='cv1'), c2=S.cv.find(c=>c.id==='cv2'); if(c1&&c1.hieuLuc===undefined) c1.hieuLuc={tu:null,den:'2026-12-31',bai:null}; if(c2&&c2.hieuLuc===undefined) c2.hieuLuc={tu:'2027-01-01',den:null,bai:null}; S.cvHL=1; }
