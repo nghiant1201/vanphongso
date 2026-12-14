@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 232,
+   "ngay": "14/12/2026",
+   "tom": "Hướng dẫn: thêm tab 🆕 Mới cập nhật và bài chi tiết cho mọi thay đổi ngày 14/12.",
+   "muc": [
+    {
+     "l": "Hướng dẫn chi tiết các cập nhật",
+     "k": "chung",
+     "t": "Mục Hướng dẫn – quy định thêm tab 🆕 Mới cập nhật (tóm tắt bản 210 – 232); bài mới: ↘ Triển khai chỉ đạo, 🛡️ Phân quyền: xem và quản trị, 🏢 Sơ đồ tổ chức, 📥 Đọc thông báo (gom nhóm), ⚠ Báo “App trên máy này là bản cũ”; bổ sung bài Chat (❤️ 👍, Đã xem, ⏰ nhắc hẹn, ↕ Xếp, vuốt đóng ảnh), Lịch, Giao việc, Làm quen giao diện (☰ thu gọn menu), Không nhận được thông báo.",
+     "anh": {
+      "chung": "Mọi người tự đọc được tính năng mới"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Mở Hướng dẫn – quy định ⇒ tab 🆕 Mới cập nhật đứng đầu."
+    }
+   ]
+  },
+  {
    "ban": 231,
    "ngay": "14/12/2026",
    "tom": "Quản trị đơn vị tự đổi thứ tự, thêm, sửa tên đơn vị con trong sơ đồ tổ chức.",
