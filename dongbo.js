@@ -168,7 +168,7 @@ async function guiDB(){ if(DB.khoaGui || !DB.seq) return;   /* chưa kéo toàn 
   ds.forEach(m => { if(m.v===null) DB.choXoa.delete(m.k+DB_SEP+m.id); });
   datTTDB('gui'); let veLai = false;
   for(let i=0;i<ds.length;i+=400){ const lo = ds.slice(i,i+400);
-    const r = await apiDB('/api/gui', {json:{muc:lo}}); if(!r.ok) throw new Error(r.loi || 'gửi lỗi');
+    const r = await apiDB('/api/gui', {json:{muc:lo, pb:PB_APP}}); if(!r.ok){ if(r.banCu || /bản cũ/i.test(r.loi||'')) banCuDB(r.loi); throw new Error(r.loi || 'gửi lỗi'); }
     lo.forEach(m => { const key = m.k+DB_SEP+m.id; if(m.v===null){ delete DB.bam[key]; delete DB.sm[key]; DB.thay && DB.thay.delete(key); } else { DB.bam[key] = cur.get(key).h; thayDB(key); } });
     ghiPBDB(r.phienban);
     if(apBanMayDB(r.doi)) veLai = true;
@@ -177,6 +177,14 @@ async function guiDB(){ if(DB.khoaGui || !DB.seq) return;   /* chưa kéo toàn 
       if(ly.length) toast('⚠ ' + [...new Set(ly)].slice(0,2).join(' · ')); }
     if(r.quyen && DB.quyen && r.quyen!==DB.quyen) DB.canTaiLai = true; }
   ghiTTDB(); if(veLai){ luuCucBoDB(); lamMoiDB(); } }
+/* bản 222 (14/12/2026: tab admin mở từ trước bản 213 đẩy lại state cũ, ghi đè việc gỡ vai nghia.nt): mỗi lô gửi kèm pb = PB_APP;
+   máy chủ từ chối cả lô nếu thiếu / thấp hơn bản tối thiểu ⇒ máy này ngừng gửi, cập nhật app và tải lại trang (chống lặp: tối đa 1 lần / 60 giây). */
+function banCuDB(loi){ DB.khoaGui = true; toast('⚠ ' + (loi || 'App trên máy này là bản cũ') + ' – đang tải lại bản mới…');
+  let lan = 0; try{ lan = +sessionStorage.getItem('vps_tailai_bancu') || 0; }catch(e){}
+  if(Date.now() - lan < 60000) return; try{ sessionStorage.setItem('vps_tailai_bancu', Date.now()); }catch(e){}
+  const tai = () => location.reload();
+  try{ (navigator.serviceWorker && navigator.serviceWorker.getRegistration ? navigator.serviceWorker.getRegistration() : Promise.resolve(null))
+    .then(g => g && g.update()).catch(()=>{}).then(() => setTimeout(tai, 1500)); }catch(e){ setTimeout(tai, 1500); } }
 async function keoDB(){ const r = await apiDB('/api/thaydoi?tu='+DB.seq); if(!r.ok) throw new Error(r.loi||'kéo lỗi');
   if(r.doi!==DB.doi || DB.canTaiLai || (r.quyen && DB.quyen && r.quyen!==DB.quyen)){ DB.canTaiLai = false; await keoToanBoDB(); lamMoiDB(); return; }   // khôi phục toàn bộ / đổi tổ chức, quyền ⇒ lấy lại cả bộ
   let doi = false;
