@@ -7,7 +7,7 @@
    Hoá đơn điện tử XML (NĐ123): tự đọc ký hiệu, số, ngày, MST + tên người bán, tổng tiền; báo TRÙNG với hoá đơn đã đề nghị.
    Tạm ứng đã chi phải hoàn ứng trong S.dnttHanHU ngày (mặc định 30) – quá hạn thì nhắc. Sổ đề nghị riêng từng đơn vị (S.soDV[dv].tt). */
 const LOAI_TT = {tt:['💵','Thanh toán'], tu:['💼','Tạm ứng'], hu:['↩️','Hoàn ứng']};
-const BUOC_TT = {nd:'Người đề nghị', tp:'Trưởng phòng', kt:'Kế toán kiểm tra chứng từ', ktt:'Kế toán trưởng', gd:'Giám đốc đơn vị', tct:'Ban Tổng giám đốc'};
+const BUOC_TT = {nd:'Người đề nghị', tp:'Trưởng phòng', kt:'Kế toán kiểm tra chứng từ', ktt:'Kế toán trưởng', gd:'Giám đốc đơn vị', cap1:'Giám đốc đơn vị cấp 1', tct:'Ban Tổng giám đốc'};
 const DN = id => (S.dntt||[]).find(d=>d.id===id);
 const hanMucTT = () => S.dnttHanMuc||50000000;
 const hanHU = () => S.dnttHanHU||30;
@@ -52,7 +52,8 @@ function banTGD(dv){ const o=O(dv), p=o&&O(o.parent); return p&&p.loai==='Ngành
 function luongTT(d){ const dv=d.dv, r=[]; const them=(vai,u)=>{ if(u&&U(u)&&!r.some(x=>x.u===u)) r.push({vai,u,ky:null}); };
   them('nd',d.nguoiTao); const o=O(d.org); if(o&&o.loai==='Phòng') them('tp',o.head);
   them('kt',(keToanTT(dv)||{}).id); them('ktt',ketoanTruong(dv)); them('gd',O(dv).head);
-  if(dv!=='PT'&&(+d.soTien||0)>=hanMucTT()) them('tct',banTGD(dv)); return r; }
+  /* bản 186: đơn vị ĐỘC LẬP (pháp nhân riêng) tự chủ – dừng ở Giám đốc đơn vị, không trình Ban TGĐ; đơn vị PHỤ THUỘC cấp 2 trình thêm GĐ cấp 1 trước */
+  const od=O(dv); if(dv!=='PT'&&!(od&&od.hachToan==='doclap')&&(+d.soTien||0)>=hanMucTT()){ const t=capTrenCua(od); if(t) them('cap1',t.head); them('tct',banTGD(dv)); } return r; }
 const nguoiChiTT = d => [...new Set([(keToanTT(d.dv)||{}).id, ketoanTruong(d.dv)].filter(Boolean))];
 const laNguoiChi = (d,u=S.me) => nguoiChiTT(d).includes(u) || laQuanTri(U(u));
 const buocHT = d => d.status==='trinh' ? d.luong[d.buoc] : null;
@@ -392,7 +393,7 @@ function moLapTT(pre,id){ const cu=id?DN(id):null, me=toi();
 function docLapTT(){ const g=k=>$('#lt-'+k); if(g('nd')) LT.noiDung=g('nd').value; if(g('dg')) LT.dienGiai=g('dg').value; if(g('tien')) LT.soTien=docSo(g('tien').value); if(g('ncc')) LT.ncc=g('ncc').value; if(g('han')) LT.hanTT=g('han').value; if(g('tu')) LT.tuUng=g('tu').value||null; }
 /* bản 118 (anh góp ý 08/12/2026: "chữ nhiều quá rối, thấy được luôn luồng duyệt"): hộp Lập gom 2 khối, luồng duyệt lên ĐẦU hộp (tự đổi khi gõ số tiền),
    chuỗi luồng dùng chung cho ngăn chi tiết (có ✓ đã ký / ⏳ đang chờ). Lời dặn rút còn 1 dòng ngắn. */
-const VAI_NGAN_TT = {nd:'Người đề nghị', tp:'Trưởng phòng', kt:'Kế toán', ktt:'KT trưởng', gd:'Giám đốc', tct:'Ban TGĐ'};
+const VAI_NGAN_TT = {nd:'Người đề nghị', tp:'Trưởng phòng', kt:'Kế toán', ktt:'KT trưởng', gd:'Giám đốc', cap1:'GĐ cấp 1', tct:'Ban TGĐ'};
 const tenLB = u => { const n=(U(u)||{}).name||''; return n.split(' ').slice(-2).join(' '); };
 /* bản 119: chuỗi luồng dùng chung (tờ trình, đề xuất) – ds=[{c:'xong|dang|thieu|do',so,ten,vai,title}] */
 function chuoiLB(ds,ghi){ return `<div class="lb-dau"><b>🔀 Luồng duyệt</b>${ghi?` <span class="lb-ghi">· ${ghi}</span>`:''}</div><div class="lb-ds">${ds.map(x=>`<span class="lb ${x.c||''}" title="${esc(x.title||'')}"><span class="lb-so">${x.so}</span><span class="lb-chu"><b>${esc(x.ten)}</b><span>${esc(x.vai)}</span></span></span>`).join('<span class="lb-mui">›</span>')}</div>`; }
@@ -402,7 +403,7 @@ function chuoiLuongTT(l,d,xem){ const st=d.status;
     return o(xong?'xong':dang?'dang':'', xong?'✓':dang?'⏳':i+1, tenLB(b.u), VAI_NGAN_TT[b.vai]||b.vai, ((U(b.u)||{}).name||'')+' – '+(BUOC_TT[b.vai]||'')+(xong?' · đã ký '+gioVN(b.ky.at):dang?' · đang chờ ký':'')); });
   const chi = xem&&st==='dachi' ? 'xong' : xem&&st==='duyet' ? 'dang' : '';
   ds.push(o(chi, chi==='xong'?'✓':chi==='dang'?'⏳':'💵', 'Kế toán', d.loai==='hu'?'quyết toán':'chi tiền', 'Kế toán '+(d.loai==='hu'?'quyết toán tạm ứng':'chi tiền')));
-  const hm=hanMucTT(), them = !xem&&d.dv!=='PT'&&!l.some(b=>b.vai==='tct') ? ` <span class="lb-ghi">· từ ${hm%1e6?tien(hm):(hm/1e6).toLocaleString('vi-VN')+' triệu'} thêm Ban TGĐ</span>` : '';
+  const hm=hanMucTT(), them = !xem&&d.dv!=='PT'&&(O(d.dv)||{}).hachToan!=='doclap'&&!l.some(b=>b.vai==='tct') ? ` <span class="lb-ghi">· từ ${hm%1e6?tien(hm):(hm/1e6).toLocaleString('vi-VN')+' triệu'} thêm Ban TGĐ</span>` : '';
   return `<div class="lb-dau"><b>🔀 Luồng duyệt</b>${them}</div><div class="lb-ds">${ds.join('<span class="lb-mui">›</span>')}</div>`; }
 function doiTienLapTT(el){ const n=docSo(el.value); $('#lt-tien-chu').textContent=n?tien(n):''; LT.soTien=n; const b=$('#lt-luong'); if(b) b.innerHTML=chuoiLuongTT(luongTT(LT),LT); }
 function veLapTT(){ const tuDS=(S.dntt||[]).filter(d=>d.nguoiTao===S.me&&choHU(d)), l=luongTT(LT);
@@ -480,7 +481,7 @@ function diTruTT(){ S.dntt=S.dntt||[]; S.ttr=S.ttr||[];
   if(typeof diTruTTr==='function') diTruTTr(); }
 
 /* bản 41: đề nghị thanh toán đang ở bước nào */
-const NHAN_GD_TT = {tp:'Trưởng phòng', kt:'Kế toán kiểm tra', ktt:'Kế toán trưởng', gd:'Giám đốc', tct:'Ban TGĐ'};
+const NHAN_GD_TT = {tp:'Trưởng phòng', kt:'Kế toán kiểm tra', ktt:'Kế toán trưởng', gd:'Giám đốc', cap1:'GĐ cấp 1', tct:'Ban TGĐ'};
 function gdTT(d){ if(d.status==='huy') return null; const L=(d.luong&&d.luong.length?d.luong:luongTT(d)).filter(b=>b.vai!=='nd');
   const chi=d.loai==='hu'?'Quyết toán':'Chi tiền', buoc=['Lập đề nghị',...L.map(b=>NHAN_GD_TT[b.vai]||b.vai),chi].concat(d.loai==='tu'?['Hoàn ứng']:[]), iChi=1+L.length;
   if(d.status==='nhap'||d.status==='tralai') return {buoc,i:0,ghi:d.status==='tralai'?(d.traLai&&d.traLai.giu?'bị trả lại – bổ sung hoá đơn / chứng từ':'bị trả lại – người đề nghị sửa'):'bản nháp',do:d.status==='tralai'};

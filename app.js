@@ -3,7 +3,7 @@ let KEY = 'vanphongso_banmau';   // bản máy chủ: dongbo.js đổi thành kh
 /* PB_APP = số phiên bản app (khớp tên bộ nhớ đệm trong sw.js: vps-banmau-<PB_APP>). Cập nhật app KHÔNG xoá dữ liệu đang thử:
    chỉ tạo dữ liệu mẫu khi máy CHƯA có dữ liệu; phần mới thêm bằng các bước bổ sung trong taiDuLieu();
    trước mỗi lần lên bản mới, giữ 1 bản dữ liệu cũ ở KEY+'_truoc_capnhat' để khôi phục nếu cần. */
-const PB_APP = 185, PB_DL = 8;
+const PB_APP = 186, PB_DL = 8;
 /* bản 56: lời chào theo giới tính — u.gt (nam / nu) ghi ở Sửa tài khoản; người mẫu có sẵn bảng dưới */
 const GT_MAU = {u1:'nam',u2:'nu',u3:'nam',u4:'nam',u5:'nu',u6:'nam',u7:'nu',u8:'nam',u9:'nu',u10:'nam',u11:'nam',u12:'nu',u13:'nam',u14:'nu',u15:'nam',u16:'nu',u17:'nam',u18:'nu',u19:'nam',u20:'nu',
                  u21:'nu',u22:'nu',u23:'nam',u24:'nam',u25:'nu',u26:'nu',u27:'nu',u28:'nu'};
@@ -105,7 +105,17 @@ function cayDuoi(id){ const r=[id]; con(id).forEach(c=>r.push(...cayDuoi(c.id)))
 const donViDungDau = uidv => S.org.filter(o=>o.head===uidv);
 /* bản 62: PHỤ TRÁCH — o.phuTrach=[{u,ten}] (VD Phó TGĐ phụ trách P.Kế toán, P.Đầu tư): người phụ trách quản lý cả nhánh như trưởng (xem / giao việc, KPI) */
 const phuTrachCua = uidv => S.org.filter(o=>(o.phuTrach||[]).some(x=>x.u===uidv));
-function phamVi(uidv){ const u=U(uidv); if(laQuanTri(u)) return S.org.map(o=>o.id); const s=new Set(); donViDungDau(uidv).concat(phuTrachCua(uidv)).forEach(o=>cayDuoi(o.id).forEach(x=>s.add(x))); return [...s]; }
+/* bản 186 (anh chốt 14/12/2026): ĐƠN VỊ CẤP 2 – o.capTren = id đơn vị cấp 1 quản lý (sơ đồ vẫn đặt đơn vị cấp 2 dưới NGÀNH, o.parent không đổi).
+   CHỈ Ban giám đốc cấp 1 (trưởng / phó / phụ trách đơn vị cấp 1) thấy cấp 2 để chỉ đạo: việc, công văn, đề nghị, đề xuất, nghỉ phép của cấp 2.
+   Văn thư, sổ công văn, quản trị tài khoản, luồng duyệt của cấp 2 VẪN ĐỘC LẬP (không đi theo cayDuoi của cấp 1).
+   o.hachToan = 'phuthuoc' (hạch toán 136/336 với Tổng công ty) | 'doclap' (pháp nhân riêng); o.mst = mã số thuế. */
+const capTrenCua = o => { o=typeof o==='string'?O(o):o; const t=o&&o.capTren&&o.capTren!==o.id?O(o.capTren):null; return t||null; };
+const dvCap2Cua = oid => S.org.filter(o=>o.capTren===oid&&o.id!==oid);
+const capDV = o => capTrenCua(o)?2:1;
+const TEN_HACH_TOAN = {phuthuoc:'Phụ thuộc (hạch toán 136/336)', doclap:'Độc lập (pháp nhân riêng)'};
+function phamVi(uidv){ const u=U(uidv); if(laQuanTri(u)) return S.org.map(o=>o.id); const s=new Set(); donViDungDau(uidv).concat(phuTrachCua(uidv)).forEach(o=>cayDuoi(o.id).forEach(x=>s.add(x)));
+  S.org.forEach(o=>{ const c2=dvCap2Cua(o.id); if(c2.length&&(o.head===uidv||(o.phuTrach||[]).some(x=>x.u===uidv)||truongPho(o.id).includes(uidv))) c2.forEach(c=>cayDuoi(c.id).forEach(x=>s.add(x))); });   /* bản 186 */
+  return [...s]; }
 /* bản 114 (UAT anh Vũ, anh chốt 08/12/2026): CHỈ ĐẠO chỉ dành cho người có cấp dưới – trưởng / phó / phụ trách đơn vị, lãnh đạo, quản trị.
    Nhân viên vẫn giao việc cho đồng nghiệp bằng “＋ Giao việc”. Máy chủ kiểm lại bằng chính hàm này (loiTaoMuc). */
 let _cdNho={k:'',v:false,t:0};   /* vẽ chat gọi cho từng tin – nhớ 2 giây */
