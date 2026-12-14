@@ -1638,3 +1638,10 @@ body:has(#chat-o) .tl-nut{bottom:calc(170px + env(safe-area-inset-bottom))}
 .cay .nut-cay.co-moi .ten-cay{font-weight:800}
 .cay .nut-cay .ten-cay{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-width:700px){ .dau-ct{padding:12px 6px;font-size:17px} }
+
+/* bản 184: câu hỏi gợi ý trợ lý PTB chia nhóm, gọn */
+.tl-nhom{display:flex;flex-direction:column;gap:10px;margin-top:4px}
+.tl-nhom-ten{font-weight:800;font-size:13.5px;margin:0 0 4px 2px}
+.tl-nhom .tl-goiy{gap:6px}
+.tl-nhom .tl-goiy .nut{padding:6px 12px;font-size:14.5px;border-radius:16px;line-height:1.3}
+@media (max-width:700px){ .tl-nhom .tl-goiy .nut{font-size:15.5px;padding:8px 12px} }

@@ -39,11 +39,21 @@ function lamMoiTL(){ if(TL_AI.ab) TL_AI.ab.abort(); TL_AI.ds=[]; TL_AI.dang=fals
 /* hiển thị: thoát HTML, **đậm**, xuống dòng, [[loại:id|nhãn]] thành liên kết mở hồ sơ */
 function dinhDangTL(t){ return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')
   .replace(/\[\[(tt|tr|dx|cv|viec|hd|tin):([A-Za-z0-9_.-]{1,60})\|([^\]]{1,80})\]\]/g,(_,k,id,nh)=>`<a class="tl-lk" onclick="moHoSoTL('${k}','${id}')">${nh}</a>`).replace(/\n/g,'<br>'); }
+/* bản 184 (anh 14/12/2026: "sắp xếp câu hỏi cho gọn lại"): câu hỏi gợi ý chia nhóm, mỗi nhóm 1 dòng tiêu đề nhỏ + các nút gọn.
+   Chữ câu hỏi giữ nguyên PTB_GOI_Y (ptb.js trả lời theo đúng câu); câu mới thêm vào PTB_GOI_Y mà chưa xếp nhóm thì rơi vào nhóm "Khác". */
+const NHOM_GOI_Y_TL = [['✅','Công việc',['Công việc hôm nay của tôi','Tôi có việc nào quá hạn?','Việc tôi đã giao']],
+  ['📄','Văn bản',['Văn bản chờ tôi xử lý','Tờ trình của tôi đang ở đâu?']],
+  ['📅','Lịch & chat',['Lịch tuần này','Tin chat chưa đọc','Ai nhắc tôi hôm nay?']],
+  ['❓','Hướng dẫn',['Cách trình ký văn bản']]];
+const nutGoiYTL = g => `<button class="nut" onclick="guiTL(${esc(JSON.stringify(g))})">${esc(g)}</button>`;
+function nhomGoiYTL(){ const co=new Set(NHOM_GOI_Y_TL.flatMap(n=>n[2])), khac=(typeof PTB_GOI_Y!=='undefined'?PTB_GOI_Y:[]).filter(g=>!co.has(g));
+  const ds=NHOM_GOI_Y_TL.map(n=>[n[0],n[1],n[2].filter(g=>typeof PTB_GOI_Y==='undefined'||PTB_GOI_Y.includes(g))]).concat(khac.length?[['💡','Khác',khac]]:[]).filter(n=>n[2].length);
+  return `<div class="tl-nhom">${ds.map(([ic,ten,cs])=>`<div class="tl-nhom-dong"><div class="tl-nhom-ten">${ic} ${ten}</div><div class="tl-goiy">${cs.map(nutGoiYTL).join('')}</div></div>`).join('')}</div>`; }
 function veDsTL(){ const ds=$('#tl-ds'); if(!ds) return; const me=U(S.me);
   ds.innerHTML = TL_AI.ds.length ? TL_AI.ds.map(x=>(x.role==='user'?`<div class="tl-tin toi">${esc(x.content)}</div>`:`<div class="tl-hang"><img class="ptb-anh" src="ptb.svg" alt=""><div class="tl-tin">${dinhDangTL(x.content||'…')}</div></div>`)).join('')
       + (!TL_AI.s&&typeof PTB_GOI_Y!=='undefined' ? `<div class="tl-goiy">${PTB_GOI_Y.filter(g=>g!==(TL_AI.ds[TL_AI.ds.length-2]||{}).content).slice(0,4).map(g=>`<button class="nut" onclick="guiTL(${esc(JSON.stringify(g))})">${esc(g)}</button>`).join('')}</div>` : '')   /* bản 145: câu hỏi nhanh sau mỗi trả lời */
-    : `<div class="tl-chao"><img class="ptb-anh lon" src="ptb.svg" alt="">Chào <b>${esc(me?me.name:'')}</b>. PTB trả lời từ dữ liệu anh/chị <b>được quyền xem</b>: công việc, văn bản, tờ trình, việc chờ xử lý, lịch, và cách dùng app. Bấm một câu bên dưới hoặc gõ câu hỏi.</div>
-       <div class="tl-goiy">${(TL_AI.s?TL_GOI_Y:PTB_GOI_Y).map(g=>`<button class="nut" onclick="guiTL(${esc(JSON.stringify(g))})">${esc(g)}</button>`).join('')}</div>`;
+    : `<div class="tl-chao"><img class="ptb-anh lon" src="ptb.svg" alt="">Chào <b>${esc(me?me.name:'')}</b>. Hỏi PTB về việc, văn bản, lịch, chat – chỉ trong phạm vi anh/chị <b>được quyền xem</b>. Bấm một câu hoặc gõ câu hỏi.</div>
+       ${TL_AI.s?`<div class="tl-goiy">${TL_GOI_Y.map(nutGoiYTL).join('')}</div>`:nhomGoiYTL()}`;
   ds.scrollTop=ds.scrollHeight; const g=$('#tl-gui'); if(g) g.textContent=TL_AI.dang?'■ Dừng':'Gửi'; }
 function moHoSoTL(k,id){
   if(k==='viec'){ if(!S.tasks.some(t=>t.id===id)){ toast('Không tìm thấy việc này'); return; } if(innerWidth<768) dongTL(); moViec(id); return; }
