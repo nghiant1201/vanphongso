@@ -86,11 +86,12 @@ function trangChat(){
   <div class="chat-ben the">${bangAnhDD()}${typeof bangDayTB==='function'?bangDayTB():''}
     <button class="nut chinh to" style="width:100%" onclick="moNhanToi()">🔍 Tìm người, đơn vị để nhắn</button>
     ${ghim.length?mucCT('ghim','⭐','Hay vào',ghim,`<div class="cay">${ghim.map(c=>muc(c,icKenh(c),tenKenh(c))).join('')}</div>`,'',true):''}
+    ${''/* bản 211 (anh 14/12/2026: "đưa nhóm và chat riêng lên trên cùng"): Nhóm + Chat riêng ngay dưới nút Tìm, rồi Đơn vị & phòng ban, Liên hệ */}
+    ${mucCT('nhom','👥','Nhóm',nhoms,nhoms.length?`<div class="cay">${xepMoi(nhoms).map(c=>muc(c,'👥',tenKenh(c))).join('')}</div>`:'<div class="ghi-chu">Chưa có nhóm. Tạo nhóm để mời người ở nhiều đơn vị.</div>',`<button class="nut nho" onclick="event.stopPropagation();moNhom()">＋ Tạo nhóm</button>`,true)}
+    ${mucCT('rieng','👤','Chat riêng',rieng,rieng.length?`<div class="cay">${xepMoi(rieng).map(mucRieng).join('')}</div>`:'<div class="ghi-chu">Bấm “🔍 Tìm người, đơn vị để nhắn” và gõ tên người.</div>','',true)}
     ${(()=>{ /* bản 187: đưa lên TRÊN Liên hệ (anh 14/12/2026) · bản 154: "Đơn vị & phòng ban" MẶC ĐỊNH THU GỌN mỗi lần vào – bấm tiêu đề để mở (UI.chatCayMo, không nhớ qua lần mở app) */
       const kd=ks.filter(c=>c.startsWith('k:')); return mucCT('cay','🏢','Đơn vị & phòng ban',kd,`<div class="cay">${cay(GOC_TC())}</div>`,'',!!UI.chatCayMo,'UI.chatCayMo='+!UI.chatCayMo+';ve()'); })()}
     ${veLienHeBen()}
-    ${mucCT('nhom','👥','Nhóm',nhoms,nhoms.length?`<div class="cay">${xepMoi(nhoms).map(c=>muc(c,'👥',tenKenh(c))).join('')}</div>`:'<div class="ghi-chu">Chưa có nhóm. Tạo nhóm để mời người ở nhiều đơn vị.</div>',`<button class="nut nho" onclick="event.stopPropagation();moNhom()">＋ Tạo nhóm</button>`,true)}
-    ${mucCT('rieng','👤','Chat riêng',rieng,rieng.length?`<div class="cay">${xepMoi(rieng).map(mucRieng).join('')}</div>`:'<div class="ghi-chu">Bấm “🔍 Tìm người, đơn vị để nhắn” và gõ tên người.</div>','',true)}
   </div>
   <div class="chat-giua the">
     <div class="chat-dau"><button class="nut-lui chi-dt" onclick="UI.chatXem='ds';ve()">‹</button><div style="min-width:0"><div class="chat-ten">${icKenh(ch)} ${esc(tenKenh(ch))}</div><a class="an-dt so-tv" onclick="moKhoChat(UI.chatKho==='tv'?null:'tv')" title="Xem danh sách người trong ${ch.startsWith('n:')?'nhóm':'kênh'}">${phuDe[0]}</a><a class="chi-dt so-tv" onclick="moKhoChat(UI.chatKho==='tv'?null:'tv')">${phuDe[1]}</a></div>

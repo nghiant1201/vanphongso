@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 211,
+   "ngay": "14/12/2026",
+   "tom": "Chat: Nhóm và Chat riêng lên trên cùng danh sách.",
+   "muc": [
+    {
+     "l": "Thứ tự danh sách chat",
+     "k": "chat",
+     "t": "Cột trái chat: nút Tìm → (Hay vào) → Nhóm → Chat riêng → Đơn vị & phòng ban → Liên hệ.",
+     "anh": {
+      "chat": "Nhóm, chat riêng dễ thấy hơn"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Mở Chat ⇒ Nhóm, Chat riêng nằm ngay dưới nút Tìm."
+    }
+   ]
+  },
+  {
    "ban": 210,
    "ngay": "14/12/2026",
    "tom": "Chat: thả tim / like, xem ai đã đọc, nhắc hẹn như Zalo.",
