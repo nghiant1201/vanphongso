@@ -1687,3 +1687,33 @@ a.da-xem{color:inherit;text-decoration:underline dotted;cursor:pointer}
  body.thu-ben .menu a .sap{position:absolute;top:2px;right:5px;font-size:10.5px;padding:0 5px;margin:0;line-height:16px}
  body.thu-ben .menu .nhom{font-size:0;padding:0;margin:8px 12px;border-top:1px solid #2b5670}
  body.thu-ben .logo{font-size:0;justify-content:center;padding:12px 6px} body.thu-ben .logo img{max-width:48px;height:auto;max-height:36px;object-fit:contain} body.thu-ben .chan-ben{display:none} }
+
+/* bản 233 (anh 14/12/2026: "phần này làm sao gọn hoặc làm nhỏ ghim lại để màn hình chat nhiều"): đầu hội thoại 1 hàng thấp, nút chỉ biểu tượng (rê chuột / giữ hiện tên); băng ghim 1 dòng, ▾ xổ */
+.chat-dau{flex-wrap:nowrap;gap:8px;padding:6px 12px}
+.chat-dau>div:nth-child(2){display:flex;align-items:baseline;gap:8px;flex:1 1 auto;min-width:0}
+.chat-dau .chat-ten{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:0}
+.chat-dau a.so-tv{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:0}
+.chat-dau .phai{flex-wrap:nowrap;gap:0;flex:0 0 auto}
+.chat-dau .phai .nut{padding:2px 6px;min-height:32px;min-width:32px;font-size:17px;border:0;background:transparent;border-radius:8px}
+.chat-dau .phai .nut:hover{background:var(--chinh-nhat)}
+.chat-dau .phai .nut.chinh{background:var(--chinh-nhat);color:inherit}
+.chat-dau .phai .an-dt{display:none}
+.chat-ghim.ghim-gon{padding:3px 12px;font-size:13.5px;line-height:1.35;white-space:normal}
+.ghim-dau{display:flex;align-items:center;gap:6px;white-space:nowrap;min-width:0}
+.ghim-dau[onclick]{cursor:pointer}
+.ghim-dau a{overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto;cursor:pointer}
+.ghim-xo{margin-left:auto;font-weight:800;padding:0 4px}
+.ghim-ds{display:none;flex-direction:column;gap:2px;padding:2px 0 3px 2px}
+.chat-ghim.mo .ghim-ds{display:flex}
+.ghim-ds a{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+
+.chat-dau{position:relative}
+.chat-dau .nk-them{display:none}
+@media (max-width:700px){
+  /* điện thoại: chỉ 🔍 🗂️ hiện; các nút khác gom vào ⋯ (bấm mở bảng có tên nút) */
+  .chat-dau .nk-them{display:inline-flex;align-items:center;justify-content:center;padding:2px 8px;min-height:32px;min-width:32px;font-size:19px;font-weight:800;border:0;background:transparent;border-radius:8px}
+  .chat-dau .phai:not(.mo-them) .nut:not(.nk-tim):not(.nk-kho){display:none}
+  .chat-dau .phai.mo-them{position:absolute;right:6px;top:calc(100% + 2px);z-index:30;flex-direction:column;align-items:stretch;background:#fff;border:1px solid var(--vien);border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.18);padding:4px;min-width:200px}
+  .chat-dau .phai.mo-them .nut{justify-content:flex-start;text-align:left;font-size:15px;padding:8px 10px;order:0!important;color:#111}
+  .chat-dau .phai.mo-them .an-dt{display:inline!important}
+}

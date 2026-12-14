@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 233,
+   "ngay": "14/12/2026",
+   "tom": "Đầu khung chat gọn 1 hàng, tin ghim thu về 1 dòng – màn hình chat rộng hơn.",
+   "muc": [
+    {
+     "l": "Đầu khung chat gọn",
+     "k": "chat",
+     "t": "Tên kênh + số người 1 hàng thấp; nút chỉ còn biểu tượng (rê chuột xem tên); băng tin ghim 1 dòng (tin ghim mới nhất), ▾ xổ cả danh sách, nhớ thu / mở theo máy; điện thoại gom ☆ 🔔 📌 (và nút nhóm) vào ⋯. Đầu khung từ ~150px còn ~70px.",
+     "anh": {
+      "chat": "Thấy nhiều tin hơn"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Mở kênh có 2+ tin ghim: 1 dòng 📍 N tin ghim, bấm ▾ xổ ra."
+    }
+   ]
+  },
+  {
    "ban": 232,
    "ngay": "14/12/2026",
    "tom": "Hướng dẫn: thêm tab 🆕 Mới cập nhật và bài chi tiết cho mọi thay đổi ngày 14/12.",
