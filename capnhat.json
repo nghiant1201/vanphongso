@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 219,
+   "ngay": "14/12/2026",
+   "tom": "Quyền hệ thống chỉ có hiệu lực với Phòng CNTT và tài khoản admin.",
+   "muc": [
+    {
+     "l": "Giới hạn quyền hệ thống",
+     "k": "qt",
+     "t": "Xem & điều hành toàn hệ thống, Quản lý tài khoản toàn hệ thống, Sao lưu – khôi phục chỉ có hiệu lực với người thuộc Phòng Công nghệ thông tin (kể cả kiêm nhiệm) và tài khoản admin; gán cho người ngoài thì không có tác dụng. Đơn vị đổi được ở Quản trị → Tài khoản & phân quyền → Vai trò; khung đỏ liệt kê người đang giữ mà không có hiệu lực. Sửa sơ đồ tổ chức của quản trị đơn vị giữ nguyên.",
+     "anh": {
+      "qt": "BGĐ, Ban KPI không còn quyền quản trị toàn hệ thống"
+     },
+     "dl": "Thêm cauHinhQT.dv khi quản trị đổi đơn vị.",
+     "kt": "Phó TGĐ có vai BGĐ ⇒ không vào được quản lý tài khoản toàn hệ thống; TP CNTT vẫn được."
+    }
+   ]
+  },
+  {
    "ban": 218,
    "ngay": "14/12/2026",
    "tom": "Sửa trang Hôm nay / Giao việc bị trắng khi máy chủ chưa có thẻ KPI",

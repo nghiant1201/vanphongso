@@ -379,7 +379,17 @@ function xemNguoiKenh(id){ const o=O(id), ds=thanhVienDV(id).map(U).sort((a,b)=>
 function tabVaiTro(){ const sua=laQTHT(); UI.vtXem=UI.vtXem||'vai';
   const seg=[['vai','🛡️ Theo vai trò'],['nguoi','👤 Tra quyền theo người'],['bang','▦ Bảng tổng']].map(([k,t])=>`<button class="nut ${UI.vtXem===k?'chinh':''}" onclick="UI.vtXem='${k}';ve()">${t}</button>`).join('');
   setTimeout(()=>{ if($('#vt-goiy')) veGoiYVai(UI.vtChon); if($('#vtn-goiy')) veGoiYNguoi(); },0);
-  return `<div class="hang vt-seg">${seg}</div>`+({vai:vtTheoVai,nguoi:vtTheoNguoi,bang:vtBang}[UI.vtXem]||vtTheoVai)(sua)+vtViTri(); }
+  return `<div class="hang vt-seg">${seg}</div>`+vtQTHT(sua)+({vai:vtTheoVai,nguoi:vtTheoNguoi,bang:vtBang}[UI.vtXem]||vtTheoVai)(sua)+vtViTri(); }
+/* bản 218: khung "Quyền hệ thống chỉ cho đơn vị quản trị" – chọn đơn vị, liệt kê người giữ vai có quyền hệ thống nhưng KHÔNG có hiệu lực */
+function vtQTHT(sua){ const dv=dvQTHT(), c=S.cauHinhQT||{}, ten=k=>(QUYEN.find(q=>q[0]===k)||[,k])[1];
+  const ngoai=S.users.filter(u=>u.trangThai!=='khoa'&&vaiCua(u).some(v=>v.quyen.some(k=>Q_HT.includes(k)))&&!trongDVQTHT(u));
+  const chon=sua&&laQTHT()?`<select class="o-nhap" style="max-width:340px" onchange="doiDVQTHT(this.value)"><option value="*" ${c.dv==='*'?'selected':''}>Không giới hạn (ai được gán đều dùng được)</option>${S.org.filter(o=>o.loai!=='Khối').map(o=>`<option value="${o.id}" ${dv===o.id?'selected':''}>${esc(tenNgan(o))}</option>`).join('')}</select>`:`<b>${dv?esc(tenNgan(O(dv))):'không giới hạn'}</b>`;
+  return `<div class="the" style="margin:8px 0;border-left:4px solid #c62828"><b>🔒 Quyền hệ thống chỉ có hiệu lực với người thuộc:</b> ${chon} <b>và tài khoản admin</b> (kể cả người kiêm nhiệm ở đơn vị này).
+    <div style="margin-top:4px">Gồm: ${Q_HT.map(k=>'<b>'+esc(ten(k))+'</b>').join(', ')}. Gán cho người ngoài đơn vị này thì <b>không có tác dụng</b>.</div>
+    ${dv&&ngoai.length?`<div style="margin-top:4px"><b>Đang giữ nhưng không có hiệu lực (${ngoai.length}):</b> ${ngoai.map(u=>esc(u.name)).join(', ')}</div>`:''}</div>`; }
+function doiDVQTHT(v){ if(!laQTHT()){ toast('Chỉ quản trị hệ thống đổi được'); return; } const cu=dvQTHT();
+  S.cauHinhQT=Object.assign({},S.cauHinhQT||{},{dv:v}); if(!laQTHT()){ S.cauHinhQT.dv=cu||'*'; toast('Bạn không thuộc đơn vị này – sẽ mất quyền quản trị. Chọn đơn vị có bạn.'); ve(); return; }
+  ghiNK('Quyền hệ thống chỉ có hiệu lực với: '+(v==='*'?'không giới hạn':tenNgan(O(v)))); luu(); ve(); toast('Đã lưu'); }
 const demVai = v => S.users.filter(u=>(u.vai||[]).includes(v.id)).length;
 function vtNhomQuyen(co, sua, onDoi, nguon){ const khac=QUYEN.map(q=>q[0]).filter(k=>!NHOM_QUYEN.some(n=>n[1].includes(k)));
   return NHOM_QUYEN.concat(khac.length?[['Khác',khac]]:[]).map(([ten,ks])=>`<div class="vt-nhom"><div class="vt-nhom-t">${ten}</div>${ks.map(k=>{ const q=QUYEN.find(x=>x[0]===k); if(!q) return ''; const c=co(k);

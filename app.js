@@ -3,7 +3,7 @@ let KEY = 'vanphongso_banmau';   // bản máy chủ: dongbo.js đổi thành kh
 /* PB_APP = số phiên bản app (khớp tên bộ nhớ đệm trong sw.js: vps-banmau-<PB_APP>). Cập nhật app KHÔNG xoá dữ liệu đang thử:
    chỉ tạo dữ liệu mẫu khi máy CHƯA có dữ liệu; phần mới thêm bằng các bước bổ sung trong taiDuLieu();
    trước mỗi lần lên bản mới, giữ 1 bản dữ liệu cũ ở KEY+'_truoc_capnhat' để khôi phục nếu cần. */
-const PB_APP = 218, PB_DL = 8;
+const PB_APP = 219, PB_DL = 8;
 /* bản 56: lời chào theo giới tính — u.gt (nam / nu) ghi ở Sửa tài khoản; người mẫu có sẵn bảng dưới */
 const GT_MAU = {u1:'nam',u2:'nu',u3:'nam',u4:'nam',u5:'nu',u6:'nam',u7:'nu',u8:'nam',u9:'nu',u10:'nam',u11:'nam',u12:'nu',u13:'nam',u14:'nu',u15:'nam',u16:'nu',u17:'nam',u18:'nu',u19:'nam',u20:'nu',
                  u21:'nu',u22:'nu',u23:'nam',u24:'nam',u25:'nu',u26:'nu',u27:'nu',u28:'nu'};
@@ -108,7 +108,16 @@ function docSo(s){ if(s==null) return null; s=String(s).trim().replace(/\s/g,'')
 const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2,5);
 /* quyền = hợp các vai trò được gán (xem taikhoan.js); tài khoản khoá thì không có quyền gì */
 const vaiCua = u => ((u&&u.vai)||[]).map(id=>(S.vaiTro||[]).find(v=>v.id===id)).filter(Boolean);
-function coQuyen(u,k){ if(typeof u==='string') u=U(u); return !!u && u.trangThai!=='khoa' && vaiCua(u).some(v=>v.quyen.includes(k)); }
+/* bản 219 (anh 14/12/2026: "những ông này thực ra ko biết gì hệ thống để quản trị … quyền này chỉ để cho tp CNTT và admin hoặc gán ai phòng CNTT được làm"):
+   QUYỀN HỆ THỐNG (Q_HT) chỉ có hiệu lực với người thuộc ĐƠN VỊ QUẢN TRỊ HỆ THỐNG (mặc định Phòng Công nghệ thông tin, kể cả kiêm nhiệm)
+   và tài khoản admin. Gán vai có quyền này cho người ngoài ⇒ không có tác dụng. Đơn vị đổi được ở Quản trị → Vai trò (S.cauHinhQT.dv);
+   chọn "không giới hạn" (dv='*') ⇒ như cũ. Máy chủ dùng chính coQuyen ⇒ luật máy chủ cũng theo. */
+const Q_HT = ['xemTatCa','taiKhoan','saoLuu'];   /* toChuc KHÔNG vào: quản trị đơn vị cần sửa sơ đồ trong đơn vị mình */
+function dvQTHT(){ const c=S.cauHinhQT||{}; if(c.dv==='*') return null; const id=c.dv||((S.org||[]).find(o=>/công nghệ thông tin/i.test(o.name||''))||{}).id; return id&&O(id)?id:null; }
+function trongDVQTHT(u){ if(!u) return false; if(u.tk==='admin'||u.id==='uadmin') return true; const dv=dvQTHT(); if(!dv) return true;
+  const thuoc=id=>{ let o=O(id), n=0; while(o&&n++<30){ if(o.id===dv) return true; o=O(o.parent); } return false; };
+  if(thuoc(u.org)) return true; return kiemNhiem(u.id).some(k=>k.o&&thuoc(k.o.id)); }
+function coQuyen(u,k){ if(typeof u==='string') u=U(u); return !!u && u.trangThai!=='khoa' && vaiCua(u).some(v=>v.quyen.includes(k)) && (!Q_HT.includes(k) || trongDVQTHT(u)); }
 const laQuanTri = u => coQuyen(u,'xemTatCa');
 /* bản 192 (anh 14/12/2026 "chỉnh theo thứ tự"): con của 1 đơn vị xếp: Khối (Cơ quan Công ty) trước, rồi Ngành theo thứ tự
    Gỗ → Đá → Ô tô → Bất động sản → Viên nén (ngành mới chưa có trong danh sách xếp sau, theo thứ tự tạo); phòng / đơn vị khác giữ thứ tự tạo. */
