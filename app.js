@@ -3,7 +3,7 @@ let KEY = 'vanphongso_banmau';   // bản máy chủ: dongbo.js đổi thành kh
 /* PB_APP = số phiên bản app (khớp tên bộ nhớ đệm trong sw.js: vps-banmau-<PB_APP>). Cập nhật app KHÔNG xoá dữ liệu đang thử:
    chỉ tạo dữ liệu mẫu khi máy CHƯA có dữ liệu; phần mới thêm bằng các bước bổ sung trong taiDuLieu();
    trước mỗi lần lên bản mới, giữ 1 bản dữ liệu cũ ở KEY+'_truoc_capnhat' để khôi phục nếu cần. */
-const PB_APP = 199, PB_DL = 8;
+const PB_APP = 201, PB_DL = 8;
 /* bản 56: lời chào theo giới tính — u.gt (nam / nu) ghi ở Sửa tài khoản; người mẫu có sẵn bảng dưới */
 const GT_MAU = {u1:'nam',u2:'nu',u3:'nam',u4:'nam',u5:'nu',u6:'nam',u7:'nu',u8:'nam',u9:'nu',u10:'nam',u11:'nam',u12:'nu',u13:'nam',u14:'nu',u15:'nam',u16:'nu',u17:'nam',u18:'nu',u19:'nam',u20:'nu',
                  u21:'nu',u22:'nu',u23:'nam',u24:'nam',u25:'nu',u26:'nu',u27:'nu',u28:'nu'};
@@ -463,6 +463,15 @@ function tenDsNhan(ds){ if(!ds.length) return 'Chính tôi'; if(ds.length===1){ 
 
 /* Nơi nhận là cả 1 phòng/đơn vị = việc chung, TRƯỞNG đơn vị nhận rồi phân công lại.
    Chặn: giao việc chung cho đơn vị mà chính mình là trưởng (việc quay về chính mình). */
+/* bản 201 (anh 14/12/2026: "ở cấp phòng ban mà có nút giao việc cho hdqt là ko hợp lý"): không giao việc NGƯỢC lên cấp trên –
+   đơn vị cấp trên của mình (HĐQT, Ban TGĐ, Cơ quan Công ty… với người ở phòng), người thuộc thẳng các đơn vị đó và chuỗi quản lý của mình.
+   Đồng nghiệp / đơn vị ngang vẫn giao (nhờ) được như cũ. */
+function capTrenDVGV(uidv=S.me){ const s=new Set(), u=U(uidv); let o=u&&O(u.org), n=0;
+  while(o&&o.parent&&n++<20){ o=O(o.parent); if(!o||!o.id) break; s.add(o.id); } return s; }
+function giaoDuocGV(n,uidv=S.me){ const tren=capTrenDVGV(uidv); if(n.t==='o') return !tren.has(n.id);
+  const x=U(n.id); if(!x||!x.id) return false; if(typeof chuoiCapTrenCD==='function'&&chuoiCapTrenCD(uidv).has(n.id)) return false; return !tren.has(x.org); }
+function loiCapTrenGV(ds){ const sai=(ds||[]).filter(n=>!(n.t==='u'&&n.id===S.me)&&!giaoDuocGV(n));
+  return sai.length?'Không giao việc cho cấp trên: '+sai.map(n=>n.t==='u'?(U(n.id).name||''):tenNgan(O(n.id))).join(', ')+'. Cần báo / xin ý kiến thì nhắn tin hoặc trình qua tờ trình.':''; }
 function loiNoiNhan(ds){ const o=ds.find(n=>n.t==='o'&&O(n.id).head===S.me);
   return o?`Anh/chị đang là trưởng ${tenNgan(O(o.id))}: giao “cả phòng” thì việc quay về chính mình. Bỏ ${tenNgan(O(o.id))} và chọn người cụ thể trong phòng.`:''; }
 /* Nhắc: vừa chọn cả phòng vừa chọn người trong phòng đó → thành 2 việc riêng */
@@ -717,7 +726,7 @@ function suaPhoiHop(id){ const t=S.tasks.find(x=>x.id===id); if(!t||khoaViec(t))
   chonNguoiNhan((t.phoiHop||[]).map(x=>({t:'u',id:x})), ds=>{ const moi=ds.filter(n=>n.t==='u'&&n.id!==t.assignee).map(n=>n.id);
     const them=moi.filter(x=>!(t.phoiHop||[]).includes(x)); if(typeof choGiaoNghi==='function'&&!choGiaoNghi(them,t.due,null)) return; t.phoiHop=moi; ghiNhatKy(t,'Người phối hợp: '+(moi.map(x=>U(x).name).join(', ')||'không còn ai'));
     if(them.length) baoTin(them,'viec',`${U(S.me).name} mời bạn phối hợp: ${t.title}`,{k:'viec',id}); luu(); veLai(); }, 'Người phối hợp (chỉ chọn người)'); }
-function xongGiaoViec(){ const ten=(GV.ten||'').trim(); if(!ten){ $('#gv-ten').focus(); toast('Nhập việc cần giao'); return; } const loi=loiNoiNhan(GV.ds); if(loi){ toast(loi); return; }
+function xongGiaoViec(){ const ten=(GV.ten||'').trim(); if(!ten){ $('#gv-ten').focus(); toast('Nhập việc cần giao'); return; } const loi=loiNoiNhan(GV.ds)||loiCapTrenGV(GV.ds); if(loi){ toast(loi); return; }
   if(typeof choGiaoNghi==='function'&&!choGiaoNghi(uidsNhan(GV.ds),GV.han,xongGiaoViec)) return;   /* bản 74: không giao việc ngày nghỉ phép */
   const ids=taoViec(ten, GV.ds, GV.han, GV.gap?'cao':'tb', {repeat:GV.lap||null, files:GV.files||[], chung:GV.chung, desc:(GV.mota||'').trim()}); dongHop();
   toast(ids.length>1?`Đã giao ${ids.length} việc (mỗi nơi một việc)`:GV.ds.length>1?`Đã giao 1 việc chung cho ${GV.ds.length} người`:'Đã giao việc'); UI.chonNhan=[];
@@ -845,7 +854,7 @@ function trangNhanSu(){ const sel=UI.nsNode&&O(UI.nsNode)?UI.nsNode:GOC_TC(); co
   return `<div class="luoi luoi-ben"><div class="the"><div class="dau-the"><h2>Sơ đồ tổ chức</h2></div><div class="cay">${cayHtml(GOC_TC(),id=>`UI.nsNode='${id}';ve()`,sel,false)}</div>
     ${typeof quanLyDuocTK==='function'&&quanLyDuocTK(toi())?`<div class="cach"></div><div class="hang" style="flex-wrap:wrap;gap:6px"><button class="nut" onclick="moNhapTK()">⬆ Nhập nhân sự từ Excel</button><button class="nut" onclick="taiFileMau()">⬇ Tải file mẫu</button></div>
       <div class="ghi-chu" style="margin-top:6px">${laQTHT(toi())?'Bạn nhập được cho mọi đơn vị.':'Bạn nhập được cho <b>'+esc(donViCua(toi()).name)+'</b>.'} Ai được nhập do bảng quyền quyết định (Quản trị → Tài khoản & phân quyền).</div>`:''}</div>
-  <div class="the"><div class="dau-the"><h2>${esc(o.name)}</h2><span class="nhan trang">${o.loai}</span><div class="phai"><button class="nut" onclick="moKenh('k:${sel}')">💬 Nhắn ${esc(o.loai.toLowerCase())} này</button><button class="nut" onclick="UI.chonNhan=[{t:'o',id:'${sel}'}];moGiaoViec('')">✅ Giao việc cho ${esc(o.loai.toLowerCase())}</button></div></div>
+  <div class="the"><div class="dau-the"><h2>${esc(o.name)}</h2><span class="nhan trang">${o.loai}</span><div class="phai">${typeof thayKenh!=='function'||thayKenh('k:'+sel)?`<button class="nut" onclick="moKenh('k:${sel}')">💬 Nhắn ${esc(o.loai.toLowerCase())} này</button>`:''}${giaoDuocGV({t:'o',id:sel})?`<button class="nut" onclick="UI.chonNhan=[{t:'o',id:'${sel}'}];moGiaoViec('')">✅ Giao việc cho ${esc(o.loai.toLowerCase())}</button>`:''}</div></div>
     <div class="hang" style="margin-bottom:6px;flex-wrap:wrap"><div>Người đứng đầu: <b>${o.head?esc(U(o.head).name):'—'}</b> · ${cay.n} người</div>
       ${con(sel).length?`<div class="phai"><button class="nut nho" onclick="dbMoHet('${sel}',true)">▾ Mở hết</button><button class="nut nho" onclick="dbMoHet('${sel}',false)">▸ Thu gọn</button></div>`:''}</div>
     <div class="db-cay">${cay.h}</div>
@@ -879,7 +888,7 @@ function dbDong(u,oid){ const k=u.org!==oid?kiemNhiem(u.id).find(x=>x.o.id===oid
   const kiem=k?'':kiemNhiem(u.id).filter(x=>x.o.id!==oid).map(x=>x.ten).join('; ');
   return `<div class="db-nguoi"><div class="db-ten">${anh(u,22)} <b class="mot-dong">${esc(u.name)}</b>${nhan}</div>
     <div class="db-cd">${k?esc(k.ten)+`<div class="db-phu">Chính: ${esc(u.title||'')}</div>`:esc(u.title||'')}${kiem?`<div class="db-phu">Kiêm: ${esc(kiem)}</div>`:''}${dau?`<div class="db-phu">${esc(dau)}</div>`:''}</div>
-    <div class="db-nut">${u.id===S.me?'':`<button class="nut-chu" onclick="moChatRieng('${u.id}')">${nhanDuoc(S.me,u.id)?'💬 Nhắn':'🤝 Kết nối'}</button>`}<button class="nut-chu" onclick="UI.chonNhan=[{t:'u',id:'${u.id}'}];moGiaoViec('')">✅ Giao việc</button></div></div>`; }
+    <div class="db-nut">${u.id===S.me?'':`<button class="nut-chu" onclick="moChatRieng('${u.id}')">${nhanDuoc(S.me,u.id)?'💬 Nhắn':'🤝 Kết nối'}</button>`}${giaoDuocGV({t:'u',id:u.id})?`<button class="nut-chu" onclick="UI.chonNhan=[{t:'u',id:'${u.id}'}];moGiaoViec('')">✅ Giao việc</button>`:''}</div></div>`; }
 /* bản 191 (anh 14/12/2026 duyệt): danh bạ ghi rõ CẤP – đơn vị có nhãn "Cấp 1" / "Cấp 2 · thuộc …", đơn vị cấp 2 xếp NGAY DƯỚI đơn vị cấp 1
    của nó (lùi vào, có vạch nối). CHỈ hiển thị – không đổi o.parent (cấp 2 vẫn văn thư / sổ / duyệt riêng, xem bản 186); số người tính riêng từng đơn vị. */
 function xepCapDB(cs){ const ids=new Set(cs.map(c=>c.id)), kq=[];

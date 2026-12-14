@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 201,
+   "ngay": "14/12/2026",
+   "tom": "Không còn nút Giao việc lên cấp trên (HĐQT, Ban TGĐ, trưởng phòng mình) trong Danh bạ.",
+   "muc": [
+    {
+     "l": "Không giao việc ngược cấp trên",
+     "k": "viec",
+     "t": "Danh bạ & tổ chức: đơn vị cấp trên của mình (HĐQT, Ban TGĐ, Cơ quan Công ty…), người thuộc thẳng các đơn vị đó và chuỗi quản lý của mình không còn nút “✅ Giao việc”; hộp Giao việc cũng chặn nếu chọn họ. Đồng nghiệp, đơn vị ngang vẫn giao (nhờ) được. Nút “💬 Nhắn … này” chỉ hiện khi mình được vào kênh đó (VD kênh HĐQT kín).",
+     "anh": {
+      "viec": "Ẩn / chặn giao việc lên cấp trên"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Đăng nhập nhân viên phòng ⇒ Danh bạ → Hội đồng quản trị: không có nút Giao việc, không có nút Nhắn."
+    }
+   ]
+  },
+  {
    "ban": 199,
    "ngay": "14/12/2026",
    "tom": "Người nhận chỉ đạo (kể cả nhân viên) được ↘ Triển khai cho đồng nghiệp.",
