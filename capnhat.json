@@ -117,6 +117,43 @@
  },
  "ban": [
   {
+   "ban": 207,
+   "ngay": "14/12/2026",
+   "tom": "Ẩn / xoá chat riêng phía mình; sửa lỗi máy tự xoá tin Bảng tin; chỉ người đăng gỡ được tin.",
+   "muc": [
+    {
+     "l": "Ẩn chat riêng",
+     "k": "chat",
+     "t": "Trong chat riêng bấm 🙈 Ẩn: “Ẩn khỏi danh sách” hoặc “Ẩn và xoá lịch sử phía tôi”. Chỉ phía mình, người kia giữ nguyên tin. Có tin mới thì tự hiện lại; muốn nhắn tiếp thì Tìm người và gõ tên.",
+     "anh": {
+      "chat": "Gọn danh sách Chat riêng"
+     },
+     "dl": "Lưu trong cài đặt riêng của từng người.",
+     "kt": "Ẩn 1 chat riêng ⇒ mất khỏi danh sách; người kia nhắn ⇒ hiện lại."
+    },
+    {
+     "l": "Không tự xoá dữ liệu khi bộ đệm lệch",
+     "k": "chung",
+     "t": "Máy chỉ gửi lệnh xoá cho mục từng có trên máy; mục lạ (bộ đệm lệch do mở nhiều tab / bộ nhớ đầy) thì tải lại toàn bộ thay vì xoá trên máy chủ. Sửa lỗi tin Bảng tin vừa đăng bị máy nhân viên xoá mất.",
+     "anh": {
+      "tb": "Tin Bảng tin không còn tự mất"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Mở 2 tab cùng tài khoản, đăng tin ở máy khác ⇒ tin còn nguyên."
+    },
+    {
+     "l": "Gỡ tin Bảng tin",
+     "k": "tb",
+     "t": "Nút “🗑 Gỡ tin” chỉ hiện cho người đăng tin hoặc quản trị.",
+     "anh": {
+      "tb": "Người khác chỉ ghim được, không gỡ được"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Nhân viên mở ⋯ trên tin người khác ⇒ không có Gỡ tin."
+    }
+   ]
+  },
+  {
    "ban": 206,
    "ngay": "14/12/2026",
    "tom": "Ban giám đốc mặc định không hiện thẻ Tạm ứng còn nợ trên Hôm nay.",

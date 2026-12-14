@@ -31,7 +31,18 @@ function moTaKenh(o){ const m=cheKenh(o);
     m.den==='tk'?'Chỉ người thuộc '+o.name+' và thư ký của họ':'Lãnh đạo '+o.name+' + '+({truc:'trưởng/phó các cấp trực thuộc',dv:'trưởng/phó các cấp trực thuộc và giám đốc/phó các ngành, đơn vị bên dưới',phong:'trưởng/phó các cấp trực thuộc và trưởng/phó mọi phòng bên dưới'})[m.den]; }
 /* tin chỉ đạo trong NHÓM chat: chỉ người giao + người được giao thấy (m.chiThay) */
 const thayTin = m => !m.chiThay || m.chiThay.includes(S.me);
-const tinKenh = ch => S.msgs.filter(m=>m.ch===ch&&thayTin(m)).sort((a,b)=>a.at.localeCompare(b.at));
+/* bản 207 (anh 14/12/2026: "chat riêng nếu nhắn 1 người ko muốn nhắn nữa thì có thể ẩn hoặc xoá ko, khi nào muốn nhắn thì tìm người và nhắn"):
+   ẩn / xoá CHỈ PHÍA MÌNH – lưu ở cài đặt riêng của người đó (S.caiTB[uid].anChat = {ch:{t,xoa}}, máy chủ chỉ gửi cho chính chủ),
+   không xoá tin của người kia. Có tin mới sau lúc ẩn ⇒ tự hiện lại. "Xoá phía tôi" ⇒ không hiện các tin trước lúc xoá. */
+const anChatCT = () => { const c=(typeof caiDatTB==='function')?caiDatTB():{}; return c.anChat=c.anChat||{}; };
+const daAnCT = ch => { const x=((typeof caiDatTB==='function')?(caiDatTB().anChat||{}):{})[ch]; return x||null; };
+const laAnCT = ch => { const x=daAnCT(ch); return !!x && !(tinCuoiCT(ch)>x.t); };
+function moAnChatCT(ch){ const u=U(ch.split(':').slice(1).find(x=>x!==S.me))||{};
+  hopNho(`<div class="hoi-noi"><b>Ẩn cuộc trò chuyện với ${esc(u.name||'')}</b><div style="margin-top:6px">Chỉ ẩn phía anh/chị – ${esc(u.name||'người kia')} vẫn giữ nguyên tin. Có tin mới thì tự hiện lại; muốn nhắn tiếp thì bấm “🔍 Tìm người” và gõ tên.</div></div>
+  <div style="display:flex;flex-direction:column;gap:6px"><button class="nut to" onclick="anChatCTXong('${ch}',false)">🙈 Ẩn khỏi danh sách</button>
+  <button class="nut to" onclick="anChatCTXong('${ch}',true)">🗑 Ẩn và xoá lịch sử phía tôi</button><button class="nut to" onclick="dongHopNho()">Huỷ</button></div>`); }
+function anChatCTXong(ch,xoa){ anChatCT()[ch]={t:new Date().toISOString(),xoa:!!xoa}; dongHopNho(); if(UI.chatKenh===ch) UI.chatKenh=null; luu(); ve(); toast(xoa?'Đã ẩn và xoá lịch sử phía bạn':'Đã ẩn cuộc trò chuyện'); }
+const tinKenh = ch => { const x=daAnCT(ch), sau=x&&x.xoa?x.t:''; return S.msgs.filter(m=>m.ch===ch&&thayTin(m)&&(!sau||m.at>sau)).sort((a,b)=>a.at.localeCompare(b.at)); };
 function docLuc(ch){ return ((S.daDoc[S.me]||{})[ch]) || '1970'; }
 function soChuaDoc(ch){ if(kenhKhoa(ch)) return 0; const t=docLuc(ch); return S.msgs.filter(m=>m.ch===ch&&m.u!==S.me&&m.at>t&&!m.seen.includes(S.me)&&thayTin(m)).length; }
 function chiDaoQuaHan(ch){ return S.msgs.filter(m=>m.ch===ch&&m.chidao&&thayTin(m)).reduce((s,m)=>s+m.chidao.tasks.map(id=>S.tasks.find(t=>t.id===id)).filter(t=>t&&quaHan(t)).length,0); }
@@ -63,7 +74,7 @@ function trangChat(){
     const mo=UI.chatMo[id]!==undefined?UI.chatMo[id]!==false:(sau<2||toTienCh.has(id)); const o=O(id);
     return `<div class="nut-cay ${'k:'+id===ch?'on':''}" onclick="${vis?`moKenh('k:${id}')`:''}"><span class="mui" onclick="event.stopPropagation();UI.chatMo['${id}']=${!mo};ve()">${con(id).length?(mo?'▾':'▸'):'·'}</span><span style="flex:1">${esc(o.name)}${kenhKhoa('k:'+id)?' 🔒':''}</span>${vis?badge('k:'+id):''}${!mo&&cs?chuaDocConCay(id):''}</div>${mo&&cs?`<div class="con">${cs}</div>`:''}`; };
   const laRieng=c=>c.startsWith('r:')&&!laLienHe(S.me,c.split(':').slice(1).find(x=>x!==S.me));
-  const rieng=ks.filter(laRieng).concat(laRieng(ch)&&!ks.includes(ch)?[ch]:[]), nhoms=ks.filter(c=>c.startsWith('n:')).sort((a,b)=>(!!(NH(a.slice(2))||{}).giaiTan)-(!!(NH(b.slice(2))||{}).giaiTan));
+  const rieng=ks.filter(c=>laRieng(c)&&(c===ch||!laAnCT(c))).concat(laRieng(ch)&&!ks.includes(ch)?[ch]:[]), nhoms=ks.filter(c=>c.startsWith('n:')).sort((a,b)=>(!!(NH(a.slice(2))||{}).giaiTan)-(!!(NH(b.slice(2))||{}).giaiTan));
   const gTan=ch.startsWith('n:')?(NH(ch.slice(2))||{}).giaiTan:null;
   const ds=tinKenh(ch);
   const ghimTin=ds.filter(m=>m.pin);
@@ -83,7 +94,7 @@ function trangChat(){
   </div>
   <div class="chat-giua the">
     <div class="chat-dau"><button class="nut-lui chi-dt" onclick="UI.chatXem='ds';ve()">‹</button><div style="min-width:0"><div class="chat-ten">${icKenh(ch)} ${esc(tenKenh(ch))}</div><a class="an-dt so-tv" onclick="moKhoChat(UI.chatKho==='tv'?null:'tv')" title="Xem danh sách người trong ${ch.startsWith('n:')?'nhóm':'kênh'}">${phuDe[0]}</a><a class="chi-dt so-tv" onclick="moKhoChat(UI.chatKho==='tv'?null:'tv')">${phuDe[1]}</a></div>
-      <div class="phai">${ch.startsWith('n:')?`<button class="nut" onclick="moNhom('${ch.slice(2)}')">👥<span class="an-dt"> Thành viên</span></button><button class="nut" onclick="moRoiNhom('${ch.slice(2)}')" title="Rời nhóm hoặc giải tán nhóm">🚪<span class="an-dt"> Rời / giải tán</span></button>`:''}<button class="nut nk-ghim" onclick="ghimKenh('${ch}')" title="Ghim lên đầu danh sách">${(S.ghim[S.me]||[]).includes(ch)?'★':'☆'}<span class="an-dt"> ${(S.ghim[S.me]||[]).includes(ch)?'Bỏ ghim':'Ghim kênh'}</span></button>${typeof tatKenhTB==='function'?`<button class="nut nk-tat" onclick="tatKenhTB('${ch}')" title="${kenhTatTB(ch)?'Đang tắt thông báo hội thoại này – bấm để bật lại':'Tắt thông báo hội thoại này (vẫn báo khi được @nhắc tên)'}">${kenhTatTB(ch)?'🔕':'🔔'}</button>`:''}
+      <div class="phai">${ch.startsWith('n:')?`<button class="nut" onclick="moNhom('${ch.slice(2)}')">👥<span class="an-dt"> Thành viên</span></button><button class="nut" onclick="moRoiNhom('${ch.slice(2)}')" title="Rời nhóm hoặc giải tán nhóm">🚪<span class="an-dt"> Rời / giải tán</span></button>`:''}${ch.startsWith('r:')?`<button class="nut" onclick="moAnChatCT('${ch}')" title="Ẩn / xoá cuộc trò chuyện này phía tôi">🙈<span class="an-dt"> Ẩn</span></button>`:''}<button class="nut nk-ghim" onclick="ghimKenh('${ch}')" title="Ghim lên đầu danh sách">${(S.ghim[S.me]||[]).includes(ch)?'★':'☆'}<span class="an-dt"> ${(S.ghim[S.me]||[]).includes(ch)?'Bỏ ghim':'Ghim kênh'}</span></button>${typeof tatKenhTB==='function'?`<button class="nut nk-tat" onclick="tatKenhTB('${ch}')" title="${kenhTatTB(ch)?'Đang tắt thông báo hội thoại này – bấm để bật lại':'Tắt thông báo hội thoại này (vẫn báo khi được @nhắc tên)'}">${kenhTatTB(ch)?'🔕':'🔔'}</button>`:''}
       <button class="nut nk-tim ${UI.chatKho==='tim'?'chinh':''}" onclick="moKhoChat('tim')" title="Tìm tin nhắn trong hội thoại">🔍<span class="an-dt"> Tìm tin</span></button><button class="nut nk-kho ${UI.chatKho&&!['tim','tv'].includes(UI.chatKho)?'chinh':''}" onclick="moKhoChat(UI.chatKho&&!['tim','tv'].includes(UI.chatKho)?null:'file')" title="Ảnh, tệp, liên kết đã gửi">🗂️<span class="an-dt"> Kho lưu trữ</span></button>
       ${ch.startsWith('k:')&&duocChiDao()?`<button class="nut an-rong" onclick="location.hash='#chidao'">📌 Theo dõi chỉ đạo</button>`:''}</div></div>
     <div class="chat-than"><div class="chat-chinh">

@@ -34,10 +34,14 @@ function chonPhienDB(){ let p = null; try{ p = JSON.parse(sessionStorage.getItem
   return (p && p.token && p.uid) ? p : null; }
 function ghiPhienDB(uid, token, nho){ try{ sessionStorage.setItem(DB_TAB, JSON.stringify({uid, token})); if(nho) localStorage.setItem(DB_TOKEN, JSON.stringify({uid, token})); }catch(e){} }
 function boPhienDB(){ const t = DB.token; try{ sessionStorage.removeItem(DB_TAB); const n = docNhoDB(); if(n && n.token === t) localStorage.removeItem(DB_TOKEN); }catch(e){} DB.token = null; }
-function datLaiTTDB(){ DB.seq = 0; DB.may = null; DB.doi = null; DB.quyen = null; DB.bam = {}; DB.sm = {}; }
+function datLaiTTDB(){ DB.seq = 0; DB.may = null; DB.doi = null; DB.quyen = null; DB.bam = {}; DB.sm = {}; DB.thay = new Set(); }
+/* bản 207 (tin Bảng tin bị máy nhân viên tự xoá 14/12/2026): DB.thay = các mục từng CÓ trong S đang chạy (bộ đệm lúc mở + nhận từ máy chủ + đã gửi).
+   guiDB chỉ gửi XOÁ cho mục thuộc DB.thay – mục có trong mã băm (DB_TT) nhưng chưa từng có trong S (bộ đệm S lệch với DB_TT do tab khác ghi đè
+   hoặc bộ nhớ đầy) KHÔNG bị xoá trên máy chủ, mà tải lại toàn bộ để lấy về. */
+const thayDB = key => { if(!DB.thay) DB.thay = new Set(); DB.thay.add(key); };
 /* nạp bộ nhớ đệm của tài khoản đang dùng ở tab này; chưa có ⇒ seq 0 ⇒ kéo toàn bộ từ máy chủ */
 function napCacheDB(){ let co = false; try{ co = localStorage.getItem(KEY) != null; }catch(e){}
-  datLaiTTDB(); if(!co) return false; docTTDB(); taiDuLieu(); return true; }
+  datLaiTTDB(); if(!co) return false; docTTDB(); taiDuLieu(); try{ DB.thay = new Set(tachMucDB(S).keys()); }catch(e){} return true; }
 /* dọn bộ nhớ cũ trên máy (anh dặn 08/12/2026: xoá cache đăng nhập để khỏi lỗi khi đăng nhập) – chỉ chạy ở bản máy chủ.
    Bỏ: phiên chung + bộ đệm chung bản ≤98, trạng thái đồng bộ chung, bản "trước cập nhật". GIỮ hàng tệp chờ gửi (chuyển sang tài khoản của tab). */
 function donCuDB(p){ try{ const n = docNhoDB();
@@ -110,7 +114,7 @@ function ghiPBDB(ds){ (ds||[]).forEach(x => { DB.sm[x.k+DB_SEP+x.id] = x.s; }); 
 function apBanMayDB(ds){ let doi = false;
   (ds||[]).forEach(m => { const key = m.k+DB_SEP+m.id; if(DB_RIENG.has(m.k)) return;
     if(apMucDB(m)) doi = true;
-    if(m.v===null){ delete DB.bam[key]; delete DB.sm[key]; } else { DB.bam[key] = bamDB(JSON.stringify(m.v)??'null'); DB.sm[key] = m.s; } });
+    if(m.v===null){ delete DB.bam[key]; delete DB.sm[key]; } else { DB.bam[key] = bamDB(JSON.stringify(m.v)??'null'); DB.sm[key] = m.s; thayDB(key); } });
   return doi; }
 /* bản 94: tin chat KHÔNG lưu vào bộ nhớ máy (localStorage ~5 MB sẽ đầy) – mở lại app thì tải cửa sổ tin gần đây từ máy chủ, cuộn lên tải tiếp */
 function luuCucBoDB(){ try{ localStorage.setItem(KEY, JSON.stringify(Object.assign({}, S, {msgs:[]}))); DB.day=false; }catch(e){ if(!DB.day){ DB.day=true; toast('Bộ nhớ máy đầy – dữ liệu vẫn được lưu an toàn trên máy chủ'); } } }
@@ -139,11 +143,12 @@ async function chuKyDB(){ if(!DB.bat || !DB.token) return; if(DB.dangChay){ DB.l
   finally{ DB.dangChay=false; if(DB.lai){ DB.lai=false; henDB(50); } } }
 async function guiDB(){ const cur = tachMucDB(S), ds = [];
   cur.forEach((m,key) => { if(DB.bam[key]!==m.h) ds.push({k:m.k, id:m.id, v:m.v, truoc:m.truoc, goc:DB.sm[key]||0}); });
-  Object.keys(DB.bam).forEach(key => { if(!cur.has(key) && !laTinDB(key)){ const [k,id] = key.split(DB_SEP); ds.push({k, id, v:null, goc:DB.sm[key]||0}); } });
+  Object.keys(DB.bam).forEach(key => { if(!cur.has(key) && !laTinDB(key)){ if(!(DB.thay && DB.thay.has(key))){ DB.canTaiLai = true; return; }   // bản 207: chưa từng có trên máy ⇒ không xoá, tải lại
+      const [k,id] = key.split(DB_SEP); ds.push({k, id, v:null, goc:DB.sm[key]||0}); } });
   if(!ds.length) return; datTTDB('gui'); let veLai = false;
   for(let i=0;i<ds.length;i+=400){ const lo = ds.slice(i,i+400);
     const r = await apiDB('/api/gui', {json:{muc:lo}}); if(!r.ok) throw new Error(r.loi || 'gửi lỗi');
-    lo.forEach(m => { const key = m.k+DB_SEP+m.id; if(m.v===null){ delete DB.bam[key]; delete DB.sm[key]; } else DB.bam[key] = cur.get(key).h; });
+    lo.forEach(m => { const key = m.k+DB_SEP+m.id; if(m.v===null){ delete DB.bam[key]; delete DB.sm[key]; DB.thay && DB.thay.delete(key); } else { DB.bam[key] = cur.get(key).h; thayDB(key); } });
     ghiPBDB(r.phienban);
     if(apBanMayDB(r.doi)) veLai = true;
     if((r.tuchoi||[]).length){ if(apBanMayDB(r.tuchoi)) veLai = true;
@@ -154,12 +159,12 @@ async function guiDB(){ const cur = tachMucDB(S), ds = [];
 async function keoDB(){ const r = await apiDB('/api/thaydoi?tu='+DB.seq); if(!r.ok) throw new Error(r.loi||'kéo lỗi');
   if(r.doi!==DB.doi || DB.canTaiLai || (r.quyen && DB.quyen && r.quyen!==DB.quyen)){ DB.canTaiLai = false; await keoToanBoDB(); lamMoiDB(); return; }   // khôi phục toàn bộ / đổi tổ chức, quyền ⇒ lấy lại cả bộ
   let doi = false;
-  (r.muc||[]).forEach(m => { const key = m.k+DB_SEP+m.id; if(m.v===null){ delete DB.bam[key]; delete DB.sm[key]; } else { DB.bam[key] = bamDB(JSON.stringify(m.v)??'null'); DB.sm[key] = m.s; } if(!DB_RIENG.has(m.k) && apMucDB(m)) doi = true; });
+  (r.muc||[]).forEach(m => { const key = m.k+DB_SEP+m.id; if(m.v===null){ delete DB.bam[key]; delete DB.sm[key]; } else { DB.bam[key] = bamDB(JSON.stringify(m.v)??'null'); DB.sm[key] = m.s; thayDB(key); } if(!DB_RIENG.has(m.k) && apMucDB(m)) doi = true; });
   DB.seq = r.seq; ghiTTDB(); if(doi){ luuCucBoDB(); lamMoiDB(); }
   if(DB.canNapTin){ DB.canNapTin = false; await napTinDB(); } }   // mở app lúc mất mạng ⇒ có mạng lại thì tải cửa sổ tin chat
 /* tin chat: cửa sổ gần đây (máy vừa mở lại) và tin cũ của 1 hội thoại khi cuộn lên */
 function apTinDB(ds){ let n = 0; S.msgs = S.msgs || [];
-  (ds||[]).forEach(m => { if(m.v===null) return; const key = 'msgs'+DB_SEP+m.id; if(apMucDB(m)) n++; DB.bam[key] = bamDB(JSON.stringify(m.v)??'null'); DB.sm[key] = m.s; });
+  (ds||[]).forEach(m => { if(m.v===null) return; const key = 'msgs'+DB_SEP+m.id; if(apMucDB(m)) n++; DB.bam[key] = bamDB(JSON.stringify(m.v)??'null'); DB.sm[key] = m.s; thayDB(key); });
   return n; }
 async function napTinDB(){ const r = await apiDB('/api/tin', {han:60000}); if(!r.ok) return 0; const n = apTinDB(r.muc); if(n) lamMoiDB(); return n; }
 DB.tinHet = {};
@@ -177,7 +182,7 @@ function mucChoGuiDB(){ const ra = []; if(!S || !DB.seq || !Object.keys(DB.bam).
 async function keoToanBoDB(){ const r = await apiDB('/api/toanbo', {han:120000}); if(!r.ok) throw new Error(r.loi||'kéo lỗi');
   const S2 = dungSDB(r.muc||[]), tt = await apiDB('/api/trangthai', {khongTK:true}).catch(()=>({}));
   const cho = mucChoGuiDB().filter(m => !(r.muc||[]).some(x => x.k===m.k && String(x.id)===m.id));
-  DB.bam = {}; tachMucDB(S2).forEach((m,key) => { DB.bam[key] = m.h; });
+  DB.bam = {}; tachMucDB(S2).forEach((m,key) => { DB.bam[key] = m.h; }); DB.thay = new Set(Object.keys(DB.bam));
   DB.sm = {}; (r.muc||[]).forEach(m => { DB.sm[m.k+DB_SEP+m.id] = m.s; });
   DB_RIENG.forEach(k => { if(S && S[k]!==undefined) S2[k] = S[k]; });
   DB.seq = r.seq; DB.doi = r.doi; DB.quyen = r.quyen || null; DB.may = tt.may || DB.may; ghiTTDB();
@@ -355,7 +360,7 @@ function goiNgayDB(duong, json){ const x = new XMLHttpRequest();
     if(x.status===401){ setTimeout(hetPhienDB, 0); return {ok:false, loi:'Phiên đăng nhập đã hết hạn'}; }
     return JSON.parse(x.responseText || '{}'); }
   catch(e){ return {ok:false, loi:'Không kết nối được máy chủ – cần có mạng để lấy số văn bản'}; } }
-function datSoDVDB(so, x, pb){ S.soDV = S.soDV || {}; S.soDV[so] = x; const key = 'soDV'+DB_SEP+'.'+so; DB.bam[key] = bamDB(JSON.stringify(x)); ghiPBDB(pb); }
+function datSoDVDB(so, x, pb){ S.soDV = S.soDV || {}; S.soDV[so] = x; const key = 'soDV'+DB_SEP+'.'+so; DB.bam[key] = bamDB(JSON.stringify(x)); thayDB(key); ghiPBDB(pb); }
 const _soMoiGocDB = soMoi;
 soMoi = function(so, k){ if(!DB.bat || !DB.token) return _soMoiGocDB(so, k);
   const r = goiNgayDB('/api/capso', {so, k});
