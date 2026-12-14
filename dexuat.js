@@ -448,9 +448,11 @@ function loiTaoMuc(k,v,vc,u){ const luu=S.me; S.me=u; try{
     if(k==='cv'&&typeof loiLuongCV==='function'){ const l=loiLuongCV(v,vc,u); if(l) return l; }
     if(k==='cv'&&typeof loiGhiCV==='function'){ const l=loiGhiCV(v,vc,u); if(l) return l; }
     if(k==='ttr'&&typeof loiTepTTr==='function'){ const l=loiTepTTr(v,vc,u); if(l) return l; }   /* bản 176: tờ trình chỉ được thêm tệp */   /* bản 143: cấp số + bắt buộc PDF */   /* bản 141: ghi bước luồng công văn */
-    if(k==='msgs'&&v&&v.chidao&&!(vc&&vc.chidao)&&!duocChiDao(u)) return 'Chỉ trưởng / phó đơn vị, lãnh đạo mới gửi được chỉ đạo';
+    /* bản 202: tin / việc TRIỂN KHAI theo chỉ đạo (chidao.tk, tkTu) – người nhận chỉ đạo (kể cả nhân viên, bản 199) được gửi; kiểm bằng duocTrienKhai / loiTaoTK */
+    const laTKMuc = k==='msgs'&&v&&v.chidao&&v.chidao.tk&&typeof duocTrienKhai==='function'&&duocTrienKhai(S.tasks.find(t=>t.id===v.chidao.tk),u);
+    if(k==='msgs'&&v&&v.chidao&&!(vc&&vc.chidao)&&!laTKMuc&&!duocChiDao(u)) return 'Chỉ trưởng / phó đơn vị, lãnh đạo mới gửi được chỉ đạo';
     if(k==='msgs'&&v&&v.tatCa&&!(vc&&vc.tatCa)&&typeof duocTatCaCT==='function'&&!duocTatCaCT(v.ch,u)) return 'Chỉ trưởng / phó nhóm, đơn vị mới dùng được @Tất cả';
-    if(k==='tasks'&&v&&v.tuChat&&!vc&&!duocChiDao(u)) return 'Chỉ trưởng / phó đơn vị, lãnh đạo mới gửi được chỉ đạo';
+    if(k==='tasks'&&v&&v.tuChat&&!vc&&!v.tkTu&&!duocChiDao(u)) return 'Chỉ trưởng / phó đơn vị, lãnh đạo mới gửi được chỉ đạo';
     if(k==='tasks'&&v&&v.tuChat&&!vc&&v.tkTu){ const l=typeof loiTaoTK==='function'?loiTaoTK(v,u):'Không kiểm được quyền triển khai'; if(l) return l; }   /* bản 179: triển khai theo chỉ đạo – phạm vi của người chỉ đạo gốc */
     else if(k==='tasks'&&v&&v.tuChat&&!vc&&typeof loiCapChiDao==='function'){ const l=loiCapChiDao([v.assignee?{t:'u',id:v.assignee}:{t:'o',id:v.assigneeOrg}].concat((v.phoiHop||[]).map(id=>({t:'u',id}))).filter(n=>n.id),u); if(l) return l; }   /* bản 131: cấp dưới không chỉ đạo cấp trên */
     if(k==='dx'&&v&&!vc&&v.nguoiTao===u&&!duocTaoDX(LDX(v.loai),u)) return 'Loại đề xuất này chỉ dành cho: '+(AI_TAO_DX[thuocLDX(LDX(v.loai),'aiTao')]||'nhóm được phép');

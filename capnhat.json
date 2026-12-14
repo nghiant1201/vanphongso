@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 203,
+   "ngay": "14/12/2026",
+   "tom": "Sửa: nhân viên triển khai chỉ đạo bị máy chủ chặn “chỉ trưởng / phó mới gửi được chỉ đạo”.",
+   "muc": [
+    {
+     "l": "Máy chủ cho nhân viên triển khai",
+     "k": "viec",
+     "t": "Bản 199 mở nút ↘ Triển khai cho mọi người nhận chỉ đạo nhưng máy chủ vẫn kiểm “phải được chỉ đạo” với tin và việc triển khai nên từ chối. Nay tin / việc triển khai được kiểm bằng luật triển khai (người nhận chỉ đạo, trong phạm vi người chỉ đạo gốc); chỉ đạo mới vẫn chỉ trưởng / phó, lãnh đạo.",
+     "anh": {
+      "viec": "Nhân viên triển khai được thật trên máy chủ"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Nhân viên nhận chỉ đạo bấm ↘ Triển khai cho đồng nghiệp ⇒ không còn báo ⚠, đồng nghiệp nhận được việc."
+    }
+   ]
+  },
+  {
    "ban": 201,
    "ngay": "14/12/2026",
    "tom": "Không còn nút Giao việc lên cấp trên (HĐQT, Ban TGĐ, trưởng phòng mình) trong Danh bạ.",
