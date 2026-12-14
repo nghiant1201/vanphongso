@@ -3,7 +3,7 @@ let KEY = 'vanphongso_banmau';   // bản máy chủ: dongbo.js đổi thành kh
 /* PB_APP = số phiên bản app (khớp tên bộ nhớ đệm trong sw.js: vps-banmau-<PB_APP>). Cập nhật app KHÔNG xoá dữ liệu đang thử:
    chỉ tạo dữ liệu mẫu khi máy CHƯA có dữ liệu; phần mới thêm bằng các bước bổ sung trong taiDuLieu();
    trước mỗi lần lên bản mới, giữ 1 bản dữ liệu cũ ở KEY+'_truoc_capnhat' để khôi phục nếu cần. */
-const PB_APP = 184, PB_DL = 8;
+const PB_APP = 185, PB_DL = 8;
 /* bản 56: lời chào theo giới tính — u.gt (nam / nu) ghi ở Sửa tài khoản; người mẫu có sẵn bảng dưới */
 const GT_MAU = {u1:'nam',u2:'nu',u3:'nam',u4:'nam',u5:'nu',u6:'nam',u7:'nu',u8:'nam',u9:'nu',u10:'nam',u11:'nam',u12:'nu',u13:'nam',u14:'nu',u15:'nam',u16:'nu',u17:'nam',u18:'nu',u19:'nam',u20:'nu',
                  u21:'nu',u22:'nu',u23:'nam',u24:'nam',u25:'nu',u26:'nu',u27:'nu',u28:'nu'};
@@ -843,8 +843,11 @@ function hangCD(u){ const t=(u.title||'').toLowerCase().trim(), hd=/hđqt|hội 
 const hangTrong = (u,oid) => (O(oid)||{}).head===u.id ? -1 : hangCD(u);
 const xepCD = (ds,oid) => ds.map((u,i)=>[u,i]).sort((a,b)=>hangTrong(a[0],oid)-hangTrong(b[0],oid)||a[1]-b[1]).map(x=>x[0]);
 function dbNguon(sel){ const cay=cayDuoi(sel), song=u=>u&&u.trangThai!=='khoa', trong=S.users.filter(u=>song(u)&&cay.includes(u.org));
-  const dsHD=cay.includes('HDQT')?trong.filter(u=>u.org==='HDQT'||hangCD(u)<3):[];
-  const dsBG=cay.includes('PT')?trong.filter(u=>!dsHD.includes(u)&&(u.org==='PT'||(hangCD(u)>=3&&hangCD(u)<5))):[];
+  /* bản 185 (anh 14/12/2026: "ông Hoè và ông Hoài nằm trong HĐQT"): người KIÊM thành viên HĐQT (o.pho / phuTrach của HDQT) hiện ở HĐQT
+     và VẪN ở Ban TGĐ theo chức chính */
+  const kiemHD=u=>u.org!=='HDQT'&&kiemNhiem(u.id).some(k=>k.o.id==='HDQT');
+  const dsHD=cay.includes('HDQT')?trong.filter(u=>u.org==='HDQT'||hangCD(u)<3||kiemHD(u)):[];
+  const dsBG=cay.includes('PT')?trong.filter(u=>(!dsHD.includes(u)||kiemHD(u))&&(u.org==='PT'||(hangCD(u)>=3&&hangCD(u)<5))):[];
   const da=new Set([...dsHD,...dsBG].map(u=>u.id));
   return oid => oid==='HDQT'?dsHD : oid==='PT'?dsBG
     : thanhVien(oid).filter(u=>song(u)&&!da.has(u.id)).concat(S.users.filter(u=>song(u)&&u.org!==oid&&!da.has(u.id)&&kiemNhiem(u.id).some(k=>k.o.id===oid))); }

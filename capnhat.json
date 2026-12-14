@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 185,
+   "ngay": "14/12/2026",
+   "tom": "Danh bạ: người kiêm thành viên HĐQT hiện ở cả Hội đồng quản trị và Ban Tổng Giám đốc",
+   "muc": [
+    {
+     "l": "chat",
+     "k": "sua",
+     "t": "Danh bạ dạng cây: Tổng Giám đốc / Phó TGĐ kiêm thành viên HĐQT (kiêm nhiệm ở HĐQT) nay hiện trong mục Hội đồng quản trị và vẫn ở Ban Tổng Giám đốc.",
+     "anh": {
+      "chat": "danh bạ HĐQT"
+     },
+     "dl": "không",
+     "kt": "Mở danh bạ → HĐQT có Chủ tịch + 2 thành viên kiêm nhiệm"
+    }
+   ]
+  },
+  {
    "ban": 184,
    "ngay": "14/12/2026",
    "tom": "Câu hỏi gợi ý của trợ lý PTB xếp gọn theo nhóm.",
