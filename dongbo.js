@@ -224,7 +224,9 @@ async function keoToanBoDB(){ const r = await apiDB('/api/toanbo', {han:120000})
 /* vẽ lại khi có thay đổi từ máy khác – hoãn nếu người dùng đang gõ trong trang */
 function lamMoiDB(){ if(typeof nguoiDN!=='function' || !nguoiDN()) return;
   const a = document.activeElement, noi = document.getElementById('noidung');
-  if(a && noi && noi.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type!=='checkbox'){ DB.choVe = true; clearTimeout(DB._ve); DB._ve = setTimeout(lamMoiDB, 1500); return; }
+  if(a && noi && noi.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type!=='checkbox'){ DB.choVe = true; clearTimeout(DB._ve); DB._ve = setTimeout(lamMoiDB, 1500);
+    /* bản 224: đang gõ thì hoãn vẽ trang nhưng chuông + thông báo hệ thống vẫn báo ngay */
+    try{ const n=soTB(), c=document.getElementById('nut-tb'); if(c) c.innerHTML='🔔'+(n?`<span class="so-tb">${n}</span>`:''); baoHeThong(); }catch(e){} return; }
   DB.choVe = false; try{ ve(); }catch(e){ console.error('ve', e); } }
 
 /* ---------- kênh sự kiện (fetch đọc luồng – token đi trong header, không lộ trong nhật ký) ---------- */

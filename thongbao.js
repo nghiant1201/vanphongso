@@ -193,10 +193,18 @@ function chamDauTB(){ if(!coDayTB()||DAY.khongCo||caiDNTB().tatDay) return; if(l
 /* bản 108: nghe 'click' (không phải pointerdown) – điện thoại chỉ tính là người dùng bấm khi nhấc tay, xin quyền lúc chạm xuống bị trình duyệt bỏ qua */
 if(typeof document!=='undefined'&&document.addEventListener) document.addEventListener('click', chamDauTB, true);   /* máy chủ nạp mã app trong Node: không có document ⇒ bỏ qua */
 /* báo máy chủ mình đang mở app (để không đẩy trùng) + cập nhật số đỏ trên biểu tượng app */
-function hienAppTB(){ const hien=document.visibilityState==='visible';
+/* bản 224 (anh 14/12/2026: "thông báo hiện tại chậm hơn so với chat nhiều … để có thông báo tức thì"): máy chủ không đẩy tới máy đang mở app
+   ⇒ "đang mở" chỉ khi trang hiện VÀ cửa sổ đang được chọn; rời cửa sổ / ẩn / thoát ⇒ báo ngay bằng fetch keepalive (không bị huỷ khi trang treo);
+   15 giây / lần thay 30 giây. */
+function guiHienTB(hien){ if(!coDayTB()||DAY.khongCo||!DAY.bat||typeof DB==='undefined'||!DB.token) return;
+  try{ fetch('/api/push/hien',{method:'POST',keepalive:true,cache:'no-store',headers:{'Content-Type':'application/json',Authorization:'Bearer '+DB.token},body:JSON.stringify({hien})})
+    .then(r=>{ if(r&&r.status===404) DAY.khongCo=true; }).catch(()=>{}); }catch(e){} }
+function hienAppTB(){ const hien=document.visibilityState==='visible'&&(typeof document.hasFocus!=='function'||document.hasFocus());
   try{ if(hien&&navigator.setAppBadge&&typeof soTB==='function'&&typeof nguoiDN==='function'&&nguoiDN()){ const n=soTB(); n?navigator.setAppBadge(n).catch(()=>{}):navigator.clearAppBadge&&navigator.clearAppBadge().catch(()=>{}); } }catch(e){}
-  if(!coDayTB()||DAY.khongCo||!DAY.bat) return; apiDB('/api/push/hien',{json:{hien}}).then(r=>{ if(r&&r._ma===404) DAY.khongCo=true; }).catch(()=>{}); }
-if(typeof document!=='undefined'&&document.addEventListener){ document.addEventListener('visibilitychange', hienAppTB); setInterval(()=>{ if(document.visibilityState==='visible') hienAppTB(); }, 30000); }
+  guiHienTB(hien); }
+if(typeof document!=='undefined'&&document.addEventListener){ document.addEventListener('visibilitychange', hienAppTB); setInterval(()=>{ if(document.visibilityState==='visible') hienAppTB(); }, 15000);
+  /* blur cũng bắn khi bấm vào khung PDF (iframe) trong app ⇒ đợi 1 nhịp, document.hasFocus() còn true thì vẫn đang ở app */
+  window.addEventListener('blur', ()=>setTimeout(hienAppTB, 0)); window.addEventListener('focus', hienAppTB); window.addEventListener('pagehide', ()=>guiHienTB(false)); }
 /* máy chủ chưa có chức năng đẩy (404) ⇒ 5 phút thử lại 1 lần: máy chủ cập nhật xong thì máy đang mở app tự đăng ký ở lần chạm kế tiếp */
 if(typeof setInterval!=='undefined'&&typeof document!=='undefined') setInterval(()=>{ if(DAY.khongCo&&!DAY.bat){ DAY.khongCo=false; DAY.daDK=false; } }, 300000);
 /* bấm thông báo ⇒ mở đúng mục: app đang mở nhận tin từ sw; app đang tắt thì sw mở ./?mo=… */

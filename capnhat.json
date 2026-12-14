@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 224,
+   "ngay": "14/12/2026",
+   "tom": "Thông báo đẩy tới ngay khi anh rời cửa sổ hoặc thoát app.",
+   "muc": [
+    {
+     "l": "Thông báo tức thì",
+     "k": "tb",
+     "t": "Máy chủ không đẩy thông báo tới máy đang mở app. Trước đây máy vừa thoát / đang ở cửa sổ khác vẫn bị coi là đang mở tới ~70 giây nên mất thông báo đẩy. Nay chỉ tính đang mở khi cửa sổ app đang được chọn; rời cửa sổ, ẩn, thoát ⇒ báo máy chủ ngay (gửi kể cả khi trang đang đóng), nhịp 15 giây. Đang gõ chữ thì chuông và thông báo vẫn hiện ngay.",
+     "anh": {
+      "tb": "Thông báo đến kịp như chat"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Mở app trên máy tính, chuyển sang cửa sổ khác, nhờ người nhắn ⇒ có thông báo hệ thống ngay."
+    }
+   ]
+  },
+  {
    "ban": 222,
    "ngay": "14/12/2026",
    "tom": "Máy chạy app bản cũ không còn ghi đè dữ liệu trên máy chủ; tự tải lại bản mới.",
