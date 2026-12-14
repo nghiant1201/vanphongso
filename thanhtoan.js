@@ -58,7 +58,7 @@ function luongTT(d){ const dv=d.dv, r=[]; const them=(vai,u)=>{ if(u&&U(u)&&!r.s
   if(dv!=='PT'){ if(t&&c.cap1!=null&&st>=c.cap1) them('cap1',t.head); if(c.tct!=null&&st>=c.tct) them('tct',banTGD(dv)); } return r; }
 const trieuTT = n => !n?'mọi số tiền':'từ '+(n%1e6?tien(n):(n/1e6).toLocaleString('vi-VN')+' triệu');
 function ghiTrinhTT(o){ const c=o.trinhTT||{}, t=capTrenCua(o), g=[];
-  if(t&&c.cap1!=null) g.push(`GĐ cấp 1 (${esc(t.name)}) ${trieuTT(c.cap1)}`); if(c.tct!=null) g.push(`${(O(o.parent)||{}).loai==='Ngành'?'GĐ ngành / Ban TGĐ':'Ban TGĐ'} ${trieuTT(c.tct)}`);
+  if(t&&c.cap1!=null) g.push(`GĐ cấp 1 (${esc(t.name)}) ${trieuTT(c.cap1)}`); if(c.tct!=null) g.push(`Ban TGĐ ${trieuTT(c.tct)}`);
   return g.length?'trình thêm '+g.join(' · '):'dừng ở Giám đốc đơn vị'; }
 const nguoiChiTT = d => [...new Set([(keToanTT(d.dv)||{}).id, ketoanTruong(d.dv)].filter(Boolean))];
 const laNguoiChi = (d,u=S.me) => nguoiChiTT(d).includes(u) || laQuanTri(U(u));
@@ -250,7 +250,7 @@ function moCaiTT(){ const v=x=>x==null?'':so(x), oTT=(o,k,dis)=>`<input id="tt-$
     <div class="ghi-chu"><b>Cấp nào duyệt cấp đó:</b> đề nghị duyệt tới Giám đốc đơn vị là xong. Đơn vị nào cần trình thêm thì nhập số tiền <b>từ bao nhiêu</b> (nhập <b>0</b> = mọi đề nghị; để trống = không trình). Áp dụng cho đề nghị trình từ bây giờ; đề nghị đang trình giữ luồng cũ.</div>
     ${dvCaiTT().map(o=>{ const t=capTrenCua(o); return `<div class="the" style="margin-top:8px"><b>${esc(o.name)}</b>${typeof nhanLoaiDV==='function'?nhanLoaiDV(o):''}
       <div class="luoi-tk" style="margin-top:6px"><label>Trình GĐ cấp 1${t?' ('+esc(t.name)+')':''} khi từ (đ)${oTT(o,'cap1',!t)}</label>
-      <label>Trình ${(O(o.parent)||{}).loai==='Ngành'?'GĐ ngành / Ban TGĐ':'Ban TGĐ'} khi từ (đ)${oTT(o,'tct',false)}</label></div></div>`; }).join('')}
+      <label>Trình Ban TGĐ khi từ (đ)${oTT(o,'tct',false)}</label></div></div>`; }).join('')}
     <label class="nhan-o" style="margin-top:12px">Hạn hoàn ứng sau khi chi tạm ứng (ngày)</label><input id="tt-hu" class="o-nhap" inputmode="numeric" value="${hanHU()}"></div>
     <div class="chan"><button class="nut" onclick="dongHop()">Huỷ</button><button class="nut chinh" onclick="luuCaiTT()">Lưu</button></div>`,'min(640px,96vw)'); }
 function luuCaiTT(){ const n=parseInt($('#tt-hu').value,10); if(!(n>0)){ toast('Nhập hạn hoàn ứng hợp lệ'); return; } const doc=id=>{ const e=$(id); if(!e||e.disabled) return null; const s=e.value.trim(); if(!s) return null; const x=docSo(s); return x>=0?x:NaN; }, ghi=[];

@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 189,
+   "ngay": "14/12/2026",
+   "tom": "Bỏ chức danh Giám đốc ngành: đề nghị thanh toán trình thẳng Ban TGĐ",
+   "muc": [
+    {
+     "l": "tt",
+     "k": "sua",
+     "t": "Không còn Giám đốc ngành: bước trình trên đơn vị ghi Ban TGĐ (ngành không có trưởng ⇒ trình TGĐ).",
+     "anh": {
+      "tt": "cài luồng duyệt"
+     },
+     "dl": "không",
+     "kt": "⚙️ Luồng duyệt theo đơn vị ghi “Trình Ban TGĐ khi từ”"
+    }
+   ]
+  },
+  {
    "ban": 188,
    "ngay": "14/12/2026",
    "tom": "Đề nghị thanh toán: cấp nào duyệt cấp đó – dừng ở Giám đốc đơn vị; trình thêm GĐ cấp 1 / Ban TGĐ cài riêng từng đơn vị",
