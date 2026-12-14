@@ -117,6 +117,25 @@
  },
  "ban": [
   {
+   "ban": 215,
+   "ngay": "14/12/2026",
+   "tom": "Sửa nút Soạn văn bản nội bộ không mở khi có đơn vị chưa có người đứng đầu.",
+   "muc": [
+    {
+     "l": "Soạn văn bản nội bộ",
+     "k": "cv",
+     "t": "Đơn vị chưa có người đứng đầu (các Ngành sau khi bỏ GĐ ngành, Ban Kiểm toán) làm hộp soạn văn bản lỗi, không mở. Nay ghi “chưa có người đứng đầu”; sửa cùng kiểu ở tờ trình, đề xuất, chat, danh bạ, tài khoản.",
+     "anh": {
+      "cv": "Soạn văn bản mở lại được",
+      "ttr": "Không lỗi khi đơn vị chưa có trưởng",
+      "dx": "Như trên"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Văn bản → Nội bộ → Văn bản đi → ＋ Soạn văn bản ⇒ mở hộp soạn."
+    }
+   ]
+  },
+  {
    "ban": 214,
    "ngay": "14/12/2026",
    "tom": "Thẻ trắng rõ hơn, nền trang sáng hơn",

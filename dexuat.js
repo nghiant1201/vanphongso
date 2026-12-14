@@ -419,7 +419,7 @@ function themBuocLD(k){ const v=$('#ld-them-'+k)?.value; if(!v) return; docSuaLo
 /* ---- BẢNG NGƯỜI ĐẢM NHẬN THEO ĐƠN VỊ (bản 116): HC-NS, Kế toán trưởng, Đội xe của từng đơn vị ---- */
 const dsDonViDX = () => S.org.filter(o=>['Công ty mẹ','Đơn vị'].includes(o.loai));
 function moTaGiaoVai(dv,vai){ const g=((S.vaiDX||{})[dv]||{})[vai];
-  if(g){ if(g.startsWith('o:')){ const o=O(g.slice(2)); return `<b>${esc(o?o.name:'(phòng đã xoá)')}</b>${o&&o.head&&U(o.head)?' – '+esc(U(o.head).name):''}`; } const u=U(g.slice(2)); return `<b>${esc(u&&u.id?u.name:'(người đã xoá)')}</b>${u&&u.id?' – '+esc(u.title||''):''}`; }
+  if(g){ if(g.startsWith('o:')){ const o=O(g.slice(2)); return `<b>${esc(o?o.name:'(phòng đã xoá)')}</b>${o&&o.head&&U(o.head)?' – '+esc(tenDauDV(o.head)):''}`; } const u=U(g.slice(2)); return `<b>${esc(u&&u.id?u.name:'(người đã xoá)')}</b>${u&&u.id?' – '+esc(u.title||''):''}`; }
   if(vai==='doixe'){ const ds=doiXeDV(dv); return ds.length?'Tự động: '+ds.map(u=>esc(U(u).name)).join(', '):'Chưa có tài xế – không báo'; }
   const u=nguoiVaiDX(vai,{dv,org:dv,nguoiTao:null,boGiao:true}); return u&&U(u)?'Tự động: '+esc(U(u).name)+' – '+esc(U(u).title||''):(vai==='hcns'?'Chưa có – Giám đốc đơn vị duyệt thay':'Chưa có – bỏ bước này'); }
 function theVaiDV(qt){ const ds=dsDonViDX(); if(!ds.length) return '';

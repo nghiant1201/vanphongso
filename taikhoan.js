@@ -122,7 +122,7 @@ function veTK(){ const me=toi(), pv=phamViQT(me), x=TK.id?U(TK.id):null, dangTru
       <label>Đơn vị / phòng *<select class="o" id="tk-org" onchange="docTK();veTK()" ${dangTruong?'disabled':''}>${danhSachDV(pv,TK.org)}</select></label>
       <label>Cấp <span id="tk-cap-goi" style="font-weight:400"></span><select class="o" id="tk-cap">${Object.entries(CAP).map(([k,t])=>`<option value="${k}" ${TK.role===k?'selected':''}>${t}</option>`).join('')}</select></label></div>
     ${dangTruong?`<div class="ghi-chu">Đang là <b>trưởng ${esc(tenNgan(O(TK.goc.org)))}</b> nên chưa chuyển đơn vị được: chọn trưởng mới ở tab Sơ đồ tổ chức trước.</div>`:''}
-    <label class="hang" style="margin-top:8px"><input type="checkbox" id="tk-truong" ${TK.truong?'checked':''} ${dangTruong?'disabled':''} onchange="docTK();veTK()"> Là <b>trưởng</b> ${esc(tenNgan(O(TK.org)))}${O(TK.org).head&&O(TK.org).head!==TK.id&&TK.truong?` <span>(thay ${esc(U(O(TK.org).head).name)})</span>`:''}</label>
+    <label class="hang" style="margin-top:8px"><input type="checkbox" id="tk-truong" ${TK.truong?'checked':''} ${dangTruong?'disabled':''} onchange="docTK();veTK()"> Là <b>trưởng</b> ${esc(tenNgan(O(TK.org)))}${O(TK.org).head&&O(TK.org).head!==TK.id&&TK.truong?` <span>(thay ${esc(tenDauDV(O(TK.org).head))})</span>`:''}</label>
     ${x&&coQuyen(me,'toChuc')?`<h3>🔁 Kiêm nhiệm</h3><div class="ghi-chu">Giữ thêm vị trí <b>Trưởng / Phó</b> ở đơn vị khác — VD Phó TGĐ kiêm Giám đốc công ty, phụ trách 1 ngành. Đơn vị chính vẫn là “Đơn vị / phòng” ở trên. Lưu ngay khi bấm.</div><div id="kn-ds">${veKN(x.id)}</div>`:''}
     <h3>Vai trò</h3><div class="tk-vai-chon">${S.vaiTro.map(v=>{ const duoc=ganDuocVai(v), co=TK.vai.includes(v.id);
       return `<label class="${duoc?'':'mo'}"><input type="checkbox" value="${v.id}" ${co?'checked':''} ${duoc?'':'disabled'} onchange="docTK();veTK()"> <b>${esc(v.ten)}</b><span>${v.quyen.map(k=>(QUYEN.find(q=>q[0]===k)||[,k])[1]).join(' · ')}</span></label>`; }).join('')}</div>
@@ -254,9 +254,9 @@ function moSuaDV(id, cha){ const o=id?O(id):null, p=O(o?o.parent:cha);
     <div class="chan"><button class="nut" onclick="dongHop()">Huỷ</button><button class="nut chinh" onclick="luuDV()">${o?'Lưu':'Thêm'}</button></div>`,'min(640px,96vw)'); }
 function luuDV(){ const name=$('#dv-name').value.trim(), vt=$('#dv-vt').value.trim(), loai=$('#dv-loai').value, cha=$('#dv-cha').value, head=$('#dv-head')?$('#dv-head').value||null:null, headTen=$('#dv-headTen')?$('#dv-headTen').value.trim():'';
   if(!name){ toast('Nhập tên'); return; } if(!phamViQT().includes(cha)){ toast('Ngoài phạm vi'); return; }
-  if(DV.id&&!_thayOk){ const o0=O(DV.id); if(o0.head&&o0.head!==head&&U(o0.head)){ hopThayTruong(o0.id,o0.head,head?U(head).name:'',()=>{ _thayOk=true; try{ luuDV(); } finally{ _thayOk=false; } }); return; } }
+  if(DV.id&&!_thayOk){ const o0=O(DV.id); if(o0.head&&o0.head!==head&&U(o0.head)){ hopThayTruong(o0.id,o0.head,head?tenDauDV(head):'',()=>{ _thayOk=true; try{ luuDV(); } finally{ _thayOk=false; } }); return; } }
   if(DV.id){ const o=O(DV.id), ghi=[]; if(o.name!==name) ghi.push(`đổi tên “${o.name}” → “${name}”`); if(o.parent!==cha) ghi.push('chuyển sang '+O(cha).name); if(o.loai!==loai) ghi.push('loại '+loai);
-    if((o.head||null)!==head) ghi.push('trưởng: '+(head?U(head).name:'bỏ trống'));
+    if((o.head||null)!==head) ghi.push('trưởng: '+(head?tenDauDV(head):'bỏ trống'));
     Object.assign(o,{name,vt,loai,parent:cha,head}); if(!vt) delete o.vt; if(head&&U(head).org!==o.id&&headTen) o.headTen=headTen; else delete o.headTen;
     ghi.push(...docLoaiDV(o));   /* bản 186 */
     if(head&&U(head).org!==o.id&&(o.head!==DV.head)) ghi.push('trưởng kiêm nhiệm'); if(o.pho) o.pho=o.pho.filter(x=>x.u!==head); ghiNK(`Sửa ${name}${ghi.length?': '+ghi.join('; '):''}`); }

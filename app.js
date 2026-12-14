@@ -3,7 +3,7 @@ let KEY = 'vanphongso_banmau';   // bản máy chủ: dongbo.js đổi thành kh
 /* PB_APP = số phiên bản app (khớp tên bộ nhớ đệm trong sw.js: vps-banmau-<PB_APP>). Cập nhật app KHÔNG xoá dữ liệu đang thử:
    chỉ tạo dữ liệu mẫu khi máy CHƯA có dữ liệu; phần mới thêm bằng các bước bổ sung trong taiDuLieu();
    trước mỗi lần lên bản mới, giữ 1 bản dữ liệu cũ ở KEY+'_truoc_capnhat' để khôi phục nếu cần. */
-const PB_APP = 214, PB_DL = 8;
+const PB_APP = 215, PB_DL = 8;
 /* bản 56: lời chào theo giới tính — u.gt (nam / nu) ghi ở Sửa tài khoản; người mẫu có sẵn bảng dưới */
 const GT_MAU = {u1:'nam',u2:'nu',u3:'nam',u4:'nam',u5:'nu',u6:'nam',u7:'nu',u8:'nam',u9:'nu',u10:'nam',u11:'nam',u12:'nu',u13:'nam',u14:'nu',u15:'nam',u16:'nu',u17:'nam',u18:'nu',u19:'nam',u20:'nu',
                  u21:'nu',u22:'nu',u23:'nam',u24:'nam',u25:'nu',u26:'nu',u27:'nu',u28:'nu'};
@@ -90,6 +90,8 @@ function lamSachNhap(o, k){ if(Array.isArray(o)) return o.map(x=>lamSachNhap(x,k
     if(!/\s/.test(o) && o.length<=80) return o.replace(/['"<>\\`]/g,''); }
   return o; }
 const U = id => S.users.find(u=>u.id===id);
+/* bản 215 (14/12/2026: nút Soạn văn bản nội bộ không mở – dữ liệu thật có đơn vị chưa có người đứng đầu, head = null): tên người đứng đầu an toàn */
+const tenDauDV = id => ((id&&U(id))||{}).name || 'chưa có người đứng đầu';
 const O = id => S.org.find(o=>o.id===id);
 const toi = () => U(S.me);
 const homNay = () => { const d=new Date(); d.setHours(12,0,0,0); return d.toISOString().slice(0,10); };
@@ -879,7 +881,7 @@ function trangNhanSu(){ const sel=UI.nsNode&&O(UI.nsNode)?UI.nsNode:GOC_TC(); co
     ${typeof quanLyDuocTK==='function'&&quanLyDuocTK(toi())?`<div class="cach"></div><div class="hang" style="flex-wrap:wrap;gap:6px"><button class="nut" onclick="moNhapTK()">⬆ Nhập nhân sự từ Excel</button><button class="nut" onclick="taiFileMau()">⬇ Tải file mẫu</button></div>
       <div class="ghi-chu" style="margin-top:6px">${laQTHT(toi())?'Bạn nhập được cho mọi đơn vị.':'Bạn nhập được cho <b>'+esc(donViCua(toi()).name)+'</b>.'} Ai được nhập do bảng quyền quyết định (Quản trị → Tài khoản & phân quyền).</div>`:''}</div>
   <div class="the"><div class="dau-the"><h2>${esc(o.name)}</h2><span class="nhan trang">${o.loai}</span><div class="phai">${typeof thayKenh!=='function'||thayKenh('k:'+sel)?`<button class="nut" onclick="moKenh('k:${sel}')">💬 Nhắn ${esc(o.loai.toLowerCase())} này</button>`:''}${giaoDuocGV({t:'o',id:sel})?`<button class="nut" onclick="UI.chonNhan=[{t:'o',id:'${sel}'}];moGiaoViec('')">✅ Giao việc cho ${esc(o.loai.toLowerCase())}</button>`:''}</div></div>
-    <div class="hang" style="margin-bottom:6px;flex-wrap:wrap"><div>Người đứng đầu: <b>${o.head?esc(U(o.head).name):'—'}</b> · ${cay.n} người</div>
+    <div class="hang" style="margin-bottom:6px;flex-wrap:wrap"><div>Người đứng đầu: <b>${o.head?esc(tenDauDV(o.head)):'—'}</b> · ${cay.n} người</div>
       ${con(sel).length?`<div class="phai"><button class="nut nho" onclick="dbMoHet('${sel}',true)">▾ Mở hết</button><button class="nut nho" onclick="dbMoHet('${sel}',false)">▸ Thu gọn</button></div>`:''}</div>
     <div class="db-cay">${cay.h}</div>
     <div class="ghi-chu" style="margin-top:10px"><b>Xếp theo chức danh:</b> Hội đồng quản trị → Ban Tổng Giám đốc → Cơ quan Công ty và các đơn vị (cùng cấp); trong mỗi đơn vị trưởng đứng đầu, rồi phó, rồi nhân viên. Bấm dòng đơn vị để mở / thu.
@@ -926,7 +928,7 @@ function dbNhanh(oid,d,tvCua){ const o=O(oid), tv=xepCD(tvCua(oid),oid), nh=xepC
   if(d===0) return {n:ids.size,ids:[...ids],h:than||'<div style="padding:8px 0">Chưa có ai.</div>'};
   const mo=dbMoCua(oid,d), ten=oid==='HDQT'?'⚖️ Hội đồng quản trị':oid==='PT'?'👔 Ban Tổng Giám đốc':((typeof IC_DV!=='undefined'&&IC_DV[o.loai])||'🏢')+' '+esc(o.name);
   const ptU=(o.phuTrach||[]).map(x=>U(x.u)).filter(u=>u&&u.trangThai!=='khoa'&&!tv.includes(u));
-  const dau=['HDQT','PT'].includes(oid)?'':[o.head&&U(o.head)&&!tv.some(u=>u.id===o.head)?`Đứng đầu: <b>${esc(U(o.head).name)}</b>`:'',ptU.length?`Phụ trách: <b>${ptU.map(u=>esc(u.name)).join(', ')}</b>`:''].filter(Boolean).map(x=>`<span class="db-dau">${x}</span>`).join('');
+  const dau=['HDQT','PT'].includes(oid)?'':[o.head&&U(o.head)&&!tv.some(u=>u.id===o.head)?`Đứng đầu: <b>${esc(tenDauDV(o.head))}</b>`:'',ptU.length?`Phụ trách: <b>${ptU.map(u=>esc(u.name)).join(', ')}</b>`:''].filter(Boolean).map(x=>`<span class="db-dau">${x}</span>`).join('');
   return {n:ids.size,ids:[...ids],h:`<div class="db-khoi ${capTrenCua(o)&&O(o.capTren)&&O(o.capTren).parent===o.parent?'db-cap2':''}"><div class="db-nhom" onclick="dbMo('${oid}',${d})"><span class="mui">${mo?'▾':'▸'}</span><b>${ten}</b>${nhanCapDB(o)}<span class="db-dem">· ${ids.size} người</span>${dau}</div>${mo?`<div class="db-con">${than}</div>`:''}</div>`}; }
 function cayHtml(id, onClickFn, sel, hienNguoi, dem){ const o=O(id); const cs=con(id);
   const mo = UI['cay_'+id]!==false;
