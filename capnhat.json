@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 230,
+   "ngay": "14/12/2026",
+   "tom": "Bỏ cảnh báo \"Có người vừa cập nhật…\" khi mở app lần đầu sau bản 227.",
+   "muc": [
+    {
+     "l": "Bỏ cảnh báo khó hiểu khi mở app",
+     "k": "loi",
+     "t": "Máy không phải Quản trị hệ thống tự thêm vai trò thư ký vào danh sách vai trò rồi bị máy chủ từ chối, hiện cảnh báo \"Có người vừa cập nhật mục này trước bạn…\". Nay chỉ máy Quản trị hệ thống thêm.",
+     "anh": {
+      "chung": "Không còn cảnh báo lạ"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Đăng nhập tài khoản thường → không hiện cảnh báo \"Có người vừa cập nhật…\"."
+    }
+   ]
+  },
+  {
    "ban": 229,
    "ngay": "14/12/2026",
    "tom": "Tự xếp nhóm chat, vuốt đóng ảnh, menu thu gọn chỉ biểu tượng, sửa trắng màn hình iPhone.",
