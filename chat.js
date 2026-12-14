@@ -75,9 +75,9 @@ function trangChat(){
   <div class="chat-ben the">${bangAnhDD()}${typeof bangDayTB==='function'?bangDayTB():''}
     <button class="nut chinh to" style="width:100%" onclick="moNhanToi()">🔍 Tìm người, đơn vị để nhắn</button>
     ${ghim.length?mucCT('ghim','⭐','Hay vào',ghim,`<div class="cay">${ghim.map(c=>muc(c,icKenh(c),tenKenh(c))).join('')}</div>`,'',true):''}
-    ${veLienHeBen()}
-    ${(()=>{ /* bản 154: "Đơn vị & phòng ban" MẶC ĐỊNH THU GỌN mỗi lần vào – bấm tiêu đề để mở (UI.chatCayMo, không nhớ qua lần mở app) */
+    ${(()=>{ /* bản 187: đưa lên TRÊN Liên hệ (anh 14/12/2026) · bản 154: "Đơn vị & phòng ban" MẶC ĐỊNH THU GỌN mỗi lần vào – bấm tiêu đề để mở (UI.chatCayMo, không nhớ qua lần mở app) */
       const kd=ks.filter(c=>c.startsWith('k:')); return mucCT('cay','🏢','Đơn vị & phòng ban',kd,`<div class="cay">${cay(GOC_TC())}</div>`,'',!!UI.chatCayMo,'UI.chatCayMo='+!UI.chatCayMo+';ve()'); })()}
+    ${veLienHeBen()}
     ${mucCT('nhom','👥','Nhóm',nhoms,nhoms.length?`<div class="cay">${xepMoi(nhoms).map(c=>muc(c,'👥',tenKenh(c))).join('')}</div>`:'<div class="ghi-chu">Chưa có nhóm. Tạo nhóm để mời người ở nhiều đơn vị.</div>',`<button class="nut nho" onclick="event.stopPropagation();moNhom()">＋ Tạo nhóm</button>`,true)}
     ${mucCT('rieng','👤','Chat riêng',rieng,rieng.length?`<div class="cay">${xepMoi(rieng).map(mucRieng).join('')}</div>`:'<div class="ghi-chu">Bấm “🔍 Tìm người, đơn vị để nhắn” và gõ tên người.</div>','',true)}
   </div>

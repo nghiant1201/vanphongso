@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 187,
+   "ngay": "14/12/2026",
+   "tom": "Chat: mục Đơn vị & phòng ban lên trên Liên hệ.",
+   "muc": [
+    {
+     "l": "Thứ tự cột trái Chat",
+     "k": "chat",
+     "t": "Cột trái Chat xếp: Hay vào → Đơn vị & phòng ban → Liên hệ → Nhóm → Chat riêng.",
+     "anh": {
+      "chat": "Kênh đơn vị dễ thấy hơn"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Mở Chat: Đơn vị & phòng ban nằm trên Liên hệ (máy tính, điện thoại, iPad)."
+    }
+   ]
+  },
+  {
    "ban": 186,
    "ngay": "14/12/2026",
    "tom": "Đơn vị phụ thuộc / độc lập, cấp 1 / cấp 2: Ban giám đốc cấp 1 thấy cấp 2 để chỉ đạo, đơn vị độc lập tự duyệt đề nghị thanh toán",
