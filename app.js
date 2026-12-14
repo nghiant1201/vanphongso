@@ -3,7 +3,7 @@ let KEY = 'vanphongso_banmau';   // bản máy chủ: dongbo.js đổi thành kh
 /* PB_APP = số phiên bản app (khớp tên bộ nhớ đệm trong sw.js: vps-banmau-<PB_APP>). Cập nhật app KHÔNG xoá dữ liệu đang thử:
    chỉ tạo dữ liệu mẫu khi máy CHƯA có dữ liệu; phần mới thêm bằng các bước bổ sung trong taiDuLieu();
    trước mỗi lần lên bản mới, giữ 1 bản dữ liệu cũ ở KEY+'_truoc_capnhat' để khôi phục nếu cần. */
-const PB_APP = 193, PB_DL = 8;
+const PB_APP = 194, PB_DL = 8;
 /* bản 56: lời chào theo giới tính — u.gt (nam / nu) ghi ở Sửa tài khoản; người mẫu có sẵn bảng dưới */
 const GT_MAU = {u1:'nam',u2:'nu',u3:'nam',u4:'nam',u5:'nu',u6:'nam',u7:'nu',u8:'nam',u9:'nu',u10:'nam',u11:'nam',u12:'nu',u13:'nam',u14:'nu',u15:'nam',u16:'nu',u17:'nam',u18:'nu',u19:'nam',u20:'nu',
                  u21:'nu',u22:'nu',u23:'nam',u24:'nam',u25:'nu',u26:'nu',u27:'nu',u28:'nu'};
@@ -102,7 +102,10 @@ const laQuanTri = u => coQuyen(u,'xemTatCa');
 const THU_TU_NGANH = ['gỗ','đá','ô tô','bất động sản','viên nén'];
 const hangDVCon = o => { if(o.loai==='Khối') return 0; if(o.loai!=='Ngành') return 100; const t=(o.name||'').toLowerCase().replace(/^ngành\s*/,'').trim(), i=THU_TU_NGANH.indexOf(t); return i<0?60:1+i; };
 const con = id => S.org.filter(o=>o.parent===id).map((o,i)=>[o,i]).sort((a,b)=>hangDVCon(a[0])-hangDVCon(b[0])||a[1]-b[1]).map(x=>x[0]);
-const thanhVien = id => S.users.filter(u=>u.org===id);
+/* bản 194 (anh 14/12/2026: "sao quản trị hệ thống nằm ở trong phòng CNTT"): tài khoản HỆ THỐNG (tk admin / u.heThong) không phải nhân sự –
+   không tính vào đơn vị, danh bạ, ô tìm / chọn người. Quyền quản trị vẫn đi theo vai (laQuanTri), không theo đơn vị. */
+const laTKHT = u => { if(typeof u==='string') u=U(u); return !!u && (u.tk==='admin' || !!u.heThong); };
+const thanhVien = id => S.users.filter(u=>u.org===id&&!laTKHT(u));
 /* bản 61: gốc sơ đồ tổ chức = Hội đồng quản trị (Chủ tịch) nếu có, trên Công ty CP Phú Tài (TGĐ) */
 const GOC_TC = () => O('HDQT')?'HDQT':'PT';
 function cayDuoi(id){ const r=[id]; con(id).forEach(c=>r.push(...cayDuoi(c.id))); return r; }
@@ -574,7 +577,7 @@ function moChoXuLy(){ const x=dsChoXuLy(); ve();
   moHop(`<div class="dau"><h2 style="margin:0">📥 Chờ tôi xử lý (${x.n})</h2><button class="nut" style="margin-left:auto" onclick="dongHop()">Đóng</button></div>
     <div class="than">${x.h||'<div style="padding:10px 0">Không có gì chờ xử lý. 👍</div>'}</div>`); }
 /* NGƯỜI TÔI QUẢN LÝ (tab trong trang Việc): mọi người trong phạm vi tôi đứng đầu, sắp người quá hạn lên đầu */
-function nguoiQuanLy(){ const pv=phamVi(S.me); return S.users.filter(u=>pv.includes(u.org)&&u.id!==S.me&&u.trangThai!=='khoa').map(u=>{
+function nguoiQuanLy(){ const pv=phamVi(S.me); return S.users.filter(u=>pv.includes(u.org)&&u.id!==S.me&&u.trangThai!=='khoa'&&!laTKHT(u)).map(u=>{
     const v=S.tasks.filter(t=>laNguoiLam(t,u.id)); const mo=v.filter(t=>!['xong','huy'].includes(t.status));
     const c=S.cards.find(c=>c.id===`u:${u.id}:2026-Q4`); return {u,mo:mo.length,qh:v.filter(quaHan).length,hn:mo.filter(t=>t.due===homNay()).length,kq:c?ketQuaCaNhan(c):null}; })
   .sort((a,b)=>b.qh-a.qh||b.mo-a.mo||a.u.name.localeCompare(b.u.name)); }
@@ -856,7 +859,7 @@ function hangCD(u){ const t=(u.title||'').toLowerCase().trim(), hd=/hđqt|hội 
   if(/^(trưởng|quản đốc)/.test(t)) return 13; if(/^phó/.test(t)) return 14; if(/^thư ký/.test(t)) return 15; return 20; }
 const hangTrong = (u,oid) => (O(oid)||{}).head===u.id ? -1 : hangCD(u);
 const xepCD = (ds,oid) => ds.map((u,i)=>[u,i]).sort((a,b)=>hangTrong(a[0],oid)-hangTrong(b[0],oid)||a[1]-b[1]).map(x=>x[0]);
-function dbNguon(sel){ const cay=cayDuoi(sel), song=u=>u&&u.trangThai!=='khoa', trong=S.users.filter(u=>song(u)&&cay.includes(u.org));
+function dbNguon(sel){ const cay=cayDuoi(sel), song=u=>u&&u.trangThai!=='khoa'&&!laTKHT(u), trong=S.users.filter(u=>song(u)&&cay.includes(u.org));
   /* bản 185 (anh 14/12/2026: "ông Hoè và ông Hoài nằm trong HĐQT"): người KIÊM thành viên HĐQT (o.pho / phuTrach của HDQT) hiện ở HĐQT
      và VẪN ở Ban TGĐ theo chức chính */
   const kiemHD=u=>u.org!=='HDQT'&&kiemNhiem(u.id).some(k=>k.o.id==='HDQT');

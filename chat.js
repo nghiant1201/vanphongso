@@ -624,7 +624,7 @@ function veHopLienHe(){ const t=UI.lhTab, den=loiMoiDen(), di=loiMoiDi(), ds=dsL
     <div class="ghi-chu" style="margin-top:10px">Người <b>cùng đơn vị</b>, <b>cấp trên</b> của mình, <b>Ban Giám đốc</b> và <b>Văn phòng Công ty</b> luôn nhắn được, không cần kết nối. Đã kết nối thì hai bên nhắn riêng và mời nhau vào nhóm chat được.</div></div>`,'min(600px,96vw)'); }
 function dongLH(u,nut,loiNhan,at){ return `<div class="dong-lh">${anh(u,32)}<div class="ten"><b>${esc(u.name)}</b><div class="phu">${esc(u.title)} · ${esc(tenNgan(O(u.org)))}${at?' · '+gioVN(at):''}</div>${loiNhan?`<div class="loi-nhan">“${esc(loiNhan)}”</div>`:''}</div><div class="nut-lh">${nut}</div></div>`; }
 function veKqLienHe(){ const q=(UI.lhTim||'').trim(); if(!q) return '<div class="tb-trong">Gõ tên người cần kết nối.</div>';
-  const kq=S.users.filter(u=>u.id!==S.me&&u.trangThai!=='khoa'&&khopTim(u.name+' '+u.title+' '+O(u.org).name+' '+tenNgan(O(u.org)),q)).slice(0,15);
+  const kq=S.users.filter(u=>u.id!==S.me&&u.trangThai!=='khoa'&&!laTKHT(u)&&khopTim(u.name+' '+u.title+' '+O(u.org).name+' '+tenNgan(O(u.org)),q)).slice(0,15);
   return kq.map(u=>{ const g=loiMoiGiua(S.me,u.id); let nut;
     if(laLienHe(S.me,u.id)) nut=`<span class="nhan xanh">✓ Đã kết nối</span><button class="nut nho" onclick="moChatRieng('${u.id}')">💬 Nhắn</button>`;
     else if(cungDonVi(S.me,u.id)) nut=`<span class="nhan trang">Cùng đơn vị</span><button class="nut nho" onclick="moChatRieng('${u.id}')">💬 Nhắn</button>`;

@@ -381,7 +381,7 @@ function moGiaoXL(id,o){ const c=CVv(id); const h=c.hanPH&&soNgay(homNay(),c.han
   GX={id,o,nguoi:null,ph:[],han:c.canPH?h:ngayCong(homNay(),3),y:'',nb:!c.canPH}; veGiaoXL(); }
 function chonGX(u){ GX.y=$('#gx-y').value; if(!GX.nb||!GX.nguoi||GX.nguoi===u){ GX.nguoi=GX.nguoi===u&&GX.nb?null:u; GX.ph=GX.ph.filter(x=>x!==u); }
   else GX.ph=GX.ph.includes(u)?GX.ph.filter(x=>x!==u):GX.ph.concat(u); veGiaoXL(); }
-function veGiaoXL(){ const c=CVv(GX.id); const ds=S.users.filter(u=>cayDuoi(GX.o).includes(u.org)).sort((a,b)=>(b.id===S.me)-(a.id===S.me));
+function veGiaoXL(){ const c=CVv(GX.id); const ds=S.users.filter(u=>cayDuoi(GX.o).includes(u.org)&&!laTKHT(u)).sort((a,b)=>(b.id===S.me)-(a.id===S.me));
   const chip=(n,l)=>{ const v=ngayCong(homNay(),n); return `<button class="nut ${GX.han===v?'chinh':''}" onclick="GX.y=$('#gx-y').value;GX.han='${v}';veGiaoXL()">${l}</button>`; };
   hopNho(`<div class="hoi-noi"><b>${GX.nb?'Giao người xử lý':'Giao người phản hồi'} công văn ${esc(c.so)}</b><div>${esc(c.trich)}</div></div>
     <label class="nhan-o">1. ${GX.nb?'Ai xử lý? Bấm người đầu = chủ trì, bấm thêm = phối hợp':'Ai soạn phản hồi?'}</label><div class="chon-nhanh">${ds.map(u=>`<button class="nut ${GX.nguoi===u.id||GX.ph.includes(u.id)?'chinh':''}" onclick="chonGX('${u.id}')">${anh(u,20)} ${u.id===S.me?'Tôi tự làm':esc(u.name)}${GX.nb&&GX.nguoi===u.id?' · chủ trì':GX.ph.includes(u.id)?' · phối hợp':''}</button>`).join('')}</div>

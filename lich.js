@@ -262,7 +262,7 @@ setInterval(()=>{ try{ kiemNhacLich(); }catch(e){} }, 30000);
 
 /* ---------- mời người: gõ tên / @tên tìm người, gõ tên phòng mời cả đơn vị ---------- */
 function goiYMoi(q){ const box=$('#moi-goi-y'); if(!box) return; q=(q||'').replace(/^@/,'').trim(); if(!q){ box.classList.add('an'); box.innerHTML=''; return; }
-  const nguoi=S.users.filter(u=>u.id!==S.me&&u.id!==chuLich()&&u.trangThai!=='khoa'&&!LD.moi.includes(u.id)&&khopTim(u.name+' '+u.title+' '+u.tk,q)).slice(0,8);
+  const nguoi=S.users.filter(u=>u.id!==S.me&&u.id!==chuLich()&&u.trangThai!=='khoa'&&!laTKHT(u)&&!LD.moi.includes(u.id)&&khopTim(u.name+' '+u.title+' '+u.tk,q)).slice(0,8);
   const dv=S.org.filter(o=>o.id!=='PT'&&khopTim(o.name+' '+tenNgan(o),q)).slice(0,5);
   const soDV=id=>cayDuoi(id).flatMap(x=>thanhVien(x)).filter(u=>u.trangThai!=='khoa'&&u.id!==S.me&&!LD.moi.includes(u.id)).length;
   box.innerHTML=(nguoi.map((u,i)=>`<div class="gy ${i===0?'dau':''}" onmousedown="event.preventDefault();themMoi('${u.id}')">${anh(u,26)}<div class="ten"><b>${esc(u.name)}</b><div class="phu">${esc(u.title)} · ${esc(tenNgan(O(u.org)))}</div></div></div>`).join('')

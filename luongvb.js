@@ -225,7 +225,7 @@ function suaBuocLVB(p,i,k,v){ const b=dsBuocLVB(p)[i]; b[k]=k==='tien'?(Math.max
   if(k==='vai'){ delete b.org; delete b.u; } doiLVB(); }
 function doiChoBuocLVB(p,i,d){ const a=dsBuocLVB(p), j=i+d; if(j<0||j>=a.length) return; [a[i],a[j]]=[a[j],a[i]]; doiLVB(); }
 function xoaBuocLVB(p,i){ dsBuocLVB(p).splice(i,1); doiLVB(); }
-const nguoiSoVB = so => S.users.filter(u=>u.trangThai!=='khoa'&&(so==='_mau'||soCua(u.org)===so)).sort((a,b)=>a.name.localeCompare(b.name,'vi'));
+const nguoiSoVB = so => S.users.filter(u=>u.trangThai!=='khoa'&&!laTKHT(u)&&(so==='_mau'||soCua(u.org)===so)).sort((a,b)=>a.name.localeCompare(b.name,'vi'));
 const phongSoVB = so => S.org.filter(o=>o.loai==='Phòng'&&o.head&&(so==='_mau'||soCua(o.id)===so));
 /* ---------- bản 141 (anh: "phần điều chỉnh luồng làm sao để dễ sử dụng, hiện nhìn vào thấy rối"):
    màn chia 4 thẻ Công văn / Tờ trình / Đề xuất / Loại văn bản – mỗi lần 1 luồng, vẽ thành SƠ ĐỒ từ trên xuống,

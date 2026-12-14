@@ -150,7 +150,7 @@ const soDKCho = () => (S.dkGap||[]).filter(x=>(xuLyDKDuoc(x)&&(x.tt==='cho'||x.t
    (vào #lichld chỉ thấy phần đăng ký của mình). */
 const laLanhDao = u => !!u && [0,3,4].includes(hangCD(u));
 const xemLichLD = (u=toi()) => laLanhDao(u) || sepCua(u.id).some(s=>laLanhDao(U(s)));
-const dsLanhDao = (caToi) => S.users.filter(u=>u.trangThai!=='khoa'&&laLanhDao(u)&&(caToi||u.id!==S.me));
+const dsLanhDao = (caToi) => S.users.filter(u=>u.trangThai!=='khoa'&&!laTKHT(u)&&laLanhDao(u)&&(caToi||u.id!==S.me));
 function trangLichLD(){ if(!xemLichLD()) return tabDKCuaToi(); const tab=LD_TAB.some(t=>t[0]===UI.ldTab)?UI.ldTab:'dk', n=soDKCho();
   return `<div class="tab-lon" style="margin-bottom:10px">${LD_TAB.map(([k,ic,t])=>`<button class="${tab===k?'on':''}" onclick="UI.ldTab='${k}';ve()">${ic} ${t}${k==='dk'&&n?`<span class="dem">${n}</span>`:''}</button>`).join('')}</div>`
     +({dk:tabDK,tuan:tabLichTuan,cb:tabChuanBi,tk:()=>tabThuKy(false)}[tab])(); }
@@ -210,7 +210,7 @@ function veDangKy(){ const F=DKF, ld=dsLanhDao();
       <div><label class="nhan-o">Giờ mong muốn</label><input id="dk-gio" type="time" class="o-nhap" value="${F.gioMM}"></div></div>
     <div id="dk-trong" class="ghi-chu" style="margin-top:6px">${goiYDK()}</div>
     <label class="nhan-o">Người cùng dự</label><div class="moi-o">${F.duKien.map(u=>`<span class="nhan den">${esc(tenU(u))} <a onclick="docDK();DKF.duKien=DKF.duKien.filter(x=>x!=='${u}');veDangKy()">✕</a></span>`).join('')||'<span>Chưa có</span>'}</div>
-    <select class="o-nhap" style="margin-top:6px" onchange="if(this.value){docDK();DKF.duKien.push(this.value);veDangKy()}"><option value="">＋ Thêm người cùng dự…</option>${S.users.filter(u=>u.trangThai!=='khoa'&&u.id!==S.me&&u.id!==F.sep&&!F.duKien.includes(u.id)).map(u=>`<option value="${u.id}">${esc(u.name)} — ${esc(tenNgan(O(u.org)))}</option>`).join('')}</select>
+    <select class="o-nhap" style="margin-top:6px" onchange="if(this.value){docDK();DKF.duKien.push(this.value);veDangKy()}"><option value="">＋ Thêm người cùng dự…</option>${S.users.filter(u=>u.trangThai!=='khoa'&&!laTKHT(u)&&u.id!==S.me&&u.id!==F.sep&&!F.duKien.includes(u.id)).map(u=>`<option value="${u.id}">${esc(u.name)} — ${esc(tenNgan(O(u.org)))}</option>`).join('')}</select>
     <label class="nhan-o">📎 Tài liệu kèm theo</label><input id="dk-tl" class="o-nhap" value="${esc(F.taiLieu)}" placeholder="Tên tài liệu / số công văn / tờ trình liên quan">
   </div><div class="chan"><button class="nut to" onclick="dongHop()">Huỷ</button><button class="nut chinh to" onclick="guiDangKy()">📤 Gửi đăng ký</button></div>`,'min(600px,96vw)');
   ['#dk-sep','#dk-ngay','#dk-phut'].forEach(s=>$(s)?.addEventListener('change',()=>{ docDK(); $('#dk-trong').innerHTML=goiYDK(); })); }
@@ -334,8 +334,8 @@ function tabThuKy(qt){ const me=S.me, laQT=laQuanTri(toi()); S.thuKy=S.thuKy||[]
     <td>${x.tu?ngayVN(x.tu):'—'} → ${x.den?ngayVN(x.den):'không hạn'}${tkConHan(x)?'':' <span class="nhan do">hết hạn</span>'}</td>
     <td>${sua?`<button class="nut nho" onclick="thuHoiTK('${x.id}')">Thu hồi</button>`:x.tk===me&&tkConHan(x)?`<button class="nut nho" onclick="UI.lichCua='${x.sep}';UI.lichCuaMo='';location.hash='#lich'">📅 Xem lịch</button>`:''}</td></tr>`;
   const bang=(ds,sua)=>`<table class="bang tk-bang"><thead><tr><th>Lãnh đạo</th><th>Thư ký</th><th>Quyền</th><th>Thời hạn</th><th></th></tr></thead><tbody>${ds.map(x=>dong(x,sua)).join('')}</tbody></table>`;
-  const form=chonSep=>`<div class="tk-form">${chonSep?`<select id="tk-sep" class="o-nhap"><option value="">— Lãnh đạo —</option>${S.users.filter(u=>u.trangThai!=='khoa').map(u=>`<option value="${u.id}">${esc(u.name)} — ${esc(u.title)}</option>`).join('')}</select>`:''}
-    <select id="tk-tk" class="o-nhap"><option value="">— Chọn thư ký —</option>${S.users.filter(u=>u.trangThai!=='khoa'&&(chonSep||u.id!==me)).map(u=>`<option value="${u.id}">${esc(u.name)} — ${esc(u.title)}</option>`).join('')}</select>
+  const form=chonSep=>`<div class="tk-form">${chonSep?`<select id="tk-sep" class="o-nhap"><option value="">— Lãnh đạo —</option>${S.users.filter(u=>u.trangThai!=='khoa'&&!laTKHT(u)).map(u=>`<option value="${u.id}">${esc(u.name)} — ${esc(u.title)}</option>`).join('')}</select>`:''}
+    <select id="tk-tk" class="o-nhap"><option value="">— Chọn thư ký —</option>${S.users.filter(u=>u.trangThai!=='khoa'&&!laTKHT(u)&&(chonSep||u.id!==me)).map(u=>`<option value="${u.id}">${esc(u.name)} — ${esc(u.title)}</option>`).join('')}</select>
     <select id="tk-muc" class="o-nhap">${Object.entries(MUC_TK).map(([k,v])=>`<option value="${k}" ${k==='dat'?'selected':''}>${v[0]}</option>`).join('')}</select>
     <label>Từ <input id="tk-tu" type="date" class="o-nhap" value="${homNay()}"></label><label>đến <input id="tk-den" type="date" class="o-nhap"></label>
     <button class="nut chinh" onclick="ganThuKy(${chonSep?1:0})">＋ Gán thư ký</button></div>`;

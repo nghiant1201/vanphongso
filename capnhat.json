@@ -117,6 +117,24 @@
  },
  "ban": [
   {
+   "ban": 194,
+   "ngay": "14/12/2026",
+   "tom": "Tài khoản Quản trị hệ thống không còn hiện như nhân sự của Phòng CNTT.",
+   "muc": [
+    {
+     "l": "Ẩn tài khoản hệ thống",
+     "k": "qt",
+     "t": "Tài khoản hệ thống (admin) không phải nhân sự: không tính vào đơn vị, không hiện trong danh bạ, kênh chat phòng, ô tìm / chọn người, giao việc, mời họp, chọn người duyệt. Quyền quản trị vẫn giữ nguyên theo vai.",
+     "anh": {
+      "qt": "Danh bạ và số người phòng CNTT đúng",
+      "chat": "Kênh phòng CNTT không có tài khoản quản trị"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Danh bạ → Phòng CNTT: không còn dòng Quản trị hệ thống, số người giảm 1."
+    }
+   ]
+  },
+  {
    "ban": 193,
    "ngay": "14/12/2026",
    "tom": "Thêm đơn vị: chọn luôn hạch toán, mã số thuế, cấp 1 / cấp 2 ngay trong hộp Thêm.",

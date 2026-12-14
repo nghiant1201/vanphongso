@@ -167,7 +167,7 @@ function bangNhapDX(){ const b=DXF.bang, tong=tongBangDX(b);
       <td><input data-c="sl" inputmode="decimal" value="${r.sl!=null&&r.sl!==''?so(r.sl):''}"></td><td><input data-c="gia" inputmode="decimal" value="${r.gia!=null&&r.gia!==''?so(r.gia):''}"></td>
       <td><button class="nut nho" title="Xoá dòng" onclick="docLapDX();DXF.bang.splice(${i},1);if(!DXF.bang.length)DXF.bang.push({});veLapDX()">✕</button></td></tr>`).join('')}</tbody></table></div>
     <div class="hang" style="margin-top:6px"><button class="nut nho" onclick="docLapDX();DXF.bang.push({ten:'',dvt:'',sl:'',gia:''});veLapDX()">＋ Thêm dòng</button><span style="margin-left:auto">Tổng dự kiến: <b>${tien(tong)}</b></span></div>`; }
-function chonNguoiDX(id,boQua){ const nhom={}; S.users.filter(u=>u.trangThai!=='khoa'&&!boQua.includes(u.id)).forEach(u=>{ const k=tenNgan(O(soCua(u.org))); (nhom[k]=nhom[k]||[]).push(u); });
+function chonNguoiDX(id,boQua){ const nhom={}; S.users.filter(u=>u.trangThai!=='khoa'&&!laTKHT(u)&&!boQua.includes(u.id)).forEach(u=>{ const k=tenNgan(O(soCua(u.org))); (nhom[k]=nhom[k]||[]).push(u); });
   return `<select id="${id}" class="o-nhap"><option value="">— chọn người —</option>${Object.entries(nhom).map(([k,ds])=>`<optgroup label="${esc(k)}">${ds.map(u=>`<option value="${u.id}">${esc(u.name)} – ${esc(u.title||'')}</option>`).join('')}</optgroup>`).join('')}</select>`; }
 /* bản 119: chuỗi luồng đề xuất – người đề xuất › các bước duyệt (theo vị trí) › người thực hiện */
 const VAI_NGAN_DX = {ql:'Cấp trên', tp:'Trưởng phòng', hcns:'TP HC-NS', kt:'KT trưởng', gd:'Giám đốc', cntt:'TP CNTT', tgd:'Phó TGĐ', tong:'Tổng GĐ', doixe:'Đội xe'};
