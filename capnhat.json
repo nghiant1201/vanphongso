@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 231,
+   "ngay": "14/12/2026",
+   "tom": "Quản trị đơn vị tự đổi thứ tự, thêm, sửa tên đơn vị con trong sơ đồ tổ chức.",
+   "muc": [
+    {
+     "l": "Quản trị đơn vị sửa sơ đồ trong đơn vị mình",
+     "k": "moi",
+     "t": "Người có vai Quản trị đơn vị: trong cây đơn vị của mình được ↑↓ đổi thứ tự, ＋ thêm đơn vị con (Phòng / Tổ / Bộ phận / Ban / Phân xưởng), ✏️ sửa tên và tên viết tắt đơn vị con. Đổi người đứng đầu / phó, chuyển nơi trực thuộc, gộp, xoá vẫn chỉ Quản trị hệ thống. Quản trị hệ thống chỉnh được mức cho phép ở thẻ ⚙️ đầu tab Sơ đồ tổ chức.",
+     "anh": {
+      "qt": "Quản trị đơn vị tự chỉnh sơ đồ con"
+     },
+     "dl": "Thêm cấu hình qtdvOrg / qtdvLoai (mặc định như trên).",
+     "kt": "Gán vai Quản trị đơn vị cho 1 người → đăng nhập → Sơ đồ tổ chức: chỉ thấy ↑↓ ＋ ✏️ ở đơn vị con, không có Gộp / Xoá."
+    }
+   ]
+  },
+  {
    "ban": 230,
    "ngay": "14/12/2026",
    "tom": "Bỏ cảnh báo \"Có người vừa cập nhật…\" khi mở app lần đầu sau bản 227.",
