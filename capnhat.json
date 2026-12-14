@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 188,
+   "ngay": "14/12/2026",
+   "tom": "Đề nghị thanh toán: cấp nào duyệt cấp đó – dừng ở Giám đốc đơn vị; trình thêm GĐ cấp 1 / Ban TGĐ cài riêng từng đơn vị",
+   "muc": [
+    {
+     "l": "tt",
+     "k": "sua",
+     "t": "Bỏ hạn mức 50 triệu chung. Mặc định đề nghị duyệt tới Giám đốc đơn vị là xong. ⚙️ Luồng duyệt theo đơn vị: mỗi đơn vị nhập số tiền từ bao nhiêu thì trình thêm GĐ cấp 1 (đơn vị cấp 2) và GĐ ngành / Ban TGĐ (0 = mọi đề nghị, trống = không trình).",
+     "anh": {
+      "tt": "luồng duyệt, cài đặt"
+     },
+     "dl": "không",
+     "kt": "Cài Nhà máy Đá Bình Định cấp 1 = 0, Ban TGĐ = 200 triệu → đề nghị 80 triệu qua GĐ XN 380; 300 triệu lên thêm GĐ ngành Đá"
+    }
+   ]
+  },
+  {
    "ban": 187,
    "ngay": "14/12/2026",
    "tom": "Chat: mục Đơn vị & phòng ban lên trên Liên hệ.",
