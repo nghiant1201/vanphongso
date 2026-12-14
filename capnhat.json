@@ -117,6 +117,44 @@
  },
  "ban": [
   {
+   "ban": 210,
+   "ngay": "14/12/2026",
+   "tom": "Chat: thả tim / like, xem ai đã đọc, nhắc hẹn như Zalo.",
+   "muc": [
+    {
+     "l": "Thả tim / like",
+     "k": "chat",
+     "t": "Dưới mỗi tin có ❤️ và 👍 – mỗi người 1 cảm xúc, bấm lại để bỏ; bấm dòng cảm xúc để xem ai đã thả.",
+     "anh": {
+      "chat": "Phản hồi nhanh không cần nhắn"
+     },
+     "dl": "Thêm trường cx vào tin.",
+     "kt": "Thả tim 1 tin ⇒ hiện ❤️ 1, máy khác thấy."
+    },
+    {
+     "l": "Ai đã đọc",
+     "k": "chat",
+     "t": "Bấm “Đã xem N” trên tin của mình ⇒ danh sách đã xem / chưa xem.",
+     "anh": {
+      "chat": "Biết ai chưa đọc để nhắc"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Bấm Đã xem ⇒ hiện tên người đã đọc."
+    },
+    {
+     "l": "Nhắc hẹn trong chat",
+     "k": "lich",
+     "t": "Nút ⏰ trong khung soạn: nội dung, ngày giờ, nhắc trước, lặp ⇒ thẻ hẹn trong chat, mời mọi thành viên; bấm ✓ Tham gia / ✗ Không; đến giờ nhắc như lịch, hiện trong Lịch của tôi; người tạo huỷ được.",
+     "anh": {
+      "chat": "Hẹn ngay trong cuộc trò chuyện",
+      "lich": "Lịch có loại ⏰ Nhắc hẹn từ chat"
+     },
+     "dl": "Tạo lịch hẹn (lichHen.tuChat) + tin có hen.",
+     "kt": "Tạo nhắc hẹn trong kênh phòng ⇒ thẻ hẹn hiện, đồng nghiệp bấm Tham gia, đến giờ có thông báo."
+    }
+   ]
+  },
+  {
    "ban": 208,
    "ngay": "14/12/2026",
    "tom": "Mỗi trình duyệt chỉ 1 tab cho một tài khoản – chống ghi đè dữ liệu giữa các tab.",

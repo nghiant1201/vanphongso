@@ -1655,3 +1655,11 @@ body:has(#chat-o) .tl-nut{bottom:calc(170px + env(safe-area-inset-bottom))}
 
 /* bản 205: thẻ Hôm nay trống vẫn giữ tiêu đề */
 .hn-trong{padding:4px 0;font-weight:600}
+
+/* bản 209: cảm xúc, đã xem, nhắc hẹn trong chat */
+.tin-cx{display:inline-flex;gap:8px;margin:2px 4px 0;padding:2px 8px;border:1px solid #d0d7de;border-radius:12px;background:#fff;font-size:13.5px;cursor:pointer;color:#000}
+.tin.cua-toi .tin-cx{align-self:flex-end}
+.cx-nut{opacity:.55}.cx-nut.on{opacity:1}
+a.da-xem{color:inherit;text-decoration:underline dotted;cursor:pointer}
+.the-hen{margin-top:6px;padding:8px 10px;border:1px solid var(--chinh);border-left:4px solid var(--chinh);border-radius:10px;background:#fff;color:#000;cursor:pointer;max-width:420px;line-height:1.45}
+.the-hen.huy{border-color:#999;border-left-color:#999;cursor:default}

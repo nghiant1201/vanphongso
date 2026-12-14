@@ -108,7 +108,7 @@ function trangChat(){
       ${(UI.chatTep||[]).length?`<div class="tep-cho">${UI.chatTep.map((f,i)=>`<span class="nhan lam">${f.bm?'🔒 ':''}${bieuTuongTep(f)} ${esc(f.ten)} <a onclick="UI.chatTep.splice(${i},1);ve()">✕</a></span>`).join('')}</div>`:''}
       <div id="goi-y-tag" class="goi-y-tag an"></div>
       <div class="soan-hang">
-        <label class="nut-tron" title="Gửi tệp, ảnh">📎<input type="file" multiple class="an" onchange="chonTep(this.files)"></label>
+        <label class="nut-tron" title="Gửi tệp, ảnh">📎<input type="file" multiple class="an" onchange="chonTep(this.files)"></label><button class="nut-tron" onclick="moHenCT()" title="Nhắc hẹn: hẹn giờ, mọi người trong cuộc trò chuyện được nhắc">⏰</button>
         ${duocChiDao()?`<button class="nut-tron cd-tron" onclick="moChiDao()" title="Gửi thành chỉ đạo (có người nhận + hạn, tự thành việc)">📌</button>`:''}
         <textarea id="chat-o" rows="1" placeholder="${matchMedia('(max-width:700px)').matches?'Nhắn tin…':'Nhập tin nhắn, gõ @ để nhắc tên…'}" oninput="goiYTag(this)" onkeydown="phimSoan(event)" onpaste="danTep(event)"></textarea>
         <button class="nut-tron gui" onclick="guiTin()" title="Gửi">➤</button>
@@ -116,15 +116,65 @@ function trangChat(){
       ${duocChiDao()?`<div class="hang cd-hang" style="margin-top:8px"><button class="nut cam-nut" onclick="moChiDao()">📌 Gửi thành chỉ đạo</button><span class="ghi-chu an-dt">Chỉ đạo = có người nhận + hạn, tự thành việc, người nhận phải bấm “Đã nhận”.</span></div>`:''}
     </div></div>${UI.chatKho?veKho(ch):''}</div>
   </div></div>`; }
+/* ---------- bản 209 (anh 14/12/2026: "có làm, thêm phần thả tim và like trong chat, hiển thị người xem có thể biết ai đã đọc tin") ----------
+   Thả cảm xúc: m.cx = {uid:'tim'|'like'} – mỗi người 1 cảm xúc / tin, bấm lại để bỏ; máy chủ chỉ cho người khác đổi đúng ô của mình.
+   Ai đã đọc: bấm "Đã xem N" ⇒ danh sách đã xem / chưa xem (theo thành viên cuộc trò chuyện).
+   Nhắc hẹn (như Zalo): ⏰ trong khung soạn ⇒ tạo lịch hẹn (S.lichHen, e.tuChat = cuộc trò chuyện) mời mọi thành viên, tin thẻ hẹn trong chat;
+   mọi người bấm Tham gia / Không; đến giờ nhắc như lịch (thông báo + đẩy), hiện trong Lịch của tôi. */
+const CX_CT = {tim:'❤️', like:'👍'};
+const cxCua = (m,u=S.me) => (m.cx||{})[u]||'';
+function thaCxCT(id,loai){ const m=S.msgs.find(x=>x.id===id); if(!m||!thayKenh(m.ch)) return; m.cx=Object.assign({},m.cx||{});
+  if(m.cx[S.me]===loai) delete m.cx[S.me]; else m.cx[S.me]=loai; if(!Object.keys(m.cx).length) delete m.cx; luu(); ve(); }
+function dongCxCT(m){ const ds=Object.entries(m.cx||{}); if(!ds.length) return '';
+  return `<div class="tin-cx" onclick="moCxCT('${m.id}')" title="Xem ai đã thả">${Object.entries(CX_CT).map(([k,ic])=>{ const n=ds.filter(x=>x[1]===k).length; return n?`<span>${ic} ${n}</span>`:''; }).join('')}</div>`; }
+function moCxCT(id){ const m=S.msgs.find(x=>x.id===id); if(!m) return; const ds=Object.entries(m.cx||{});
+  hopNho(`<div class="hoi-noi"><b>Cảm xúc với tin này</b></div>${Object.entries(CX_CT).map(([k,ic])=>{ const ng=ds.filter(x=>x[1]===k).map(x=>U(x[0])).filter(u=>u&&u.id); return ng.length?`<div style="margin:6px 0"><b>${ic} ${ng.length}</b><div>${ng.map(u=>`<div class="dong-viec">${anh(u,24)}<div class="ten"><div class="t">${esc(u.name)}</div></div></div>`).join('')}</div></div>`:''; }).join('')}<div class="chan"><button class="nut" onclick="dongHopNho()">Đóng</button></div>`); }
+const tvKenhCT = ch => ch.startsWith('n:') ? ((NH(ch.slice(2))||{}).tv||[]) : ch.startsWith('r:') ? ch.split(':').slice(1) : (typeof thanhVienDV==='function' ? thanhVienDV(ch.slice(2)) : []);
+function moDaXemCT(id){ const m=S.msgs.find(x=>x.id===id); if(!m) return; const da=(m.seen||[]).map(U).filter(u=>u&&u.id);
+  const chua=tvKenhCT(m.ch).filter(u=>u!==m.u&&!(m.seen||[]).includes(u)).map(U).filter(u=>u&&u.id&&!laTKHT(u)&&u.trangThai!=='khoa');
+  const dong=u=>`<div class="dong-viec">${anh(u,24)}<div class="ten"><div class="t">${esc(u.name)}</div><div class="phu">${esc(u.title||'')}</div></div></div>`;
+  hopNho(`<div class="hoi-noi"><b>👁 Đã xem ${da.length}</b>${chua.length?` · <b>Chưa xem ${chua.length}</b>`:''}</div>
+    <div style="max-height:60vh;overflow:auto">${da.map(dong).join('')||'<div>Chưa ai xem.</div>'}${chua.length?`<div style="margin-top:8px"><b>Chưa xem</b></div>${chua.map(dong).join('')}`:''}</div>
+    <div class="chan"><button class="nut" onclick="dongHopNho()">Đóng</button></div>`); }
+/* nhắc hẹn */
+function moHenCT(){ const ch=UI.chatKenh; if(!ch||nhomDaTan(ch)||kenhKhoa(ch)){ toast('Cuộc trò chuyện này không tạo nhắc hẹn được'); return; }
+  const noi=($('#chat-o')?.value||'').trim(), hn=homNay();
+  hopNho(`<div class="hoi-noi"><b>⏰ Nhắc hẹn</b><div>Mọi người trong cuộc trò chuyện được mời, đến giờ app nhắc người tham gia.</div></div>
+    <div class="cot" style="gap:8px;display:flex;flex-direction:column">
+      <input id="hen-ten" class="o-nhap" maxlength="200" placeholder="Hẹn gì? VD: Họp giao ban tuần" value="${esc(noi)}">
+      <div class="hang" style="gap:8px;flex-wrap:wrap"><input id="hen-ngay" type="date" class="o-nhap" style="flex:1;min-width:140px" value="${hn}"><input id="hen-gio" type="time" class="o-nhap" style="flex:1;min-width:110px" value="${typeof goiYGio==='function'?goiYGio(hn):'08:00'}"></div>
+      <select id="hen-nhac" class="o-nhap">${NHAC_LICH.filter(x=>x[0]!==null).map(([v,t])=>`<option value="${v}" ${v===15?'selected':''}>⏰ ${t}</option>`).join('')}</select>
+      <select id="hen-lap" class="o-nhap">${Object.entries(LAP_LICH).map(([v,t])=>`<option value="${v}">🔁 ${t}</option>`).join('')}</select></div>
+    <div class="chan"><button class="nut" onclick="dongHopNho()">Huỷ</button><button class="nut chinh" onclick="taoHenCT()">⏰ Tạo nhắc hẹn</button></div>`);
+  setTimeout(()=>$('#hen-ten')?.focus(),50); }
+function taoHenCT(){ const ch=UI.chatKenh, ten=($('#hen-ten')?.value||'').trim(), ngay=$('#hen-ngay')?.value, gio=$('#hen-gio')?.value, nhac=parseInt($('#hen-nhac')?.value,10), lap=$('#hen-lap')?.value||'';
+  if(!ten){ toast('Nhập nội dung hẹn'); $('#hen-ten')?.focus(); return; } if(!ngay||!gio){ toast('Chọn ngày, giờ'); return; }
+  if(!lap&&new Date(ngay+'T'+gio+':00')<new Date()){ toast('Giờ hẹn đã qua'); return; }
+  const moi=[...new Set(tvKenhCT(ch))].filter(u=>u!==S.me&&U(u)&&U(u).id&&!laTKHT(U(u))&&U(u).trangThai!=='khoa');
+  S.lichHen=S.lichHen||[]; const e={id:uid('lh'),u:S.me,ten,ngay,caNgay:false,gio,den:'',noi:'',ghiChu:'Nhắc hẹn từ chat: '+tenKenh(ch),nhac:isNaN(nhac)?15:nhac,lap,quanTrong:false,batBuoc:false,moi,loai:'hop',hinhThuc:'off',link:'',riengTu:false,chan:false,tuChat:ch,xong:[],daBao:[]};
+  S.lichHen.push(e);
+  const m={id:uid('m'),ch,u:S.me,t:`⏰ Nhắc hẹn: ${ten}`,at:new Date().toISOString(),reply:null,pin:false,chidao:null,seen:[],tag:[],files:[],hen:e.id};
+  S.msgs.push(m); if(typeof baoTinChat==='function') baoTinChat(m); const o=$('#chat-o'); if(o&&o.value.trim()===ten) o.value='';
+  dongHopNho(); UI.chatXaDay=false; luu(); ve(); toast(`Đã tạo nhắc hẹn – mời ${moi.length} người`); }
+function theHenCT(m){ const e=typeof LH==='function'?LH(m.hen):null;
+  if(!e) return `<div class="the-hen huy">⏰ Nhắc hẹn đã huỷ</div>`;
+  const ph=e.phanHoi||{}, co=(e.moi||[]).filter(u=>(ph[u]||{}).tl==='co').length, khong=(e.moi||[]).filter(u=>(ph[u]||{}).tl==='khong').length, chua=(e.moi||[]).length-co-khong;
+  const toi=(e.moi||[]).includes(S.me), p=ph[S.me];
+  return `<div class="the-hen" onclick="xemLich(LH('${e.id}'),'${e.ngay}')"><div><b>⏰ ${esc(e.ten)}</b></div>
+    <div>📅 ${esc(khiNao(e,e.ngay))}${e.lap?' · 🔁 '+esc(LAP_LICH[e.lap]):''}${e.nhac!=null?' · nhắc '+esc(nhacNgan(e.nhac))+(e.nhac?' trước':''):''}</div>
+    <div>✓ ${co} tham gia · ✗ ${khong} không · ${chua} chưa trả lời</div>
+    ${toi?`<div class="hang" style="gap:6px;margin-top:6px" onclick="event.stopPropagation()"><button class="nut nho ${p&&p.tl==='co'?'chinh':''}" onclick="traLoiLich('${e.id}','co','${e.ngay}',true)">✓ Tham gia</button><button class="nut nho ${p&&p.tl==='khong'?'chinh':''}" onclick="UI.lhTuChoi='${e.id}';xemLich(LH('${e.id}'),'${e.ngay}')">✗ Không</button></div>`:''}
+    ${e.u===S.me?`<div style="margin-top:4px" onclick="event.stopPropagation()"><a onclick="xoaLich('${e.id}')">🗑 Huỷ nhắc hẹn</a></div>`:''}</div>`; }
 function tinHtml(m, truoc){ if(m.thuHoiKho&&m.thuHoiKho.some(id=>!DA_DON_TH.has(id))) setTimeout(donTepThuHoiCT,0); if(m.he) return `<div class="tin-he">${esc(m.t)} · ${gioVN(m.at)}</div>`; const u=U(m.u), laToi=m.u===S.me; const lienTiep=truoc&&truoc.u===m.u&&!m.chidao&&(new Date(m.at)-new Date(truoc.at))<5*60000;
   const goc=m.reply?S.msgs.find(x=>x.id===m.reply):null;
   return `<div class="tin ${laToi?'cua-toi':''} ${lienTiep?'lien':''} ${UI.chatNhay===m.id?'nhay':''} ${UI.tinMo===m.id?'mo':''}" id="tin-${m.id}">${laToi?'':(lienTiep?'<span class="cho-anh"></span>':anh(u,34))}<div class="tin-than">
     ${lienTiep||laToi?'':`<div class="tin-dau"><b>${esc(u.name)}</b> <span class="an-dt">· ${esc(u.title)}</span></div>`}
     <div class="bong" onclick="chamTin('${m.id}',event)">${goc?`<div class="trich" onclick="nhayTin('${goc.id}')"><b>${esc(U(goc.u).name)}</b><div>${esc(goc.t.slice(0,90))}${goc.t.length>90?'…':''}</div></div>`:''}
       ${m.t?`<div class="tin-noi">${noiDungTin(m)}</div>`:''}${(m.files||[]).map(f=>tepHtml(f)).join('')}
-      <div class="tin-gio">${gioVN(m.at)}${m.pin?' · 📍':''}${laToi?` · ${choMayChuCT(m)?'<b>⏳ Đang gửi…</b>':m.seen.length?'Đã xem '+m.seen.length:'Đã gửi'}`:''}</div></div>
+      <div class="tin-gio">${gioVN(m.at)}${m.pin?' · 📍':''}${laToi?` · ${choMayChuCT(m)?'<b>⏳ Đang gửi…</b>':m.seen.length?`<a class="da-xem" onclick="event.stopPropagation();moDaXemCT('${m.id}')" title="Xem ai đã đọc">Đã xem ${m.seen.length}</a>`:'Đã gửi'}`:''}</div></div>
+    ${m.hen?theHenCT(m):''}${dongCxCT(m)}
     ${m.chidao?theChiDao(m):''}
-    <div class="tin-nut"><a onclick="UI.chatTraLoi='${m.id}';ve();setTimeout(()=>$('#chat-o').focus(),30)">↪ Trả lời</a><a onclick="ghimTin('${m.id}')">${m.pin?'Bỏ ghim':'📍 Ghim'}</a>${m.chidao||!duocChiDao()?'':`<a onclick="moChiDao('${m.id}')">📌 Chỉ đạo</a>`}${thuHoiDuocTin(m)?`<a class="cd-bo" onclick="thuHoiTin('${m.id}')">↩ Thu hồi</a>`:''}</div>
+    <div class="tin-nut"><a class="cx-nut ${cxCua(m)==='tim'?'on':''}" onclick="thaCxCT('${m.id}','tim')" title="Thả tim">❤️</a><a class="cx-nut ${cxCua(m)==='like'?'on':''}" onclick="thaCxCT('${m.id}','like')" title="Thích">👍</a><a onclick="UI.chatTraLoi='${m.id}';ve();setTimeout(()=>$('#chat-o').focus(),30)">↪ Trả lời</a><a onclick="ghimTin('${m.id}')">${m.pin?'Bỏ ghim':'📍 Ghim'}</a>${m.chidao||!duocChiDao()?'':`<a onclick="moChiDao('${m.id}')">📌 Chỉ đạo</a>`}${thuHoiDuocTin(m)?`<a class="cd-bo" onclick="thuHoiTin('${m.id}')">↩ Thu hồi</a>`:''}</div>
   </div></div>`; }
 /* điện thoại / iPad: nút Trả lời · Ghim · Chỉ đạo ẩn, chạm vào tin mới hiện (bản 101) */
 function chamTin(id,e){ if(e&&e.target.closest('a,button,img,video,audio,input,textarea,.trich,.tep')) return;

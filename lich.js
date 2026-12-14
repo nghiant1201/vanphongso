@@ -20,7 +20,7 @@ const MAU_LICH = {qt:'Quan trọng / bắt buộc', canhan:'Cá nhân', chan:'B�
 function mauMuc(m){ if(m.k==='nghi') return 'chan'; if(m.k!=='hen') return 'hop'; const e=m.e; if(e.chan||laAn(e)) return 'chan';
   if(e.quanTrong||e.batBuoc) return 'qt'; if(loaiLich(e)!=='hop') return 'canhan'; return 'hop'; }
 const chuGiaiLich = () => `<div class="lich-chu">${Object.entries(MAU_LICH).map(([k,t])=>`<span class="ml-${k}"><i></i> ${t}</span>`).join('')}</div>`;
-const nhanLoai = e => loaiLich(e)==='hop' ? `<span class="nhan lam">👥 Họp · ${e.hinhThuc==='on'?'💻 trực tuyến':'🏢 trực tiếp'}</span>` : '<span class="nhan trang">🧑 Cá nhân</span>';
+const nhanLoai = e => e.tuChat ? '<span class="nhan lam">⏰ Nhắc hẹn từ chat</span>' : loaiLich(e)==='hop' ? `<span class="nhan lam">👥 Họp · ${e.hinhThuc==='on'?'💻 trực tuyến':'🏢 trực tiếp'}</span>` : '<span class="nhan trang">🧑 Cá nhân</span>';
 const nutVaoHop = e => loaiLich(e)==='hop'&&e.hinhThuc==='on'&&e.link ? `<a class="nut nho chinh" href="${esc(linkAnToan(e.link))}" target="_blank" rel="noopener" onclick="event.stopPropagation()">💻 Vào họp</a>` : '';
 const LH = id => (S.lichHen||[]).find(e=>e.id===id);
 const cuaToiLich = (e,u=S.me) => e.u===u || (e.moi||[]).includes(u);
