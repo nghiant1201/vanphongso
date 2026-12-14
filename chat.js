@@ -423,7 +423,15 @@ const nhanTK = (t,uidv=S.me) => !!t&&(laNguoiLam(t,uidv)||(!!t.assigneeOrg&&O(t.
 const TK_AI = {'':'người nhận', ld:'chỉ trưởng / phó'};
 const tkMoiNguoi = uidv => (O((U(uidv)||{}).org)||{}).tk!=='ld';
 function duocTrienKhai(t,uidv=S.me){ return !!t&&!khoaViec(t)&&t.status!=='duyet'&&nhanTK(t,uidv)&&!!viecGocTK(t)&&(duocChiDao(uidv)||tkMoiNguoi(uidv))&&giaoGocTK(t)!==uidv; }
-function capTK(uidv,G){ const s=capDuoiCD(G); chuoiCapTrenCD(uidv).forEach(x=>s.delete(x)); s.delete(uidv); s.delete(G); return s; }
+/* bản 225 (anh 14/12/2026: "giờ cho các trưởng phó phòng ban tại văn phòng công ty có thể được triển khai cho các đơn vị khi bgd hoặc chủ tịch yêu cầu"):
+   trưởng / phó các phòng thuộc đơn vị cấu hình (mặc định Cơ quan Công ty 'CQ') đang TRIỂN KHAI chỉ đạo mà người chỉ đạo gốc là BGĐ / Chủ tịch
+   (laLanhDao: Chủ tịch HĐQT, TGĐ, Phó TGĐ) ⇒ được giao cho người ở mọi đơn vị, trừ BGĐ / HĐQT, cấp trên của mình.
+   Không có chỉ đạo gốc của BGĐ / CT ⇒ luật cũ. Chỉnh ở Quản trị → Tài khoản & phân quyền → 💬 Kênh chat (S.cauHinhCD, chỉ quản trị hệ thống). */
+const cfgCD = () => Object.assign({bat:true, dv:'CQ'}, S.cauHinhCD||{});
+function moRongTK(uidv,G){ const c=cfgCD(); if(!c.bat||!c.dv||!O(c.dv)) return false; const g=U(G); if(!g||!(typeof laLanhDao==='function'&&laLanhDao(g))) return false;
+  const cay=new Set(cayDuoi(c.dv)); return S.org.some(o=>cay.has(o.id)&&(o.head===uidv||truongPho(o.id).includes(uidv))); }
+function capTK(uidv,G){ const s=capDuoiCD(G);
+  if(moRongTK(uidv,G)) S.users.forEach(u=>{ if(u.trangThai!=='khoa'&&!(typeof laLanhDao==='function'&&laLanhDao(u))&&!(typeof hangCD==='function'&&hangCD(u)<=2)) s.add(u.id); }); chuoiCapTrenCD(uidv).forEach(x=>s.delete(x)); s.delete(uidv); s.delete(G); return s; }
 function loiCapTK(ds,uidv,G){ const s=capTK(uidv,G);
   const sai=ds.filter(n=>{ if(n.t==='u') return !s.has(n.id)||(n.ph||[]).some(x=>!s.has(x)); const o=O(n.id); if(!o||!o.id) return true; return o.head?!s.has(o.head):!thanhVien(n.id).some(x=>s.has(x.id)); });
   return sai.length?`Chỉ triển khai trong phạm vi chỉ đạo của ${(U(G)||{}).name||''} (không giao cho chính mình, cấp trên của mình): `+sai.map(n=>n.t==='u'?((U(n.id)||{}).name||''):tenNgan(O(n.id))).join(', '):''; }

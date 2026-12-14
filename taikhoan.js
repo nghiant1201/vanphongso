@@ -355,7 +355,16 @@ function tabKenh(){ const me=toi(), sua=coQuyen(me,'toChuc'), pv=phamViQT(me), g
       <div style="margin-top:6px"><b>Cách chỉnh:</b> (1) tìm dòng đơn vị → (2) chọn kiểu kênh ở ô đầu → (3) nếu là “Điều hành”, chọn tới cấp nào ở ô thứ hai → (4) bấm <b>👁 N người</b> xem đúng danh sách chưa. Lưu ngay, ghi vào Nhật ký; ↺ = trả về mặc định.
       Người đứng đầu cấp trên luôn xem được kênh cấp dưới. Đổi trưởng / phó ở tab 🏢 Sơ đồ tổ chức thì danh sách tự đổi theo.</div></div>
     ${sua?'':'<div class="ghi-chu" style="margin-bottom:8px">Bạn chỉ xem; chỉnh kênh cần quyền “Sửa sơ đồ tổ chức”.</div>'}
-    <div class="kc-bang">${dong(O(goc),0)}</div></div>`; }
+    <div class="kc-bang">${dong(O(goc),0)}</div></div>${theTKMoRong()}`; }
+/* bản 225: triển khai mở rộng theo chỉ đạo BGĐ / Chủ tịch (cfgCD trong chat.js) */
+function theTKMoRong(){ const c=cfgCD(), sua=laQTHT(), dvOpt=S.org.filter(o=>!o.parent||con(o.id).length).map(o=>`<option value="${o.id}" ${c.dv===o.id?'selected':''}>${esc(o.name)}</option>`).join('');
+  return `<div class="the"><h2>↘ Triển khai chỉ đạo của BGĐ / Chủ tịch ra các đơn vị</h2>
+    <div class="ghi-chu">Trưởng / phó các phòng thuộc đơn vị dưới đây, khi <b>triển khai một chỉ đạo do BGĐ hoặc Chủ tịch HĐQT giao</b>, được giao cho người ở <b>mọi đơn vị</b> (trừ BGĐ, HĐQT và cấp trên của mình). Không có chỉ đạo của BGĐ / Chủ tịch thì chỉ giao cho cấp dưới như cũ.</div>
+    <div class="hang" style="margin-top:8px;flex-wrap:wrap"><label><input type="checkbox" ${c.bat?'checked':''} ${sua?'':'disabled'} onchange="doiCfgCD('bat',this.checked)"> <b>Bật</b></label>
+      <span>Đơn vị:</span><select class="o-nhap" ${sua?'':'disabled'} onchange="doiCfgCD('dv',this.value)">${dvOpt}</select></div>
+    ${sua?'':'<div class="ghi-chu">Chỉ quản trị hệ thống chỉnh được.</div>'}</div>`; }
+function doiCfgCD(k,v){ if(!laQTHT()){ toast('Chỉ quản trị hệ thống chỉnh được'); return; } S.cauHinhCD=Object.assign({},cfgCD(),{[k]:v});
+  ghiNK(`Triển khai mở rộng theo chỉ đạo BGĐ / CT: ${k==='bat'?(v?'bật':'tắt'):'đơn vị '+((O(v)||{}).name||v)}`); luu(); ve(); toast('Đã lưu'); }
 function doiCheKenh(id,che){ if(!coQuyen(toi(),'toChuc')||!phamViQT().includes(id)) return; const o=O(id);
   if(!che){ delete o.kenh; delete o.kenhDen; } else { o.kenh=che; if(che==='dh') o.kenhDen=o.kenhDen||cheMacDinh(o).den||'truc'; else delete o.kenhDen; }
   ghiNK(`Kênh chat ${o.name}: ${che?CHE_KENH[che][1]:'trả về mặc định ('+CHE_KENH[cheMacDinh(o).che][1]+')'}`); luu(); ve(); toast('Đã lưu: '+moTaKenh(o)); }
