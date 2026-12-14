@@ -355,7 +355,12 @@ function guiChiDao(boQuaTrung){ if(CD&&CD._dangGui) return; if(!duocChiDao()){ t
 function viecGocTK(t){ let x=t, n=0; while(x&&x.tkTu&&n++<10) x=S.tasks.find(y=>y.id===x.tkTu); return x&&x.tuChat?x:null; }
 const giaoGocTK = t => { const g=viecGocTK(t); return g?g.creator:null; };
 const nhanTK = (t,uidv=S.me) => !!t&&(laNguoiLam(t,uidv)||(!!t.assigneeOrg&&O(t.assigneeOrg).head===uidv));
-function duocTrienKhai(t,uidv=S.me){ return !!t&&!khoaViec(t)&&t.status!=='duyet'&&nhanTK(t,uidv)&&!!viecGocTK(t)&&duocChiDao(uidv)&&giaoGocTK(t)!==uidv; }
+/* bản 199 (anh 14/12/2026: "triển khai có thể hiểu là thay giao việc… người đó triển khai để các bạn khác làm"): người nhận chỉ đạo – kể cả
+   nhân viên – được ↘ Triển khai cho đồng nghiệp / cấp dưới trong phạm vi của người chỉ đạo gốc. Chỉnh theo đơn vị của người nhận:
+   o.tk==='ld' ⇒ chỉ trưởng / phó (Quản trị → 💬 Kênh chat). */
+const TK_AI = {'':'người nhận', ld:'chỉ trưởng / phó'};
+const tkMoiNguoi = uidv => (O((U(uidv)||{}).org)||{}).tk!=='ld';
+function duocTrienKhai(t,uidv=S.me){ return !!t&&!khoaViec(t)&&t.status!=='duyet'&&nhanTK(t,uidv)&&!!viecGocTK(t)&&(duocChiDao(uidv)||tkMoiNguoi(uidv))&&giaoGocTK(t)!==uidv; }
 function capTK(uidv,G){ const s=capDuoiCD(G); chuoiCapTrenCD(uidv).forEach(x=>s.delete(x)); s.delete(uidv); s.delete(G); return s; }
 function loiCapTK(ds,uidv,G){ const s=capTK(uidv,G);
   const sai=ds.filter(n=>{ if(n.t==='u') return !s.has(n.id)||(n.ph||[]).some(x=>!s.has(x)); const o=O(n.id); if(!o||!o.id) return true; return o.head?!s.has(o.head):!thanhVien(n.id).some(x=>s.has(x.id)); });
@@ -363,13 +368,13 @@ function loiCapTK(ds,uidv,G){ const s=capTK(uidv,G);
 /* '' = được (dùng chung máy chủ): v = việc con mới, u = người tạo */
 function loiTaoTK(v,u){ const p=S.tasks.find(t=>t.id===v.tkTu); if(!p) return 'Không thấy việc nhận chỉ đạo để triển khai';
   if(v.parent!==p.id) return 'Việc triển khai phải là việc con của việc nhận chỉ đạo';
-  if(!duocTrienKhai(p,u)) return 'Chỉ trưởng / phó đơn vị nhận chỉ đạo (chưa xong) mới triển khai được';
+  if(!duocTrienKhai(p,u)) return 'Chỉ người nhận chỉ đạo (chưa xong) mới triển khai được';
   const G=giaoGocTK(p); if(v.cdGoc!==G) return 'Sai người chỉ đạo gốc';
   const l=loiCapTK([v.assignee?{t:'u',id:v.assignee,ph:v.phoiHop||[]}:{t:'o',id:v.assigneeOrg}].filter(n=>n.id),u,G); if(l) return l;
   if(p.due&&v.due&&v.due>p.due) return 'Hạn triển khai không được sau hạn chỉ đạo ('+ngayVN(p.due)+')';
   return ''; }
 let TKCD=null;
-function moTrienKhai(tid){ const t=S.tasks.find(x=>x.id===tid); if(!duocTrienKhai(t)){ toast('Chỉ trưởng / phó nhận chỉ đạo (chưa xong) mới triển khai được'); return; }
+function moTrienKhai(tid){ const t=S.tasks.find(x=>x.id===tid); if(!duocTrienKhai(t)){ toast('Chỉ người nhận chỉ đạo (chưa xong) mới triển khai được'); return; }
   const d=new Date(); d.setDate(d.getDate()+3); let han=d.toISOString().slice(0,10); if(t.due&&han>t.due) han=t.due;
   TKCD={tid, noi:'', ds:[], han, files:[], canNhan:true}; veTrienKhai(); }
 function veTrienKhai(){ const t=S.tasks.find(x=>x.id===TKCD.tid), g=viecGocTK(t), G=giaoGocTK(t), mg=S.msgs.find(m=>m.id===g.tuChat);

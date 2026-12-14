@@ -117,6 +117,24 @@
  },
  "ban": [
   {
+   "ban": 199,
+   "ngay": "14/12/2026",
+   "tom": "Người nhận chỉ đạo (kể cả nhân viên) được ↘ Triển khai cho đồng nghiệp.",
+   "muc": [
+    {
+     "l": "Triển khai chỉ đạo cho mọi người nhận",
+     "k": "viec",
+     "t": "Trước chỉ trưởng / phó nhận chỉ đạo mới có nút ↘ Triển khai. Nay người nhận chỉ đạo – kể cả nhân viên – giao tiếp được cho đồng nghiệp / cấp dưới trong phạm vi của người chỉ đạo (không giao ngược cấp trên, không giao cho chính người chỉ đạo). Chỉnh theo từng đơn vị ở Quản trị → 💬 Kênh chat: “↘ Triển khai: người nhận / chỉ trưởng / phó”.",
+     "anh": {
+      "chat": "Nhân viên nhận chỉ đạo thấy nút ↘ Triển khai",
+      "qt": "Thêm ô chọn Triển khai theo đơn vị"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "TP chỉ đạo 1 nhân viên ⇒ nhân viên mở thẻ chỉ đạo thấy ↘ Triển khai, giao được cho đồng nghiệp cùng phòng."
+    }
+   ]
+  },
+  {
    "ban": 198,
    "ngay": "14/12/2026",
    "tom": "Tin vừa gõ không còn biến mất khi máy chủ đổi quyền / khởi động lại.",
