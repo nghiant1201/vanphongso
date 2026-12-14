@@ -3,7 +3,7 @@ let KEY = 'vanphongso_banmau';   // bản máy chủ: dongbo.js đổi thành kh
 /* PB_APP = số phiên bản app (khớp tên bộ nhớ đệm trong sw.js: vps-banmau-<PB_APP>). Cập nhật app KHÔNG xoá dữ liệu đang thử:
    chỉ tạo dữ liệu mẫu khi máy CHƯA có dữ liệu; phần mới thêm bằng các bước bổ sung trong taiDuLieu();
    trước mỗi lần lên bản mới, giữ 1 bản dữ liệu cũ ở KEY+'_truoc_capnhat' để khôi phục nếu cần. */
-const PB_APP = 220, PB_DL = 8;
+const PB_APP = 221, PB_DL = 8;
 /* bản 56: lời chào theo giới tính — u.gt (nam / nu) ghi ở Sửa tài khoản; người mẫu có sẵn bảng dưới */
 const GT_MAU = {u1:'nam',u2:'nu',u3:'nam',u4:'nam',u5:'nu',u6:'nam',u7:'nu',u8:'nam',u9:'nu',u10:'nam',u11:'nam',u12:'nu',u13:'nam',u14:'nu',u15:'nam',u16:'nu',u17:'nam',u18:'nu',u19:'nam',u20:'nu',
                  u21:'nu',u22:'nu',u23:'nam',u24:'nam',u25:'nu',u26:'nu',u27:'nu',u28:'nu'};
@@ -71,7 +71,7 @@ function taiDuLieu(nap){ const dongBo = typeof DB!=='undefined' && DB.bat; let g
   if(typeof donThungRac==='function') donThungRac();   /* bản 88: bỏ mục thùng rác quá 30 ngày */
   if(S.banApp!==PB_APP){ S.banApp=PB_APP; luu(); } }
 /* khôi phục dữ liệu như trước lần cập nhật gần nhất */
-function khoiPhucTruocCapNhat(){ const t=localStorage.getItem(KEY+'_truoc_capnhat'); if(!t){ toast('Chưa có bản dữ liệu trước cập nhật'); return; }
+function khoiPhucTruocCapNhat(){ if(typeof DB!=='undefined'&&DB.bat){ toast('Chỉ dùng ở bản mẫu – trên máy chủ không được thay cả bộ dữ liệu'); return; } const t=localStorage.getItem(KEY+'_truoc_capnhat'); if(!t){ toast('Chưa có bản dữ liệu trước cập nhật'); return; }
   hoi('Đưa dữ liệu về như trước lần cập nhật gần nhất? Thay đổi từ sau lần cập nhật sẽ mất.',()=>{ try{ S=JSON.parse(t); S.banApp=PB_APP; luu(); ve(); toast('Đã khôi phục dữ liệu trước cập nhật'); }catch(e){ toast('Bản lưu bị hỏng'); } }); }
 function luu(){ if(typeof DB!=='undefined'&&DB.ngung) return false;   /* bản 208: tab đã nhường cho tab khác ⇒ không ghi đè bộ nhớ */
   try{ localStorage.setItem(KEY, JSON.stringify(S)); return true; }catch(e){ S.msgs.pop(); toast('Bộ nhớ bản mẫu đầy – tệp quá lớn. Bản thật lưu tệp trên máy chủ.'); return false; } }
@@ -112,12 +112,17 @@ const vaiCua = u => ((u&&u.vai)||[]).map(id=>(S.vaiTro||[]).find(v=>v.id===id)).
    QUYỀN HỆ THỐNG (Q_HT) chỉ có hiệu lực với người thuộc ĐƠN VỊ QUẢN TRỊ HỆ THỐNG (mặc định Phòng Công nghệ thông tin, kể cả kiêm nhiệm)
    và tài khoản admin. Gán vai có quyền này cho người ngoài ⇒ không có tác dụng. Đơn vị đổi được ở Quản trị → Vai trò (S.cauHinhQT.dv);
    chọn "không giới hạn" (dv='*') ⇒ như cũ. Máy chủ dùng chính coQuyen ⇒ luật máy chủ cũng theo. */
-const Q_HT = ['xemTatCa','taiKhoan','saoLuu'];   /* toChuc KHÔNG vào: quản trị đơn vị cần sửa sơ đồ trong đơn vị mình */
-function dvQTHT(){ const c=S.cauHinhQT||{}; if(c.dv==='*') return null; const id=c.dv||((S.org||[]).find(o=>/công nghệ thông tin/i.test(o.name||''))||{}).id; return id&&O(id)?id:null; }
+const Q_HT = ['taiKhoan','saoLuu'];   /* toChuc KHÔNG vào: quản trị đơn vị cần sửa sơ đồ trong đơn vị mình */
+/* bản 221 (anh chốt 14/12/2026): "Xem toàn hệ thống: BGĐ và Chủ tịch vẫn giữ … Quản trị (tài khoản, sao lưu): ko phải phòng cntt mà những ai được gán
+   còn admin thì mặc định sẽ thấy hết" ⇒ xemTatCa KHÔNG giới hạn; quản trị = ai được gán vai có quyền đó (mặc định không giới hạn theo đơn vị,
+   vẫn chọn được đơn vị ở màn Vai trò nếu sau này cần); tài khoản admin luôn có các quyền quản trị + xem hết (Q_ADMIN). */
+const Q_ADMIN = ['xemTatCa','taiKhoan','taiKhoanDV','toChuc','saoLuu','cauHinhVB'];
+const laTKAdmin = u => !!u && (u.tk==='admin' || u.id==='uadmin');
+function dvQTHT(){ const c=S.cauHinhQT||{}; if(!c.dv||c.dv==='*') return null; return O(c.dv)?c.dv:null; }
 function trongDVQTHT(u){ if(!u) return false; if(u.tk==='admin'||u.id==='uadmin') return true; const dv=dvQTHT(); if(!dv) return true;
   const thuoc=id=>{ let o=O(id), n=0; while(o&&n++<30){ if(o.id===dv) return true; o=O(o.parent); } return false; };
   if(thuoc(u.org)) return true; return kiemNhiem(u.id).some(k=>k.o&&thuoc(k.o.id)); }
-function coQuyen(u,k){ if(typeof u==='string') u=U(u); return !!u && u.trangThai!=='khoa' && vaiCua(u).some(v=>v.quyen.includes(k)) && (!Q_HT.includes(k) || trongDVQTHT(u)); }
+function coQuyen(u,k){ if(typeof u==='string') u=U(u); if(laTKAdmin(u) && u.trangThai!=='khoa' && Q_ADMIN.includes(k)) return true; return !!u && u.trangThai!=='khoa' && vaiCua(u).some(v=>v.quyen.includes(k)) && (!Q_HT.includes(k) || trongDVQTHT(u)); }
 const laQuanTri = u => coQuyen(u,'xemTatCa');
 /* bản 192 (anh 14/12/2026 "chỉnh theo thứ tự"): con của 1 đơn vị xếp: Khối (Cơ quan Công ty) trước, rồi Ngành theo thứ tự
    Gỗ → Đá → Ô tô → Bất động sản → Viên nén (ngành mới chưa có trong danh sách xếp sau, theo thứ tự tạo); phòng / đơn vị khác giữ thứ tự tạo. */
@@ -956,15 +961,15 @@ function trangQuanTri(){ const qt=coQuyen(toi(),'saoLuu');
     <div class="ghi-chu" style="margin-bottom:8px">Tự sao lưu <b>23:00 mỗi đêm</b>, giữ <b>30 bản</b> gần nhất, có bản sao đẩy lên OneDrive / Google Drive của công ty.</div>
     <table class="bang"><tr><th>Bản sao lưu</th><th>Dung lượng</th><th></th></tr>${S.saoluu.map(b=>`<tr><td>${esc(b.ten)}</td><td>${b.co}</td><td><button class="nut nho" ${qt?'':'disabled'} onclick="hoi('Khôi phục về ${esc(b.ten)}? Dữ liệu hiện tại sẽ được sao lưu trước.',()=>toast('Bản thật: tự sao lưu hiện trạng rồi khôi phục'))">Khôi phục</button></td></tr>`).join('')}</table></div>
   ${theCapNhat()}
-  <div class="the"><h2>Dữ liệu của bản mẫu</h2><div class="ghi-chu">Bản mẫu lưu trong trình duyệt của máy này (chỉ để thử luồng).</div><div class="cach"></div>
-    <div class="hang"><a class="nut" href="#thungrac">🗑️ Thùng rác (${(S.thungRac||[]).length})</a><label class="nut">⬆ Nhập dữ liệu<input type="file" accept=".json" class="an" onchange="nhapJson(this)"></label>${localStorage.getItem(KEY+'_truoc_capnhat')?'<button class="nut" onclick="khoiPhucTruocCapNhat()">↩ Khôi phục dữ liệu trước lần cập nhật</button>':''}<button class="nut do" onclick="hoi('Đặt lại toàn bộ dữ liệu mẫu ban đầu?',()=>{S=DU_LIEU_MAU();luu();ve();toast('Đã đặt lại dữ liệu mẫu')})">Đặt lại dữ liệu mẫu</button></div></div>
+  <div class="the chi-mau"><h2>Dữ liệu của bản mẫu</h2><div class="ghi-chu">Bản mẫu lưu trong trình duyệt của máy này (chỉ để thử luồng).</div><div class="cach"></div>
+    <div class="hang"><a class="nut" href="#thungrac">🗑️ Thùng rác (${(S.thungRac||[]).length})</a><label class="nut">⬆ Nhập dữ liệu<input type="file" accept=".json" class="an" onchange="nhapJson(this)"></label>${localStorage.getItem(KEY+'_truoc_capnhat')?'<button class="nut" onclick="khoiPhucTruocCapNhat()">↩ Khôi phục dữ liệu trước lần cập nhật</button>':''}<button class="nut do" onclick="if(typeof DB!=='undefined'&&DB.bat){ toast('Chỉ dùng ở bản mẫu'); return; } hoi('Đặt lại toàn bộ dữ liệu mẫu ban đầu?',()=>{S=DU_LIEU_MAU();luu();ve();toast('Đã đặt lại dữ liệu mẫu')})">Đặt lại dữ liệu mẫu</button></div></div>
   </div><div class="luoi">
   <div class="the"><h2>Tình trạng máy chủ</h2><table class="bang"><tr><td>Nơi chạy</td><td><b>Máy phòng IT (chạy thử)</b> → sau chuyển VPS</td></tr><tr><td>Ổ đĩa</td><td>12 / 200 GB <div class="thanh"><i style="width:6%"></i></div></td></tr><tr><td>Người đang dùng</td><td>—</td></tr><tr><td>HTTPS</td><td><span class="nhan xanh">Tự gia hạn</span></td></tr></table></div>
   <div class="the"><h2>Cài đặt lên VPS — 1 lệnh</h2><div class="ghi-chu"><ol><li>Thuê VPS Ubuntu 24.04 (4 nhân / 8 GB / 200 GB), trỏ tên miền con về IP của VPS.</li><li>Chép thư mục cài đặt lên VPS, chạy <code>sudo ./caidat.sh</code>, trả lời 3 câu: tên miền, email quản trị, mật khẩu ban đầu.</li><li>Trên máy chạy thử: bấm <b>Sao lưu ngay</b> → tải bản sao lưu → trên VPS bấm <b>Khôi phục</b>. Xong việc chuyển.</li></ol>Mọi việc quản trị hằng ngày làm trên trang này, không cần gõ lệnh.</div></div>
   </div></div>`; }
 function saoLuuNgay(){ const d=new Date(); const p=n=>String(n).padStart(2,'0'); S.saoluu.unshift({ten:`vanphongso_${homNay()}_${p(d.getHours())}${p(d.getMinutes())}.bak`,co:'18 MB'}); luu(); ve(); toast('Đã sao lưu'); }
 function xuatJson(){ toast('Không cho xuất dữ liệu ra tệp'); }   // anh chốt 08/12/2026: bỏ Xuất dữ liệu (.json) – dữ liệu không được mang ra ngoài
-function nhapJson(inp){ const f=inp.files[0]; if(!f) return; f.text().then(t=>{ try{ const d=JSON.parse(t); if(!d||!Array.isArray(d.users)) throw 0; S=lamSachNhap(d); luu(); taiDuLieu(); if(!batDauPhien()) return; ve(); toast('Đã nhập dữ liệu (đã lọc nội dung không an toàn)'); }catch(e){ toast('Tệp không đúng định dạng bản mẫu.'); } }); }
+function nhapJson(inp){ if(typeof DB!=='undefined'&&DB.bat){ toast('Chỉ dùng ở bản mẫu – trên máy chủ không được thay cả bộ dữ liệu'); return; } const f=inp.files[0]; if(!f) return; f.text().then(t=>{ try{ const d=JSON.parse(t); if(!d||!Array.isArray(d.users)) throw 0; S=lamSachNhap(d); luu(); taiDuLieu(); if(!batDauPhien()) return; ve(); toast('Đã nhập dữ liệu (đã lọc nội dung không an toàn)'); }catch(e){ toast('Tệp không đúng định dạng bản mẫu.'); } }); }
 
 /* ---------- khởi động ---------- */
 window.addEventListener('hashchange', ()=>{ dongNgan(); ve(); });

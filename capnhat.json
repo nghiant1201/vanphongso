@@ -117,6 +117,33 @@
  },
  "ban": [
   {
+   "ban": 221,
+   "ngay": "14/12/2026",
+   "tom": "BGĐ, Chủ tịch giữ Xem toàn hệ thống; quản trị theo người được gán; admin mặc định đủ quyền.",
+   "muc": [
+    {
+     "l": "Quyền xem / quản trị",
+     "k": "qt",
+     "t": "Xem & điều hành toàn hệ thống không còn giới hạn theo Phòng CNTT (BGĐ, Chủ tịch giữ). Quản lý tài khoản toàn hệ thống, Sao lưu: ai được gán vai có quyền đó (mặc định không giới hạn đơn vị, chọn được đơn vị nếu cần). Tài khoản admin luôn có quyền xem hết + quản trị.",
+     "anh": {
+      "qt": "Đúng ý anh chốt"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Phó TGĐ thấy việc mọi đơn vị; admin vào được mọi màn quản trị."
+    },
+    {
+     "l": "Ẩn nút dữ liệu bản mẫu trên máy chủ",
+     "k": "qt",
+     "t": "Quản trị → Hệ thống: trên máy chủ ẩn và chặn Nhập dữ liệu, Đặt lại dữ liệu mẫu, Khôi phục trước cập nhật (chỉ dùng ở bản mẫu).",
+     "anh": {
+      "qt": "Không bấm nhầm thay cả bộ dữ liệu"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Trên VPS không thấy khung Dữ liệu của bản mẫu."
+    }
+   ]
+  },
+  {
    "ban": 220,
    "ngay": "14/12/2026",
    "tom": "Máy không còn đẩy lại dữ liệu cũ khi bộ nhớ máy lưu không đủ.",

@@ -1670,3 +1670,6 @@ a.da-xem{color:inherit;text-decoration:underline dotted;cursor:pointer}
 .tb-gom-ds{margin:0 0 6px 18px;border-left:3px solid var(--chinh);padding-left:6px}
 .tb-gom,.tb-con{flex-wrap:nowrap}.tb-gom .ten,.tb-con .ten{flex:1;min-width:0}
 @media(max-width:700px){.tb-gom-ds{margin-left:8px;padding-left:4px}}
+
+/* bản 221: trên máy chủ ẩn khung dữ liệu bản mẫu (nhập / đặt lại cả bộ dữ liệu) */
+.che-do-dongbo .chi-mau{display:none}
