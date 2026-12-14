@@ -3,7 +3,7 @@ let KEY = 'vanphongso_banmau';   // bản máy chủ: dongbo.js đổi thành kh
 /* PB_APP = số phiên bản app (khớp tên bộ nhớ đệm trong sw.js: vps-banmau-<PB_APP>). Cập nhật app KHÔNG xoá dữ liệu đang thử:
    chỉ tạo dữ liệu mẫu khi máy CHƯA có dữ liệu; phần mới thêm bằng các bước bổ sung trong taiDuLieu();
    trước mỗi lần lên bản mới, giữ 1 bản dữ liệu cũ ở KEY+'_truoc_capnhat' để khôi phục nếu cần. */
-const PB_APP = 204, PB_DL = 8;
+const PB_APP = 205, PB_DL = 8;
 /* bản 56: lời chào theo giới tính — u.gt (nam / nu) ghi ở Sửa tài khoản; người mẫu có sẵn bảng dưới */
 const GT_MAU = {u1:'nam',u2:'nu',u3:'nam',u4:'nam',u5:'nu',u6:'nam',u7:'nu',u8:'nam',u9:'nu',u10:'nam',u11:'nam',u12:'nu',u13:'nam',u14:'nu',u15:'nam',u16:'nu',u17:'nam',u18:'nu',u19:'nam',u20:'nu',
                  u21:'nu',u22:'nu',u23:'nam',u24:'nam',u25:'nu',u26:'nu',u27:'nu',u28:'nu'};
@@ -508,21 +508,24 @@ function trangHomNay(){
     ${bat('oKpi')?`<div class="the o-so xanh" onclick="UI.chamCard='u:${S.me}:2026-Q4';location.hash='#kpi-cham'"><span class="ten">KPI Quý IV (dự kiến)</span><span class="so-lon">${kq?so(kq.tong,1)+'%':'—'}</span><span class="mo-ta">${kq?`<b>${kq.xepLoai}</b>`:'Chưa có thẻ KPI cá nhân'}</span></div>`:''}
   </div>
   ${theCapNhatMoi()}<div class="cach"></div>
-  ${ttin?`<div class="chi-dt hn-ttin">${ttin}</div>`:''}
+  ${bat('ttin')?`<div class="chi-dt hn-ttin">${ttin||theTrongHN('📩 Cần trả lời','Không có việc cần xử lý.')}</div>`:''}
   <div class="luoi luoi-2"><div class="luoi" id="cot-trai">${cot('trai')||'<div class="the">Cột này trống – bấm <b>⚙️ Tuỳ chỉnh</b> để thêm thẻ.</div>'}</div>
     <div class="luoi">${cot('phai')}</div></div>`;
 }
 /* bản 69: TUỲ CHỈNH TRANG HÔM NAY — danh mục thẻ; mac = bật mặc định; chi = chỉ ai dùng được (ẩn khỏi danh sách nếu không) */
+/* bản 205 (anh 14/12/2026: "cố định đầu mục, vd thẻ cần trả lời nếu không có thì vẫn để và báo không có việc cần xử lý"):
+   thẻ đang bật LUÔN hiện tiêu đề; trống thì 1 dòng báo – không tự ẩn nữa (trừ thẻ không thuộc vai: chi()). */
+const theTrongHN = (tieuDe, cau, link) => `<div class="the"><div class="dau-the"><h2>${tieuDe}</h2>${link?`<div class="phai">${link}</div>`:''}</div><div class="hn-trong">${cau}</div></div>`;
 const HN_THE = {
   lich:   {ten:'📅 Lịch hôm nay', cot:'trai', mac:1, ve:()=>theLichHomNay()},
-  tamung: {ten:'💼 Tạm ứng tôi còn nợ – chỉ hiện khi có', cot:'trai', mac:1, ve:()=>typeof theTamUngToi==='function'?theTamUngToi():''},   /* bản 81: ngay dưới Lịch hôm nay để điện thoại thấy sớm */
+  tamung: {ten:'💼 Tạm ứng tôi còn nợ', cot:'trai', mac:1, ve:()=>(typeof theTamUngToi==='function'&&theTamUngToi())||theTrongHN('💼 Tạm ứng – tôi còn nợ Công ty','Không có khoản tạm ứng nào phải hoàn.')},   /* bản 81: ngay dưới Lịch hôm nay để điện thoại thấy sớm */
   chat:   {ten:'💬 Chat – tin chưa đọc', cot:'trai', mac:1, ve:()=>`<div class="the"><div class="dau-the"><h2>💬 Chat – tin chưa đọc</h2><div class="phai"><a href="#chat">Mở chat →</a></div></div>${tomTatChat()}</div>`},
   viec:   {ten:'✅ Việc của tôi sắp tới', cot:'trai', mac:1, ve:c=>theViecSapToi(c.viecToi)},
   tuan:   {ten:'📆 Lịch tuần này', cot:'trai', mac:0, ve:()=>theLichTuan()},
   cxl:    {ten:'📥 Danh sách Chờ tôi xử lý', cot:'trai', mac:0, ve:()=>{ const x=dsChoXuLy(); return `<div class="the"><div class="dau-the"><h2>📥 Chờ tôi xử lý (${x.n})</h2></div>${x.h||'<div>Không có gì chờ xử lý.</div>'}</div>`; }},
-  ttin:   {ten:'📩 Thẻ cần trả lời (lời mời họp, thư ký xếp lịch) – chỉ hiện khi có', cot:'phai', mac:1, ve:c=>c.ttin?`<div class="an-dt luoi">${c.ttin}</div>`:''},
-  donvi:  {ten:'👥 Phòng tôi hôm nay (người tôi quản lý)', cot:'phai', mac:1, chi:()=>donViDungDau(S.me).length||phuTrachCua(S.me).length, ve:c=>c.ttin&&!c.daChinh?'':theDonViHomNay()},
-  bangtin:{ten:'📰 Bảng tin nội bộ', cot:'phai', mac:1, ve:()=>theBangTinHomNay()},
+  ttin:   {ten:'📩 Thẻ cần trả lời (lời mời họp, thư ký xếp lịch)', cot:'phai', mac:1, ve:c=>`<div class="an-dt luoi">${c.ttin||theTrongHN('📩 Cần trả lời','Không có việc cần xử lý.')}</div>`},
+  donvi:  {ten:'👥 Phòng tôi hôm nay (người tôi quản lý)', cot:'phai', mac:1, chi:()=>donViDungDau(S.me).length||phuTrachCua(S.me).length, ve:()=>theDonViHomNay()},
+  bangtin:{ten:'📰 Bảng tin nội bộ', cot:'phai', mac:1, ve:()=>theBangTinHomNay()||theTrongHN('📰 Bảng tin nội bộ','Chưa có tin nào.','<a href="#bangtin">Xem tất cả →</a>')},
   kpi:    {ten:'🎯 KPI của tôi – Quý IV', cot:'phai', mac:0, ve:()=>{ const c=S.cards.find(c=>c.id===`u:${S.me}:2026-Q4`); return c&&c.rows.length?`<div class="the"><div class="dau-the"><h2>🎯 KPI của tôi – Quý IV/2026</h2><div class="phai"><a onclick="UI.chamCard='${c.id}';location.hash='#kpi-cham'">Chi tiết →</a></div></div>
       ${c.rows.map(r=>{const k=K(r.code); const d=diemDong(c,r); return `<div style="margin-bottom:8px"><div class="hang"><b style="flex:1">${esc(k.name)}</b><span>${d==null?'—':so(d,1)+'%'}</span></div><div class="thanh"><i class="${d==null?'':d>=100?'xanh':d>=80?'':'do'}" style="width:${Math.min(100,d||0)}%"></i></div></div>`;}).join('')}</div>`:`<div class="the"><h2 style="margin-top:0">🎯 KPI của tôi</h2><div>Chưa có thẻ KPI cá nhân quý này.</div></div>`; }},
   hankpi: {ten:'🗓️ Hạn KPI sắp tới', cot:'phai', mac:0, ve:()=>{ const hn=homNay(); return `<div class="the"><div class="dau-the"><h2>🗓️ Hạn KPI sắp tới</h2></div>

@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 205,
+   "ngay": "14/12/2026",
+   "tom": "Hôm nay giữ cố định các thẻ: trống vẫn hiện tiêu đề và dòng báo.",
+   "muc": [
+    {
+     "l": "Thẻ Hôm nay cố định đầu mục",
+     "k": "giaodien",
+     "t": "Các thẻ đang bật luôn hiện tiêu đề dù không có mục nào: 📩 Cần trả lời (“Không có việc cần xử lý.”), 💼 Tạm ứng còn nợ, 📰 Bảng tin nội bộ, 👥 Phòng tôi hôm nay – không tự ẩn nữa. Muốn bỏ thẻ nào thì tắt ở ⚙️ Tuỳ chỉnh.",
+     "anh": {
+      "chung": "Bố cục Hôm nay ổn định, nhìn là biết không có việc"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Người không có lời mời / việc chờ: Hôm nay vẫn có thẻ 📩 Cần trả lời ghi “Không có việc cần xử lý.”"
+    }
+   ]
+  },
+  {
    "ban": 204,
    "ngay": "14/12/2026",
    "tom": "Hôm nay của HĐQT / Ban TGĐ gọn: bỏ thẻ người quản lý; cấp khác chỉ thấy trưởng / phó cấp dưới.",

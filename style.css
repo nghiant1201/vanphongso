@@ -1652,3 +1652,6 @@ body:has(#chat-o) .tl-nut{bottom:calc(170px + env(safe-area-inset-bottom))}
 .db-cap2{margin-left:26px;position:relative}
 .db-cap2::before{content:'';position:absolute;left:-16px;top:-6px;width:12px;height:26px;border-left:2px solid #0b6e99;border-bottom:2px solid #0b6e99;border-bottom-left-radius:6px}
 @media (max-width:700px){ .db-cap2{margin-left:16px} .db-cap2::before{left:-12px;width:8px} }
+
+/* bản 205: thẻ Hôm nay trống vẫn giữ tiêu đề */
+.hn-trong{padding:4px 0;font-weight:600}
