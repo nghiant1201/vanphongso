@@ -514,6 +514,8 @@ body.dang-keo{user-select:none;cursor:col-resize}
 .vai-nhom{border-top:1px solid var(--vien);padding:8px 0}
 .mk-tam{font-family:Consolas,monospace;font-size:20px;letter-spacing:1px;background:#f1f3f5;padding:2px 8px;border-radius:5px}
 @media (max-width:700px){ .luoi-tk{grid-template-columns:1fr} .tk-vai{display:none} .tc-dong .phu{font-size:12.5px} }
+/* bản 228: thêm ↑↓ – điện thoại cho hàng nút xuống dòng riêng, tên đơn vị không bị ép */
+@media (max-width:700px){ .tc-dong{flex-wrap:wrap} .tc-dong .ten{flex:1 1 calc(100% - 40px)} .tc-dong .tc-nut{flex:1 1 100%;justify-content:flex-end;flex-wrap:wrap} }
 
 /* ---------- chống tràn ngang trên điện thoại ---------- */
 .luoi>*,.luoi-2>*,.luoi-3>*,.luoi-4>*{min-width:0}

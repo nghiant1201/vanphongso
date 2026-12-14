@@ -117,6 +117,24 @@
  },
  "ban": [
   {
+   "ban": 228,
+   "ngay": "14/12/2026",
+   "tom": "Sơ đồ tổ chức: nút ↑↓ chỉnh thứ tự đơn vị, phòng.",
+   "muc": [
+    {
+     "l": "Chỉnh thứ tự đơn vị bằng ↑↓",
+     "k": "moi",
+     "t": "Mỗi dòng trong Sơ đồ tổ chức có nút ↑ / ↓ để đổi chỗ với đơn vị cùng cấp. Thứ tự này dùng chung cho danh bạ, chat, mọi danh sách đơn vị. Chưa chỉnh thì giữ thứ tự mặc định. Điện thoại: hàng nút xuống dòng riêng cho tên đơn vị đủ chỗ.",
+     "anh": {
+      "qt": "Chỉnh được thứ tự đơn vị",
+      "chat": "Danh sách đơn vị theo thứ tự mới"
+     },
+     "dl": "Thêm trường thuTu vào đơn vị khi bấm ↑↓; không đổi gì khác.",
+     "kt": "Quản trị hệ thống → Tài khoản & phân quyền → Sơ đồ tổ chức → bấm ↑ ở một phòng → phòng lên trên; mở Danh bạ thấy cùng thứ tự."
+    }
+   ]
+  },
+  {
    "ban": 227,
    "ngay": "14/12/2026",
    "tom": "Thêm vai trò Thư ký – vào mọi kênh chat đơn vị.",

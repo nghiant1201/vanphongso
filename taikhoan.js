@@ -214,9 +214,15 @@ function xongNhapTK(){ let tao=0, sua=0; const ten=new Set(S.users.map(u=>u.tk))
   ghiNK(`Nhập Excel: tạo ${tao}, cập nhật ${sua} tài khoản`); dongHop(); luu(); ve(); toast(`Đã nhập: tạo ${tao}, cập nhật ${sua}. Mật khẩu tạm gửi qua SMS / Zalo (bản thật).`); }
 
 /* ---------- 2. Sơ đồ tổ chức ---------- */
+/* bản 228 (anh 14/12/2026 "sơ đồ tổ chức nên cho điều chỉnh lên xuống để chỉnh thứ tự"): ↑↓ đổi chỗ với đơn vị cùng cấp,
+   đánh lại thuTu 10, 20, 30… cho cả nhóm anh em – danh bạ, chat, mọi danh sách dùng con() đều theo thứ tự này */
+function doiThuTuDV(id,huong){ const o=O(id); if(!o||!coQuyen(toi(),'toChuc')) return; const ds=con(o.parent), i=ds.findIndex(x=>x.id===id), j=i+huong;
+  if(i<0||j<0||j>=ds.length) return; [ds[i],ds[j]]=[ds[j],ds[i]]; ds.forEach((x,k)=>{ x.thuTu=(k+1)*10; });
+  ghiNK(`Đổi thứ tự: ${o.name} ${huong<0?'lên trên':'xuống dưới'} ${ds[i].name}`); luu(); ve(); }
 function tabToChuc(){ const me=toi(), sua=coQuyen(me,'toChuc'), pv=phamViQT(me), goc=gocPhamVi(me);
   const nut=(o)=>{ if(!sua) return ''; const laGoc=o.id===goc&&!laQTHT(me);
-    return `<span class="tc-nut"><button class="nut nho" title="Thêm đơn vị / phòng con" onclick="moSuaDV(null,'${o.id}')">＋</button>${laGoc?'':`<button class="nut nho" title="Sửa" onclick="moSuaDV('${o.id}')">✏️</button>`}${laGoc||['PT','HDQT'].includes(o.id)?'':`<button class="nut nho" title="Gộp vào đơn vị khác" onclick="moGopDV('${o.id}')">⇢</button><button class="nut nho" title="Xoá" onclick="xoaDV('${o.id}')">🗑</button>`}</span>`; };
+    const ae=con(o.parent), vt=ae.findIndex(x=>x.id===o.id), ld=ae.length>1?`<button class="nut nho" title="Đưa lên trên" ${vt<=0?'disabled':''} onclick="doiThuTuDV('${o.id}',-1)">↑</button><button class="nut nho" title="Đưa xuống dưới" ${vt>=ae.length-1?'disabled':''} onclick="doiThuTuDV('${o.id}',1)">↓</button>`:'';
+    return `<span class="tc-nut">${ld}<button class="nut nho" title="Thêm đơn vị / phòng con" onclick="moSuaDV(null,'${o.id}')">＋</button>${laGoc?'':`<button class="nut nho" title="Sửa" onclick="moSuaDV('${o.id}')">✏️</button>`}${laGoc||['PT','HDQT'].includes(o.id)?'':`<button class="nut nho" title="Gộp vào đơn vị khác" onclick="moGopDV('${o.id}')">⇢</button><button class="nut nho" title="Xoá" onclick="xoaDV('${o.id}')">🗑</button>`}</span>`; };
   const ve=(o,d)=>{ const tv=thanhVien(o.id), h=o.head&&U(o.head);
     return `<div class="tc-dong" style="padding-left:${d*22+8}px"><span class="tc-ic">${IC_DV[o.loai]||'•'}</span><div class="ten"><b class="mot-dong">${esc(o.name)}</b>
       <div class="phu">${esc(o.loai)}${nhanLoaiDV(o)} · ${tv.length} người · Trưởng: ${h?`<b>${esc(h.name)}</b>${h.org!==o.id&&o.loai!=='Khối'?' <span class="nhan lam">kiêm nhiệm</span>':''}${h.trangThai==='khoa'?' <span class="nhan do">đã khoá</span>':''}`:'<span class="nhan do">chưa có</span>'}${phoKiem(o.id).length?` · Phó kiêm nhiệm: <b>${phoKiem(o.id).map(x=>esc(tenNg(x))).join(', ')}</b>`:''}</div></div>${nut(o)}</div>`

@@ -3,7 +3,7 @@ let KEY = 'vanphongso_banmau';   // bản máy chủ: dongbo.js đổi thành kh
 /* PB_APP = số phiên bản app (khớp tên bộ nhớ đệm trong sw.js: vps-banmau-<PB_APP>). Cập nhật app KHÔNG xoá dữ liệu đang thử:
    chỉ tạo dữ liệu mẫu khi máy CHƯA có dữ liệu; phần mới thêm bằng các bước bổ sung trong taiDuLieu();
    trước mỗi lần lên bản mới, giữ 1 bản dữ liệu cũ ở KEY+'_truoc_capnhat' để khôi phục nếu cần. */
-const PB_APP = 227, PB_DL = 8;
+const PB_APP = 228, PB_DL = 8;
 /* bản 56: lời chào theo giới tính — u.gt (nam / nu) ghi ở Sửa tài khoản; người mẫu có sẵn bảng dưới */
 const GT_MAU = {u1:'nam',u2:'nu',u3:'nam',u4:'nam',u5:'nu',u6:'nam',u7:'nu',u8:'nam',u9:'nu',u10:'nam',u11:'nam',u12:'nu',u13:'nam',u14:'nu',u15:'nam',u16:'nu',u17:'nam',u18:'nu',u19:'nam',u20:'nu',
                  u21:'nu',u22:'nu',u23:'nam',u24:'nam',u25:'nu',u26:'nu',u27:'nu',u28:'nu'};
@@ -130,7 +130,7 @@ const laQuanTri = u => coQuyen(u,'xemTatCa');
    Gỗ → Đá → Ô tô → Bất động sản → Viên nén (ngành mới chưa có trong danh sách xếp sau, theo thứ tự tạo); phòng / đơn vị khác giữ thứ tự tạo. */
 const THU_TU_NGANH = ['gỗ','đá','ô tô','bất động sản','viên nén'];
 const hangDVCon = o => { if(o.loai==='Khối') return 0; if(o.loai!=='Ngành') return 100; const t=(o.name||'').toLowerCase().replace(/^ngành\s*/,'').trim(), i=THU_TU_NGANH.indexOf(t); return i<0?60:1+i; };
-const con = id => S.org.filter(o=>o.parent===id).map((o,i)=>[o,i]).sort((a,b)=>hangDVCon(a[0])-hangDVCon(b[0])||a[1]-b[1]).map(x=>x[0]);
+const con = id => S.org.filter(o=>o.parent===id).map((o,i)=>[o,i]).sort((a,b)=>((a[0].thuTu!=null||b[0].thuTu!=null)?(a[0].thuTu??1e9)-(b[0].thuTu??1e9):hangDVCon(a[0])-hangDVCon(b[0]))||a[1]-b[1])   /* bản 228: o.thuTu = thứ tự quản trị chỉnh bằng ↑↓ ở Sơ đồ tổ chức; chưa chỉnh thì theo mặc định */.map(x=>x[0]);
 /* bản 194 (anh 14/12/2026: "sao quản trị hệ thống nằm ở trong phòng CNTT"): tài khoản HỆ THỐNG (tk admin / u.heThong) không phải nhân sự –
    không tính vào đơn vị, danh bạ, ô tìm / chọn người. Quyền quản trị vẫn đi theo vai (laQuanTri), không theo đơn vị. */
 const laTKHT = u => { if(typeof u==='string') u=U(u); return !!u && (u.tk==='admin' || !!u.heThong); };
