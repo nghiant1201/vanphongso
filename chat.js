@@ -149,12 +149,15 @@ function danTep(e){ const fs=[...(e.clipboardData?.files||[])]; if(fs.length){ e
 function thanhVienKenh(ch){ return S.users.filter(u=>thayKenh(ch,u.id)); }
 /* bản 117 (anh yêu cầu 08/12/2026): @Tất cả – báo MỌI thành viên hội thoại, KỂ CẢ người đã 🔕 tắt báo hội thoại đó (như @All của Zalo).
    Ai được dùng (chống dội): nhóm = trưởng nhóm / quản trị nhóm; kênh đơn vị = trưởng / phó đơn vị đó, người quản lý nhánh trên (phamVi); luôn có Quản trị hệ thống.
-   Chat riêng không có. Máy chủ kiểm lại bằng chính hàm này (loiTaoMuc ở dexuat.js). */
+   Chat riêng không có. Máy chủ kiểm lại bằng chính hàm này (loiTaoMuc ở dexuat.js).
+   bản 196 (anh 14/12/2026: "@tất cả chỉ TP thấy, NV không nhắn tất cả được, chỉnh ntn"): CHỈNH ĐƯỢC – đơn vị o.tatCa='tv' (Quản trị → 💬 Kênh chat)
+   hoặc nhóm g.tatCa='tv' (trưởng / quản trị nhóm, hộp Thành viên nhóm) ⇒ MỌI thành viên hội thoại dùng được @Tất cả. Mặc định vẫn chỉ lãnh đạo. */
+const TAT_CA_AI = {'':'chỉ lãnh đạo', tv:'mọi thành viên'};
 const TEN_TAT_CA = 'Tất cả';
 function duocTatCaCT(ch,uidv=S.me){ const u=U(uidv); if(!ch||!u||u.trangThai==='khoa') return false;
   if(ch.startsWith('r:')) return false;
-  if(ch.startsWith('n:')){ const g=NH(ch.slice(2)); if(!g||g.giaiTan) return false; return g.tao===uidv||(g.qt||[]).includes(uidv)||laQuanTri(u); }
-  if(ch.startsWith('k:')){ const oid=ch.slice(2); if(typeof kenhKhoa==='function'&&kenhKhoa(ch)) return false; if(!thayKenh(ch,uidv)) return false; return laQuanTri(u)||truongPho(oid).includes(uidv)||phamVi(uidv).includes(oid); }
+  if(ch.startsWith('n:')){ const g=NH(ch.slice(2)); if(!g||g.giaiTan) return false; if(g.tatCa==='tv'&&g.tv.includes(uidv)) return true; return g.tao===uidv||(g.qt||[]).includes(uidv)||laQuanTri(u); }
+  if(ch.startsWith('k:')){ const oid=ch.slice(2); if(typeof kenhKhoa==='function'&&kenhKhoa(ch)) return false; if(!thayKenh(ch,uidv)) return false; if((O(oid)||{}).tatCa==='tv') return true; return laQuanTri(u)||truongPho(oid).includes(uidv)||phamVi(uidv).includes(oid); }
   return false; }
 /* người nhận @Tất cả = đúng những người nhận báo của hội thoại (kênh: thanhVienDV – không gồm cấp trên chỉ xem) */
 function nguoiTatCaCT(ch){ const tru=a=>[...new Set(a)].filter(u=>u&&u!==S.me&&U(u)&&U(u).trangThai!=='khoa');
@@ -472,10 +475,11 @@ function moTaQuyen(u=S.me){ if(laBGDCty(u)) return 'Ban Giám đốc Công ty �
   return 'Thêm được người cùng '+tenNgan(O(U(u).org)); }
 const coTheThem = (u,ai) => phamViThem(u).includes(U(ai).org) || laLienHe(u,ai);
 let NM={};
-function moNhom(id){ const g=id?NH(id):null; NM=g?{id,ten:g.ten,tv:g.tv.slice(),goc:g.tv.slice(),tim:''}:{id:null,ten:'',tv:[S.me],goc:[],tim:''}; veNhom(); }
+function moNhom(id){ const g=id?NH(id):null; NM=g?{id,ten:g.ten,tv:g.tv.slice(),goc:g.tv.slice(),tim:'',tatCa:g.tatCa||''}:{id:null,ten:'',tv:[S.me],goc:[],tim:'',tatCa:''}; veNhom(); }
 function veNhom(){ const g=NM.id?NH(NM.id):null, laQT=(!g||g.qt.includes(S.me)||laQuanTri(toi()))&&!(g&&g.giaiTan);
   moHop(`<div class="dau"><h2 style="margin:0">👥 ${g?'Thành viên nhóm':'Tạo nhóm mới'}</h2><button class="nut" style="margin-left:auto" onclick="dongHop()">Đóng</button></div><div class="than">
     <label class="nhan-o">Tên nhóm</label><input id="nm-ten" class="o-nhap" value="${esc(NM.ten)}" ${laQT?'':'disabled'} placeholder="Ví dụ: Đóng kỳ T12 – Ngành Gỗ">
+    <label class="nhan-o">📢 Ai được dùng @Tất cả (báo cả nhóm)</label><select id="nm-tatca" class="o-nhap" ${laQT?'':'disabled'} onchange="NM.tatCa=this.value">${Object.entries(TAT_CA_AI).map(([k,t])=>`<option value="${k}" ${(NM.tatCa||'')===k?'selected':''}>${k?'Mọi thành viên nhóm':'Chỉ trưởng nhóm / quản trị nhóm'}</option>`).join('')}</select>
     <div class="kiem" style="background:var(--chinh-nhat);margin-top:10px">Quyền của bạn: <b>${esc(moTaQuyen())}</b></div>
     <label class="nhan-o">Thành viên (${NM.tv.length})</label><div class="ds-tv">${NM.tv.map(u=>`<span class="tv">${anh(U(u),22)} ${esc(U(u).name)}${g&&g.tao===u?' <b>· trưởng nhóm</b>':''}${u!==S.me&&(laQT||!NM.goc.includes(u))?`<a title="Bỏ khỏi nhóm" onclick="NM.ten=$('#nm-ten').value;NM.tv=NM.tv.filter(x=>x!=='${u}');veNhom()">✕</a>`:''}</span>`).join('')}</div>
     <label class="nhan-o">Thêm người</label><input id="nm-tim" class="o-nhap" placeholder="Gõ tên, chức vụ hoặc đơn vị…" value="${esc(NM.tim)}" oninput="NM.tim=this.value;veDsThem()">
@@ -491,9 +495,10 @@ function themTV(ds){ NM.ten=$('#nm-ten').value; ds.forEach(u=>{ if(coTheThem(S.m
 function luuNhom(){ if(NM.id&&(NH(NM.id)||{}).giaiTan){ dongHop(); return; } NM.ten=$('#nm-ten').value.trim(); if(!NM.ten){ toast('Đặt tên nhóm'); return; } if(NM.tv.length<2){ toast('Thêm ít nhất 1 người'); return; }
   let g=NM.id?NH(NM.id):null; const now=new Date().toISOString(), he=t=>S.msgs.push({id:uid('m'),ch:'n:'+g.id,u:S.me,t,at:now,he:true,seen:[]}); let moi=[];
   S.nhom=S.nhom||[];
-  if(!g){ g={id:uid('g'),ten:NM.ten,tao:S.me,qt:[S.me],tv:NM.tv.slice(),at:now}; S.nhom.push(g); he(`${U(S.me).name} đã tạo nhóm “${g.ten}” với ${g.tv.length} người`); moi=g.tv; }
+  if(!g){ g={id:uid('g'),ten:NM.ten,tao:S.me,qt:[S.me],tv:NM.tv.slice(),at:now}; if(NM.tatCa) g.tatCa=NM.tatCa; S.nhom.push(g); he(`${U(S.me).name} đã tạo nhóm “${g.ten}” với ${g.tv.length} người`); moi=g.tv; }
   else { const them=NM.tv.filter(u=>!g.tv.includes(u)), bo=g.tv.filter(u=>!NM.tv.includes(u));
     if(g.ten!==NM.ten){ he(`${U(S.me).name} đổi tên nhóm thành “${NM.ten}”`); g.ten=NM.ten; }
+    if((g.tatCa||'')!==(NM.tatCa||'')&&(g.qt.includes(S.me)||laQuanTri(toi()))){ if(NM.tatCa) g.tatCa=NM.tatCa; else delete g.tatCa; he(`${U(S.me).name} đặt @Tất cả: ${NM.tatCa?'mọi thành viên dùng được':'chỉ trưởng / quản trị nhóm'}`); }
     if(them.length) he(`${U(S.me).name} đã thêm ${them.map(u=>U(u).name).join(', ')}`);
     if(bo.length) he(`${U(S.me).name} đã bỏ ${bo.map(u=>U(u).name).join(', ')} khỏi nhóm`);
     g.tv=NM.tv.slice(); moi=them; }

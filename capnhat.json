@@ -117,6 +117,24 @@
  },
  "ban": [
   {
+   "ban": 196,
+   "ngay": "14/12/2026",
+   "tom": "Chỉnh được ai dùng @Tất cả: theo từng kênh đơn vị và từng nhóm.",
+   "muc": [
+    {
+     "l": "@Tất cả chỉnh được",
+     "k": "chat",
+     "t": "Mặc định @Tất cả chỉ lãnh đạo (trưởng / phó đơn vị, cấp trên; nhóm: trưởng / quản trị nhóm). Quản trị → Tài khoản & phân quyền → 💬 Kênh chat: mỗi đơn vị có ô “📢 @Tất cả: chỉ lãnh đạo / mọi thành viên”. Nhóm: trưởng / quản trị nhóm chọn trong hộp Thành viên nhóm. Máy chủ kiểm theo đúng cài đặt.",
+     "anh": {
+      "chat": "Nhân viên dùng được @Tất cả khi đơn vị / nhóm cho phép",
+      "qt": "Thêm ô chọn @Tất cả trong Kênh chat"
+     },
+     "dl": "Không đổi dữ liệu (mặc định như cũ).",
+     "kt": "Bật “mọi thành viên” cho Phòng CNTT, đăng nhập 1 nhân viên phòng: gõ @ thấy @Tất cả."
+    }
+   ]
+  },
+  {
    "ban": 195,
    "ngay": "14/12/2026",
    "tom": "Nhập nhân sự từ Excel theo bảng quyền: Quản trị hệ thống mọi đơn vị, Quản trị đơn vị cho đơn vị mình",

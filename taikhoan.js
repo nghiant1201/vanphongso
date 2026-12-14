@@ -340,6 +340,7 @@ function tabKenh(){ const me=toi(), sua=coQuyen(me,'toChuc'), pv=phamViQT(me), g
     const opt=Object.entries(CHE_KENH).filter(([k])=>!la||k!=='dh').map(([k,[ic,t]])=>`<option value="${k}" ${m.che===k?'selected':''}>${ic} ${t}</option>`).join('');
     return `<div class="kc-dong" style="--thut:${d*18}px"><div class="kc-ten"><b class="mot-dong">${IC_DV[o.loai]||'•'} ${esc(o.name)}</b><div class="phu">${esc(o.loai)}${m.rieng?' · <b>đã chỉnh</b>':' · mặc định'}</div></div>
       <div class="kc-chon">${sua?`<select class="o-nhap" onchange="doiCheKenh('${o.id}',this.value)">${opt}</select>`:`<b>${CHE_KENH[m.che].join(' ')}</b>`}
+        ${m.che!=='khoa'?(sua?`<select class="o-nhap" title="Ai được dùng @Tất cả trong kênh này" onchange="doiTatCaKenh('${o.id}',this.value)">${Object.entries(TAT_CA_AI).map(([k,t])=>`<option value="${k}" ${(o.tatCa||'')===k?'selected':''}>📢 @Tất cả: ${t}</option>`).join('')}</select>`:`<span>📢 @Tất cả: ${TAT_CA_AI[o.tatCa||'']}</span>`):''}
         ${m.che==='dh'?(sua?`<select class="o-nhap" onchange="doiDenKenh('${o.id}',this.value)">${Object.entries(DEN_KENH).map(([k,t])=>`<option value="${k}" ${m.den===k?'selected':''}>${t}</option>`).join('')}</select>`:`<span>${DEN_KENH[m.den]}</span>`):''}</div>
       <div class="kc-so">${m.che==='khoa'?'<span class="nhan">không ai nhắn</span>':`<button class="nut nho" onclick="xemNguoiKenh('${o.id}')">👁 ${n} người</button>`}${sua&&m.rieng?` <button class="nut nho" title="Trả về mặc định" onclick="doiCheKenh('${o.id}','')">↺</button>`:''}</div></div>`
       + con(o.id).filter(c=>pv.includes(c.id)).map(c=>dong(c,d+1)).join(''); };
@@ -347,7 +348,8 @@ function tabKenh(){ const me=toi(), sua=coQuyen(me,'toChuc'), pv=phamViQT(me), g
       <ul style="margin:6px 0 0 18px;padding:0">
       <li>🔒 <b>Khoá – không chat</b>: kênh ẩn, không ai nhắn (người có quyền “Xem tất cả” vẫn đọc lại tin cũ). Dùng cho cấp Công ty: chỉ đạo đi theo Ngành / Đơn vị, thông báo toàn thể đăng ở Bảng tin.</li>
       <li>🔐 <b>Điều hành – chỉ lãnh đạo</b>: người thuộc thẳng cấp đó (ban giám đốc, thư ký…) + trưởng/phó các cấp trực thuộc. Ô thứ hai cho mở rộng xuống sâu hơn: <i>giám đốc/phó các ngành, đơn vị bên dưới</i> hoặc <i>trưởng/phó mọi phòng bên dưới</i>. Nhân viên không thấy.</li>
-      <li>👥 <b>Mọi người trong đơn vị</b>: tất cả nhân viên của cấp đó và các cấp dưới (phòng / phân xưởng mặc định là kiểu này).</li></ul>
+      <li>👥 <b>Mọi người trong đơn vị</b>: tất cả nhân viên của cấp đó và các cấp dưới (phòng / phân xưởng mặc định là kiểu này).</li>
+      <li>📢 <b>@Tất cả</b> (báo mọi người trong kênh, kể cả người đã tắt báo): mặc định <b>chỉ lãnh đạo</b> (trưởng / phó đơn vị, cấp trên) dùng được; chọn <b>Mọi thành viên</b> để nhân viên cũng dùng được.</li></ul>
       <div style="margin-top:6px"><b>Cách chỉnh:</b> (1) tìm dòng đơn vị → (2) chọn kiểu kênh ở ô đầu → (3) nếu là “Điều hành”, chọn tới cấp nào ở ô thứ hai → (4) bấm <b>👁 N người</b> xem đúng danh sách chưa. Lưu ngay, ghi vào Nhật ký; ↺ = trả về mặc định.
       Người đứng đầu cấp trên luôn xem được kênh cấp dưới. Đổi trưởng / phó ở tab 🏢 Sơ đồ tổ chức thì danh sách tự đổi theo.</div></div>
     ${sua?'':'<div class="ghi-chu" style="margin-bottom:8px">Bạn chỉ xem; chỉnh kênh cần quyền “Sửa sơ đồ tổ chức”.</div>'}
@@ -355,6 +357,8 @@ function tabKenh(){ const me=toi(), sua=coQuyen(me,'toChuc'), pv=phamViQT(me), g
 function doiCheKenh(id,che){ if(!coQuyen(toi(),'toChuc')||!phamViQT().includes(id)) return; const o=O(id);
   if(!che){ delete o.kenh; delete o.kenhDen; } else { o.kenh=che; if(che==='dh') o.kenhDen=o.kenhDen||cheMacDinh(o).den||'truc'; else delete o.kenhDen; }
   ghiNK(`Kênh chat ${o.name}: ${che?CHE_KENH[che][1]:'trả về mặc định ('+CHE_KENH[cheMacDinh(o).che][1]+')'}`); luu(); ve(); toast('Đã lưu: '+moTaKenh(o)); }
+function doiTatCaKenh(id,v){ if(!coQuyen(toi(),'toChuc')||!phamViQT().includes(id)) return; const o=O(id);   /* bản 196 */
+  if(v==='tv') o.tatCa='tv'; else delete o.tatCa; ghiNK(`Kênh chat ${o.name}: @Tất cả – ${TAT_CA_AI[v||'']}`); luu(); ve(); toast('Đã lưu: @Tất cả – '+TAT_CA_AI[v||'']); }
 function doiDenKenh(id,den){ if(!coQuyen(toi(),'toChuc')||!phamViQT().includes(id)) return; const o=O(id);
   o.kenh='dh'; o.kenhDen=den; ghiNK(`Kênh chat ${o.name}: điều hành, ${DEN_KENH[den].replace(/^\+ /,'thêm ')}`); luu(); ve(); toast('Đã lưu'); }
 function xemNguoiKenh(id){ const o=O(id), ds=thanhVienDV(id).map(U).sort((a,b)=>thuTu(a.org)-thuTu(b.org)||a.name.localeCompare(b.name,'vi'));
