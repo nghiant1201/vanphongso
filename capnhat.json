@@ -117,6 +117,24 @@
  },
  "ban": [
   {
+   "ban": 198,
+   "ngay": "14/12/2026",
+   "tom": "Tin vừa gõ không còn biến mất khi máy chủ đổi quyền / khởi động lại.",
+   "muc": [
+    {
+     "l": "Giữ tin chưa gửi",
+     "k": "chat",
+     "t": "Khi máy chủ báo đổi quyền / tổ chức, app tải lại toàn bộ dữ liệu; trước đây tin hoặc việc vừa tạo mà chưa kịp lên máy chủ bị mất khỏi màn hình nên người dùng gõ lại nhiều lần. Nay tin / việc mới trong 30 phút chưa gửi được giữ lại và tự gửi lên.",
+     "anh": {
+      "chat": "Không mất tin vừa gõ, không phải gõ lại",
+      "viec": "Việc vừa giao không mất khi tải lại"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Gửi tin lúc quản trị đang sửa sơ đồ tổ chức ⇒ tin vẫn còn và lên đủ 1 bản."
+    }
+   ]
+  },
+  {
    "ban": 197,
    "ngay": "14/12/2026",
    "tom": "Chống gửi lặp tin chat / chỉ đạo khi mạng chập chờn.",

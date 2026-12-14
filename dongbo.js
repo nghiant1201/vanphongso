@@ -168,8 +168,15 @@ async function taiTinCuDB(ch){ if(!DB.bat || !DB.token || !ch || DB.tinHet[ch]) 
   const r = await apiDB('/api/tin?ch='+encodeURIComponent(ch)+'&truoc='+encodeURIComponent(cu||'')+'&n=50', {han:60000}).catch(()=>({ok:false}));
   if(!r.ok) return 0; if(r.het) DB.tinHet[ch] = true;
   const n = apTinDB(r.muc); if(n) lamMoiDB(); return n; }
+/* bản 198 (anh 14/12/2026: tin lặp lúc máy chủ đổi quyền / khởi động lại): mục MỚI tạo trên máy mà chưa lên máy chủ (tin vừa gõ, việc vừa giao)
+   KHÔNG bị bỏ khi tải lại toàn bộ – trước đây S bị thay bằng bản máy chủ nên tin vừa gõ biến mất, người dùng tưởng chưa gửi và gõ lại */
+function mucChoGuiDB(){ const ra = []; if(!S || !DB.seq || !Object.keys(DB.bam).length) return ra;   // máy chưa từng đồng bộ (đăng nhập lần đầu) ⇒ không giữ gì
+  const moi = x => { const t = Date.parse((x && (x.at || x.created)) || ''); return !isNaN(t) && Date.now() - t < 1800e3; };   // chỉ mục vừa tạo trong 30 phút
+  try{ tachMucDB({msgs:S.msgs||[], tasks:S.tasks||[]}).forEach((m,key) => { if(DB.bam[key]===undefined && !DB.sm[key] && moi(m.v)) ra.push(m); }); }catch(e){}
+  return ra; }
 async function keoToanBoDB(){ const r = await apiDB('/api/toanbo', {han:120000}); if(!r.ok) throw new Error(r.loi||'kéo lỗi');
   const S2 = dungSDB(r.muc||[]), tt = await apiDB('/api/trangthai', {khongTK:true}).catch(()=>({}));
+  const cho = mucChoGuiDB().filter(m => !(r.muc||[]).some(x => x.k===m.k && String(x.id)===m.id));
   DB.bam = {}; tachMucDB(S2).forEach((m,key) => { DB.bam[key] = m.h; });
   DB.sm = {}; (r.muc||[]).forEach(m => { DB.sm[m.k+DB_SEP+m.id] = m.s; });
   DB_RIENG.forEach(k => { if(S && S[k]!==undefined) S2[k] = S[k]; });
@@ -178,6 +185,7 @@ async function keoToanBoDB(){ const r = await apiDB('/api/toanbo', {han:120000})
   taiDuLieu();   // chạy lại các bước di trú của bản app mới (chỉ thêm cái chưa có) – phần đổi tự gửi lên
   if(S && !DB.day) S.msgs = S2.msgs || [];   // tin chat không nằm trong bộ nhớ máy ⇒ lấy lại từ bản vừa kéo
   if(DB.day){ S = S2; if(typeof donThungRac==='function') donThungRac(); }   // máy đầy bộ nhớ: taiDuLieu không đọc được ⇒ dùng thẳng bản vừa kéo
+  cho.forEach(m => { try{ apMucDB(m); }catch(e){} });   // bản 198: giữ mục chưa gửi – DB.bam không có ⇒ guiDB tự gửi lên
   henDB(300); }
 
 /* vẽ lại khi có thay đổi từ máy khác – hoãn nếu người dùng đang gõ trong trang */
