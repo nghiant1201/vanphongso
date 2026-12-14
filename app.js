@@ -3,7 +3,7 @@ let KEY = 'vanphongso_banmau';   // bản máy chủ: dongbo.js đổi thành kh
 /* PB_APP = số phiên bản app (khớp tên bộ nhớ đệm trong sw.js: vps-banmau-<PB_APP>). Cập nhật app KHÔNG xoá dữ liệu đang thử:
    chỉ tạo dữ liệu mẫu khi máy CHƯA có dữ liệu; phần mới thêm bằng các bước bổ sung trong taiDuLieu();
    trước mỗi lần lên bản mới, giữ 1 bản dữ liệu cũ ở KEY+'_truoc_capnhat' để khôi phục nếu cần. */
-const PB_APP = 205, PB_DL = 8;
+const PB_APP = 206, PB_DL = 8;
 /* bản 56: lời chào theo giới tính — u.gt (nam / nu) ghi ở Sửa tài khoản; người mẫu có sẵn bảng dưới */
 const GT_MAU = {u1:'nam',u2:'nu',u3:'nam',u4:'nam',u5:'nu',u6:'nam',u7:'nu',u8:'nam',u9:'nu',u10:'nam',u11:'nam',u12:'nu',u13:'nam',u14:'nu',u15:'nam',u16:'nu',u17:'nam',u18:'nu',u19:'nam',u20:'nu',
                  u21:'nu',u22:'nu',u23:'nam',u24:'nam',u25:'nu',u26:'nu',u27:'nu',u28:'nu'};
@@ -536,10 +536,12 @@ function hnTuy(uid=S.me){ const g=(S.hnTuy||{})[uid], bat={}, thu=Object.keys(HN
   Object.entries(HN_THE).forEach(([k,v])=>bat[k]=!!v.mac); bat.oKpi=false;
   /* bản 204 (anh 14/12/2026): HĐQT / Ban TGĐ MẶC ĐỊNH KHÔNG hiện thẻ "người tôi quản lý" – Hôm nay của sếp chỉ là việc của sếp, thư ký,
      những gì gửi tới sếp. Sếp vẫn tự bật lại được ở ⚙️ Tuỳ chỉnh (cờ donviV: đã qua bản này, lựa chọn lưu sau đó được tôn trọng). */
-  const sepCao=laSepCaoHN(U(uid));
-  if(!g){ if(sepCao) bat.donvi=false; return {bat,thu,daChinh:false}; }
-  Object.assign(bat,g.bat||{}); if(sepCao&&!g.donviV) bat.donvi=false; if(KPI_AN){ bat.oKpi=false; bat.kpi=false; bat.hankpi=false; } const t=(g.thu||[]).filter(k=>HN_THE[k]); return {bat, thu:[...t,...thu.filter(k=>!t.includes(k))], daChinh:true}; }
-function luuTuyHN(f){ S.hnTuy=S.hnTuy||{}; const t=hnTuy(); f(t); S.hnTuy[S.me]={bat:t.bat,thu:t.thu,donviV:1}; luu(); ve(); moTuyHN(); }
+  const sepCao=laSepCaoHN(U(uid)), bgd=laBGDHN(U(uid));
+  /* bản 206 (anh 14/12/2026: "Ban giám đốc mà để màn hình tạm ứng còn nợ, bỏ mặc định này"): BGĐ (HĐQT, Ban TGĐ, GĐ / PGĐ đơn vị)
+     mặc định TẮT thẻ Tạm ứng còn nợ; cờ tamungV: lựa chọn lưu sau bản này được tôn trọng */
+  if(!g){ if(sepCao) bat.donvi=false; if(bgd) bat.tamung=false; return {bat,thu,daChinh:false}; }
+  Object.assign(bat,g.bat||{}); if(sepCao&&!g.donviV) bat.donvi=false; if(bgd&&!g.tamungV) bat.tamung=false; if(KPI_AN){ bat.oKpi=false; bat.kpi=false; bat.hankpi=false; } const t=(g.thu||[]).filter(k=>HN_THE[k]); return {bat, thu:[...t,...thu.filter(k=>!t.includes(k))], daChinh:true}; }
+function luuTuyHN(f){ S.hnTuy=S.hnTuy||{}; const t=hnTuy(); f(t); S.hnTuy[S.me]={bat:t.bat,thu:t.thu,donviV:1,tamungV:1}; luu(); ve(); moTuyHN(); }
 const batTatHN = k => luuTuyHN(t=>t.bat[k]=!t.bat[k]);
 function doiThuHN(k,b){ luuTuyHN(t=>{ const c=HN_THE[k].cot, cung=t.thu.filter(x=>HN_THE[x].cot===c), i=cung.indexOf(k), j=i+b; if(j<0||j>=cung.length) return;
   const a=t.thu.indexOf(cung[i]), z=t.thu.indexOf(cung[j]); [t.thu[a],t.thu[z]]=[t.thu[z],t.thu[a]]; }); }
@@ -561,6 +563,8 @@ function theViecSapToi(viecToi){ const hn=homNay(), k=t=>quaHan(t)?0:t.due?1:2;
   return `<div class="the"><div class="dau-the"><h2>✅ Việc của tôi sắp tới</h2><div class="phai"><a onclick="UI.viecTab='cuatoi';UI.viecLoc='tatca';location.hash='#viec'">Tất cả ${viecToi.length} việc →</a></div></div>
     ${ds.map(t=>`<div class="dong-viec" onclick="moViec('${t.id}')"><span>${quaHan(t)?'⏰':t.due===hn?'📌':'✅'}</span><div class="ten"><div class="t mot-dong">${esc(t.title)}</div><div class="phu">${hanHtml(t)||'Chưa đặt hạn'}${t.creator&&t.creator!==S.me&&U(t.creator)?' · giao bởi '+esc(U(t.creator).name):''}</div></div></div>`).join('')||'<div style="padding:6px 0">Không có việc nào đang mở. 👍</div>'}</div>`; }
 const laSepCaoHN = u => !!u && hangCD(u) < 5;   /* Chủ tịch / Phó CT / TV HĐQT / TGĐ / Phó TGĐ */
+/* bản 206: Ban giám đốc = HĐQT / Ban TGĐ + Giám đốc, Phó giám đốc, người đứng đầu đơn vị (loại Đơn vị) */
+const laBGDHN = u => !!u && (hangCD(u) <= 11 || donViDungDau(u.id).some(o=>o.loai==='Đơn vị'));
 /* bản 204: thẻ chỉ liệt kê CẤP QUẢN LÝ dưới mình (người đứng đầu / phụ trách đơn vị, giám đốc, phó, trưởng, phó, quản đốc, KTT);
    chỉ khi phạm vi không có ai cấp quản lý (VD trưởng phòng chỉ có nhân viên) mới liệt kê từng người */
 const laCapQLHN = u => donViDungDau(u.id).length>0 || phuTrachCua(u.id).length>0 || hangCD(u) <= 14;

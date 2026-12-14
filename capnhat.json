@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 206,
+   "ngay": "14/12/2026",
+   "tom": "Ban giám đốc mặc định không hiện thẻ Tạm ứng còn nợ trên Hôm nay.",
+   "muc": [
+    {
+     "l": "Tắt thẻ Tạm ứng cho Ban giám đốc",
+     "k": "giaodien",
+     "t": "HĐQT, Ban TGĐ, Giám đốc / Phó giám đốc và người đứng đầu các đơn vị mặc định không hiện thẻ 💼 Tạm ứng còn nợ trên Hôm nay; ai muốn xem thì bật lại ở ⚙️ Tuỳ chỉnh (lựa chọn được giữ).",
+     "anh": {
+      "chung": "Hôm nay của sếp gọn hơn"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Vào vai Tổng Giám đốc / Giám đốc XN: không còn thẻ Tạm ứng; nhân viên vẫn có."
+    }
+   ]
+  },
+  {
    "ban": 205,
    "ngay": "14/12/2026",
    "tom": "Hôm nay giữ cố định các thẻ: trống vẫn hiện tiêu đề và dòng báo.",
