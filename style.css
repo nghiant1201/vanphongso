@@ -1717,3 +1717,10 @@ a.da-xem{color:inherit;text-decoration:underline dotted;cursor:pointer}
   .chat-dau .phai.mo-them .nut{justify-content:flex-start;text-align:left;font-size:15px;padding:8px 10px;order:0!important;color:#111}
   .chat-dau .phai.mo-them .an-dt{display:inline!important}
 }
+
+/* bản 234: nút ✕ bỏ ghim trên băng tin ghim */
+.ghim-bo{flex:0 0 auto!important;font-weight:800;padding:0 6px;border-radius:6px;text-decoration:none;color:#c62828!important}
+.ghim-bo:hover{background:var(--chinh-nhat)}
+.ghim-dong{display:flex;align-items:center;gap:4px;min-width:0}
+.ghim-dong>a:first-child{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.ghim-dau .ghim-xo{margin-left:auto}

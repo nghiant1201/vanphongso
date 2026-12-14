@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 234,
+   "ngay": "14/12/2026",
+   "tom": "Ai trong hội thoại cũng bỏ ghim tin được, bấm ✕ trên băng tin ghim.",
+   "muc": [
+    {
+     "l": "Bỏ ghim tin",
+     "k": "chat",
+     "t": "Băng 📍 tin ghim có nút ✕ cạnh từng tin: mọi người trong hội thoại bấm để bỏ ghim (hỏi lại trước), không cần là người ghim / người gửi.",
+     "anh": {
+      "chat": "Dọn tin ghim cũ nhanh"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Người không phải người gửi bấm ✕ ⇒ tin hết ghim trên mọi máy."
+    }
+   ]
+  },
+  {
    "ban": 233,
    "ngay": "14/12/2026",
    "tom": "Đầu khung chat gọn 1 hàng, tin ghim thu về 1 dòng – màn hình chat rộng hơn.",
