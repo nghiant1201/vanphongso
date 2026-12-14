@@ -3,7 +3,7 @@ let KEY = 'vanphongso_banmau';   // bản máy chủ: dongbo.js đổi thành kh
 /* PB_APP = số phiên bản app (khớp tên bộ nhớ đệm trong sw.js: vps-banmau-<PB_APP>). Cập nhật app KHÔNG xoá dữ liệu đang thử:
    chỉ tạo dữ liệu mẫu khi máy CHƯA có dữ liệu; phần mới thêm bằng các bước bổ sung trong taiDuLieu();
    trước mỗi lần lên bản mới, giữ 1 bản dữ liệu cũ ở KEY+'_truoc_capnhat' để khôi phục nếu cần. */
-const PB_APP = 194, PB_DL = 8;
+const PB_APP = 195, PB_DL = 8;
 /* bản 56: lời chào theo giới tính — u.gt (nam / nu) ghi ở Sửa tài khoản; người mẫu có sẵn bảng dưới */
 const GT_MAU = {u1:'nam',u2:'nu',u3:'nam',u4:'nam',u5:'nu',u6:'nam',u7:'nu',u8:'nam',u9:'nu',u10:'nam',u11:'nam',u12:'nu',u13:'nam',u14:'nu',u15:'nam',u16:'nu',u17:'nam',u18:'nu',u19:'nam',u20:'nu',
                  u21:'nu',u22:'nu',u23:'nam',u24:'nam',u25:'nu',u26:'nu',u27:'nu',u28:'nu'};
@@ -843,7 +843,8 @@ function nhanChiDao(id){ const t=S.tasks.find(x=>x.id===id); if(!t) return; t.nh
 /* ---------- TRANG: Danh bạ & tổ chức ---------- */
 function trangNhanSu(){ const sel=UI.nsNode&&O(UI.nsNode)?UI.nsNode:GOC_TC(); const o=O(sel), cay=dbNhanh(sel,0,dbNguon(sel));
   return `<div class="luoi luoi-ben"><div class="the"><div class="dau-the"><h2>Sơ đồ tổ chức</h2></div><div class="cay">${cayHtml(GOC_TC(),id=>`UI.nsNode='${id}';ve()`,sel,false)}</div>
-    <div class="cach"></div><button class="nut" onclick="toast('Bản thật: tải mẫu Excel → điền → nhập. Hệ thống tự kiểm trùng email, thiếu đơn vị.')">⬆ Nhập nhân sự từ Excel</button></div>
+    ${typeof quanLyDuocTK==='function'&&quanLyDuocTK(toi())?`<div class="cach"></div><div class="hang" style="flex-wrap:wrap;gap:6px"><button class="nut" onclick="moNhapTK()">⬆ Nhập nhân sự từ Excel</button><button class="nut" onclick="taiFileMau()">⬇ Tải file mẫu</button></div>
+      <div class="ghi-chu" style="margin-top:6px">${laQTHT(toi())?'Bạn nhập được cho mọi đơn vị.':'Bạn nhập được cho <b>'+esc(donViCua(toi()).name)+'</b>.'} Ai được nhập do bảng quyền quyết định (Quản trị → Tài khoản & phân quyền).</div>`:''}</div>
   <div class="the"><div class="dau-the"><h2>${esc(o.name)}</h2><span class="nhan trang">${o.loai}</span><div class="phai"><button class="nut" onclick="moKenh('k:${sel}')">💬 Nhắn ${esc(o.loai.toLowerCase())} này</button><button class="nut" onclick="UI.chonNhan=[{t:'o',id:'${sel}'}];moGiaoViec('')">✅ Giao việc cho ${esc(o.loai.toLowerCase())}</button></div></div>
     <div class="hang" style="margin-bottom:6px;flex-wrap:wrap"><div>Người đứng đầu: <b>${o.head?esc(U(o.head).name):'—'}</b> · ${cay.n} người</div>
       ${con(sel).length?`<div class="phai"><button class="nut nho" onclick="dbMoHet('${sel}',true)">▾ Mở hết</button><button class="nut nho" onclick="dbMoHet('${sel}',false)">▸ Thu gọn</button></div>`:''}</div>

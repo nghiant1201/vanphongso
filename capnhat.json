@@ -117,6 +117,24 @@
  },
  "ban": [
   {
+   "ban": 195,
+   "ngay": "14/12/2026",
+   "tom": "Nhập nhân sự từ Excel theo bảng quyền: Quản trị hệ thống mọi đơn vị, Quản trị đơn vị cho đơn vị mình",
+   "muc": [
+    {
+     "l": "qt",
+     "k": "sua",
+     "t": "Người có quyền “Quản lý tài khoản trong đơn vị mình” (vai Quản trị đơn vị) tạo / sửa / đặt lại mật khẩu / nhập Excel tài khoản trong đơn vị mình; máy chủ kiểm phạm vi + chỉ gán vai trò cấp đơn vị, không xoá. Danh bạ: nút Nhập nhân sự từ Excel + Tải file mẫu thật, chỉ hiện cho người có quyền.",
+     "anh": {
+      "qt": "tài khoản, phân quyền",
+      "chung": "danh bạ"
+     },
+     "dl": "không",
+     "kt": "Gán vai Quản trị đơn vị cho văn thư XN 380 → nhập Excel người vào XN 380 được, vào đơn vị khác bị chặn"
+    }
+   ]
+  },
+  {
    "ban": 194,
    "ngay": "14/12/2026",
    "tom": "Tài khoản Quản trị hệ thống không còn hiện như nhân sự của Phòng CNTT.",
