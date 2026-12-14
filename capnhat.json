@@ -117,6 +117,33 @@
  },
  "ban": [
   {
+   "ban": 213,
+   "ngay": "14/12/2026",
+   "tom": "Sửa gốc sự cố đăng nhập đẩy dữ liệu mẫu lên máy chủ; chặn xoá tài khoản, đơn vị và lô thay đổi bất thường.",
+   "muc": [
+    {
+     "l": "Đăng nhập không còn đẩy dữ liệu mẫu",
+     "k": "qt",
+     "t": "Sau đăng nhập / tải lại toàn bộ, dữ liệu lấy thẳng bản máy chủ (không đọc lại bộ nhớ máy). Chế độ máy chủ không bao giờ tạo dữ liệu mẫu, bỏ qua các bước di trú thêm dữ liệu mẫu; bộ đệm hỏng thì bỏ.",
+     "anh": {
+      "qt": "Hết nguy cơ 1 máy xoá dữ liệu thật"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Đăng nhập trên máy từng dùng bản mẫu ⇒ dữ liệu đúng như máy chủ, không có tài khoản u1…u28."
+    },
+    {
+     "l": "Chặn lệnh xoá, lô bất thường",
+     "k": "qt",
+     "t": "Máy không bao giờ gửi xoá tài khoản / đơn vị / vai trò, trừ khi quản trị vừa xoá tường minh. Quá 20 lệnh xoá hoặc 50 thay đổi trong 1 lần ⇒ không gửi, tải lại từ máy chủ; lặp lại ⇒ dừng đồng bộ, báo tải lại trang.",
+     "anh": {
+      "qt": "Lớp bảo vệ ở máy khách"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Xoá đơn vị trong Quản trị vẫn được; dữ liệu lệch lớn bị chặn."
+    }
+   ]
+  },
+  {
    "ban": 212,
    "ngay": "14/12/2026",
    "tom": "Thông báo gom nhóm theo người gửi, bấm để xổ xuống.",

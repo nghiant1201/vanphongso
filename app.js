@@ -3,7 +3,7 @@ let KEY = 'vanphongso_banmau';   // bản máy chủ: dongbo.js đổi thành kh
 /* PB_APP = số phiên bản app (khớp tên bộ nhớ đệm trong sw.js: vps-banmau-<PB_APP>). Cập nhật app KHÔNG xoá dữ liệu đang thử:
    chỉ tạo dữ liệu mẫu khi máy CHƯA có dữ liệu; phần mới thêm bằng các bước bổ sung trong taiDuLieu();
    trước mỗi lần lên bản mới, giữ 1 bản dữ liệu cũ ở KEY+'_truoc_capnhat' để khôi phục nếu cần. */
-const PB_APP = 212, PB_DL = 8;
+const PB_APP = 213, PB_DL = 8;
 /* bản 56: lời chào theo giới tính — u.gt (nam / nu) ghi ở Sửa tài khoản; người mẫu có sẵn bảng dưới */
 const GT_MAU = {u1:'nam',u2:'nu',u3:'nam',u4:'nam',u5:'nu',u6:'nam',u7:'nu',u8:'nam',u9:'nu',u10:'nam',u11:'nam',u12:'nu',u13:'nam',u14:'nu',u15:'nam',u16:'nu',u17:'nam',u18:'nu',u19:'nam',u20:'nu',
                  u21:'nu',u22:'nu',u23:'nam',u24:'nam',u25:'nu',u26:'nu',u27:'nu',u28:'nu'};
@@ -11,8 +11,16 @@ const xungHo = u => { const g=u&&(u.gt!=null?u.gt:GT_MAU[u.id]); return g==='nu'
 let S;
 const UI = {viecTab:'cuatoi', viecLoc:'tatca', viecXem:'ds', viecTim:'', moXong:false, chonNhan:[], kpiNode:'PT', kpiKy:'2027', chamCard:null, chatKenh:null, chatTraLoi:null, chatTim:'', chatMo:{}, keo:null};
 
-function taiDuLieu(){ let goc=null; try{ goc=localStorage.getItem(KEY); S = JSON.parse(goc); }catch(e){ S=null; }
-  if(!S || typeof S!=='object' || !Array.isArray(S.users)) S = DU_LIEU_MAU();
+/* bản 213 (14/12/2026 – SỰ CỐ MẤT DỮ LIỆU: đăng nhập trên máy chủ xong, máy đẩy nguyên DỮ LIỆU MẪU lên, xoá users / org thật):
+   keoToanBoDB từng đi vòng qua bộ nhớ máy (luuCucBoDB rồi taiDuLieu đọc lại) – không ghi được (tab đang dừng / bộ nhớ lỗi) ⇒ đọc ra rỗng ⇒ DU_LIEU_MAU().
+   Nay: taiDuLieu(nap) nhận thẳng bản máy chủ; CHẾ ĐỘ ĐỒNG BỘ KHÔNG BAO GIỜ tạo dữ liệu mẫu, các bước di trú thêm dữ liệu mẫu bị bỏ qua. */
+const CO_MAU_DB = ['cvHL','khoV','lhV','lhKV','tbV2','tbV','lhHT','btV','dnV','ttV','ttV2','cvVT','hdqtV','tkyV','hcnsV','dxV'];
+function taiDuLieu(nap){ const dongBo = typeof DB!=='undefined' && DB.bat; let goc=null;
+  if(nap) S = nap; else { try{ goc=localStorage.getItem(KEY); S = JSON.parse(goc); }catch(e){ S=null; } }
+  if(!S || typeof S!=='object' || !Array.isArray(S.users)){
+    if(dongBo){ DB.khoaGui = true; S = (S && typeof S==='object') ? S : {}; S.users = S.users || []; S.org = S.org || []; S.vaiTro = S.vaiTro || []; console.error('taiDuLieu: dữ liệu đồng bộ hỏng – khoá gửi'); }
+    else S = DU_LIEU_MAU(); }
+  if(dongBo) CO_MAU_DB.forEach(f=>{ if(!S[f]) S[f]=1; });
   else if(S.banApp!==PB_APP && goc){ try{ localStorage.setItem(KEY+'_truoc_capnhat', goc); }catch(e){} }
   S.phienban=PB_DL; if(!S.cv){ S.cv=[]; S.soCV={di:0,den:0}; } S.nhom=S.nhom||[]; S.tb=S.tb||[];
   /* bổ sung văn bản lưu trữ + hiệu lực cho dữ liệu đã có (không xoá dữ liệu anh đang thử) */

@@ -40,7 +40,7 @@ function datLaiTTDB(){ DB.seq = 0; DB.may = null; DB.doi = null; DB.quyen = null
    hoặc bộ nhớ đầy) KHÔNG bị xoá trên máy chủ, mà tải lại toàn bộ để lấy về. */
 const thayDB = key => { if(!DB.thay) DB.thay = new Set(); DB.thay.add(key); };
 /* nạp bộ nhớ đệm của tài khoản đang dùng ở tab này; chưa có ⇒ seq 0 ⇒ kéo toàn bộ từ máy chủ */
-function napCacheDB(){ let co = false; try{ co = localStorage.getItem(KEY) != null; }catch(e){}
+function napCacheDB(){ let co = false; try{ const g = localStorage.getItem(KEY); co = g != null; if(co){ const x = JSON.parse(g); if(!x || !Array.isArray(x.users) || !x.users.length){ localStorage.removeItem(KEY); localStorage.removeItem(DB_TT); co = false; } } }catch(e){ co = false; }   // bản 213: bộ đệm hỏng ⇒ bỏ, kéo lại từ máy chủ
   datLaiTTDB(); if(!co) return false; docTTDB(); taiDuLieu(); try{ DB.thay = new Set(tachMucDB(S).keys()); }catch(e){} return true; }
 /* dọn bộ nhớ cũ trên máy (anh dặn 08/12/2026: xoá cache đăng nhập để khỏi lỗi khi đăng nhập) – chỉ chạy ở bản máy chủ.
    Bỏ: phiên chung + bộ đệm chung bản ≤98, trạng thái đồng bộ chung, bản "trước cập nhật". GIỮ hàng tệp chờ gửi (chuyển sang tài khoản của tab). */
@@ -141,11 +141,28 @@ async function chuKyDB(){ if(!DB.bat || !DB.token || DB.ngung) return; if(DB.dan
   try{ await guiDB(); await keoDB(); DB.loiLan=0; datTTDB('ok'); }
   catch(e){ if(String(e.message)!=='401'){ DB.loiLan++; datTTDB('mat'); henDB(Math.min(30000, 2000*DB.loiLan)); } }
   finally{ DB.dangChay=false; if(DB.lai){ DB.lai=false; henDB(50); } } }
-async function guiDB(){ const cur = tachMucDB(S), ds = [];
+/* bản 213 (sự cố 14/12/2026: 1 máy xoá 79 tài khoản thật + 22 đơn vị, tạo lại tài khoản mẫu):
+   (a) KHÔNG BAO GIỜ gửi xoá users / org / vaiTro – trừ đúng mục vừa xoá tường minh (choPhepXoaDB, xoá đơn vị / vai trò).
+   (b) CHẶN LÔ LỚN: quá 20 lệnh xoá hoặc quá 50 mục tạo mới / sửa (không kể thông báo, đã đọc, tin chat, thùng rác) trong 1 lần ⇒ KHÔNG gửi,
+       tải lại toàn bộ từ máy chủ; lặp lại lần 2 trong 2 phút ⇒ khoá gửi hẳn, báo tải lại trang. */
+const BAO_VE_DB = new Set(['users','org','vaiTro']), NHE_DB = new Set(['tb','daDoc','msgs','thungRac']);
+DB.choXoa = new Set();
+function choPhepXoaDB(k, id){ DB.choXoa.add(k+DB_SEP+id); }
+function chanLoDB(ly){ const now = Date.now(); console.error('guiDB chặn:', ly);
+  if(DB.chanLuc && now - DB.chanLuc < 120000){ DB.khoaGui = true; toast('⚠ Đã dừng đồng bộ để bảo vệ dữ liệu – tải lại trang (F5). Nếu lặp lại, báo P.CNTT.'); }
+  else toast('⚠ Thay đổi bất thường (' + ly + ') – không gửi, đang tải lại dữ liệu từ máy chủ');
+  DB.chanLuc = now; DB.canTaiLai = true; }
+async function guiDB(){ if(DB.khoaGui || !DB.seq) return;   /* chưa kéo toàn bộ từ máy chủ lần nào ⇒ không gửi gì */ const cur = tachMucDB(S), ds = [];
   cur.forEach((m,key) => { if(DB.bam[key]!==m.h) ds.push({k:m.k, id:m.id, v:m.v, truoc:m.truoc, goc:DB.sm[key]||0}); });
   Object.keys(DB.bam).forEach(key => { if(!cur.has(key) && !laTinDB(key)){ if(!(DB.thay && DB.thay.has(key))){ DB.canTaiLai = true; return; }   // bản 207: chưa từng có trên máy ⇒ không xoá, tải lại
-      const [k,id] = key.split(DB_SEP); ds.push({k, id, v:null, goc:DB.sm[key]||0}); } });
-  if(!ds.length) return; datTTDB('gui'); let veLai = false;
+      const [k,id] = key.split(DB_SEP);
+      if(BAO_VE_DB.has(k) && !DB.choXoa.has(key)){ DB.canTaiLai = true; console.error('guiDB: bỏ lệnh xoá', k, id); return; }   // bản 213
+      ds.push({k, id, v:null, goc:DB.sm[key]||0}); } });
+  if(!ds.length) return;
+  const nXoa = ds.filter(m => m.v===null && !NHE_DB.has(m.k)).length, nSua = ds.filter(m => m.v!==null && !NHE_DB.has(m.k)).length;
+  if(nXoa > 20 || nSua > 50){ chanLoDB(nXoa > 20 ? nXoa + ' mục bị xoá' : nSua + ' mục thay đổi'); return; }
+  ds.forEach(m => { if(m.v===null) DB.choXoa.delete(m.k+DB_SEP+m.id); });
+  datTTDB('gui'); let veLai = false;
   for(let i=0;i<ds.length;i+=400){ const lo = ds.slice(i,i+400);
     const r = await apiDB('/api/gui', {json:{muc:lo}}); if(!r.ok) throw new Error(r.loi || 'gửi lỗi');
     lo.forEach(m => { const key = m.k+DB_SEP+m.id; if(m.v===null){ delete DB.bam[key]; delete DB.sm[key]; DB.thay && DB.thay.delete(key); } else { DB.bam[key] = cur.get(key).h; thayDB(key); } });
@@ -186,10 +203,9 @@ async function keoToanBoDB(){ const r = await apiDB('/api/toanbo', {han:120000})
   DB.sm = {}; (r.muc||[]).forEach(m => { DB.sm[m.k+DB_SEP+m.id] = m.s; });
   DB_RIENG.forEach(k => { if(S && S[k]!==undefined) S2[k] = S[k]; });
   DB.seq = r.seq; DB.doi = r.doi; DB.quyen = r.quyen || null; DB.may = tt.may || DB.may; ghiTTDB();
-  S = S2; luuCucBoDB();
-  taiDuLieu();   // chạy lại các bước di trú của bản app mới (chỉ thêm cái chưa có) – phần đổi tự gửi lên
-  if(S && !DB.day) S.msgs = S2.msgs || [];   // tin chat không nằm trong bộ nhớ máy ⇒ lấy lại từ bản vừa kéo
-  if(DB.day){ S = S2; if(typeof donThungRac==='function') donThungRac(); }   // máy đầy bộ nhớ: taiDuLieu không đọc được ⇒ dùng thẳng bản vừa kéo
+  const tin = S2.msgs || [];
+  taiDuLieu(S2);   // bản 213: di trú chạy THẲNG trên bản máy chủ (không đọc lại bộ nhớ máy – từng rơi về DU_LIEU_MAU); dữ liệu mẫu không bao giờ thêm vào
+  S.msgs = tin; luuCucBoDB();
   cho.forEach(m => { try{ apMucDB(m); }catch(e){} });   // bản 198: giữ mục chưa gửi – DB.bam không có ⇒ guiDB tự gửi lên
   henDB(300); }
 
@@ -312,7 +328,7 @@ xuLyDN = async function(){ if(!DB.bat) return _xuLyDNGocDB();
   if(!r.ok){ loiDN(r.loi || 'Không đăng nhập được'); return; }
   if(!(await giuTabDB(r.uid))){ if(KENH_TAB_DB) KENH_TAB_DB.postMessage({lay:r.uid}); await giuTabDB(r.uid, true); }   // bản 208: đăng nhập ở tab này ⇒ tab cũ cùng tài khoản dừng
   DB.token = r.token; datKhoaDB(r.uid); ghiPhienDB(r.uid, r.token, nho); datLaiTTDB(); xoaCacheTKDB();
-  try{ nut.disabled = true; nut.textContent = 'Đang tải dữ liệu…'; await keoToanBoDB(); }catch(e){ nut.disabled = false; nut.textContent = 'Đăng nhập'; loiDN('Tải dữ liệu lỗi – thử lại'); return; }
+  try{ nut.disabled = true; nut.textContent = 'Đang tải dữ liệu…'; await keoToanBoDB(); }catch(e){ DB.token = null; datLaiTTDB(); nut.disabled = false; nut.textContent = 'Đăng nhập'; loiDN('Tải dữ liệu lỗi – thử lại'); return; }
   ghiPhien(r.uid, nho); moSuKienDB(); guiTepChoDB(); datTTDB('ok');
   const u = nguoiDN(); if(u && u.doiMK){ veDoiMKBatBuoc(); return; }
   vaoApp(); };
