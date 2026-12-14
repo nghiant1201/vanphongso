@@ -122,11 +122,11 @@
    "tom": "Đơn vị phụ thuộc / độc lập, cấp 1 / cấp 2: Ban giám đốc cấp 1 thấy cấp 2 để chỉ đạo, đơn vị độc lập tự duyệt đề nghị thanh toán",
    "muc": [
     {
-     "l": "taikhoan",
+     "l": "qt",
      "k": "moi",
      "t": "Sơ đồ tổ chức → Sửa đơn vị: thêm Hình thức hạch toán (Phụ thuộc 136/336 / Độc lập), Mã số thuế, Cấp trên quản lý (chọn ⇒ đơn vị cấp 2). Cây tổ chức ghi nhãn Phụ thuộc / Độc lập · Cấp 1 / Cấp 2.",
      "anh": {
-      "taikhoan": "form sửa đơn vị, cây tổ chức"
+      "qt": "form sửa đơn vị, cây tổ chức"
      },
      "dl": "không",
      "kt": "Sửa Nhà máy Đá Bình Định: Độc lập, cấp trên Xí nghiệp 380 → cây ghi Độc lập · Cấp 2"
@@ -137,17 +137,17 @@
      "t": "Ban giám đốc đơn vị cấp 1 (Giám đốc, Phó giám đốc, phụ trách) thấy việc, công văn, đề nghị, đề xuất, nghỉ phép của đơn vị cấp 2 để chỉ đạo. Văn thư, sổ công văn, quản trị tài khoản của cấp 2 vẫn độc lập.",
      "anh": {
       "viec": "phạm vi quản lý",
-      "congvan": "xem công văn cấp 2"
+      "cv": "xem công văn cấp 2"
      },
      "dl": "không",
      "kt": "GĐ XN 380 thấy việc của Nhà máy Đá Bình Định; văn thư XN 380 thì không"
     },
     {
-     "l": "thanhtoan",
+     "l": "tt",
      "k": "sua",
      "t": "Đề nghị thanh toán: đơn vị độc lập dừng ở Giám đốc đơn vị (không trình Ban TGĐ); đơn vị phụ thuộc cấp 2 trình thêm Giám đốc đơn vị cấp 1 trước Ban TGĐ.",
      "anh": {
-      "thanhtoan": "luồng duyệt"
+      "tt": "luồng duyệt"
      },
      "dl": "không",
      "kt": "Đề nghị 80 triệu của Nhà máy Đá Bình Định (độc lập) → dừng ở GĐ nhà máy"
@@ -606,11 +606,11 @@
    "tom": "Công văn đưa vào chat / trả lời chỉ kèm bản cuối đã ký, cấp số – không gửi dự thảo và bản trung gian",
    "muc": [
     {
-     "l": "congvan",
+     "l": "cv",
      "k": "sua",
      "t": "Phổ biến công văn vào kênh chat và trả lời bằng công văn: trước đây kèm cả 3 tệp (dự thảo, _daky, _coso). Nay chỉ kèm bản cuối đã ký / cấp số; phụ lục và tệp khác vẫn gửi. Hồ sơ công văn vẫn lưu đủ các bản.",
      "anh": {
-      "congvan": "tệp gửi kèm khi phổ biến / trả lời",
+      "cv": "tệp gửi kèm khi phổ biến / trả lời",
       "chat": "tin công văn chỉ còn 1 tệp chính"
      },
      "dl": "không",
