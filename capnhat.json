@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 204,
+   "ngay": "14/12/2026",
+   "tom": "Hôm nay của HĐQT / Ban TGĐ gọn: bỏ thẻ người quản lý; cấp khác chỉ thấy trưởng / phó cấp dưới.",
+   "muc": [
+    {
+     "l": "Trang Hôm nay theo cấp",
+     "k": "giaodien",
+     "t": "HĐQT, Tổng Giám đốc, Phó TGĐ mặc định không hiện thẻ “Người tôi quản lý” – trang chỉ còn việc của sếp, lịch, chờ sếp xử lý, chat (sếp vẫn tự bật lại ở ⚙️ Tuỳ chỉnh). Giám đốc / trưởng đơn vị: thẻ chỉ liệt kê cấp quản lý dưới mình (giám đốc, phó, trưởng, phó phòng, quản đốc, kế toán trưởng); trưởng phòng chỉ có nhân viên thì vẫn thấy từng người.",
+     "anh": {
+      "chung": "Sếp không bị ngợp danh sách hàng chục người"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Vào vai Tổng Giám đốc: Hôm nay không còn thẻ người quản lý. Vào vai Giám đốc XN: thẻ ghi “n trưởng / phó cấp dưới”."
+    }
+   ]
+  },
+  {
    "ban": 203,
    "ngay": "14/12/2026",
    "tom": "Sửa: nhân viên triển khai chỉ đạo bị máy chủ chặn “chỉ trưởng / phó mới gửi được chỉ đạo”.",

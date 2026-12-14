@@ -3,7 +3,7 @@ let KEY = 'vanphongso_banmau';   // bản máy chủ: dongbo.js đổi thành kh
 /* PB_APP = số phiên bản app (khớp tên bộ nhớ đệm trong sw.js: vps-banmau-<PB_APP>). Cập nhật app KHÔNG xoá dữ liệu đang thử:
    chỉ tạo dữ liệu mẫu khi máy CHƯA có dữ liệu; phần mới thêm bằng các bước bổ sung trong taiDuLieu();
    trước mỗi lần lên bản mới, giữ 1 bản dữ liệu cũ ở KEY+'_truoc_capnhat' để khôi phục nếu cần. */
-const PB_APP = 203, PB_DL = 8;
+const PB_APP = 204, PB_DL = 8;
 /* bản 56: lời chào theo giới tính — u.gt (nam / nu) ghi ở Sửa tài khoản; người mẫu có sẵn bảng dưới */
 const GT_MAU = {u1:'nam',u2:'nu',u3:'nam',u4:'nam',u5:'nu',u6:'nam',u7:'nu',u8:'nam',u9:'nu',u10:'nam',u11:'nam',u12:'nu',u13:'nam',u14:'nu',u15:'nam',u16:'nu',u17:'nam',u18:'nu',u19:'nam',u20:'nu',
                  u21:'nu',u22:'nu',u23:'nam',u24:'nam',u25:'nu',u26:'nu',u27:'nu',u28:'nu'};
@@ -531,9 +531,12 @@ const HN_THE = {
 const HN_O_KPI = '🎯 Ô số KPI Quý (dự kiến) cạnh 3 ô số';
 function hnTuy(uid=S.me){ const g=(S.hnTuy||{})[uid], bat={}, thu=Object.keys(HN_THE).slice();
   Object.entries(HN_THE).forEach(([k,v])=>bat[k]=!!v.mac); bat.oKpi=false;
-  if(!g) return {bat,thu,daChinh:false};
-  Object.assign(bat,g.bat||{}); if(KPI_AN){ bat.oKpi=false; bat.kpi=false; bat.hankpi=false; } const t=(g.thu||[]).filter(k=>HN_THE[k]); return {bat, thu:[...t,...thu.filter(k=>!t.includes(k))], daChinh:true}; }
-function luuTuyHN(f){ S.hnTuy=S.hnTuy||{}; const t=hnTuy(); f(t); S.hnTuy[S.me]={bat:t.bat,thu:t.thu}; luu(); ve(); moTuyHN(); }
+  /* bản 204 (anh 14/12/2026): HĐQT / Ban TGĐ MẶC ĐỊNH KHÔNG hiện thẻ "người tôi quản lý" – Hôm nay của sếp chỉ là việc của sếp, thư ký,
+     những gì gửi tới sếp. Sếp vẫn tự bật lại được ở ⚙️ Tuỳ chỉnh (cờ donviV: đã qua bản này, lựa chọn lưu sau đó được tôn trọng). */
+  const sepCao=laSepCaoHN(U(uid));
+  if(!g){ if(sepCao) bat.donvi=false; return {bat,thu,daChinh:false}; }
+  Object.assign(bat,g.bat||{}); if(sepCao&&!g.donviV) bat.donvi=false; if(KPI_AN){ bat.oKpi=false; bat.kpi=false; bat.hankpi=false; } const t=(g.thu||[]).filter(k=>HN_THE[k]); return {bat, thu:[...t,...thu.filter(k=>!t.includes(k))], daChinh:true}; }
+function luuTuyHN(f){ S.hnTuy=S.hnTuy||{}; const t=hnTuy(); f(t); S.hnTuy[S.me]={bat:t.bat,thu:t.thu,donviV:1}; luu(); ve(); moTuyHN(); }
 const batTatHN = k => luuTuyHN(t=>t.bat[k]=!t.bat[k]);
 function doiThuHN(k,b){ luuTuyHN(t=>{ const c=HN_THE[k].cot, cung=t.thu.filter(x=>HN_THE[x].cot===c), i=cung.indexOf(k), j=i+b; if(j<0||j>=cung.length) return;
   const a=t.thu.indexOf(cung[i]), z=t.thu.indexOf(cung[j]); [t.thu[a],t.thu[z]]=[t.thu[z],t.thu[a]]; }); }
@@ -554,11 +557,16 @@ function theViecSapToi(viecToi){ const hn=homNay(), k=t=>quaHan(t)?0:t.due?1:2;
   const ds=viecToi.slice().sort((a,b)=>k(a)-k(b)||(a.due||'').localeCompare(b.due||'')).slice(0,5);
   return `<div class="the"><div class="dau-the"><h2>✅ Việc của tôi sắp tới</h2><div class="phai"><a onclick="UI.viecTab='cuatoi';UI.viecLoc='tatca';location.hash='#viec'">Tất cả ${viecToi.length} việc →</a></div></div>
     ${ds.map(t=>`<div class="dong-viec" onclick="moViec('${t.id}')"><span>${quaHan(t)?'⏰':t.due===hn?'📌':'✅'}</span><div class="ten"><div class="t mot-dong">${esc(t.title)}</div><div class="phu">${hanHtml(t)||'Chưa đặt hạn'}${t.creator&&t.creator!==S.me&&U(t.creator)?' · giao bởi '+esc(U(t.creator).name):''}</div></div></div>`).join('')||'<div style="padding:6px 0">Không có việc nào đang mở. 👍</div>'}</div>`; }
+const laSepCaoHN = u => !!u && hangCD(u) < 5;   /* Chủ tịch / Phó CT / TV HĐQT / TGĐ / Phó TGĐ */
+/* bản 204: thẻ chỉ liệt kê CẤP QUẢN LÝ dưới mình (người đứng đầu / phụ trách đơn vị, giám đốc, phó, trưởng, phó, quản đốc, KTT);
+   chỉ khi phạm vi không có ai cấp quản lý (VD trưởng phòng chỉ có nhân viên) mới liệt kê từng người */
+const laCapQLHN = u => donViDungDau(u.id).length>0 || phuTrachCua(u.id).length>0 || hangCD(u) <= 14;
 function theDonViHomNay(){ const dv=donViDungDau(S.me).concat(phuTrachCua(S.me)); if(!dv.length) return '';
-  const tat=nguoiQuanLy(); if(!tat.length) return ''; const qh=tat.reduce((s,r)=>s+r.qh,0), trong=tat.filter(r=>!r.mo).length;
+  const tat0=nguoiQuanLy(); if(!tat0.length) return ''; const ql=tat0.filter(r=>laCapQLHN(r.u)), chiQL=ql.length>0, tat=chiQL?ql:tat0;
+  const qh=tat.reduce((s,r)=>s+r.qh,0), trong=chiQL?0:tat.filter(r=>!r.mo).length;
   const ten=dv.length===1?tenNgan(dv[0]):'Người tôi quản lý', moi=`UI.viecTab='phamvi';UI.viecNguoi=null;location.hash='#viec'`;
   return `<div class="the"><div class="dau-the"><h2>👥 ${esc(ten)} hôm nay</h2><div class="phai"><a onclick="${moi}">Xem tất cả →</a></div></div>
-    <div class="dv-tom"><b>${tat.length}</b> người · ${qh?`<b class="chu-do">${qh} việc quá hạn</b>`:'không ai quá hạn'}${trong?` · <b>${trong}</b> người chưa có việc`:''}</div>
+    <div class="dv-tom"><b>${tat.length}</b> ${chiQL?'trưởng / phó cấp dưới':'người'} · ${qh?`<b class="chu-do">${qh} việc quá hạn</b>`:'không ai quá hạn'}${trong?` · <b>${trong}</b> người chưa có việc`:''}</div>
     ${tat.slice(0,5).map(r=>`<div class="dong-viec" onclick="UI.viecTab='phamvi';UI.viecNguoi='${r.u.id}';location.hash='#viec'">${anh(r.u,26)}<div class="ten"><div class="t mot-dong">${esc(r.u.name)}</div><div class="phu mot-dong">${esc(r.u.title||'')}</div></div>
       <div class="dv-so">${typeof nghiNgay==='function'&&nghiNgay(homNay(),r.u.id).some(n=>n.tt==='duyet')?'<span class="nhan den">🌴 nghỉ</span>':''}${r.qh?`<span class="nhan do">${r.qh} quá hạn</span>`:''}${r.mo?`<span class="nhan trang">${r.mo} đang làm</span>`:'<span class="nhan trang">chưa có việc</span>'}</div></div>`).join('')}
     ${tat.length>5?`<div style="padding-top:6px"><a onclick="${moi}">+ ${tat.length-5} người nữa →</a></div>`:''}</div>`; }
