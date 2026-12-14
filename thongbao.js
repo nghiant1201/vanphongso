@@ -59,12 +59,25 @@ function dsTBGoc(k){ const st=TBS(k); let ds=tbCuaToi().slice().sort((a,b)=>b.at
   if(st.loai) ds=ds.filter(x=>x.loai===st.loai);
   if(st.tim) ds=ds.filter(x=>khopTim(x.t,st.tim));
   return ds; }
+/* người gửi thông báo: tb cũ không lưu người gửi ⇒ dò tên ở đầu nội dung (bỏ biểu tượng, "Thư ký") – tên dài nhất khớp */
+function nguoiGuiTB(x){ if(x.tu) return U(x.tu); UI.tbTenC=UI.tbTenC||{}; if(x.id in UI.tbTenC) return UI.tbTenC[x.id]?U(UI.tbTenC[x.id]):null;
+  const t=(x.t||'').replace(/^[^\p{L}]+/u,'').replace(/^Thư ký\s+/,''); let r=null;
+  (S.users||[]).forEach(u=>{ if(u&&u.name&&t.startsWith(u.name)&&(!r||u.name.length>r.name.length)) r=u; }); UI.tbTenC[x.id]=r?r.id:null; return r; }
+const khoaGomTB = x => x.loai==='chat'&&x.di&&x.di.ch ? 'c:'+x.di.ch : 'u:'+((nguoiGuiTB(x)||{}).id||('l:'+x.loai));
 const dsTBLoc = k => locKyTB(dsTBGoc(k),TBS(k));
 function veDsTB(k){ const st=TBS(k), ds=dsTBLoc(k), xem=ds.slice(0,st.so); let ngay='', thang='', h='';
-  xem.forEach(x=>{ const d=ngayKhoa(x.at);
+  const dong=(x,con)=>`<div class="dong-viec ${x.doc?'':'tb-moi'} ${con?'tb-con':''}" onclick="moTB('${x.id}')"><span>${LOAI_TB[x.loai][0]}</span><div class="ten"><div class="t">${st.tim&&window.toDam?toDam(x.t,st.tim):esc(x.t)}</div><div class="phu">${LOAI_TB[x.loai][1]} · ${gioVN(x.at)}</div></div>${x.doc?'':'<span class="cham-moi" title="Chưa đọc"></span>'}</div>`;
+  /* bản 212: GOM theo người gửi (chat: theo cuộc trò chuyện) trong từng ngày – dòng gộp bấm xổ xuống */
+  const nhom=[]; xem.forEach(x=>{ const d=ngayKhoa(x.at); let g=nhom.find(n=>n.d===d&&n.key===khoaGomTB(x)); if(!g){ g={d,key:khoaGomTB(x),ds:[]}; nhom.push(g); } g.ds.push(x); });
+  UI.tbMo=UI.tbMo||{};
+  nhom.forEach(g=>{ const d=g.d, x=g.ds[0];
     if(k==='p'&&d.slice(0,7)!==thang&&d.slice(0,7)!==homNay().slice(0,7)){ thang=d.slice(0,7); h+=`<div class="tb-thang">Tháng ${+thang.slice(5,7)}/${thang.slice(0,4)}</div>`; }
     if(d!==ngay){ ngay=d; h+=`<div class="tb-ngay">${tenNgayTB(d)}</div>`; }
-    h+=`<div class="dong-viec ${x.doc?'':'tb-moi'}" onclick="moTB('${x.id}')"><span>${LOAI_TB[x.loai][0]}</span><div class="ten"><div class="t">${st.tim&&window.toDam?toDam(x.t,st.tim):esc(x.t)}</div><div class="phu">${LOAI_TB[x.loai][1]} · ${gioVN(x.at)}</div></div>${x.doc?'':'<span class="cham-moi" title="Chưa đọc"></span>'}</div>`; });
+    if(g.ds.length===1){ h+=dong(x); return; }
+    const mk=k+'|'+d+'|'+g.key, mo=!!UI.tbMo[mk]||(!!st.tim), chua=g.ds.filter(y=>!y.doc).length, u=nguoiGuiTB(x);
+    const ten=x.loai==='chat'&&x.di&&x.di.ch&&!x.di.ch.startsWith('r:')?tenKenh(x.di.ch):(u?u.name:LOAI_TB[x.loai][1]);
+    h+=`<div class="dong-viec tb-gom ${chua?'tb-moi':''}" onclick="UI.tbMo['${mk}']=${!mo};capNhatTB('${k}')">${u&&!(x.loai==='chat'&&x.di&&x.di.ch&&!x.di.ch.startsWith('r:'))&&typeof anh==='function'?anh(u,28):`<span>${LOAI_TB[x.loai][0]}</span>`}<div class="ten"><div class="t"><b>${esc(ten)}</b> · <b>${g.ds.length} thông báo</b>${chua?` · <b>${chua} chưa đọc</b>`:''}</div><div class="phu">${esc(x.t.slice(0,90))}${x.t.length>90?'…':''} · ${gioVN(x.at)}</div></div><span class="tb-xo">${mo?'▾':'▸'}</span>${chua?'<span class="cham-moi" title="Chưa đọc"></span>':''}</div>`;
+    if(mo) h+=`<div class="tb-gom-ds">${g.ds.map(y=>dong(y,1)).join('')}</div>`; });
   if(!ds.length) h=`<div class="tb-trong">${st.tab==='moi'&&!st.loai&&!st.tim&&!st.ky?`✅ Không còn thông báo chưa đọc. Xem lại các thông báo cũ ở tab <a onclick="TBS('${k}').tab='tat';${k==='h'?'veHopTB()':'ve()'}"><b>${k==='h'?'Lịch sử':'Tất cả'}</b></a>.`:'Không có thông báo nào khớp.'}</div>`;
   if(ds.length>xem.length) h+=`<button class="nut" style="width:100%;margin-top:8px" onclick="TBS('${k}').so+=30;capNhatTB('${k}')">Xem thêm ${Math.min(30,ds.length-xem.length)} thông báo cũ hơn${ds.length-xem.length>30?` (còn ${ds.length-xem.length})`:''}</button>`;
   else if(ds.length>5) h+=`<div class="tb-trong">Đã hiện hết ${ds.length} thông báo.</div>`;

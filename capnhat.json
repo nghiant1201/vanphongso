@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 212,
+   "ngay": "14/12/2026",
+   "tom": "Thông báo gom nhóm theo người gửi, bấm để xổ xuống.",
+   "muc": [
+    {
+     "l": "Gom thông báo",
+     "k": "tb",
+     "t": "Trong từng ngày, nhiều thông báo của cùng 1 người (chat: cùng 1 cuộc trò chuyện) gộp thành 1 dòng: tên · số thông báo · số chưa đọc · nội dung mới nhất · giờ. Bấm để xổ xuống từng thông báo, bấm từng cái đi tới đúng mục. Áp cho Chưa đọc, Lịch sử và trang Thông báo; bộ lọc giữ nguyên; đang tìm thì tự xổ.",
+     "anh": {
+      "tb": "Hộp thông báo gọn, đỡ dài"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "1 người giao 3 việc ⇒ 1 dòng “3 thông báo”, bấm xổ ra 3 dòng."
+    }
+   ]
+  },
+  {
    "ban": 211,
    "ngay": "14/12/2026",
    "tom": "Chat: Nhóm và Chat riêng lên trên cùng danh sách.",

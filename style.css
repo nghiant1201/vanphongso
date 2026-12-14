@@ -1663,3 +1663,10 @@ body:has(#chat-o) .tl-nut{bottom:calc(170px + env(safe-area-inset-bottom))}
 a.da-xem{color:inherit;text-decoration:underline dotted;cursor:pointer}
 .the-hen{margin-top:6px;padding:8px 10px;border:1px solid var(--chinh);border-left:4px solid var(--chinh);border-radius:10px;background:#fff;color:#000;cursor:pointer;max-width:420px;line-height:1.45}
 .the-hen.huy{border-color:#999;border-left-color:#999;cursor:default}
+
+/* bản 212: gom thông báo theo người gửi */
+.tb-gom{cursor:pointer}
+.tb-gom .tb-xo{font-size:16px;margin-left:6px;color:#000}
+.tb-gom-ds{margin:0 0 6px 18px;border-left:3px solid var(--chinh);padding-left:6px}
+.tb-gom,.tb-con{flex-wrap:nowrap}.tb-gom .ten,.tb-con .ten{flex:1;min-width:0}
+@media(max-width:700px){.tb-gom-ds{margin-left:8px;padding-left:4px}}
