@@ -13,6 +13,7 @@ const QUYEN = [
   ['bangTin','Đăng bảng tin Tổng công ty','Đăng tin cho TẤT CẢ hoặc chọn từng đơn vị; ghim, gỡ mọi tin trên Bảng tin nội bộ'],
   ['bangTinDV','Đăng bảng tin đơn vị mình','Đăng tin chỉ người trong đơn vị mình thấy (gán ở cấp đơn vị)'],
   ['nhomTatCa','Mời mọi người vào nhóm chat','Thêm người ở mọi đơn vị vào nhóm chat (ngoài quyền theo vị trí)'],
+  ['kenhTatCa','Vào mọi kênh chat đơn vị','Xem, nhắn trong kênh chat của mọi đơn vị, phòng (trừ kênh đã khoá); không mở việc, công văn, KPI – dành cho thư ký'],   /* bản 227 */
   ['cauHinhVB','Cấu hình luồng văn bản','Bật / thêm loại văn bản, sửa luồng duyệt văn bản, tờ trình, đề xuất của ĐƠN VỊ MÌNH (gán ở Cơ quan Công ty: sửa thêm mẫu chung, xem mọi đơn vị)'],
   ['dnttKeToan','Kế toán thanh toán','Kiểm tra chứng từ đề nghị thanh toán của đơn vị mình, đánh dấu Đã chi / quyết toán tạm ứng'],
 ];

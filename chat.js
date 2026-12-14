@@ -4,7 +4,11 @@ const kenhRieng = (a,b) => 'r:'+[a,b].sort((x,y)=>+x.slice(1)-+y.slice(1)).join(
 const icKenh = ch => ch.startsWith('k:')?'🏢':ch.startsWith('n:')?'👥':'👤';
 function tenKenh(ch){ if(ch.startsWith('n:')){ const g=NH(ch.slice(2))||{}; return (g.ten||'Nhóm')+(g.giaiTan?' (đã giải tán)':''); } if(ch.startsWith('k:')) return tenNgan(O(ch.slice(2))); const [,a,b]=ch.split(':'); const kia=a===S.me?b:a; return U(kia)?tenNg(kia):ch; }
 function thayKenh(ch, uidv){ uidv=uidv||S.me; if(ch.startsWith('n:')){ const g=NH(ch.slice(2)); return !!g&&g.tv.includes(uidv); } if(ch.startsWith('r:')) return ch.split(':').includes(uidv);
-  const id=ch.slice(2); if(kenhKhoa(ch)) return laQuanTri(U(uidv)); if(cheKenh(O(id)).den==='tk') return thanhVienDV(id).includes(uidv); /* bản 178: kênh HĐQT kín – cả người “Xem tất cả” cũng không vào */ return phamVi(uidv).includes(id) || thanhVienDV(id).includes(uidv); }
+  const id=ch.slice(2); if(kenhKhoa(ch)) return laQuanTri(U(uidv)); if(cheKenh(O(id)).den==='tk') return thanhVienDV(id).includes(uidv); /* bản 178: kênh HĐQT kín – cả người “Xem tất cả” cũng không vào */
+  /* bản 227 (anh 14/12/2026): vai trò "Thư ký – vào mọi kênh chat đơn vị" (quyền kenhTatCa) – xem / nhắn mọi kênh đơn vị, phòng
+     (trừ kênh đã khoá và kênh HĐQT kín ở trên); KHÔNG mở việc, công văn, KPI như "Xem tất cả". Gán ở Tài khoản → Vai trò. */
+  if(coQuyen(U(uidv),'kenhTatCa')) return true;
+  return phamVi(uidv).includes(id) || thanhVienDV(id).includes(uidv); }
 /* bản 51: AI THẤY KÊNH ĐƠN VỊ — chỉnh trên màn hình (Quản trị hệ thống → Tài khoản & phân quyền → 💬 Kênh chat), lưu ở o.kenh / o.kenhDen.
    che: 'khoa' = khoá, không ai nhắn (chỉ người có quyền "Xem tất cả" xem lại tin cũ)
         'dh'   = kênh điều hành: người thuộc thẳng cấp đó + trưởng/phó cấp trực thuộc (Khối tính xuyên qua), thêm theo kenhDen:

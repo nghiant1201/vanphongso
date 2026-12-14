@@ -117,6 +117,24 @@
  },
  "ban": [
   {
+   "ban": 227,
+   "ngay": "14/12/2026",
+   "tom": "Thêm vai trò Thư ký – vào mọi kênh chat đơn vị.",
+   "muc": [
+    {
+     "l": "Vai trò thư ký vào mọi kênh chat",
+     "k": "moi",
+     "t": "Vai trò mới \"Thư ký – vào mọi kênh chat đơn vị\": xem và nhắn trong kênh chat của mọi đơn vị, phòng (trừ kênh đã khoá, kênh HĐQT kín). Không mở việc, công văn, KPI của các đơn vị như vai Ban Giám đốc. Chỉ Quản trị hệ thống gán.",
+     "anh": {
+      "chat": "Thư ký thấy mọi kênh đơn vị",
+      "qt": "Thêm 1 vai trò để gán"
+     },
+     "dl": "Thêm vai trò tkkenh nếu chưa có, không đổi vai trò đang gán.",
+     "kt": "Tài khoản → sửa thư ký → tích vai \"Thư ký – vào mọi kênh chat đơn vị\" → đăng nhập thư ký, Chat → Đơn vị & phòng ban thấy mọi kênh."
+    }
+   ]
+  },
+  {
    "ban": 226,
    "ngay": "14/12/2026",
    "tom": "Sửa lỗi gõ ngày hạn: ô ngày không còn bị kẹt năm 0002.",
