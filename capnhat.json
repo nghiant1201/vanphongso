@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 191,
+   "ngay": "14/12/2026",
+   "tom": "Danh bạ ghi rõ đơn vị Cấp 1 / Cấp 2, đơn vị cấp 2 xếp ngay dưới đơn vị cấp 1 quản lý nó.",
+   "muc": [
+    {
+     "l": "Danh bạ – ghi rõ cấp đơn vị",
+     "k": "giaodien",
+     "t": "Mỗi đơn vị có nhãn Cấp 1 hoặc Cấp 2 · thuộc … (VD Nhà máy Đá Bình Định: Cấp 2 · thuộc Xí nghiệp 380). Đơn vị cấp 2 xếp ngay dưới đơn vị cấp 1, lùi vào có vạch nối; số người vẫn tính riêng từng đơn vị. Chỉ đổi hiển thị – văn thư, sổ công văn, luồng duyệt cấp 2 vẫn riêng.",
+     "anh": {
+      "chung": "Nhìn danh bạ biết ngay đơn vị nào cấp 2, thuộc cấp 1 nào"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Danh bạ & tổ chức → mở Ngành Đá: Xí nghiệp 380 nhãn Cấp 1, ngay dưới là Nhà máy Đá Bình Định nhãn Cấp 2 · thuộc Xí nghiệp 380."
+    }
+   ]
+  },
+  {
    "ban": 190,
    "ngay": "14/12/2026",
    "tom": "Danh bạ ghi thêm chức kiêm nhiệm dưới chức danh chính",

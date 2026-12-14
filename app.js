@@ -3,7 +3,7 @@ let KEY = 'vanphongso_banmau';   // bản máy chủ: dongbo.js đổi thành kh
 /* PB_APP = số phiên bản app (khớp tên bộ nhớ đệm trong sw.js: vps-banmau-<PB_APP>). Cập nhật app KHÔNG xoá dữ liệu đang thử:
    chỉ tạo dữ liệu mẫu khi máy CHƯA có dữ liệu; phần mới thêm bằng các bước bổ sung trong taiDuLieu();
    trước mỗi lần lên bản mới, giữ 1 bản dữ liệu cũ ở KEY+'_truoc_capnhat' để khôi phục nếu cần. */
-const PB_APP = 190, PB_DL = 8;
+const PB_APP = 191, PB_DL = 8;
 /* bản 56: lời chào theo giới tính — u.gt (nam / nu) ghi ở Sửa tài khoản; người mẫu có sẵn bảng dưới */
 const GT_MAU = {u1:'nam',u2:'nu',u3:'nam',u4:'nam',u5:'nu',u6:'nam',u7:'nu',u8:'nam',u9:'nu',u10:'nam',u11:'nam',u12:'nu',u13:'nam',u14:'nu',u15:'nam',u16:'nu',u17:'nam',u18:'nu',u19:'nam',u20:'nu',
                  u21:'nu',u22:'nu',u23:'nam',u24:'nam',u25:'nu',u26:'nu',u27:'nu',u28:'nu'};
@@ -842,7 +842,7 @@ function trangNhanSu(){ const sel=UI.nsNode&&O(UI.nsNode)?UI.nsNode:GOC_TC(); co
       ${con(sel).length?`<div class="phai"><button class="nut nho" onclick="dbMoHet('${sel}',true)">▾ Mở hết</button><button class="nut nho" onclick="dbMoHet('${sel}',false)">▸ Thu gọn</button></div>`:''}</div>
     <div class="db-cay">${cay.h}</div>
     <div class="ghi-chu" style="margin-top:10px"><b>Xếp theo chức danh:</b> Hội đồng quản trị → Ban Tổng Giám đốc → Cơ quan Công ty và các đơn vị (cùng cấp); trong mỗi đơn vị trưởng đứng đầu, rồi phó, rồi nhân viên. Bấm dòng đơn vị để mở / thu.
-      <b>Quyền xem tự suy ra từ sơ đồ:</b> người đứng đầu (hoặc người <b>phụ trách</b>) thấy việc, chat và KPI của toàn bộ nhánh dưới; nhân viên chỉ thấy phần của mình.</div></div></div>`; }
+      <b>Cấp 1 / Cấp 2:</b> đơn vị cấp 2 nằm ngay dưới đơn vị cấp 1 quản lý nó – cấp 1 xem và chỉ đạo việc của cấp 2; văn thư, sổ công văn, luồng duyệt cấp 2 vẫn riêng. <b>Quyền xem tự suy ra từ sơ đồ:</b> người đứng đầu (hoặc người <b>phụ trách</b>) thấy việc, chat và KPI của toàn bộ nhánh dưới; nhân viên chỉ thấy phần của mình.</div></div></div>`; }
 /* bản 62: DANH BẠ DẠNG CÂY — Chủ tịch (HĐQT) ▸ Ban Tổng Giám đốc (TGĐ + Phó TGĐ ở bất cứ đơn vị nào) ▸ Cơ quan Công ty | các Ngành / đơn vị cùng cấp.
    Người đã đưa lên HĐQT / Ban TGĐ không lặp lại ở đơn vị chính (dòng đơn vị ghi "Đứng đầu: …"). Tài khoản đã khoá (nghỉ việc) không hiện. */
 function hangCD(u){ const t=(u.title||'').toLowerCase().trim(), hd=/hđqt|hội đồng quản trị/.test(t)||u.org==='HDQT';
@@ -872,14 +872,21 @@ function dbDong(u,oid){ const k=u.org!==oid?kiemNhiem(u.id).find(x=>x.o.id===oid
   return `<div class="db-nguoi"><div class="db-ten">${anh(u,22)} <b class="mot-dong">${esc(u.name)}</b>${nhan}</div>
     <div class="db-cd">${k?esc(k.ten)+`<div class="db-phu">Chính: ${esc(u.title||'')}</div>`:esc(u.title||'')}${kiem?`<div class="db-phu">Kiêm: ${esc(kiem)}</div>`:''}${dau?`<div class="db-phu">${esc(dau)}</div>`:''}</div>
     <div class="db-nut">${u.id===S.me?'':`<button class="nut-chu" onclick="moChatRieng('${u.id}')">${nhanDuoc(S.me,u.id)?'💬 Nhắn':'🤝 Kết nối'}</button>`}<button class="nut-chu" onclick="UI.chonNhan=[{t:'u',id:'${u.id}'}];moGiaoViec('')">✅ Giao việc</button></div></div>`; }
-function dbNhanh(oid,d,tvCua){ const o=O(oid), tv=xepCD(tvCua(oid),oid), nh=con(oid).map(c=>dbNhanh(c.id,d+1,tvCua));
+/* bản 191 (anh 14/12/2026 duyệt): danh bạ ghi rõ CẤP – đơn vị có nhãn "Cấp 1" / "Cấp 2 · thuộc …", đơn vị cấp 2 xếp NGAY DƯỚI đơn vị cấp 1
+   của nó (lùi vào, có vạch nối). CHỈ hiển thị – không đổi o.parent (cấp 2 vẫn văn thư / sổ / duyệt riêng, xem bản 186); số người tính riêng từng đơn vị. */
+function xepCapDB(cs){ const ids=new Set(cs.map(c=>c.id)), kq=[];
+  cs.filter(c=>!(c.capTren&&ids.has(c.capTren))).forEach(c=>{ kq.push(c); cs.filter(x=>x.capTren===c.id&&x.id!==c.id).forEach(x=>kq.push(x)); });
+  return kq; }
+function nhanCapDB(o){ if(!o||o.loai!=='Đơn vị') return ''; const t=capTrenCua(o);
+  return t?`<span class="db-cap c2">Cấp 2 · thuộc ${esc(tenNgan(t))}</span>`:`<span class="db-cap">Cấp 1</span>`; }
+function dbNhanh(oid,d,tvCua){ const o=O(oid), tv=xepCD(tvCua(oid),oid), nh=xepCapDB(con(oid)).map(c=>dbNhanh(c.id,d+1,tvCua));
   const ids=new Set([...tv.map(u=>u.id),...nh.flatMap(x=>x.ids)]);
   const than=tv.map(u=>dbDong(u,oid)).join('')+nh.map(x=>x.h).join('');
   if(d===0) return {n:ids.size,ids:[...ids],h:than||'<div style="padding:8px 0">Chưa có ai.</div>'};
   const mo=dbMoCua(oid,d), ten=oid==='HDQT'?'⚖️ Hội đồng quản trị':oid==='PT'?'👔 Ban Tổng Giám đốc':((typeof IC_DV!=='undefined'&&IC_DV[o.loai])||'🏢')+' '+esc(o.name);
   const ptU=(o.phuTrach||[]).map(x=>U(x.u)).filter(u=>u&&u.trangThai!=='khoa'&&!tv.includes(u));
   const dau=['HDQT','PT'].includes(oid)?'':[o.head&&U(o.head)&&!tv.some(u=>u.id===o.head)?`Đứng đầu: <b>${esc(U(o.head).name)}</b>`:'',ptU.length?`Phụ trách: <b>${ptU.map(u=>esc(u.name)).join(', ')}</b>`:''].filter(Boolean).map(x=>`<span class="db-dau">${x}</span>`).join('');
-  return {n:ids.size,ids:[...ids],h:`<div class="db-nhom" onclick="dbMo('${oid}',${d})"><span class="mui">${mo?'▾':'▸'}</span><b>${ten}</b><span class="db-dem">· ${ids.size} người</span>${dau}</div>${mo?`<div class="db-con">${than}</div>`:''}`}; }
+  return {n:ids.size,ids:[...ids],h:`<div class="db-khoi ${capTrenCua(o)&&O(o.capTren)&&O(o.capTren).parent===o.parent?'db-cap2':''}"><div class="db-nhom" onclick="dbMo('${oid}',${d})"><span class="mui">${mo?'▾':'▸'}</span><b>${ten}</b>${nhanCapDB(o)}<span class="db-dem">· ${ids.size} người</span>${dau}</div>${mo?`<div class="db-con">${than}</div>`:''}</div>`}; }
 function cayHtml(id, onClickFn, sel, hienNguoi, dem){ const o=O(id); const cs=con(id);
   const mo = UI['cay_'+id]!==false;
   let h=`<div class="nut-cay ${sel===id?'on':''}" onclick="${onClickFn(id)}"><span class="mui" onclick="event.stopPropagation();UI['cay_${id}']=${!mo};ve()">${cs.length||hienNguoi?(mo?'▾':'▸'):'·'}</span><span class="ten-cay">${esc(o.name)}</span>${dem?dem(id):''}</div>`;
