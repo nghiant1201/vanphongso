@@ -117,6 +117,24 @@
  },
  "ban": [
   {
+   "ban": 226,
+   "ngay": "14/12/2026",
+   "tom": "Sửa lỗi gõ ngày hạn: ô ngày không còn bị kẹt năm 0002.",
+   "muc": [
+    {
+     "l": "Sửa ô chọn ngày hạn",
+     "k": "loi",
+     "t": "Ở hộp Triển khai chỉ đạo, Giao việc, Xin nghỉ phép: gõ ngày bằng bàn phím bị hộp vẽ lại sau chữ số năm đầu tiên nên kẹt năm 0002, không chọn được ngày. Nay chỉ cập nhật khi đã gõ đủ năm; gửi với ngày sai thì báo chọn lại.",
+     "anh": {
+      "viec": "Gõ / chọn ngày hạn bình thường",
+      "chat": "Triển khai chỉ đạo chọn được hạn"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Triển khai chỉ đạo → ô Hạn cho nơi nhận: gõ 18/12/2026 bằng bàn phím → giữ đúng ngày."
+    }
+   ]
+  },
+  {
    "ban": 225,
    "ngay": "14/12/2026",
    "tom": "Trưởng / phó phòng Văn phòng Công ty được triển khai chỉ đạo của BGĐ / Chủ tịch cho các đơn vị.",

@@ -3,7 +3,7 @@ let KEY = 'vanphongso_banmau';   // bản máy chủ: dongbo.js đổi thành kh
 /* PB_APP = số phiên bản app (khớp tên bộ nhớ đệm trong sw.js: vps-banmau-<PB_APP>). Cập nhật app KHÔNG xoá dữ liệu đang thử:
    chỉ tạo dữ liệu mẫu khi máy CHƯA có dữ liệu; phần mới thêm bằng các bước bổ sung trong taiDuLieu();
    trước mỗi lần lên bản mới, giữ 1 bản dữ liệu cũ ở KEY+'_truoc_capnhat' để khôi phục nếu cần. */
-const PB_APP = 225, PB_DL = 8;
+const PB_APP = 226, PB_DL = 8;
 /* bản 56: lời chào theo giới tính — u.gt (nam / nu) ghi ở Sửa tài khoản; người mẫu có sẵn bảng dưới */
 const GT_MAU = {u1:'nam',u2:'nu',u3:'nam',u4:'nam',u5:'nu',u6:'nam',u7:'nu',u8:'nam',u9:'nu',u10:'nam',u11:'nam',u12:'nu',u13:'nam',u14:'nu',u15:'nam',u16:'nu',u17:'nam',u18:'nu',u19:'nam',u20:'nu',
                  u21:'nu',u22:'nu',u23:'nam',u24:'nam',u25:'nu',u26:'nu',u27:'nu',u28:'nu'};
@@ -746,7 +746,7 @@ function veGiaoViec(){ const ngayN=n=>{ const d=new Date(); d.setDate(d.getDate(
     ${goiY.length?`<div class="chon-nhanh">${goiY.map(u=>`<button class="nut ${GV.ds.length===1&&GV.ds[0].id===u?'chinh':''}" onclick="GV.ten=$('#gv-ten').value;GV.ds=[{t:'u',id:'${u}'}];veGiaoViec()">${anh(U(u),22)} ${esc(tenNg(u))}</button>`).join('')}</div>`:''}
     <div class="buoc-lon"><i>3</i>Hạn khi nào?</div>
     <div class="chon-nhanh">${[[0,'Hôm nay'],[1,'Ngày mai'],[3,'3 ngày'],[7,'1 tuần']].map(([n,l])=>`<button class="nut to ${GV.han===ngayN(n)?'chinh':''}" onclick="GV.ten=$('#gv-ten').value;GV.han='${ngayN(n)}';veGiaoViec()">${l}</button>`).join('')}</div>
-    <div class="hang"><span>Hoặc chọn ngày:</span><input type="date" value="${GV.han}" onchange="GV.ten=$('#gv-ten').value;GV.han=this.value;veGiaoViec()" style="border:1px solid #9aa7b2;border-radius:8px;padding:8px;font-size:16px"></div>
+    <div class="hang"><span>Hoặc chọn ngày:</span><input type="date" value="${GV.han}" onchange="GV.ten=$('#gv-ten').value;GV.han=this.value;if(ngayDuHN(this.value))veGiaoViec()" style="border:1px solid #9aa7b2;border-radius:8px;padding:8px;font-size:16px"></div>
     ${typeof htmlNghiGiao==='function'?htmlNghiGiao(uidsNhan(GV.ds),GV.han):''}
     <div class="buoc-lon"><i>4</i>Tệp kèm theo <span style="font-weight:400">(nếu có)</span></div>
     <div class="hang" style="flex-wrap:wrap">${(GV.files||[]).map((f,i)=>`<span class="nhan den">📎 ${esc(f.ten)} <a onclick="GV.ten=$('#gv-ten').value;GV.files.splice(${i},1);veGiaoViec()">✕</a></span>`).join('')}<label class="nut">📎 Đính kèm tệp<input type="file" multiple class="an" onchange="GV.ten=$('#gv-ten').value;GV.files=(GV.files||[]).concat([...this.files].map(ganTep));veGiaoViec()"></label></div>
@@ -768,7 +768,10 @@ function suaPhoiHop(id){ const t=S.tasks.find(x=>x.id===id); if(!t||khoaViec(t))
   chonNguoiNhan((t.phoiHop||[]).map(x=>({t:'u',id:x})), ds=>{ const moi=ds.filter(n=>n.t==='u'&&n.id!==t.assignee).map(n=>n.id);
     const them=moi.filter(x=>!(t.phoiHop||[]).includes(x)); if(typeof choGiaoNghi==='function'&&!choGiaoNghi(them,t.due,null)) return; t.phoiHop=moi; ghiNhatKy(t,'Người phối hợp: '+(moi.map(x=>tenNg(x)).join(', ')||'không còn ai'));
     if(them.length) baoTin(them,'viec',`${tenNg(S.me)} mời bạn phối hợp: ${t.title}`,{k:'viec',id}); luu(); veLai(); }, 'Người phối hợp (chỉ chọn người)'); }
-function xongGiaoViec(){ const ten=(GV.ten||'').trim(); if(!ten){ $('#gv-ten').focus(); toast('Nhập việc cần giao'); return; } const loi=loiNoiNhan(GV.ds)||loiCapTrenGV(GV.ds); if(loi){ toast(loi); return; }
+/* bản 226 (chị Hoà báo 14/12/2026 "chọn Ngày hạn không thao tác được"): ô date báo change ở MỖI chữ số năm (0002-…, 0020-…, 0202-…) –
+   vẽ lại hộp ngay lúc đó làm mất ô đang gõ, kẹt năm 0002. Chỉ vẽ lại khi năm đã đủ 4 số hợp lý; lúc gửi chặn ngày sai. */
+const ngayDuHN = v => /^(19|20)\d\d-\d\d-\d\d$/.test(v||'');
+function xongGiaoViec(){ const ten=(GV.ten||'').trim(); if(GV.han&&!ngayDuHN(GV.han)){ toast('Ngày hạn chưa đúng – chọn lại ngày'); return; } if(!ten){ $('#gv-ten').focus(); toast('Nhập việc cần giao'); return; } const loi=loiNoiNhan(GV.ds)||loiCapTrenGV(GV.ds); if(loi){ toast(loi); return; }
   if(typeof choGiaoNghi==='function'&&!choGiaoNghi(uidsNhan(GV.ds),GV.han,xongGiaoViec)) return;   /* bản 74: không giao việc ngày nghỉ phép */
   const ids=taoViec(ten, GV.ds, GV.han, GV.gap?'cao':'tb', {repeat:GV.lap||null, files:GV.files||[], chung:GV.chung, desc:(GV.mota||'').trim()}); dongHop();
   toast(ids.length>1?`Đã giao ${ids.length} việc (mỗi nơi một việc)`:GV.ds.length>1?`Đã giao 1 việc chung cho ${GV.ds.length} người`:'Đã giao việc'); UI.chonNhan=[];

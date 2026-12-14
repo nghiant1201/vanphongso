@@ -66,8 +66,8 @@ function veXinNghi(){ const ds=nguoiDuyetNghi(), mot=XN.tu===XN.den, sn=soNgayNg
   moHop(`<div class="dau"><h2 style="margin:0">🌴 Đơn xin nghỉ phép</h2><button class="nut" style="margin-left:auto" onclick="dongHop()">✕</button></div>
   <div class="than"><div class="truong">
     <label>Loại nghỉ</label><select id="xn-loai" onchange="docXinNghi()">${Object.entries(LOAI_NGHI).map(([k,t])=>`<option value="${k}" ${XN.loai===k?'selected':''}>${t}</option>`).join('')}</select>
-    <label>Từ ngày</label><input type="date" id="xn-tu" value="${XN.tu}" min="${homNay()}" onchange="docXinNghi();veXinNghi()">
-    <label>Đến ngày</label><input type="date" id="xn-den" value="${XN.den}" min="${XN.tu}" onchange="docXinNghi();veXinNghi()">
+    <label>Từ ngày</label><input type="date" id="xn-tu" value="${XN.tu}" min="${homNay()}" onchange="if(ngayDuHN(this.value)){docXinNghi();veXinNghi()}">
+    <label>Đến ngày</label><input type="date" id="xn-den" value="${XN.den}" min="${XN.tu}" onchange="if(ngayDuHN(this.value)){docXinNghi();veXinNghi()}">
     ${mot?`<label>Thời gian</label><select id="xn-buoi" onchange="docXinNghi();veXinNghi()">${Object.entries(BUOI_NGHI).map(([k,t])=>`<option value="${k}" ${XN.buoi===k?'selected':''}>${t}</option>`).join('')}</select>`:''}
     <label>Số ngày</label><div><b>${so(sn,1)} ngày</b>${!mot?' (không tính Chủ nhật)':''}</div>
     <label>Lý do <b class="chu-do">*</b></label><textarea id="xn-ly" rows="3" placeholder="VD: Về quê dự đám cưới em gái" oninput="XN.lyDo=this.value">${esc(XN.lyDo)}</textarea>
@@ -78,7 +78,7 @@ function veXinNghi(){ const ds=nguoiDuyetNghi(), mot=XN.tu===XN.den, sn=soNgayNg
   ${(()=>{ const v=viecTrongNghi({...XN,u:S.me}); return v.length?`<div class="kiem cam">✅ Anh/chị có ${v.length} việc hạn trong những ngày nghỉ – nhớ bàn giao hoặc xin người giao đổi hạn:<div>${v.slice(0,6).map(t=>`· ${ngayVN(t.due)}: <b>${esc(t.title)}</b> (giao bởi ${esc(tenNg(t.creator))})`).join('<br>')}</div></div>`:''; })()}
   ${trung.length?`<div class="kiem cam">📅 Trong những ngày nghỉ anh/chị đang có lịch – nhớ báo hoặc trả lời “Không tham gia”:<div>${trung.map(x=>`· ${thuCua(x.d)} ${ngayVN(x.d)} ${gioLich(x.e)}: <b>${esc(x.e.ten)}</b>`).join('<br>')}</div></div>`:''}
   <div class="hang phai-hang" style="margin-top:12px"><button class="nut to" onclick="dongHop()">Huỷ</button><button class="nut to chinh" onclick="guiXinNghi()">📨 Gửi đơn</button></div></div>`); }
-function guiXinNghi(){ docXinNghi(); const ly=(XN.lyDo||'').trim(); if(!ly){ toast('Cần ghi lý do nghỉ'); $('#xn-ly')?.focus(); return; }
+function guiXinNghi(){ docXinNghi(); if(!ngayDuHN(XN.tu)||!ngayDuHN(XN.den)){ toast('Ngày nghỉ chưa đúng – chọn lại ngày'); return; } const ly=(XN.lyDo||'').trim(); if(!ly){ toast('Cần ghi lý do nghỉ'); $('#xn-ly')?.focus(); return; }
   if(XN.tu<homNay()){ toast('Không xin nghỉ cho ngày đã qua'); return; }
   if((S.nghi||[]).some(n=>n.u===S.me&&conHieuLucNghi(n)&&n.tu<=XN.den&&n.den>=XN.tu)){ toast('Đã có đơn nghỉ trùng ngày – huỷ đơn cũ trước'); return; }
   if(soNgayNghi(XN)===0){ toast('Khoảng ngày chỉ có Chủ nhật'); return; }

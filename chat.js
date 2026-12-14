@@ -457,12 +457,12 @@ function veTrienKhai(){ const t=S.tasks.find(x=>x.id===TKCD.tid), g=viecGocTK(t)
     <label class="nhan-o">2. Triển khai cho</label><div class="hang"><button class="nut to ${TKCD.ds.length?'':'chinh'}" onclick="chonNguoiNhan(TKCD.ds,ds=>{TKCD.ds=ds;veTrienKhai()},'Triển khai cho ai?')">👤 ${TKCD.ds.length?esc(tenDsNhan(TKCD.ds))+' — bấm để đổi':'Chưa chọn — bấm để chọn đơn vị / người'}</button></div>
     <div class="ghi-chu">Mỗi nơi nhận <b>một việc riêng</b> nằm dưới việc của bạn. Chọn cả đơn vị = trưởng đơn vị nhận rồi phân công tiếp. Được giao <b>trong phạm vi chỉ đạo của ${esc(tenNg(G))}</b>, tin ghi rõ "Triển khai theo chỉ đạo của ${esc(tenNg(G))}".</div>
     ${loi?`<div class="ghi-chu"><b style="color:#c62828">⚠ ${esc(loi)}</b></div>`:''}
-    <label class="nhan-o">3. Hạn cho nơi nhận</label><div class="hang">${nut}<input type="date" value="${TKCD.han}" ${t.due?`max="${t.due}"`:''} onchange="TKCD.han=this.value;veTrienKhai()" style="border:1px solid var(--vien);border-radius:6px;padding:8px"></div>
+    <label class="nhan-o">3. Hạn cho nơi nhận</label><div class="hang">${nut}<input type="date" value="${TKCD.han}" ${t.due?`max="${t.due}"`:''} onchange="TKCD.han=this.value;if(ngayDuHN(this.value))veTrienKhai()" style="border:1px solid var(--vien);border-radius:6px;padding:8px"></div>
     ${t.due&&TKCD.han>t.due?`<div class="ghi-chu"><b style="color:#c62828">⚠ Hạn không được sau hạn chỉ đạo ${ngayVN(t.due)}</b></div>`:''}
     <label class="nhan-o">4. Tệp gửi kèm</label><div class="hang" style="flex-wrap:wrap">${TKCD.files.map((f,i)=>`<span class="nhan den">📎 ${esc(f.ten)} <a onclick="TKCD.files.splice(${i},1);veTrienKhai()">✕</a></span>`).join('')||'<span>Chưa có tệp.</span>'}<label class="nut">📎 Thêm tệp<input type="file" multiple class="an" onchange="TKCD.files=TKCD.files.concat([...this.files].map(ganTep));veTrienKhai()"></label></div>
     <label class="nhan-o">5. Tuỳ chọn</label><div class="hang"><label><input type="checkbox" ${TKCD.canNhan?'checked':''} onchange="TKCD.canNhan=this.checked"> Bắt buộc bấm “Đã nhận”</label></div>
   </div><div class="chan"><button class="nut to" onclick="dongHop()">Huỷ</button><button class="nut chinh to" onclick="guiTrienKhai()">↘ Gửi triển khai</button></div>`,'min(720px,96vw)'); }
-function guiTrienKhai(){ const p=S.tasks.find(x=>x.id===TKCD.tid); if(!duocTrienKhai(p)){ toast('Bạn không triển khai được việc này'); return; }
+function guiTrienKhai(){ if(TKCD.han&&!ngayDuHN(TKCD.han)){ toast('Ngày hạn chưa đúng – chọn lại ngày'); return; } const p=S.tasks.find(x=>x.id===TKCD.tid); if(!duocTrienKhai(p)){ toast('Bạn không triển khai được việc này'); return; }
   const G=giaoGocTK(p), g=viecGocTK(p), mg=S.msgs.find(m=>m.id===g.tuChat);
   if(!TKCD.ds.length){ toast('Chọn đơn vị / người nhận'); return; }
   const loi=loiNoiNhan(TKCD.ds)||loiCapTK(TKCD.ds,S.me,G); if(loi){ toast(loi); return; }
