@@ -3,7 +3,7 @@ let KEY = 'vanphongso_banmau';   // bản máy chủ: dongbo.js đổi thành kh
 /* PB_APP = số phiên bản app (khớp tên bộ nhớ đệm trong sw.js: vps-banmau-<PB_APP>). Cập nhật app KHÔNG xoá dữ liệu đang thử:
    chỉ tạo dữ liệu mẫu khi máy CHƯA có dữ liệu; phần mới thêm bằng các bước bổ sung trong taiDuLieu();
    trước mỗi lần lên bản mới, giữ 1 bản dữ liệu cũ ở KEY+'_truoc_capnhat' để khôi phục nếu cần. */
-const PB_APP = 189, PB_DL = 8;
+const PB_APP = 190, PB_DL = 8;
 /* bản 56: lời chào theo giới tính — u.gt (nam / nu) ghi ở Sửa tài khoản; người mẫu có sẵn bảng dưới */
 const GT_MAU = {u1:'nam',u2:'nu',u3:'nam',u4:'nam',u5:'nu',u6:'nam',u7:'nu',u8:'nam',u9:'nu',u10:'nam',u11:'nam',u12:'nu',u13:'nam',u14:'nu',u15:'nam',u16:'nu',u17:'nam',u18:'nu',u19:'nam',u20:'nu',
                  u21:'nu',u22:'nu',u23:'nam',u24:'nam',u25:'nu',u26:'nu',u27:'nu',u28:'nu'};
@@ -867,8 +867,10 @@ function dbMoHet(sel,v){ UI.dbMo=UI.dbMo||{}; cayDuoi(sel).forEach(id=>UI.dbMo[i
 function dbDong(u,oid){ const k=u.org!==oid?kiemNhiem(u.id).find(x=>x.o.id===oid):null, ld=['HDQT','PT'].includes(oid);
   const nhan=k?`<span class="nhan lam">${k.vai==='phutrach'?'Phụ trách':'Kiêm nhiệm'}</span>`:(!ld&&O(oid).head===u.id?'<span class="nhan lam">Trưởng</span>':'');
   const dau=ld&&u.org!==oid?donViDungDau(u.id).map(o=>'Đứng đầu '+tenNgan(o)).join('; '):'';
+  /* bản 190 (anh 14/12/2026): dòng ở đơn vị chính ghi thêm chức kiêm nhiệm – VD Lê Văn Luận: Phó TGĐ · Kiêm: Giám đốc Xí nghiệp 380 */
+  const kiem=k?'':kiemNhiem(u.id).filter(x=>x.o.id!==oid).map(x=>x.ten).join('; ');
   return `<div class="db-nguoi"><div class="db-ten">${anh(u,22)} <b class="mot-dong">${esc(u.name)}</b>${nhan}</div>
-    <div class="db-cd">${k?esc(k.ten)+`<div class="db-phu">Chính: ${esc(u.title||'')}</div>`:esc(u.title||'')}${dau?`<div class="db-phu">${esc(dau)}</div>`:''}</div>
+    <div class="db-cd">${k?esc(k.ten)+`<div class="db-phu">Chính: ${esc(u.title||'')}</div>`:esc(u.title||'')}${kiem?`<div class="db-phu">Kiêm: ${esc(kiem)}</div>`:''}${dau?`<div class="db-phu">${esc(dau)}</div>`:''}</div>
     <div class="db-nut">${u.id===S.me?'':`<button class="nut-chu" onclick="moChatRieng('${u.id}')">${nhanDuoc(S.me,u.id)?'💬 Nhắn':'🤝 Kết nối'}</button>`}<button class="nut-chu" onclick="UI.chonNhan=[{t:'u',id:'${u.id}'}];moGiaoViec('')">✅ Giao việc</button></div></div>`; }
 function dbNhanh(oid,d,tvCua){ const o=O(oid), tv=xepCD(tvCua(oid),oid), nh=con(oid).map(c=>dbNhanh(c.id,d+1,tvCua));
   const ids=new Set([...tv.map(u=>u.id),...nh.flatMap(x=>x.ids)]);
