@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 214,
+   "ngay": "14/12/2026",
+   "tom": "Thẻ trắng rõ hơn, nền trang sáng hơn",
+   "muc": [
+    {
+     "l": "Giao diện",
+     "k": "chung",
+     "t": "Nền trang sáng hơn (#f8f9fa), thẻ trắng có viền rõ và bóng nhẹ – không còn cảm giác xám mờ",
+     "anh": {
+      "chung": "Mọi trang"
+     },
+     "dl": "Không đổi dữ liệu",
+     "kt": "Đã kiểm 375 / 768 / 1440, không tràn"
+    }
+   ]
+  },
+  {
    "ban": 213,
    "ngay": "14/12/2026",
    "tom": "Sửa gốc sự cố đăng nhập đẩy dữ liệu mẫu lên máy chủ; chặn xoá tài khoản, đơn vị và lô thay đổi bất thường.",
