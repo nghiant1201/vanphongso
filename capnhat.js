@@ -35,9 +35,13 @@ function anToanTaiLaiCN(){ if(document.querySelector('#man-hop,#man-nho,#ky-man'
   if([...document.querySelectorAll('textarea')].some(t=>t.value.trim())) return false;
   if(typeof DB!=='undefined'&&DB.bat&&DB.tt&&DB.tt!=='ok') return false;
   return true; }
+const laIOSCN = () => /iP(hone|ad|od)/.test(navigator.userAgent||'') || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
 function taiLaiBanMoiCN(){ if(!CN_MOI||CN_MOI<=PB_APP) return;
   let g={}; try{ g=JSON.parse(sessionStorage.getItem('vanphongso_tailai')||'{}'); }catch(e){}
   if(g.ban===CN_MOI&&Date.now()-g.at<600000) return;
+  /* bản 229 (anh 14/12/2026 "lúc back lại app hay trắng màn hình và đứng luôn, phải thoát ra mở lại"): iPhone / iPad treo trang khi
+     tải lại lúc app đang ẩn (mở link, chuyển app) ⇒ trở về gặp màn trắng. Trên iOS chỉ tải lại khi app đang hiện và an toàn. */
+  if(document.visibilityState==='hidden'&&laIOSCN()) return;
   if(document.visibilityState!=='hidden'&&!anToanTaiLaiCN()) return;
   try{ sessionStorage.setItem('vanphongso_tailai',JSON.stringify({ban:CN_MOI,at:Date.now()})); }catch(e){}
   try{ if(typeof luu==='function'&&typeof S!=='undefined'&&S) luu(); }catch(e){}

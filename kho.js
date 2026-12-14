@@ -59,6 +59,17 @@ function moTep(id){ const f=timMucTep(id)||{ten:'Tệp',loai:''}; if(f.khoaBM){ 
   /* bản 83: điện thoại / iPad (các sếp hay mở ở đây) ⇒ luôn xem tại chỗ: không mở tab mới, không bị chặn cửa sổ bật lên, nút Quay lại đóng màn xem */
   let w=null; if(!laAppCai()&&!laMayCham()) try{ w=window.open('xem.html#'+new URLSearchParams({id, ten:f.ten||'Tệp', loai:f.loai||''}),'_blank'); }catch(e){}
   if(!w) moTepTai(id); }
+/* bản 229 (anh 14/12/2026 "hình ảnh không kéo tay thoát nhanh được như Zalo"): xem ảnh trên điện thoại – vuốt lên / xuống 1 ngón
+   (khi chưa phóng to) thì ảnh trôi theo tay, nền mờ dần, buông quá ~90 điểm ảnh thì đóng; chưa đủ thì ảnh về chỗ cũ. */
+function vuotDongAnhKho(m, cuon){ const img=cuon.querySelector('img'); if(!img) return; let y0=null, dy=0, keo=false;
+  const phongTo=()=>window.visualViewport&&visualViewport.scale>1.05;
+  const tha=()=>{ y0=null; keo=false; img.style.transition='transform .2s'; img.style.transform=''; m.style.opacity=''; };
+  cuon.addEventListener('touchstart',e=>{ if(e.touches.length!==1||phongTo()){ y0=null; return; } y0=e.touches[0].clientY; dy=0; keo=false; img.style.transition='none'; },{passive:true});
+  cuon.addEventListener('touchmove',e=>{ if(y0==null) return; if(e.touches.length!==1){ tha(); return; } const d=e.touches[0].clientY-y0;
+    if(!keo){ if(Math.abs(d)<8) return; const cuonDuoc=cuon.scrollHeight>cuon.clientHeight+4;   /* ảnh dài: chỉ kéo đóng khi đã ở đầu (kéo xuống) / cuối (kéo lên) */
+      if(!cuonDuoc||(d>0&&cuon.scrollTop<=0)||(d<0&&cuon.scrollTop+cuon.clientHeight>=cuon.scrollHeight-2)){ keo=true; y0=e.touches[0].clientY; } else { y0=null; return; } }
+    dy=e.touches[0].clientY-y0; img.style.transform=`translateY(${dy}px)`; m.style.opacity=String(Math.max(.35,1-Math.abs(dy)/400)); if(e.cancelable) e.preventDefault(); },{passive:false});
+  cuon.addEventListener('touchend',()=>{ if(y0==null||!keo){ y0=null; return; } if(Math.abs(dy)>90){ y0=null; dongTep(); return; } tha(); }); }
 /* xem tại chỗ: nút Quay lại của điện thoại chỉ đóng màn xem, không rời app */
 function dongTep(){ if(history.state&&history.state.xemTep) history.back(); else $('#ky-man')?.remove(); }
 function boXemPdf(){ if(XEM_PDF&&XEM_PDF.obs) XEM_PDF.obs.disconnect(); XEM_PDF=null; }
@@ -71,7 +82,7 @@ async function moTepTai(id){ boXemPdf(); const m=document.createElement('div'); 
   m.innerHTML=`<div class="ky-dau"><div style="flex:1;min-width:0"><b class="mot-dong">${esc(f.ten)}</b><div>${coTepNen(blob.size)}</div></div>
       <button class="nut chinh nut-tai" onclick="moHopTai('${esc(id)}')">⬇ Tải về</button><button class="nut" onclick="dongTep()">✕</button></div><div class="ky-cuon" id="ky-cuon"></div>`;
   document.body.appendChild(m); dauManHinhTai(id,m);   /* bản 130: tải có ghi vết + tệp bảo mật chỉ xem */ if(!(history.state&&history.state.xemTep)) history.pushState({xemTep:1},''); const cuon=$('#ky-cuon');
-  if(laAnh(f)) cuon.innerHTML=`<img src="${url}" alt="" style="display:block;max-width:100%;margin:0 auto;box-shadow:0 2px 10px rgba(0,0,0,.15)">`;
+  if(laAnh(f)){ cuon.innerHTML=`<img src="${url}" alt="" style="display:block;max-width:100%;margin:0 auto;box-shadow:0 2px 10px rgba(0,0,0,.15)">`; vuotDongAnhKho(m,cuon); }
   else if(laPdf(f)){ try{ const lib=await napPdfJs(), doc=await lib.getDocument({isEvalSupported:false, data:await blob.arrayBuffer()}).promise; xemPdfTai(doc,cuon,m); }
     catch(e){ cuon.innerHTML=`<div class="the">Không hiển thị được PDF (${esc(e.message)}). Bấm <b>⬇ Tải về</b> để mở bằng phần mềm trên máy.</div>`; } }
   else cuon.innerHTML=`<div class="the" style="max-width:560px;margin:0 auto;text-align:center"><div style="font-size:48px">${bieuTuongTep(f)}</div><b>${esc(f.ten)}</b><div style="margin-top:6px">Loại tệp này không xem trước được – bấm <b>⬇ Tải về</b> để mở bằng Word / Excel trên máy.</div></div>`;

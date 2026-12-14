@@ -44,15 +44,17 @@ document.addEventListener('DOMContentLoaded',()=>{ coChu(0); datBen(); keoBen();
 /* thanh menu trái: ẩn / hiện + kéo đổi độ rộng (nhớ trên máy) */
 function layBen(){ try{ return JSON.parse(localStorage.getItem('vps_ben'))||{}; }catch(e){ return {}; } }
 function luuBen(b){ try{ localStorage.setItem('vps_ben',JSON.stringify(b)); }catch(e){} }
-function datBen(){ const b=layBen(); document.documentElement.style.setProperty('--rong-ben',(b.rong||232)+'px'); document.body.classList.toggle('an-ben',!!b.an); }
-function anHienBen(){ const b=layBen(); b.an=!b.an; luuBen(b); datBen(); }
+/* bản 229 (anh 14/12/2026 "khi thu vào nên để icon để có thể chọn nhanh"): 3 trạng thái – đủ chữ · THU GỌN (chỉ biểu tượng, rê chuột hiện tên) · ẩn.
+   ☰ đổi đủ chữ ↔ thu gọn; kéo mép hẹp dưới 120 = thu gọn, dưới 40 = ẩn; bấm đúp mép = ẩn / hiện. */
+function datBen(){ const b=layBen(); document.documentElement.style.setProperty('--rong-ben',(b.rong||232)+'px'); document.body.classList.toggle('an-ben',!!b.an); document.body.classList.toggle('thu-ben',!!b.thu&&!b.an); }
+function anHienBen(){ const b=layBen(); if(b.an){ b.an=false; b.thu=false; } else b.thu=!b.thu; luuBen(b); datBen(); }
 function keoBen(){ const k=document.getElementById('keo-ben'); if(!k) return;
-  k.addEventListener('dblclick',anHienBen);
+  k.addEventListener('dblclick',()=>{ const b=layBen(); b.an=!b.an; luuBen(b); datBen(); });
   k.addEventListener('pointerdown',e=>{ e.preventDefault(); k.setPointerCapture(e.pointerId); document.body.classList.add('dang-keo');
     const z=parseFloat(document.body.style.zoom)||1;
-    const di=ev=>{ const w=Math.round(ev.clientX/z); if(w<120){ document.body.classList.add('an-ben'); return; } document.body.classList.remove('an-ben'); document.documentElement.style.setProperty('--rong-ben',Math.min(420,Math.max(170,w))+'px'); };
+    const di=ev=>{ const w=Math.round(ev.clientX/z); if(w<40){ document.body.classList.add('an-ben'); document.body.classList.remove('thu-ben'); return; } if(w<120){ document.body.classList.remove('an-ben'); document.body.classList.add('thu-ben'); return; } document.body.classList.remove('an-ben','thu-ben'); document.documentElement.style.setProperty('--rong-ben',Math.min(420,Math.max(170,w))+'px'); };
     const tha=()=>{ k.removeEventListener('pointermove',di); k.removeEventListener('pointerup',tha); document.body.classList.remove('dang-keo');
-      luuBen({rong:parseInt(getComputedStyle(document.documentElement).getPropertyValue('--rong-ben'))||232, an:document.body.classList.contains('an-ben')}); };
+      luuBen({rong:parseInt(getComputedStyle(document.documentElement).getPropertyValue('--rong-ben'))||232, an:document.body.classList.contains('an-ben'), thu:document.body.classList.contains('thu-ben')}); };
     k.addEventListener('pointermove',di); k.addEventListener('pointerup',tha); }); }
 try{ if('serviceWorker' in navigator && location.protocol!=='file:') navigator.serviceWorker.register('sw.js').catch(()=>{}); }catch(e){}
 </script>

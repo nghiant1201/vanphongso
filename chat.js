@@ -58,6 +58,20 @@ function tomTatChat(){ const ds=kenhCuaToi().map(ch=>({ch,n:soChuaDoc(ch),q:chiD
 
 function moKenh(ch, msgId){ UI.chatXem='tin'; UI.chatKenh=ch; UI.chatNhay=msgId||null; UI.chatTraLoi=null; dongHop(); if(location.hash!=='#chat') location.hash='#chat'; else ve(); }
 function moChatRieng(u){ if(u===S.me){ toast('Đây là chính anh/chị'); return; } if(!nhanDuoc(S.me,u)){ moKetNoi(u); return; } moKenh(kenhRieng(S.me,u)); }
+/* bản 229 (anh 14/12/2026 "trong nhóm chat mình có thể nắm kéo để di chuyển lên xuống trong nhóm hoặc nút này"): mỗi người tự xếp
+   mục ⭐ Hay vào (thứ tự S.ghim) và 👥 Nhóm (S.xepCT[uid].nhom – dữ liệu riêng, máy chủ RIENG_UID). Bấm "↕ Xếp" ⇒ hiện ⠿ kéo thả + ↑↓;
+   chưa tự xếp thì Nhóm theo tin mới như cũ; "↺ Theo tin mới" bỏ thứ tự tự xếp. */
+const xepCTCua = k => ((S.xepCT||{})[S.me]||{})[k] || null;
+function dsXepCT(k, ds){ const x=k==='ghim'?null:xepCTCua(k); if(!x) return null; const vt=c=>{ const i=x.indexOf(c); return i<0?-1:i; }; return ds.map((c,i)=>[c,i]).sort((a,b)=>vt(a[0])-vt(b[0])||a[1]-b[1]).map(x=>x[0]); }
+function luuXepCT(k, ds){ if(k==='ghim'){ const g=S.ghim[S.me]||[]; S.ghim[S.me]=ds.concat(g.filter(c=>!ds.includes(c))); }
+  else { S.xepCT=S.xepCT||{}; S.xepCT[S.me]={...(S.xepCT[S.me]||{}),[k]:ds}; } luu(); ve(); }
+function dichCT(k, i, h){ const ds=((UI.dsCT||{})[k]||[]).slice(), j=i+h; if(j<0||j>=ds.length) return; [ds[i],ds[j]]=[ds[j],ds[i]]; luuXepCT(k,ds); }
+function thaCT(k, j){ const ds=((UI.dsCT||{})[k]||[]).slice(), i=UI.keoCT; UI.keoCT=null; if(i==null||i===j||!ds[i]) return; const [c]=ds.splice(i,1); ds.splice(j,0,c); luuXepCT(k,ds); }
+function boXepCT(k){ if(S.xepCT&&S.xepCT[S.me]){ const x={...S.xepCT[S.me]}; delete x[k]; S.xepCT[S.me]=x; } UI.xepCTMo=null; luu(); ve(); toast('Nhóm xếp lại theo tin mới'); }
+function nutXepCT(k, n){ if(n<2) return ''; const mo=UI.xepCTMo===k;
+  return `<button class="nut nho${mo?' chinh':''}" title="${mo?'Xong sắp xếp':'Sắp xếp: nắm ⠿ kéo hoặc bấm ↑↓'}" onclick="event.stopPropagation();UI.xepCTMo=${mo?'null':`'${k}'`};ve()">${mo?'✓ Xong':'↕ Xếp'}</button>${mo&&k!=='ghim'&&xepCTCua(k)?`<button class="nut nho" title="Bỏ thứ tự tự xếp – xếp theo tin mới" onclick="event.stopPropagation();boXepCT('${k}')">↺</button>`:''}`; }
+function hangXepCT(k, ds, ve1){ UI.dsCT=UI.dsCT||{}; UI.dsCT[k]=ds; if(UI.xepCTMo!==k) return ds.map(ve1).join('');
+  return ds.map((c,i)=>`<div class="hang-xep" draggable="true" ondragstart="UI.keoCT=${i};event.dataTransfer.effectAllowed='move'" ondragover="event.preventDefault()" ondrop="event.preventDefault();thaCT('${k}',${i})"><span class="keo-xep" title="Nắm kéo để đổi chỗ">⠿</span>${ve1(c)}<button class="nut nho" title="Lên" ${i?'':'disabled'} onclick="dichCT('${k}',${i},-1)">↑</button><button class="nut nho" title="Xuống" ${i<ds.length-1?'':'disabled'} onclick="dichCT('${k}',${i},1)">↓</button></div>`).join(''); }
 function ghimKenh(ch){ const g=S.ghim[S.me]=S.ghim[S.me]||[]; const i=g.indexOf(ch); if(i>=0) g.splice(i,1); else g.push(ch); luu(); ve(); }
 
 /* ---------- Trang chat ---------- */
@@ -89,9 +103,9 @@ function trangChat(){
   return `<div class="chat-khung ${UI.chatXem==='tin'?'xem-tin':'xem-ds'}">
   <div class="chat-ben the">${bangAnhDD()}${typeof bangDayTB==='function'?bangDayTB():''}
     <button class="nut chinh to" style="width:100%" onclick="moNhanToi()">🔍 Tìm người, đơn vị để nhắn</button>
-    ${ghim.length?mucCT('ghim','⭐','Hay vào',ghim,`<div class="cay">${ghim.map(c=>muc(c,icKenh(c),tenKenh(c))).join('')}</div>`,'',true):''}
+    ${ghim.length?mucCT('ghim','⭐','Hay vào',ghim,`<div class="cay">${hangXepCT('ghim',ghim,c=>muc(c,icKenh(c),tenKenh(c)))}</div>`,nutXepCT('ghim',ghim.length),true):''}
     ${''/* bản 211 (anh 14/12/2026: "đưa nhóm và chat riêng lên trên cùng"): Nhóm + Chat riêng ngay dưới nút Tìm, rồi Đơn vị & phòng ban, Liên hệ */}
-    ${mucCT('nhom','👥','Nhóm',nhoms,nhoms.length?`<div class="cay">${xepMoi(nhoms).map(c=>muc(c,'👥',tenKenh(c))).join('')}</div>`:'<div class="ghi-chu">Chưa có nhóm. Tạo nhóm để mời người ở nhiều đơn vị.</div>',`<button class="nut nho" onclick="event.stopPropagation();moNhom()">＋ Tạo nhóm</button>`,true)}
+    ${mucCT('nhom','👥','Nhóm',nhoms,nhoms.length?`<div class="cay">${hangXepCT('nhom',dsXepCT('nhom',nhoms)||xepMoi(nhoms),c=>muc(c,'👥',tenKenh(c)))}</div>`:'<div class="ghi-chu">Chưa có nhóm. Tạo nhóm để mời người ở nhiều đơn vị.</div>',`${nutXepCT('nhom',nhoms.length)}<button class="nut nho" onclick="event.stopPropagation();moNhom()">＋ Tạo nhóm</button>`,true)}
     ${mucCT('rieng','👤','Chat riêng',rieng,rieng.length?`<div class="cay">${xepMoi(rieng).map(mucRieng).join('')}</div>`:'<div class="ghi-chu">Bấm “🔍 Tìm người, đơn vị để nhắn” và gõ tên người.</div>','',true)}
     ${(()=>{ /* bản 187: đưa lên TRÊN Liên hệ (anh 14/12/2026) · bản 154: "Đơn vị & phòng ban" MẶC ĐỊNH THU GỌN mỗi lần vào – bấm tiêu đề để mở (UI.chatCayMo, không nhớ qua lần mở app) */
       const kd=ks.filter(c=>c.startsWith('k:')); return mucCT('cay','🏢','Đơn vị & phòng ban',kd,`<div class="cay">${cay(GOC_TC())}</div>`,'',!!UI.chatCayMo,'UI.chatCayMo='+!UI.chatCayMo+';ve()'); })()}

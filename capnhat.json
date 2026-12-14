@@ -117,6 +117,53 @@
  },
  "ban": [
   {
+   "ban": 229,
+   "ngay": "14/12/2026",
+   "tom": "Tự xếp nhóm chat, vuốt đóng ảnh, menu thu gọn chỉ biểu tượng, sửa trắng màn hình iPhone.",
+   "muc": [
+    {
+     "l": "Tự xếp nhóm chat và mục Hay vào",
+     "k": "moi",
+     "t": "Cột trái Chat: bấm \"↕ Xếp\" ở mục Nhóm hoặc ⭐ Hay vào ⇒ nắm ⠿ kéo thả (máy tính) hoặc bấm ↑↓ để đổi chỗ, bấm \"✓ Xong\". Thứ tự riêng từng người, giữ trên mọi máy. Nút ↺ cho Nhóm về lại xếp theo tin mới.",
+     "anh": {
+      "chat": "Mỗi người tự xếp nhóm"
+     },
+     "dl": "Thêm dữ liệu riêng xepCT theo tài khoản.",
+     "kt": "Chat → Nhóm → ↕ Xếp → bấm ↓ ở nhóm đầu → nhóm xuống dưới; tải lại trang vẫn giữ."
+    },
+    {
+     "l": "Vuốt để đóng ảnh như Zalo",
+     "k": "giaodien",
+     "t": "Xem ảnh trên điện thoại: vuốt lên / xuống là đóng (ảnh dài thì kéo khi đã ở đầu / cuối ảnh). Đang phóng to bằng 2 ngón thì không đóng.",
+     "anh": {
+      "chat": "Xem ảnh nhanh hơn"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Mở 1 ảnh trong chat trên điện thoại → vuốt xuống → đóng."
+    },
+    {
+     "l": "Sửa trắng màn hình khi quay lại app (iPhone)",
+     "k": "loi",
+     "t": "iPhone / iPad: app tự tải bản mới lúc đang ẩn (mở link, chuyển app) làm treo màn trắng khi quay lại. Nay trên iOS chỉ tải bản mới khi app đang mở và không có gì đang soạn.",
+     "anh": {
+      "chung": "Không còn trắng màn hình"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "iPhone: mở link trong chat, quay lại app → app hiện bình thường."
+    },
+    {
+     "l": "Menu trái thu gọn chỉ còn biểu tượng",
+     "k": "giaodien",
+     "t": "Máy tính: bấm ☰ để thu menu còn biểu tượng (rê chuột hiện tên, số chờ thành chấm trên biểu tượng), bấm lại để mở đủ chữ. Kéo mép menu hẹp lại cũng thu gọn; bấm đúp mép để ẩn hẳn.",
+     "anh": {
+      "chung": "Chọn nhanh khi thu menu"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Máy tính: bấm ☰ → menu chỉ còn biểu tượng → bấm 💬 vào Chat."
+    }
+   ]
+  },
+  {
    "ban": 228,
    "ngay": "14/12/2026",
    "tom": "Sơ đồ tổ chức: nút ↑↓ chỉnh thứ tự đơn vị, phòng.",

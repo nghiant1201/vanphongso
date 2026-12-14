@@ -3,7 +3,7 @@ let KEY = 'vanphongso_banmau';   // bản máy chủ: dongbo.js đổi thành kh
 /* PB_APP = số phiên bản app (khớp tên bộ nhớ đệm trong sw.js: vps-banmau-<PB_APP>). Cập nhật app KHÔNG xoá dữ liệu đang thử:
    chỉ tạo dữ liệu mẫu khi máy CHƯA có dữ liệu; phần mới thêm bằng các bước bổ sung trong taiDuLieu();
    trước mỗi lần lên bản mới, giữ 1 bản dữ liệu cũ ở KEY+'_truoc_capnhat' để khôi phục nếu cần. */
-const PB_APP = 228, PB_DL = 8;
+const PB_APP = 229, PB_DL = 8;
 /* bản 56: lời chào theo giới tính — u.gt (nam / nu) ghi ở Sửa tài khoản; người mẫu có sẵn bảng dưới */
 const GT_MAU = {u1:'nam',u2:'nu',u3:'nam',u4:'nam',u5:'nu',u6:'nam',u7:'nu',u8:'nam',u9:'nu',u10:'nam',u11:'nam',u12:'nu',u13:'nam',u14:'nu',u15:'nam',u16:'nu',u17:'nam',u18:'nu',u19:'nam',u20:'nu',
                  u21:'nu',u22:'nu',u23:'nam',u24:'nam',u25:'nu',u26:'nu',u27:'nu',u28:'nu'};
@@ -344,21 +344,21 @@ function moThem(){ const l=(h,ic,ten)=>`<a href="${h}" onclick="dongHop()"><span
 function veMenu(t){
   const qh = S.tasks.filter(x=>laNguoiLam(x) && quaHan(x)).length;
   const cd = soChuaDocTong();
-  const a=(k,ten,ic,badge)=>`<a href="#${k}" class="${t===k?'on':''}"><span>${ic}</span>${ten}${badge||''}</a>`;
+  const a=(k,ten,ic,badge)=>`<a href="#${k}" class="${t===k?'on':''}" title="${ten}"><span>${ic}</span>${ten}${badge||''}</a>`;   /* bản 229: title = tên hiện khi menu thu gọn chỉ còn biểu tượng */
   return a('homnay','Hôm nay','🏠')
    + a('chat','Chat công việc','💬', cd?`<span class="sap" style="background:#c62828">${cd}</span>`:'')
    + a('viec','Giao việc','✅', qh?`<span class="sap" style="background:#c62828">${qh}</span>`:'')
    + a('congvan','Văn bản','📄', (typeof viecCV==='function'&&viecCV().length)?`<span class="sap" style="background:#c62828">${viecCV().length}</span>`:'')
-   + `<a href="#${UI.dxTab||'dexuat'}" class="${laDXt(t)?'on':''}"><span>📝</span>Đề nghị, Đề xuất${soDXTT()?`<span class="sap" style="background:#c62828">${soDXTT()}</span>`:''}</a>`
+   + `<a href="#${UI.dxTab||'dexuat'}" class="${laDXt(t)?'on':''}" title="Đề nghị, Đề xuất"><span>📝</span>Đề nghị, Đề xuất${soDXTT()?`<span class="sap" style="background:#c62828">${soDXTT()}</span>`:''}</a>`
    + a('totrinh','Tờ trình','📑', (typeof viecTTr==='function'&&viecTTr().length)?`<span class="sap" style="background:#c62828">${viecTTr().length}</span>`:'')
    + (duocChiDao()?a('chidao','Theo dõi chỉ đạo','📌'):'')   /* bản 131: chỉ người được chỉ đạo thấy mục này */
    + `<div class="nhom">Văn phòng</div>`
    + a('thongbao','Thông báo','🔔', soTB()?`<span class="sap" style="background:#c62828">${soTB()}</span>`:'')
    + a('bangtin','Bảng tin nội bộ','📰', (typeof tinChuaXem==='function'&&tinChuaXem())?`<span class="sap" style="background:#c62828">${tinChuaXem()}</span>`:'') + a('lich','Lịch của tôi','📅', (typeof mucNgay==='function'&&soLichConLai())?`<span class="sap" style="background:#0b6e99">${soLichConLai()}</span>`:'') + (typeof xemLichLD==='function'&&xemLichLD()?a('lichld','Lịch lãnh đạo','🗓️', (typeof soDKCho==='function'&&soDKCho())?`<span class="sap" style="background:#c62828">${soDKCho()}</span>`:''):'') + a('nhansu','Danh bạ & tổ chức','👥') + a('chuky','Hồ sơ & chữ ký của tôi','📷')
    + (KPI_AN?'':`<div class="nhom">KPI</div>`
-   + `<a href="#${UI.kpiTab||'kpi-cham'}" class="${laKpi(t)?'on':''}"><span>🎯</span>KPI${(()=>{ const n=typeof nguoiXuLyBuoc==='function'?S.cards.filter(c=>c.ky==='2026-Q4'&&nguoiXuLyBuoc(c).includes(S.me)).length:0; return n?`<span class="sap" style="background:#c62828" title="Thẻ KPI chờ tôi xử lý">${n}</span>`:''; })()}</a>`)
+   + `<a href="#${UI.kpiTab||'kpi-cham'}" class="${laKpi(t)?'on':''}" title="KPI"><span>🎯</span>KPI${(()=>{ const n=typeof nguoiXuLyBuoc==='function'?S.cards.filter(c=>c.ky==='2026-Q4'&&nguoiXuLyBuoc(c).includes(S.me)).length:0; return n?`<span class="sap" style="background:#c62828" title="Thẻ KPI chờ tôi xử lý">${n}</span>`:''; })()}</a>`)
    + `<div class="nhom">Quản trị</div>`
-   + `<a href="#${UI.qtTab||'quantri'}" class="${laQT(t)?'on':''}"><span>🛠️</span>Quản trị hệ thống</a>`
+   + `<a href="#${UI.qtTab||'quantri'}" class="${laQT(t)?'on':''}" title="Quản trị hệ thống"><span>🛠️</span>Quản trị hệ thống</a>`
    + `<div class="nhom">Trợ giúp</div>` + a('huongdan','Hướng dẫn – quy định','📘');
 }
 function doiVaiTro(id){ if(!duocDoiVai()){ toast('Chỉ Quản trị hệ thống (bật chế độ kiểm thử) mới xem với vai người khác'); ve(); return; } if(U(id).trangThai==='khoa'){ toast('Tài khoản '+tenNg(id)+' đã bị khoá – không đăng nhập được'); ve(); return; } S.me=id; UI.chatKenh=null; UI.chamCard=null; luu(); if(location.hash!=='#homnay') history.replaceState(null,'',location.pathname+location.search+'#homnay'); ve(); toast('Đang xem với vai: '+tenNg(id)); }
