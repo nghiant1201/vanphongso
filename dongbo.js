@@ -16,7 +16,7 @@ const DB = { bat:false, daKiem:false, token:null, seq:0, may:null, doi:null, quy
              sk:null, choVe:false, day:false, ban:null, ss:null, hangTep:[] };
 const DB_TOKEN = 'vanphongso_token', DB_TAB = 'vanphongso_tab';
 let DB_TT = 'vanphongso_dongbo', DB_TEP = 'vanphongso_tep_cho';   // đổi theo tài khoản của tab (datKhoaDB)
-const DB_RIENG = new Set(['me','banApp','phienban']);
+const DB_RIENG = new Set(['me','banApp','phienban','_dbSeq']);
 
 /* ---------- bản 99: MỖI TAB MỘT PHIÊN (anh chốt 08/12/2026 – bỏ "Xem với vai" ở bản máy chủ) ----------
    Phiên của tab nằm ở sessionStorage {uid, token} ⇒ mở nhiều tab đăng nhập nhiều tài khoản cùng lúc để thử vai.
@@ -41,7 +41,11 @@ function datLaiTTDB(){ DB.seq = 0; DB.may = null; DB.doi = null; DB.quyen = null
 const thayDB = key => { if(!DB.thay) DB.thay = new Set(); DB.thay.add(key); };
 /* nạp bộ nhớ đệm của tài khoản đang dùng ở tab này; chưa có ⇒ seq 0 ⇒ kéo toàn bộ từ máy chủ */
 function napCacheDB(){ let co = false; try{ const g = localStorage.getItem(KEY); co = g != null; if(co){ const x = JSON.parse(g); if(!x || !Array.isArray(x.users) || !x.users.length){ localStorage.removeItem(KEY); localStorage.removeItem(DB_TT); co = false; } } }catch(e){ co = false; }   // bản 213: bộ đệm hỏng ⇒ bỏ, kéo lại từ máy chủ
-  datLaiTTDB(); if(!co) return false; docTTDB(); taiDuLieu(); try{ DB.thay = new Set(tachMucDB(S).keys()); }catch(e){} return true; }
+  datLaiTTDB(); if(!co) return false; docTTDB();
+  /* bản 220 (máy u114 đẩy lại số công văn mẫu 14/12/2026): bộ đệm S ghi hỏng (bộ nhớ đầy) nhưng trạng thái đồng bộ vẫn ghi được ⇒ S cũ hơn mã băm ⇒ guiDB đẩy giá trị cũ đè máy chủ.
+     Nay S lưu kèm _dbSeq; khác DB.seq ⇒ bỏ cả hai, kéo toàn bộ từ máy chủ. */
+  try{ const x = JSON.parse(localStorage.getItem(KEY)); if(!x || x._dbSeq !== DB.seq){ localStorage.removeItem(KEY); localStorage.removeItem(DB_TT); datLaiTTDB(); return false; } }catch(e){ datLaiTTDB(); return false; }
+  taiDuLieu(); try{ DB.thay = new Set(tachMucDB(S).keys()); }catch(e){} return true; }
 /* dọn bộ nhớ cũ trên máy (anh dặn 08/12/2026: xoá cache đăng nhập để khỏi lỗi khi đăng nhập) – chỉ chạy ở bản máy chủ.
    Bỏ: phiên chung + bộ đệm chung bản ≤98, trạng thái đồng bộ chung, bản "trước cập nhật". GIỮ hàng tệp chờ gửi (chuyển sang tài khoản của tab). */
 function donCuDB(p){ try{ const n = docNhoDB();
@@ -117,7 +121,7 @@ function apBanMayDB(ds){ let doi = false;
     if(m.v===null){ delete DB.bam[key]; delete DB.sm[key]; } else { DB.bam[key] = bamDB(JSON.stringify(m.v)??'null'); DB.sm[key] = m.s; thayDB(key); } });
   return doi; }
 /* bản 94: tin chat KHÔNG lưu vào bộ nhớ máy (localStorage ~5 MB sẽ đầy) – mở lại app thì tải cửa sổ tin gần đây từ máy chủ, cuộn lên tải tiếp */
-function luuCucBoDB(){ if(DB.ngung) return; try{ localStorage.setItem(KEY, JSON.stringify(Object.assign({}, S, {msgs:[]}))); DB.day=false; }catch(e){ if(!DB.day){ DB.day=true; toast('Bộ nhớ máy đầy – dữ liệu vẫn được lưu an toàn trên máy chủ'); } } }
+function luuCucBoDB(){ if(DB.ngung) return; try{ localStorage.setItem(KEY, JSON.stringify(Object.assign({}, S, {msgs:[], _dbSeq:DB.seq}))); DB.day=false; }catch(e){ if(!DB.day){ DB.day=true; toast('Bộ nhớ máy đầy – dữ liệu vẫn được lưu an toàn trên máy chủ'); } } }
 
 /* ---------- gọi máy chủ ---------- */
 /* bản 157 (anh chốt 11/12/2026 – demo "Xem với vai"): quản trị bật chế độ kiểm thử, xem với vai người khác ⇒ API tệp gửi kèm vai (X-Vai-Thu).
@@ -177,7 +181,7 @@ async function keoDB(){ const r = await apiDB('/api/thaydoi?tu='+DB.seq); if(!r.
   if(r.doi!==DB.doi || DB.canTaiLai || (r.quyen && DB.quyen && r.quyen!==DB.quyen)){ DB.canTaiLai = false; await keoToanBoDB(); lamMoiDB(); return; }   // khôi phục toàn bộ / đổi tổ chức, quyền ⇒ lấy lại cả bộ
   let doi = false;
   (r.muc||[]).forEach(m => { const key = m.k+DB_SEP+m.id; if(m.v===null){ delete DB.bam[key]; delete DB.sm[key]; } else { DB.bam[key] = bamDB(JSON.stringify(m.v)??'null'); DB.sm[key] = m.s; thayDB(key); } if(!DB_RIENG.has(m.k) && apMucDB(m)) doi = true; });
-  DB.seq = r.seq; ghiTTDB(); if(doi){ luuCucBoDB(); lamMoiDB(); }
+  const seqDoi = DB.seq !== r.seq; DB.seq = r.seq; ghiTTDB(); if(doi || seqDoi) luuCucBoDB(); if(doi) lamMoiDB();
   if(DB.canNapTin){ DB.canNapTin = false; await napTinDB(); } }   // mở app lúc mất mạng ⇒ có mạng lại thì tải cửa sổ tin chat
 /* tin chat: cửa sổ gần đây (máy vừa mở lại) và tin cũ của 1 hội thoại khi cuộn lên */
 function apTinDB(ds){ let n = 0; S.msgs = S.msgs || [];
