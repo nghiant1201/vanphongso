@@ -111,7 +111,7 @@ function tinHtml(m, truoc){ if(m.thuHoiKho&&m.thuHoiKho.some(id=>!DA_DON_TH.has(
     ${lienTiep||laToi?'':`<div class="tin-dau"><b>${esc(u.name)}</b> <span class="an-dt">· ${esc(u.title)}</span></div>`}
     <div class="bong" onclick="chamTin('${m.id}',event)">${goc?`<div class="trich" onclick="nhayTin('${goc.id}')"><b>${esc(U(goc.u).name)}</b><div>${esc(goc.t.slice(0,90))}${goc.t.length>90?'…':''}</div></div>`:''}
       ${m.t?`<div class="tin-noi">${noiDungTin(m)}</div>`:''}${(m.files||[]).map(f=>tepHtml(f)).join('')}
-      <div class="tin-gio">${gioVN(m.at)}${m.pin?' · 📍':''}${laToi?` · ${m.seen.length?'Đã xem '+m.seen.length:'Đã gửi'}`:''}</div></div>
+      <div class="tin-gio">${gioVN(m.at)}${m.pin?' · 📍':''}${laToi?` · ${choMayChuCT(m)?'<b>⏳ Đang gửi…</b>':m.seen.length?'Đã xem '+m.seen.length:'Đã gửi'}`:''}</div></div>
     ${m.chidao?theChiDao(m):''}
     <div class="tin-nut"><a onclick="UI.chatTraLoi='${m.id}';ve();setTimeout(()=>$('#chat-o').focus(),30)">↪ Trả lời</a><a onclick="ghimTin('${m.id}')">${m.pin?'Bỏ ghim':'📍 Ghim'}</a>${m.chidao||!duocChiDao()?'':`<a onclick="moChiDao('${m.id}')">📌 Chỉ đạo</a>`}${thuHoiDuocTin(m)?`<a class="cd-bo" onclick="thuHoiTin('${m.id}')">↩ Thu hồi</a>`:''}</div>
   </div></div>`; }
@@ -266,9 +266,17 @@ function donTepThuHoiCT(){ if(typeof boTepMayTai!=='function') return;
 setTimeout(()=>{ try{ donTepThuHoiCT(); }catch(e){} },1500);
 function ghimTin(id){ const m=S.msgs.find(x=>x.id===id); m.pin=!m.pin; luu(); ve(); }
 const nhomDaTan = ch => !!(ch&&ch.startsWith('n:')&&(NH(ch.slice(2))||{}).giaiTan);
-async function guiTin(){ UI.chatXaDay=false;
+/* bản 197 (anh 14/12/2026: "sao nhắn mọi người lại thấy nhiều vậy" – 16 tin chỉ đạo giống nhau): lúc máy chủ khởi động lại tin nằm chờ trên máy,
+   người dùng tưởng chưa gửi nên bấm lại nhiều lần ⇒ khi có mạng lại máy gửi lên cùng lúc cả loạt. Nay: tin chưa lên máy chủ ghi "⏳ Đang gửi…",
+   bấm gửi trùng nội dung trong 60 giây (tin trước còn chờ hoặc vừa gửi) thì hỏi lại; nút gửi chỉ đạo chặn bấm 2 lần. */
+const choMayChuCT = m => typeof DB!=='undefined' && DB.bat && !DB.sm['msgs'+DB_SEP+m.id];
+function trungVuaGuiCT(ch,t){ if(!t) return null; const bay=Date.now();
+  return S.msgs.find(m=>m.ch===ch&&m.u===S.me&&!m.he&&(m.t||'')===t&&(choMayChuCT(m)||bay-new Date(m.at)<60000)) || null; }
+function hoiTrungCT(m,tiep){ hoi(`Tin “${(m.t||'').slice(0,60)}” bạn vừa gửi lúc ${gioVN(m.at)}${choMayChuCT(m)?' và đang chờ gửi lên máy chủ (mạng chập chờn – máy sẽ tự gửi, không cần bấm lại)':''}. Vẫn gửi thêm một tin giống hệt?`, tiep); }
+async function guiTin(boQuaTrung){ UI.chatXaDay=false;
   if(typeof choKhoaBM==='function') await choKhoaBM(UI.chatTep);   /* bản 152: tệp đang đặt bảo mật ⇒ chờ khoá xong mới gửi */   /* tự gửi tin ⇒ luôn xuống đáy */
   if(nhomDaTan(UI.chatKenh)){ toast('Nhóm đã giải tán, không nhắn tiếp được'); return; } if(kenhKhoa(UI.chatKenh)){ toast('Kênh đã khoá, không nhắn được'); return; } const o=$('#chat-o'); const t=o.value.trim(); const tep=UI.chatTep||[]; if(!t&&!tep.length) return;
+  if(boQuaTrung!==true&&!tep.length){ const tr=trungVuaGuiCT(UI.chatKenh,t); if(tr){ hoiTrungCT(tr,()=>guiTin(true)); return; } }
   const tag=S.users.filter(u=>u.id!==S.me&&t.includes('@'+u.name)).map(u=>u.id);
   const mm={id:uid('m'),ch:UI.chatKenh,u:S.me,t,at:new Date().toISOString(),reply:UI.chatTraLoi,pin:false,chidao:null,seen:[],tag,files:tep};
   if(coTatCaCT(t)&&duocTatCaCT(UI.chatKenh)) mm.tatCa=1; S.msgs.push(mm); baoTinChat(mm); if(typeof guiChiaBMSauGui==='function') guiChiaBMSauGui(mm);   /* bản 159 */
@@ -322,8 +330,10 @@ function veChiDao(){ moHop(`<div class="dau"><h2 style="margin:0">📌 Gửi ch�
     ${CD.files.length?'<div class="ghi-chu">Người nhận mở việc là thấy tệp, bấm để xem / tải về.</div>':''}
     <label class="nhan-o">5. Tuỳ chọn</label><div class="hang"><label><input type="checkbox" ${CD.gap?'checked':''} onchange="CD.gap=this.checked"> Gấp</label><label><input type="checkbox" ${CD.canNhan?'checked':''} onchange="CD.canNhan=this.checked"> Bắt buộc bấm “Đã nhận”</label></div>
   </div><div class="chan"><button class="nut to" onclick="dongHop()">Huỷ</button><button class="nut chinh to" onclick="guiChiDao()">📌 Gửi chỉ đạo</button></div>`,'min(720px,96vw)'); }
-function guiChiDao(){ if(!duocChiDao()){ toast('Bạn không có quyền chỉ đạo'); return; } UI.chatXaDay=false; const noi=(CD.noi||'').trim(); if(!noi){ toast('Nhập nội dung chỉ đạo'); return; } if(!CD.ds.length){ toast('Chọn người hoặc đơn vị nhận'); return; } const loi=loiNoiNhan(CD.ds)||loiCapChiDao(CD.ds); if(loi){ toast(loi); return; }
-  if(typeof choGiaoNghi==='function'&&!choGiaoNghi(uidsNhan(CD.ds),CD.han,guiChiDao)) return;   /* bản 74: ngày nghỉ phép không giao việc */
+function guiChiDao(boQuaTrung){ if(CD&&CD._dangGui) return; if(!duocChiDao()){ toast('Bạn không có quyền chỉ đạo'); return; } UI.chatXaDay=false; const noi=(CD.noi||'').trim(); if(!noi){ toast('Nhập nội dung chỉ đạo'); return; } if(!CD.ds.length){ toast('Chọn người hoặc đơn vị nhận'); return; } const loi=loiNoiNhan(CD.ds)||loiCapChiDao(CD.ds); if(loi){ toast(loi); return; }
+  if(boQuaTrung!==true){ const tr=trungVuaGuiCT(UI.chatKenh,noi); if(tr&&tr.chidao){ hoiTrungCT(tr,()=>guiChiDao(true)); return; } }   /* bản 197 */
+  if(typeof choGiaoNghi==='function'&&!choGiaoNghi(uidsNhan(CD.ds),CD.han,()=>guiChiDao(true))) return;   /* bản 74: ngày nghỉ phép không giao việc */
+  CD._dangGui=1;
   const ch=UI.chatKenh, now=new Date().toISOString(); let goc=CD.tuTin?S.msgs.find(m=>m.id===CD.tuTin):null;
   const nhom=ch.startsWith('n:'), nguoiNhan=[...new Set(CD.ds.flatMap(n=>n.t==='u'?[n.id]:[O(n.id).head]).filter(Boolean))];
   const theoDoi=ch.startsWith('k:')?truongPho(ch.slice(2)).filter(u=>u!==S.me&&!nguoiNhan.includes(u)):[];

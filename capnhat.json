@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 197,
+   "ngay": "14/12/2026",
+   "tom": "Chống gửi lặp tin chat / chỉ đạo khi mạng chập chờn.",
+   "muc": [
+    {
+     "l": "Chống gửi lặp",
+     "k": "chat",
+     "t": "Tin chưa lên máy chủ ghi “⏳ Đang gửi…” (máy tự gửi khi có mạng, không cần bấm lại). Gửi lại đúng nội dung vừa gửi trong 60 giây thì app hỏi lại. Nút “Gửi chỉ đạo” bấm nhiều lần chỉ tạo 1 chỉ đạo.",
+     "anh": {
+      "chat": "Không còn hàng loạt tin giống nhau khi máy chủ khởi động lại"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Gửi 1 tin rồi gửi lại y hệt ⇒ app hỏi “Vẫn gửi thêm…?”."
+    }
+   ]
+  },
+  {
    "ban": 196,
    "ngay": "14/12/2026",
    "tom": "Chỉnh được ai dùng @Tất cả: theo từng kênh đơn vị và từng nhóm.",
