@@ -243,12 +243,12 @@ function moSuaDV(id, cha){ const o=id?O(id):null, p=O(o?o.parent:cha);
   moHop(`<div class="dau"><h2 style="margin:0">${o?'Sửa '+esc(o.name):'Thêm vào '+esc(p.name)}</h2><button class="nut" style="margin-left:auto" onclick="dongHop()">✕</button></div><div class="than"><div class="luoi-tk">
     <label>Tên *<input class="o" id="dv-name" value="${esc(DV.name)}" placeholder="VD Phòng Kỹ thuật"></label>
     <label>Tên viết tắt<input class="o" id="dv-vt" value="${esc(DV.vt||'')}" placeholder="VD XN Thắng Lợi"></label>
-    <label>Loại<select class="o" id="dv-loai">${[...new Set([...(DV.loai&&!LOAI_DV.includes(DV.loai)?[DV.loai]:[]),...LOAI_DV])].map(l=>`<option ${DV.loai===l?'selected':''}>${l}</option>`).join('')}</select></label>
+    <label>Loại<select class="o" id="dv-loai" ${o?'':`onchange="const k=$('#dv-them-dv'); if(k) k.style.display=this.value==='Đơn vị'?'contents':'none'"`}>${[...new Set([...(DV.loai&&!LOAI_DV.includes(DV.loai)?[DV.loai]:[]),...LOAI_DV])].map(l=>`<option ${DV.loai===l?'selected':''}>${l}</option>`).join('')}</select></label>
     <label>Thuộc<select class="o" id="dv-cha">${danhSachDV(pv.filter(x=>!conCua.includes(x)),DV.parent)}</select></label>
     ${o?`<label>Trưởng<select class="o" id="dv-head" onchange="$('#dv-ht-o').style.display=thanhVien('${o.id}').some(u=>u.id===this.value)||!this.value?'none':''"><option value="">— chưa có —</option><optgroup label="Người trong đơn vị">${tv.map(u=>`<option value="${u.id}" ${DV.head===u.id?'selected':''}>${esc(u.name)} – ${esc(u.title)}</option>`).join('')}</optgroup>
       <optgroup label="Kiêm nhiệm – người ở đơn vị khác">${S.users.filter(u=>u.trangThai!=='khoa'&&u.org!==o.id&&pv.includes(u.org)).sort((a,b)=>thuTu(a.org)-thuTu(b.org)).map(u=>`<option value="${u.id}" ${DV.head===u.id?'selected':''}>${esc(u.name)} – ${esc(u.title)} (${esc(tenNgan(O(u.org)))})</option>`).join('')}</optgroup></select></label>
       <label id="dv-ht-o" style="${DV.head&&!tv.some(u=>u.id===DV.head)?'':'display:none'}">Chức danh kiêm nhiệm<input class="o" id="dv-headTen" value="${esc(o.headTen||'')}" placeholder="${esc(chucKiemMD(o,'truong'))}"></label>`:''}
-    ${htmlLoaiDV(o)}</div>
+    ${o?htmlLoaiDV(o):`<div id="dv-them-dv" style="display:${DV.loai==='Đơn vị'?'contents':'none'}">${htmlLoaiDV({...DV,loai:'Đơn vị'})}</div>`}</div>
     ${o&&!tv.length?'<div class="ghi-chu">Chưa có người trong đơn vị này: tạo / chuyển tài khoản vào trước rồi chọn trưởng.</div>':''}
     ${o?'':'<div class="ghi-chu">Tạo xong sẽ có ngay kênh chat của đơn vị / phòng. Thêm người ở tab Tài khoản.</div>'}</div>
     <div class="chan"><button class="nut" onclick="dongHop()">Huỷ</button><button class="nut chinh" onclick="luuDV()">${o?'Lưu':'Thêm'}</button></div>`,'min(640px,96vw)'); }
@@ -262,7 +262,10 @@ function luuDV(){ const name=$('#dv-name').value.trim(), vt=$('#dv-vt').value.tr
     if(head&&U(head).org!==o.id&&(o.head!==DV.head)) ghi.push('trưởng kiêm nhiệm'); if(o.pho) o.pho=o.pho.filter(x=>x.u!==head); ghiNK(`Sửa ${name}${ghi.length?': '+ghi.join('; '):''}`); }
   else { const tat=boDau2(name).replace(/^(Phong|Phan xuong|Cong ty|Nha may|Xi nghiep)\s+/i,'').split(/\s+/).map(x=>x[0]||'').join('').toUpperCase().slice(0,4)||'DV';
     let id=cha+'-'+tat, i=2; while(O(id)) id=cha+'-'+tat+(i++);
-    S.org.splice(S.org.findIndex(o=>o.id===cha)+1+cayDuoi(cha).length-1,0,{id,name,loai,parent:cha,head:null,...(vt?{vt}:{})}); ghiNK(`Thêm ${loai.toLowerCase()} ${name} thuộc ${O(cha).name}`); }
+    const moi={id,name,loai,parent:cha,head:null,...(vt?{vt}:{})};
+    /* bản 193 (anh 14/12/2026): hộp Thêm có luôn hạch toán / MST / cấp trên khi loại = Đơn vị – không phải mở Sửa lần nữa */
+    const g=loai==='Đơn vị'?docLoaiDV(moi):[];
+    S.org.splice(S.org.findIndex(o=>o.id===cha)+1+cayDuoi(cha).length-1,0,moi); ghiNK(`Thêm ${loai.toLowerCase()} ${name} thuộc ${O(cha).name}${g.length?': '+g.join('; '):''}`); }
   dongHop(); luu(); ve(); toast('Đã lưu sơ đồ tổ chức'); }
 function thamChieuDV(id){ const r=[]; if(S.cv.some(c=>(c.nhan||[]).includes(id)||c.tuOrg===id)) r.push('công văn'); if(S.cards.some(c=>c.ot==='o'&&c.oid===id)) r.push('thẻ KPI'); if(S.msgs.some(m=>m.ch==='k:'+id)) r.push('tin nhắn kênh'); return r; }
 function xoaDV(id){ const o=O(id);
