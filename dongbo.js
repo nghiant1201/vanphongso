@@ -107,7 +107,7 @@ function apMucDB(m){ const {k, id, v} = m;
 function docTTDB(){ try{ const t = JSON.parse(localStorage.getItem(DB_TT) || 'null'); if(t){ DB.seq=t.seq||0; DB.may=t.may||null; DB.doi=t.doi||null; DB.quyen=t.quyen||null; DB.bam=t.bam||{}; DB.sm=t.sm||{}; } }catch(e){} }
 const laTinDB = key => key.startsWith('msgs'+DB_SEP);
 const boTinDB = o => { const r = {}; for(const k in o) if(!laTinDB(k)) r[k] = o[k]; return r; };
-function ghiTTDB(){ try{ localStorage.setItem(DB_TT, JSON.stringify({seq:DB.seq, may:DB.may, doi:DB.doi, quyen:DB.quyen, bam:boTinDB(DB.bam), sm:boTinDB(DB.sm)})); }catch(e){} }
+function ghiTTDB(){ if(DB.ngung) return; try{ localStorage.setItem(DB_TT, JSON.stringify({seq:DB.seq, may:DB.may, doi:DB.doi, quyen:DB.quyen, bam:boTinDB(DB.bam), sm:boTinDB(DB.sm)})); }catch(e){} }
 /* ghi số phiên bản máy chủ trả về cho từng mục */
 function ghiPBDB(ds){ (ds||[]).forEach(x => { DB.sm[x.k+DB_SEP+x.id] = x.s; }); }
 /* áp bản máy chủ trả về (mục bị từ chối / mục máy chủ đã chỉnh): cập nhật S, mã băm, phiên bản */
@@ -117,7 +117,7 @@ function apBanMayDB(ds){ let doi = false;
     if(m.v===null){ delete DB.bam[key]; delete DB.sm[key]; } else { DB.bam[key] = bamDB(JSON.stringify(m.v)??'null'); DB.sm[key] = m.s; thayDB(key); } });
   return doi; }
 /* bản 94: tin chat KHÔNG lưu vào bộ nhớ máy (localStorage ~5 MB sẽ đầy) – mở lại app thì tải cửa sổ tin gần đây từ máy chủ, cuộn lên tải tiếp */
-function luuCucBoDB(){ try{ localStorage.setItem(KEY, JSON.stringify(Object.assign({}, S, {msgs:[]}))); DB.day=false; }catch(e){ if(!DB.day){ DB.day=true; toast('Bộ nhớ máy đầy – dữ liệu vẫn được lưu an toàn trên máy chủ'); } } }
+function luuCucBoDB(){ if(DB.ngung) return; try{ localStorage.setItem(KEY, JSON.stringify(Object.assign({}, S, {msgs:[]}))); DB.day=false; }catch(e){ if(!DB.day){ DB.day=true; toast('Bộ nhớ máy đầy – dữ liệu vẫn được lưu an toàn trên máy chủ'); } } }
 
 /* ---------- gọi máy chủ ---------- */
 /* bản 157 (anh chốt 11/12/2026 – demo "Xem với vai"): quản trị bật chế độ kiểm thử, xem với vai người khác ⇒ API tệp gửi kèm vai (X-Vai-Thu).
@@ -136,8 +136,8 @@ async function apiDB(duong, tuyChon={}){ const h = Object.assign({}, tuyChon.hea
 function datTTDB(t){ DB.tt = t; const e = document.getElementById('db-tt'); if(e){ e.textContent = t==='ok'?'☁️':t==='gui'?'⏳':t==='mat'?'⚠️':''; e.title = t==='ok'?'Đã đồng bộ với máy chủ':t==='gui'?'Đang đồng bộ…':t==='mat'?'Mất kết nối máy chủ – thay đổi đang chờ gửi lại':''; e.classList.toggle('mat', t==='mat'); } }
 
 /* ---------- vòng đồng bộ: gửi thay đổi của mình rồi kéo thay đổi người khác ---------- */
-function henDB(ms){ if(!DB.bat || !DB.token) return; clearTimeout(DB._hen); DB._hen = setTimeout(chuKyDB, ms===undefined?400:ms); }
-async function chuKyDB(){ if(!DB.bat || !DB.token) return; if(DB.dangChay){ DB.lai=true; return; } DB.dangChay=true;
+function henDB(ms){ if(!DB.bat || !DB.token || DB.ngung) return; clearTimeout(DB._hen); DB._hen = setTimeout(chuKyDB, ms===undefined?400:ms); }
+async function chuKyDB(){ if(!DB.bat || !DB.token || DB.ngung) return; if(DB.dangChay){ DB.lai=true; return; } DB.dangChay=true;
   try{ await guiDB(); await keoDB(); DB.loiLan=0; datTTDB('ok'); }
   catch(e){ if(String(e.message)!=='401'){ DB.loiLan++; datTTDB('mat'); henDB(Math.min(30000, 2000*DB.loiLan)); } }
   finally{ DB.dangChay=false; if(DB.lai){ DB.lai=false; henDB(50); } } }
@@ -200,7 +200,7 @@ function lamMoiDB(){ if(typeof nguoiDN!=='function' || !nguoiDN()) return;
   DB.choVe = false; try{ ve(); }catch(e){ console.error('ve', e); } }
 
 /* ---------- kênh sự kiện (fetch đọc luồng – token đi trong header, không lộ trong nhật ký) ---------- */
-async function moSuKienDB(){ if(!DB.bat || !DB.token || DB.sk) return; const ctl = new AbortController(); DB.sk = ctl;
+async function moSuKienDB(){ if(!DB.bat || !DB.token || DB.sk || DB.ngung) return; const ctl = new AbortController(); DB.sk = ctl;
   try{ const r = await fetch('/api/sukien', {headers:{Authorization:'Bearer '+DB.token}, signal:ctl.signal, cache:'no-store'});
     if(r.status===401){ hetPhienDB(); return; }
     if(!r.ok || !r.body) throw new Error('sk');
@@ -266,9 +266,27 @@ function choNoiDB(){ DB.lanNoi++; const giay = Math.min(30, 2*DB.lanNoi); let e 
     <button class="nut" onclick="clearTimeout(DB._noi);khoiDongDB()">🔄 Thử lại ngay</button></div>`;
   clearTimeout(DB._noi); DB._noi = setTimeout(khoiDongDB, giay*1000); }
 function xongNoiDB(){ clearTimeout(DB._noi); DB.lanNoi = 0; document.getElementById('db-noi')?.remove(); }
+/* bản 208 (anh 14/12/2026: "1 tài khoản chỉ được mở 1 tab trong trình duyệt"): 2 tab cùng tài khoản trên CÙNG trình duyệt dùng chung bộ nhớ máy
+   (localStorage) nên ghi đè lẫn nhau ⇒ từng làm máy gửi lệnh xoá nhầm (tin Bảng tin bị xoá). Nay mỗi trình duyệt chỉ 1 tab chạy / tài khoản
+   (Web Locks 'vps-tab-<uid>'); tab sau hiện màn "Đang mở ở tab khác" + nút "Dùng ở tab này" (tab cũ dừng hẳn, không gửi gì nữa).
+   Máy khác / trình duyệt khác (Chrome máy tính + Chrome iPhone) có bộ nhớ riêng ⇒ dùng song song bình thường. */
+const KENH_TAB_DB = (typeof BroadcastChannel==='function') ? new BroadcastChannel('vps-tab') : null;
+function giuTabDB(uid, cho){ if(!navigator.locks || !uid) return Promise.resolve(true);
+  return new Promise(ok => { let xong = false; const tg = cho ? setTimeout(() => { if(!xong){ xong = true; ok(true); } }, 5000) : 0;   // tab cũ ngủ (điện thoại) không trả khoá ⇒ 5 giây vẫn vào
+    navigator.locks.request('vps-tab-'+uid, cho ? {} : {ifAvailable:true}, lock => { if(!lock){ if(!xong){ xong = true; ok(false); } return; }
+      clearTimeout(tg); if(!xong){ xong = true; ok(true); } return new Promise(tha => { DB.thaTab = tha; }); }).catch(() => { if(!xong){ xong = true; ok(true); } }); }); }
+function ngungTabDB(){ DB.ngung = true; clearTimeout(DB._hen); dongSuKienDB(); if(DB.thaTab){ DB.thaTab(); DB.thaTab = null; } }
+function veTabKhacDB(uid, biLay){ let e = document.getElementById('db-noi'); if(!e){ e = document.createElement('div'); e.id = 'db-noi'; document.body.appendChild(e); }
+  e.innerHTML = `<div class="db-noi-hop"><div style="font-size:40px">🗂️</div><h2>${biLay?'Đã chuyển sang tab khác':'Tài khoản đang mở ở tab khác'}</h2>
+    <p>Mỗi trình duyệt chỉ dùng <b>1 tab</b> cho một tài khoản để dữ liệu không ghi đè nhau. Máy khác (điện thoại, máy tính khác) vẫn dùng song song bình thường.</p>
+    <button class="nut chinh" onclick="layTabDB('${uid}')">Dùng ở tab này</button></div>`; }
+async function layTabDB(uid){ ngungTabDB(); if(KENH_TAB_DB) KENH_TAB_DB.postMessage({lay:uid}); const b = document.querySelector('#db-noi .nut'); if(b){ b.disabled = true; b.textContent = 'Đang chuyển…'; }
+  await giuTabDB(uid, true); if(DB.thaTab){ DB.thaTab(); DB.thaTab = null; } location.reload(); }
+if(KENH_TAB_DB) KENH_TAB_DB.onmessage = ev => { const d = ev.data || {}; if(d.lay && DB.uid === d.lay && !DB.ngung){ ngungTabDB(); veTabKhacDB(d.lay, true); } };
 async function khoiDongDB(){ let tt = null;
   if(location.protocol.startsWith('http')){ try{ tt = await apiDB('/api/trangthai', {khongTK:true, han:4000}); }catch(e){ tt = null; } }
   const p = location.protocol.startsWith('http') ? chonPhienDB() : null;
+  if(p && !laDiaChiMauDB() && !(await giuTabDB(p.uid))){ DB.uid = p.uid; DB.ngung = true; veTabKhacDB(p.uid); return; }   // bản 208: 1 tab / tài khoản / trình duyệt
   if(!tt || !tt.dongbo){
     if(p){ datKhoaDB(p.uid); napCacheDB(); DB.token = p.token; }   // nạp trước để biết DB.may (máy này từng đồng bộ chưa)
     if(!laDiaChiMauDB() && !(p && DB.may)){ if(p){ datKhoaDB(null); DB.token = null; } choNoiDB(); return; }   // bản 180–181: địa chỉ máy chủ ⇒ chờ nối, không rơi về bản mẫu
@@ -292,6 +310,7 @@ xuLyDN = async function(){ if(!DB.bat) return _xuLyDNGocDB();
   nut.disabled = false; nut.textContent = 'Đăng nhập';
   if(r.khoiTao) return khoiTaoDB(tk, mk, nho);
   if(!r.ok){ loiDN(r.loi || 'Không đăng nhập được'); return; }
+  if(!(await giuTabDB(r.uid))){ if(KENH_TAB_DB) KENH_TAB_DB.postMessage({lay:r.uid}); await giuTabDB(r.uid, true); }   // bản 208: đăng nhập ở tab này ⇒ tab cũ cùng tài khoản dừng
   DB.token = r.token; datKhoaDB(r.uid); ghiPhienDB(r.uid, r.token, nho); datLaiTTDB(); xoaCacheTKDB();
   try{ nut.disabled = true; nut.textContent = 'Đang tải dữ liệu…'; await keoToanBoDB(); }catch(e){ nut.disabled = false; nut.textContent = 'Đăng nhập'; loiDN('Tải dữ liệu lỗi – thử lại'); return; }
   ghiPhien(r.uid, nho); moSuKienDB(); guiTepChoDB(); datTTDB('ok');

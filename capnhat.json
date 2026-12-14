@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 208,
+   "ngay": "14/12/2026",
+   "tom": "Mỗi trình duyệt chỉ 1 tab cho một tài khoản – chống ghi đè dữ liệu giữa các tab.",
+   "muc": [
+    {
+     "l": "1 tab / tài khoản / trình duyệt",
+     "k": "chung",
+     "t": "Mở tài khoản ở tab thứ hai trên cùng trình duyệt ⇒ hiện “Tài khoản đang mở ở tab khác” + nút “Dùng ở tab này” (tab cũ dừng, không gửi gì nữa). Đăng nhập ở tab mới cũng tự chuyển. Máy khác / trình duyệt khác (Chrome máy tính + Chrome iPhone) vẫn dùng song song.",
+     "anh": {
+      "chung": "Hết lỗi 2 tab ghi đè làm xoá nhầm dữ liệu"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Mở 2 tab cùng tài khoản ⇒ tab sau báo đang mở ở tab khác; bấm Dùng ở tab này ⇒ tab trước dừng."
+    }
+   ]
+  },
+  {
    "ban": 207,
    "ngay": "14/12/2026",
    "tom": "Ẩn / xoá chat riêng phía mình; sửa lỗi máy tự xoá tin Bảng tin; chỉ người đăng gỡ được tin.",
