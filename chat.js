@@ -286,7 +286,8 @@ function theChiDao(m, khongNoi){ const ts=m.chidao.tasks.map(id=>S.tasks.find(t=
 /* bản 167 (anh 11/12/2026: "chỉ đạo trong chat nhưng chọn sai người, huỷ thì không xoá… người giao có thể xoá chỉ đạo"):
    người giao (hoặc quản trị) THU HỒI cả chỉ đạo, hoặc ✕ BỎ một người chọn nhầm ⇒ xoá các việc đó (cả việc con), báo người nhận.
    Tin chat không xoá được khi đồng bộ ⇒ hết việc thì tin chỉ đạo đổi thành dòng "… đã thu hồi một chỉ đạo" (cả các kênh nhận khi gửi nhiều nơi). */
-const duocThuHoiCD = m => !!m&&!!m.chidao&&(m.u===S.me||laQuanTri(toi()));
+/* bản 236: sửa / gỡ / xoá mục của NGƯỜI KHÁC chỉ Quản trị hệ thống (laQTHT) – xemTatCa (BGĐ) chỉ để xem, điều hành; máy chủ cũng chặn */ 
+const duocThuHoiCD = m => !!m&&!!m.chidao&&(m.u===S.me||laQTHT(toi()));
 function thuHoiCD(mid, tid){ const m=S.msgs.find(x=>x.id===mid); if(!duocThuHoiCD(m)){ toast('Chỉ người giao được thu hồi chỉ đạo'); return; }
   const ids=tid?[tid]:m.chidao.tasks.slice(), ts=ids.map(id=>S.tasks.find(t=>t.id===id)).filter(Boolean);
   const nguoi=[...new Set(ts.flatMap(t=>[t.assignee,...(t.phoiHop||[]),...(t.theoDoi||[]),t.assigneeOrg&&(O(t.assigneeOrg)||{}).head]).filter(u=>u&&u!==S.me&&U(u)))];

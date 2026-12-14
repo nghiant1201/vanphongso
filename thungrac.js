@@ -89,7 +89,8 @@ function mauThungRac(){
   viec('whuy3', 'Tổng hợp ý kiến góp ý quy chế lương', 'u1', 'u22', 9, 'Giao trùng với Ban KPI – chuyển Ban KPI làm');
 }
 /* quản trị thùng rác: người có quyền xem tất cả / quản trị hệ thống / sao lưu ⇒ thấy mục của mọi người */
-const qtTR = u => !!u && (laQuanTri(u) || (typeof laQTHT==='function' && laQTHT(u)) || coQuyen(u,'saoLuu'));
+/* bản 236: sửa / gỡ / xoá mục của NGƯỜI KHÁC chỉ Quản trị hệ thống (laQTHT) – xemTatCa (BGĐ) chỉ để xem, điều hành; máy chủ cũng chặn */ 
+const qtTR = u => !!u && ((typeof laQTHT==='function' && laQTHT(u)) || coQuyen(u,'saoLuu'));
 const conNgayTR = x => Math.max(0, TR_HAN - Math.floor((Date.now() - new Date(x.at).getTime())/86400000));
 const xemDuocTR = x => qtTR(toi()) || x.u === S.me || x.dn === S.me;
 const dsThungRac = () => (S.thungRac || []).filter(xemDuocTR);

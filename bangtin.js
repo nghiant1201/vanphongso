@@ -20,8 +20,9 @@ function thayBT(p, u=S.me){ if(p.pham==='PT' || p.u===u || laQuanTri(U(u))) retu
 /* người THUỘC phạm vi tin (để gửi thông báo): người trong đơn vị nhận + người đứng đầu cấp trên trực tiếp; quản trị xem được nhưng không bị báo */
 function trongPham(p,u){ if(p.pham==='PT') return true; const ql=new Set(); donViDungDau(u).forEach(o=>cayDuoi(o.id).forEach(x=>ql.add(x)));
   return dsPham(p).some(id=>cayDuoi(id).includes((U(u)||{}).org)||ql.has(id)); }
-const suaDuocTin = p => p.u===S.me || laQuanTri(toi()) || dangTCT();
-const goDuocTin = p => !!p && (p.u===S.me || laQuanTri(toi()));   /* bản 207: chỉ người đăng / quản trị gỡ được tin (máy chủ cũng chặn) */
+/* bản 236: sửa / gỡ / xoá mục của NGƯỜI KHÁC chỉ Quản trị hệ thống (laQTHT) – xemTatCa (BGĐ) chỉ để xem, điều hành; máy chủ cũng chặn */ 
+const suaDuocTin = p => p.u===S.me || laQTHT(toi()) || dangTCT();
+const goDuocTin = p => !!p && (p.u===S.me || laQTHT(toi()));   /* bản 207: chỉ người đăng / quản trị gỡ được tin (máy chủ cũng chặn) */
 const tinChuaXem = () => (S.tin||[]).filter(p=>thayBT(p)&&p.u!==S.me&&!(p.xem||[]).includes(S.me)).length;
 const tenPham = ph => { const d=ph==='PT'?['PT']:[].concat(ph); if(d[0]==='PT') return 'Tất cả – toàn công ty'; const t=d.map(id=>tenNgan(O(id))); return t.length>2?t.slice(0,2).join(', ')+' +'+(t.length-2)+' đơn vị':t.join(', '); };
 
@@ -73,7 +74,7 @@ function guiBL(id){ const o=$('#bl-'+id), t=o.value.trim(); if(!t) return; const
 function menuTin(id){ const p=TIN(id);
   hopNho(`<div class="hoi-noi"><b>${esc(p.tieuDe||'Tin')}</b></div><div style="display:flex;flex-direction:column;gap:6px">
     <button class="nut to" onclick="dongHopNho();ghimTinBT('${id}')">${p.ghim?'📌 Bỏ ghim':'📌 Ghim lên đầu'}</button>
-    ${p.u===S.me||laQuanTri(toi())?`<button class="nut to" onclick="dongHopNho();moDangTin('${id}')">✏️ Sửa tin</button>`:''}
+    ${p.u===S.me||laQTHT(toi())?`<button class="nut to" onclick="dongHopNho();moDangTin('${id}')">✏️ Sửa tin</button>`:''}
     ${goDuocTin(p)?`<button class="nut to" onclick="dongHopNho();xoaTin('${id}')">🗑 Gỡ tin</button>`:''}<button class="nut to" onclick="dongHopNho()">Đóng</button></div>`); }
 function ghimTinBT(id){ const p=TIN(id); p.ghim=!p.ghim; luu(); ve(); toast(p.ghim?'Đã ghim lên đầu bảng tin':'Đã bỏ ghim'); }
 function xoaTin(id){ if(!goDuocTin(TIN(id))){ toast('Chỉ người đăng hoặc quản trị gỡ được tin'); return; } hoi('Gỡ tin này khỏi bảng tin?', ()=>{ const p0=(S.tin||[]).find(p=>p.id===id), tr=boThungRac('tin',p0); S.tin=S.tin.filter(p=>p.id!==id); luu(); ve(); toastHoanTac('Đã gỡ tin',tr); }); }
