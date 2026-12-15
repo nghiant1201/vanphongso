@@ -12,7 +12,9 @@
    • Máy chủ: luongVB / loaiVB kiểm quyền ghi bằng loiGhiLVB (gọi từ loiTaoMuc). */
 const LOAI_CV_GOC = Object.assign({}, LOAI_CV);
 const KIEU_VB = {gy:['💬','Góp ý'], kn:['✒️','Ký nháy'], ky:['✍️','Ký'], td:['🔍','Thẩm định'], bq:['🗳️','Biểu quyết'], dy:['✅','Duyệt']};
-const VAI_VB = {tpSoan:'Trưởng phòng của người soạn', gdDV:'Giám đốc đơn vị (ở Công ty: Tổng giám đốc)', phoGD:'Phó Giám đốc đơn vị (ở Công ty: Phó TGĐ)',
+/* bản 261 (anh 15/12/2026: "người soạn là người ký nháy được ko, mình thấy thiếu"): vai 'soan' = chính người soạn – bước Ký nháy / Ký của người soạn,
+   bấm Trình là mở ngay màn ký nháy (công văn: kyBuocCV, tờ trình: kyThTTr). Các vai khác vẫn tự bỏ người soạn. */
+const VAI_VB = {soan:'Người soạn (tự ký nháy khi trình)', tpSoan:'Trưởng phòng của người soạn', gdDV:'Giám đốc đơn vị (ở Công ty: Tổng giám đốc)', phoGD:'Phó Giám đốc đơn vị (ở Công ty: Phó TGĐ)',
   ktt:'Kế toán trưởng đơn vị', hcns:'Trưởng phòng Hành chính – Nhân sự đơn vị', phong:'Trưởng một phòng (chọn phòng)', nguoi:'Một người cụ thể (chọn người)',
   tgd:'Tổng giám đốc Công ty', ct:'Chủ tịch HĐQT', hdqt:'Các thành viên HĐQT'};
 const VAI_KY_VB = ['gdDV','phoGD','tpSoan','ktt','hcns','phong','nguoi','tgd','ct'];
@@ -68,6 +70,7 @@ function nguoiVaiVB(b, soan, so){ const nd=U(soan)||{}, dv=O(so)||{};
   const truongPhong = re => S.org.filter(o=>o.loai==='Phòng'&&soCua(o.id)===so&&re.test(o.name||'')).map(o=>o.head);
   let ds=[];
   switch(b.vai){
+    case 'soan': ds=[soan]; break;
     case 'tpSoan': { const o=O(nd.org); ds = o&&o.loai==='Phòng' ? [o.head] : []; break; }
     case 'gdDV': ds=[dv.head]; break;
     case 'phoGD': ds=S.users.filter(u=>u.role==='gd'&&soCua(u.org)===so&&u.id!==dv.head&&/^phó/i.test(u.title||'')).map(u=>u.id); break;
@@ -105,7 +108,7 @@ function kyCVCauHinh(x){ if(coCapCV(x)){ x.capTr=x.capTr||capMacDinhCV(x); if(x.
 const KHI_VB = {'':'Luôn luôn', ct:'Chỉ khi trình Chủ tịch HĐQT (sau Tổng giám đốc duyệt)', chon:'Người soạn chọn khi soạn (tick nếu cần)'};
 const canBuocVB = (b,i,x) => !b.khi ? true : b.khi==='ct' ? (x.capTr==='ct'&&coCapCV(x)) : b.khi==='chon' ? !!(x.chonThem||{})[i] : true;
 function tinhLuongCV(c){ const so=soCua(c.tuOrg), chon=c.chonBuoc||{}, cf=buocCfgCV(so,c.loai);
-  const mot=(b,i)=>{ if(!canBuocVB(b,i,c)) return null; let ds=nguoiVaiVB(b,c.nguoiSoan||S.me,so).filter(u=>u!==c.nguoiKy&&(b.kieu==='bq'||u!==(c.nguoiSoan||S.me)));
+  const mot=(b,i)=>{ if(!canBuocVB(b,i,c)) return null; let ds=nguoiVaiVB(b,c.nguoiSoan||S.me,so).filter(u=>u!==c.nguoiKy&&(b.kieu==='bq'||b.vai==='soan'||u!==(c.nguoiSoan||S.me)));
     if(b.kieu!=='bq'&&ds.length>1) ds=[ds.includes(chon[i])?chon[i]:ds[0]];
     return ds.length ? {kieu:b.kieu, vai:b.vai, ten:tenVaiVB(b), ds, xong:null, phieu:{}} : null; };
   const truoc=cf.map((b,i)=>b.khi==='ct'?null:mot(b,i)).filter(Boolean), sau=cf.map((b,i)=>b.khi==='ct'?mot(b,i):null).filter(Boolean);
@@ -180,7 +183,7 @@ function luongSoanHtml(x){ const so=soCua(x.tuOrg), cf=buocCfgCV(so,x.loai); x.c
 
 /* ---------- TỜ TRÌNH: bước thêm trong đơn vị / ở Công ty ---------- */
 function buocThemTTr(d,doan){ const so=doan==='dv'?d.dv:'PT', cf=(doan==='cty'?cfgVB('PT').ttrCty:doan==='ct'?cfgVB('PT').ttrCT:cfgVB(d.dv).ttrDV)||[], chon=d.chonBuoc||{};
-  return cf.filter(b=>!b.tien||(+d.kinhPhi||0)>=+b.tien).map((b,i)=>{ let ds=nguoiVaiVB(b,d.nguoiTao,so).filter(u=>u!==d.nguoiTao&&(doan!=='dv'||u!==d.nguoiKy));
+  return cf.filter(b=>!b.tien||(+d.kinhPhi||0)>=+b.tien).map((b,i)=>{ let ds=nguoiVaiVB(b,d.nguoiTao,so).filter(u=>(b.vai==='soan'||u!==d.nguoiTao)&&(doan!=='dv'||u!==d.nguoiKy));
     if(!ds.length) return null; const k=doan+i, u=ds.includes(chon[k])?chon[k]:ds[0];
     return {vai:'th', kieu:b.kieu==='bq'?'gy':b.kieu, u, ten:tenVaiVB(b), ky:null}; }).filter(Boolean); }
 function hdThTTr(d,b,tl,nutTL,tenSau){ return `${tl}<div><b>${esc(KIEU_VB[b.kieu][1])}</b> tờ trình (${esc(b.ten)}), xong chuyển <b>${esc(tenSau)}</b>.</div>
@@ -258,7 +261,7 @@ function veBuocLVB(){ const {p,i,b}=UI.lvb.bb, so=UI.lvb.so, pt=p==='ttrCty'||p=
   const ds=so==='_mau'?null:nguoiVaiVB(b,UI.lvb.thu,soT);
   hopNho(`<div class="hoi-noi"><b>${i<0?'＋ Thêm bước':'✏️ Sửa bước'}</b></div>
     <label class="nhan-o">Việc ở bước này</label><div class="hang" style="gap:6px;flex-wrap:wrap">${kieu.map(k=>`<button class="nut ${b.kieu===k?'chinh':''}" onclick="UI.lvb.bb.b.kieu='${k}';if('${k}'!=='bq'&&UI.lvb.bb.b.vai==='hdqt')UI.lvb.bb.b.vai='tpSoan';veBuocLVB()">${KIEU_VB[k][0]} ${KIEU_VB[k][1]}</button>`).join('')}</div>
-    <label class="nhan-o">Ai làm</label><select class="o-nhap" onchange="UI.lvb.bb.b.vai=this.value;delete UI.lvb.bb.b.org;delete UI.lvb.bb.b.u;veBuocLVB()">${Object.entries(VAI_VB).filter(([k])=>b.kieu==='bq'||k!=='hdqt').map(([k,t])=>`<option value="${k}" ${b.vai===k?'selected':''}>${esc(t)}</option>`).join('')}</select>
+    <label class="nhan-o">Ai làm</label><select class="o-nhap" onchange="UI.lvb.bb.b.vai=this.value;delete UI.lvb.bb.b.org;delete UI.lvb.bb.b.u;veBuocLVB()">${Object.entries(VAI_VB).filter(([k])=>(b.kieu==='bq'||k!=='hdqt')&&(k!=='soan'||(!pt&&b.kieu!=='bq'))).map(([k,t])=>`<option value="${k}" ${b.vai===k?'selected':''}>${esc(t)}</option>`).join('')}</select>
     ${b.vai==='phong'?`<select class="o-nhap" style="margin-top:6px" onchange="UI.lvb.bb.b.org=this.value;veBuocLVB()"><option value="">— Chọn phòng —</option>${phongSoVB(soT).map(o=>`<option value="${o.id}" ${b.org===o.id?'selected':''}>${esc(o.name)}</option>`).join('')}</select>`:''}
     ${b.vai==='nguoi'?`<select class="o-nhap" style="margin-top:6px" onchange="UI.lvb.bb.b.u=this.value;veBuocLVB()"><option value="">— Chọn người —</option>${nguoiSoVB(soT).map(u=>`<option value="${u.id}" ${b.u===u.id?'selected':''}>${esc(u.name)} – ${esc(u.title||'')}</option>`).join('')}</select>`:''}
     ${p.startsWith('cv:')?`<label class="nhan-o">Khi nào cần bước này</label><select class="o-nhap" onchange="UI.lvb.bb.b.khi=this.value||undefined;veBuocLVB()">${Object.entries(KHI_VB).filter(([k])=>k!=='ct'||so==='PT'||so==='_mau').map(([k,t])=>`<option value="${k}" ${(b.khi||'')===k?'selected':''}>${esc(t)}</option>`).join('')}</select>`:''}

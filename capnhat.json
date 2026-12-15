@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 261,
+   "ngay": "15/12/2026",
+   "tom": "Luồng văn bản: người soạn có thể là người ký nháy (vai \"Người soạn\").",
+   "muc": [
+    {
+     "l": "Người soạn ký nháy",
+     "k": "cv",
+     "t": "Quản trị → Luồng văn bản: thêm bước, Ai làm = \"Người soạn (tự ký nháy khi trình)\", kiểu ✒️ Ký nháy. Người soạn bấm Trình ⇒ màn ký nháy mở ngay trên PDF, ký xong mới chuyển người kế tiếp. Dùng cho công văn (theo loại) và tờ trình.",
+     "anh": {
+      "ttr": "Tờ trình: người soạn ký nháy trước khi chuyển lãnh đạo"
+     },
+     "dl": "Không đổi dữ liệu; cấu hình luồng thêm giá trị vai 'soan'.",
+     "kt": "Cấu hình bước người soạn ký nháy ⇒ soạn công văn có PDF ⇒ Trình ⇒ màn ký nháy mở ⇒ ký ⇒ chuyển người ký."
+    }
+   ]
+  },
+  {
    "ban": 260,
    "ngay": "15/12/2026",
    "tom": "Mọi văn bản thu hồi được tới khi duyệt cuối (tờ trình kể cả khi đã lên Công ty).",

@@ -175,7 +175,9 @@ function sauKy(id,msg){ UI.trLoc='tatca'; luu(); if(location.hash!=='#totrinh'){
 function trinhTTr(id){ const d=TR(id); if(!pdfTen(d.files.toTrinh)){ toast('Cần tải file PDF tờ trình'); return; }
   if(d.dv!=='PT'&&!O(d.chuTri)){ toast('Chọn phòng tham mưu chủ trì'); return; }
   d.luong=luongTTr(d); d.buoc=0; d.traLai=null; d.tepKy=null; if(d.dv!=='PT') d.qd=null; else if(d.qd){ d.qd.ky=null; d.qd.tepKy=null; }
-  if(d.luong[0].vai==='nd'){ tienTTr(d,{at:bayGio(),anh:null,yk:''}); ghiTTr(d,'Trình '+tenNg(d.nguoiKy)+' ký'); sauKy(id,'Đã trình '+tenNg(d.nguoiKy)+' ký'); }
+  if(d.luong[0].vai==='th'&&d.luong[0].u===S.me){ d.status='trinh'; ghiTTr(d,'Trình – người soạn '+KIEU_VB[d.luong[0].kieu][1].toLowerCase()+' trước'); luu(); kyThTTr(id); return; }   /* bản 261: người soạn ký nháy */
+  if(d.luong[0].vai==='nd'){ tienTTr(d,{at:bayGio(),anh:null,yk:''}); const b1=buocTr(d); if(b1&&b1.vai==='th'&&b1.u===S.me&&['kn','ky'].includes(b1.kieu)){ ghiTTr(d,'Trình – người soạn '+KIEU_VB[b1.kieu][1].toLowerCase()+' trước'); luu(); kyThTTr(id); return; }
+    ghiTTr(d,'Trình '+tenNg(d.nguoiKy)+' ký'); sauKy(id,'Đã trình '+tenNg(d.nguoiKy)+' ký'); }
   else kyTTr(id); }
 /* bản 83: tờ trình chỉ ký trên PDF – không tự tạo phiếu */
 async function pdfKyTTr(d){ const p=d.tepKy||pdfDau(d.files.toTrinh)||pdfTen(d.files.toTrinh);
@@ -267,7 +269,7 @@ function xoaTTr(id){ hoi('Xoá bản nháp này?',()=>{ const tr=boThungRac('ttr
    Tờ trình: chỉ khi còn chờ ở đơn vị (lãnh đạo / trưởng phòng / góp ý) – đã tới Công ty (tham mưu, TGĐ…) thì phải xin trả lại. */
 /* bản 260 (anh 15/12/2026: "kiểm tra xem mọi văn bản đều có thể thu hồi nếu chưa được duyệt"): thu hồi được tới khi DUYỆT CUỐI – chữ ký / ý kiến
    của người đã duyệt giữa chừng bị huỷ (hỏi xác nhận, báo cả họ lẫn người đang được chờ). */
-const duocThuHoiTTr = d => { const b=d&&buocTr(d); return !!b && d.nguoiTao===S.me && b.vai!=='vt' && !laNguoiBuoc(b) && !(d.qd&&d.qd.ky); };
+const duocThuHoiTTr = d => { const b=d&&buocTr(d); return !!b && d.nguoiTao===S.me && b.vai!=='vt' && (!laNguoiBuoc(b)||b.vai==='th') && !(d.qd&&d.qd.ky); };
 const aiBuocTr = b => b ? (b.vai==='tm' ? O(b.org)&&O(b.org).head : b.u) : null;
 function thuHoiTTr(id){ const d0=TR(id); if(!duocThuHoiTTr(d0)) return; const da=(d0.luong||[]).filter(x=>x.ky&&aiBuocTr(x)!==S.me).map(aiBuocTr).filter(Boolean);
   hoi(`Thu hồi tờ trình về nháp để sửa?${da.length?` Chữ ký / ý kiến đã có của ${da.map(tenNg).join(', ')} sẽ bị huỷ,`:''} sửa xong trình lại từ đầu.`, ()=>{ const d=TR(id); if(!duocThuHoiTTr(d)) return;

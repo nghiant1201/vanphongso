@@ -277,7 +277,7 @@ function hanhDongCV(c){ const h=[], me=S.me;
 
 /* ---------- THAO TÁC ---------- */
 function trinhKy(id){ const c=CVv(id); if(c&&c.kind!=='den'&&!c.ttrId&&!(c.files||[]).some(laPdf)){ toast('Đính kèm bản dự thảo PDF trước khi trình ký – lãnh đạo ký trực tiếp trên tệp PDF'); return; }   /* bản 143 */
-  if(typeof batDauTrinhCV==='function'&&batDauTrinhCV(c)){ lamMoiCV(id); return; } c.status='trinh'; baoTin([c.nguoiKy],'cv',`${tenNg(S.me)} trình bạn ký: ${c.trich}`,{k:'cv',id}); ghiCV(c,'Trình ký – '+tenNg(c.nguoiKy)); lamMoiCV(id); toast('Đã trình '+tenNg(c.nguoiKy)+' ký'); }
+  if(typeof batDauTrinhCV==='function'&&batDauTrinhCV(c)){ lamMoiCV(id); const b=buocCV(c); if(b&&b.ds.includes(S.me)&&['kn','ky'].includes(b.kieu)) setTimeout(()=>kyBuocCV(id),80); return; }   /* bản 261: bước người soạn ký nháy ⇒ mở ngay */ c.status='trinh'; baoTin([c.nguoiKy],'cv',`${tenNg(S.me)} trình bạn ký: ${c.trich}`,{k:'cv',id}); ghiCV(c,'Trình ký – '+tenNg(c.nguoiKy)); lamMoiCV(id); toast('Đã trình '+tenNg(c.nguoiKy)+' ký'); }
 /* bản 41: lãnh đạo ký → văn thư sổ đó nhập số, đóng số (chữ thật) vào PDF đã ký → phát hành */
 function kyCV(id){ const c=CVv(id); c.status='chocapso'; c.ngayKy=homNay(); const so=soCua(c.tuOrg);
   ghiCV(c,'Ký duyệt – chuyển văn thư cấp số');
