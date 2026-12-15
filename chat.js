@@ -268,7 +268,10 @@ function phimSoan(e){ const hop=$('#goi-y-tag'); if(!hop.classList.contains('an'
   if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&!enterXuongHangCT()){ e.preventDefault(); guiTin(); } }
 /* bản 243 (anh 15/12/2026 "trên máy tính shift enter xuống hàng, trên dt thì ntn"): điện thoại / máy tính bảng không gắn bàn phím
    (chỉ có cảm ứng) ⇒ phím Enter / ↵ trên bàn phím ảo XUỐNG HÀNG, gửi bằng nút ➤ (như Zalo, Messenger). Máy tính: Enter gửi, Shift + Enter xuống hàng. */
-const enterXuongHangCT = () => matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches;
+/* bản 244 (anh: "phím enter chưa được"): nhận diện thêm máy có cảm ứng màn hình hẹp (≤ 900px) – một số điện thoại / trình duyệt báo có con trỏ "fine"
+   (bút cảm ứng, chế độ máy tính) nên bản 243 nhầm thành máy tính. Máy tính cảm ứng màn rộng có chuột vẫn giữ Enter gửi. */
+const enterXuongHangCT = () => (navigator.maxTouchPoints > 0 || matchMedia('(pointer:coarse)').matches)
+  && (matchMedia('(max-width:900px)').matches || !matchMedia('(any-pointer:fine)').matches);
 /* bản 177 (anh 12/12/2026: thẻ Theo dõi chỉ đạo trống tiêu đề – "cần mô tả rõ trong công việc"): nội dung chỉ đạo lấy theo thứ tự
    chidao.noi → chữ của tin → mô tả / tên việc; tệp lấy từ tin hoặc việc đầu tiên */
 const viecCD = m => (m.chidao.tasks||[]).map(id=>S.tasks.find(t=>t.id===id)).filter(Boolean);

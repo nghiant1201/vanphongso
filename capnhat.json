@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 244,
+   "ngay": "15/12/2026",
+   "tom": "Điện thoại: phím Enter xuống hàng chắc chắn hơn (nhận diện thêm máy cảm ứng màn hẹp).",
+   "muc": [
+    {
+     "l": "Enter xuống hàng trên điện thoại",
+     "k": "chat",
+     "t": "Bản 243 chỉ nhận ra điện thoại khi trình duyệt báo không có con trỏ chính xác – một số máy báo có (bút, chế độ máy tính) nên Enter vẫn gửi. Nay: máy có cảm ứng và màn ≤ 900px, hoặc chỉ có cảm ứng ⇒ Enter xuống hàng, gửi bằng ➤.",
+     "anh": {
+      "chat": "Soạn tin nhiều dòng trên điện thoại"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Điện thoại Android / iPhone: bấm ↵ ⇒ xuống dòng; máy tính: Enter gửi."
+    }
+   ]
+  },
+  {
    "ban": 243,
    "ngay": "15/12/2026",
    "tom": "Điện thoại: phím Enter xuống hàng, gửi bằng nút ➤.",
