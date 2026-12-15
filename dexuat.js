@@ -88,6 +88,12 @@ function duocTaoDX(l,u=S.me){ const a=thuocLDX(l,'aiTao')||''; const n=U(u); if(
 const ghiDX = (d,t) => { (d.log=d.log||[]).push({u:S.me,t,at:bayGio()}); d.capNhat=bayGio(); };
 const nhanTTDX = d => `<span class="nhan ${TT_DX[d.status][1]}">${TT_DX[d.status][0]}</span>`;
 const buocDX = d => d.status==='trinh' ? d.duyet[d.buoc] : null;
+/* bản 249 (anh 15/12/2026 "thêm cả ba" – sau thu hồi công văn bản 247): người lập THU HỒI về nháp khi chưa ai khác ký / duyệt ⇒ sửa (người ký, nội dung, tệp) rồi trình lại.
+   Chữ ký của chính người lập bị bỏ (bản đã ký đánh dấu Đã huỷ), báo người đang được chờ. Máy chủ: chỉ kiểm chữ ký MỚI (kiemKy) – bỏ chữ ký không cần quyền thêm. */
+const duocThuHoiDX = d => !!d && d.status==='trinh' && d.nguoiTao===S.me && (d.duyet||[]).every(b=>!b.kq) && !!buocDX(d) && buocDX(d).u!==S.me;
+function thuHoiDX(id){ if(!duocThuHoiDX(DXr(id))) return; hoi('Thu hồi đề xuất về nháp để sửa? Sửa xong gửi duyệt lại.', ()=>{ const d=DXr(id); if(!duocThuHoiDX(d)) return;
+  const cho=buocDX(d).u; d.buoc=0; d.kyND=null; d.tepKy=null; d.traLai=null; d.status='nhap';
+  baoTin([cho],'dx',`${tenNg(S.me)} đã thu hồi đề xuất “${d.tieuDe}” để sửa – không cần xử lý`,{k:'dx',id}); ghiDX(d,'Thu hồi về nháp để sửa'); lamMoiDX(id); toast('Đã thu hồi về nháp – bấm ✏️ Sửa, xong gửi duyệt lại'); }); }
 const tongBangDX = b => (b||[]).reduce((s,r)=>s+(+r.sl||0)*(+r.gia||0),0);
 function phongTenDX(dv,re){ const p=S.org.find(o=>o.loai==='Phòng'&&re.test(o.name)&&soCua(o.id)===dv&&o.head&&U(o.head)); return p?p.head:null; }
 function nguoiVaiDX(vai,d){ const dv=d.dv, o=O(d.org);
@@ -261,6 +267,7 @@ function moDX(id){ const d=DXr(id); if(!d) return; if(!thayDX(d)){ toast('Anh/ch
   if(laToi&&['nhap','tralai'].includes(d.status)) nut.push(`<button class="nut chinh" onclick="dongHop();moLapDX(null,'${id}')">✏️ Sửa${d.status==='tralai'?' & gửi lại':''}</button>`);
   if(laToi&&d.status==='nhap') nut.push(`<button class="nut chinh" onclick="guiNhapDX('${id}')">📨 Gửi duyệt</button>`,`<button class="nut do-chu" onclick="xoaNhapDX('${id}')">🗑️ Xoá nháp</button>`);
   if(laToi&&d.status==='trinh') nut.push(`<button class="nut" onclick="nhacDX('${id}')">🔔 Nhắc ${esc(tenNg(b.u))}</button>`);
+  if(duocThuHoiDX(d)) nut.push(`<button class="nut" onclick="thuHoiDX('${id}')">↩ Thu hồi để sửa</button>`);
   if(laToi&&['trinh','tralai'].includes(d.status)) nut.push(`<button class="nut" onclick="huyDX('${id}')">✖ Huỷ đề xuất</button>`);
   moHop(`<div class="dau"><h2 style="margin:0">${l.ic} ${esc(d.tieuDe)}</h2><button class="nut" style="margin-left:auto" onclick="dongHop()">✕ Đóng</button></div><div class="than">
     <div class="hang" style="margin-bottom:8px;flex-wrap:wrap">${nhanTTDX(d)} <b>${esc(d.so||'Chưa có số')}</b> · ${esc(l.ten)}</div>

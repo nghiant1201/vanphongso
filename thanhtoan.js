@@ -295,6 +295,7 @@ function luongHtml(d){ const ds=d.status==='nhap'||!d.luong||!d.luong.length?luo
 /* hộp "Việc của bạn" */
 function hanhDongTT(d){ const h=[], me=S.me, b=buocHT(d), laND=d.nguoiTao===me;
   if(d.status==='nhap'&&laND) h.push(`<div>Bản nháp – chưa trình.</div><div class="hang"><button class="nut to" onclick="dongNgan();moLapTT(null,'${d.id}')">✏️ Sửa</button><button class="nut chinh to" onclick="trinhTT('${d.id}')">✍️ Ký & trình</button><button class="nut to" onclick="xoaTT('${d.id}')">Xoá nháp</button></div>`);
+  if(duocThuHoiTT(d)) h.push(`<div>Đang chờ <b>${esc(tenNg(buocHT(d).u))}</b>. Chọn nhầm người / cần sửa nội dung, tệp: thu hồi về nháp, sửa xong ký & trình lại.</div><div class="hang"><button class="nut to" onclick="thuHoiTT('${d.id}')">↩ Thu hồi để sửa</button></div>`);
   if(d.status==='tralai'&&laND&&d.traLai&&d.traLai.giu) h.push(hopBoSungTT(d));
   else if(d.status==='tralai'&&laND) h.push(`<div class="kiem do">↩ <b>${esc(tenNg(d.traLai.u))}</b> trả lại: ${esc(d.traLai.ly)}</div><div class="hang"><button class="nut chinh to" onclick="dongNgan();moLapTT(null,'${d.id}')">✏️ Sửa & trình lại</button><button class="nut to" onclick="huyTT('${d.id}')">Huỷ đề nghị</button></div>`);
   if(b&&b.u===me){ const kt=b.vai==='kt', ds=d.hoaDon||[], trung=ds.filter(x=>trungHD(x,d.id)).length, t=tongHD(d), lech=d.loai!=='tu'&&t&&Math.abs(t-(+d.soTien||0))>=1;
@@ -382,6 +383,12 @@ function suaCaTT(id){ hoi('Sửa cả đề nghị thì các chữ ký đã có 
   ghiTT(d,'Chọn sửa cả đề nghị – ký lại từ đầu'); luu(); dongNgan(); moLapTT(null,id); }); }
 function nhacTT(id){ const d=DN(id), b=buocHT(d); if(!b) return; baoTin([b.u],'tt',`${tenNg(S.me)} nhắc ký duyệt đề nghị ${d.so} – ${tien(d.soTien)}`,{k:'tt',id}); ghiTT(d,'Nhắc '+tenNg(b.u)); lamMoiTT(id); toast('Đã nhắc '+tenNg(b.u)); }
 function xoaTT(id){ hoi('Xoá bản nháp này?',()=>{ const tr=boThungRac('dntt',DN(id)); S.dntt=S.dntt.filter(d=>d.id!==id); luu(); dongNgan(); ve(); toastHoanTac('Đã xoá bản nháp',tr); }); }
+/* bản 249 (anh 15/12/2026 "thêm cả ba" – sau thu hồi công văn bản 247): người lập THU HỒI về nháp khi chưa ai khác ký / duyệt ⇒ sửa (người ký, nội dung, tệp) rồi trình lại.
+   Chữ ký của chính người lập bị bỏ (bản đã ký đánh dấu Đã huỷ), báo người đang được chờ. Máy chủ: chỉ kiểm chữ ký MỚI (kiemKy) – bỏ chữ ký không cần quyền thêm. */
+const duocThuHoiTT = d => !!d && d.status==='trinh' && d.nguoiTao===S.me && (d.luong||[]).every(b=>!b.ky||b.u===d.nguoiTao) && !!buocHT(d) && buocHT(d).u!==S.me;
+function thuHoiTT(id){ if(!duocThuHoiTT(DN(id))) return; hoi('Thu hồi đề nghị về nháp để sửa? Chữ ký của bạn trên bản đã trình sẽ bị huỷ, sửa xong ký & trình lại.', ()=>{ const d=DN(id); if(!duocThuHoiTT(d)) return;
+  const cho=buocHT(d).u; (d.luong||[]).forEach(b=>b.ky=null); d.buoc=0; d.tepKy=null; d.traLai=null; d.daBoSung=null; huyBanKy(d,null,'Người lập thu hồi để sửa'); d.status='nhap';
+  baoTin([cho],'tt',`${tenNg(S.me)} đã thu hồi đề nghị ${d.so||''} để sửa – không cần xử lý: ${d.noiDung}`,{k:'tt',id}); ghiTT(d,'Thu hồi về nháp để sửa'); lamMoiTT(id); toast('Đã thu hồi về nháp – bấm ✏️ Sửa, xong ký & trình lại'); }); }
 function huyTT(id){ hoiLyDo('Lý do huỷ đề nghị?', ly=>{ const d=DN(id); d.status='huy'; ghiTT(d,'Huỷ: '+ly); lamMoiTT(id); }); }
 function moChiTT(id){ const d=DN(id); hopNho(`<div class="hoi-noi"><b>${d.loai==='hu'?'Quyết toán tạm ứng':'Đánh dấu đã chi'} – ${esc(d.so)}</b><div>${esc(d.noiDung)} · <b>${tien(d.soTien)}</b></div></div>
     <label class="nhan-o">Hình thức</label><div class="hang" id="chi-cach">${['Chuyển khoản','Tiền mặt','Bù trừ tạm ứng'].map((k,i)=>`<button class="nut ${i===0?'chinh':''}" onclick="[...this.parentNode.children].forEach(b=>b.classList.remove('chinh'));this.classList.add('chinh')">${k}</button>`).join('')}</div>

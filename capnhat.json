@@ -117,6 +117,43 @@
  },
  "ban": [
   {
+   "ban": 249,
+   "ngay": "15/12/2026",
+   "tom": "Đề nghị thanh toán, Tờ trình, Đề xuất: người lập bấm ↩ Thu hồi để sửa khi chưa ai ký / duyệt.",
+   "muc": [
+    {
+     "l": "Thu hồi đề nghị thanh toán",
+     "k": "tt",
+     "t": "Đã ký & trình mà người kế tiếp chưa ký: người lập bấm ↩ Thu hồi để sửa ⇒ về nháp (chữ ký của mình bị huỷ), sửa rồi ký & trình lại.",
+     "anh": {
+      "tb": "Báo người đang được chờ"
+     },
+     "dl": "Không đổi dữ liệu; bản đã ký cũ đánh dấu Đã huỷ.",
+     "kt": "Lập → ký & trình → thu hồi → sửa → ký & trình lại."
+    },
+    {
+     "l": "Thu hồi tờ trình",
+     "k": "ttr",
+     "t": "Còn chờ ký ở đơn vị (lãnh đạo / trưởng phòng / góp ý), chưa ai ký: người soạn thu hồi về nháp để sửa. Đã lên Công ty thì phải xin trả lại.",
+     "anh": {
+      "tb": "Báo người đang được chờ"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Soạn → trình lãnh đạo ký → thu hồi → sửa → trình lại."
+    },
+    {
+     "l": "Thu hồi đề xuất",
+     "k": "dx",
+     "t": "Đã gửi mà người duyệt đầu chưa cho ý kiến: người đề xuất thu hồi về nháp, sửa người duyệt / nội dung rồi gửi lại.",
+     "anh": {
+      "tb": "Báo người đang được chờ"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Tạo → gửi duyệt → thu hồi → sửa → gửi lại."
+    }
+   ]
+  },
+  {
    "ban": 248,
    "ngay": "15/12/2026",
    "tom": "Biểu tượng app mới: ô xanh Phú Tài, chữ PHU TAI trắng – vàng, dễ nhìn trên thanh tác vụ tối.",

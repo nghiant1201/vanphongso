@@ -44,7 +44,7 @@
    "ic": "🆕",
    "tieu": "Cập nhật ngày 15/12/2026 (bản 238 – 248)",
    "tom": "Tóm tắt thay đổi trong ngày; chi tiết xem bài tương ứng.",
-   "buoc": [
+   "buoc": ["**Thu hồi để sửa (bản 249):** **Đề nghị thanh toán, Tờ trình, Đề xuất** – đã trình / gửi mà **chưa ai ký hay duyệt**, người lập mở ra bấm **↩ Thu hồi để sửa** ⇒ về nháp, sửa rồi trình lại.", 
     "**Biểu tượng app mới (bản 248):** biểu tượng trên thanh tác vụ, màn hình chính điện thoại / iPad đổi sang **ô xanh Phú Tài, chữ PHU TAI trắng – vàng**, thay ô trắng cũ khó nhìn trên nền tối. Máy đã cài app: biểu tượng tự đổi sau vài lần mở app (có khi tới 1 ngày); muốn đổi ngay thì gỡ app rồi cài lại. Xem bài **📲 Cài app ra màn hình chính**.",
     "**Chọn nhầm người ký (bản 247):** văn bản đã trình mà **chưa ký**, người soạn mở văn bản bấm **↩ Thu hồi để sửa** ⇒ về nháp, bấm **✏️ Sửa** đổi người ký / nội dung / tệp rồi **trình lại**.",
     "**Hàng tab đứng yên (bản 246):** ở Hướng dẫn, KPI, Quản trị, Đề xuất – vuốt hàng tab sang xem tab khác **không còn bị kéo ngược** khi có tin mới.",
@@ -448,6 +448,7 @@
     "dexuat"
    ],
    "buoc": [
+    "**Chọn nhầm người duyệt / cần sửa khi đã gửi:** người duyệt chưa cho ý kiến thì bấm **↩ Thu hồi để sửa** ⇒ về nháp ⇒ sửa ⇒ gửi lại.",
     "**Đề nghị, Đề xuất → ＋ Tạo đề xuất** → chọn loại (ô tìm).",
     "**Luồng duyệt** hiện ngay đầu hộp (ai duyệt, ai thực hiện) – đổi loại là luồng đổi theo. Điền thông tin hoặc **tải file đề nghị** ở khối Hồ sơ đính kèm (có file thì chỉ cần tên đề xuất).",
     "Có PDF ⇒ **✅ Ký & gửi duyệt** (ký lên PDF) hoặc **📨 Gửi không ký** nếu file đã ký sẵn.",
@@ -469,6 +470,7 @@
     "thanhtoan"
    ],
    "buoc": [
+    "**Chọn nhầm người / cần sửa khi đã trình:** người kế tiếp chưa ký thì bấm **↩ Thu hồi để sửa** ⇒ về nháp ⇒ **✏️ Sửa** ⇒ ký & trình lại.",
     "**Luồng duyệt** hiện ngay đầu hộp **＋ Lập đề nghị** (ai ký, theo thứ tự) và tự đổi khi gõ số tiền. Mở một đề nghị đã trình: chuỗi luồng ở ngay dưới tên — **✓** đã ký, **⏳** đang giữ hồ sơ; bấm **Xem ý kiến, chữ ký** để xem chi tiết từng người. Điện thoại: vuốt ngang hàng luồng.",
     "Trong danh sách: thanh bước dưới mỗi đề nghị; hàng **Đang ở bước** ở đầu trang bấm để lọc.",
     "**Tải mẫu Word** (05-TT, 03-TT, 04-TT) trong hộp lập → hoàn chỉnh → **Lưu thành PDF** → tải PDF lên.",
@@ -509,6 +511,7 @@
     "totrinh"
    ],
    "buoc": [
+    "**Chọn nhầm người / cần sửa khi đã trình:** còn chờ ký ở đơn vị mà chưa ai ký thì bấm **↩ Thu hồi để sửa**; đã lên Công ty thì xin trả lại.",
     "**Tờ trình → ＋ Soạn tờ trình** → chọn **Trình TGĐ** hoặc **Trình Chủ tịch HĐQT**. **Luồng duyệt** hiện ngay đầu hộp, đổi người ký / phòng chủ trì là cập nhật. Tải **PDF** tờ trình (+ dự thảo quyết định) ở khối Hồ sơ đính kèm.",
     "Đơn vị: lãnh đạo đơn vị ký → **phòng tham mưu** cho ý kiến → TGĐ. Phòng ban Cơ quan Công ty: trưởng phòng ký → thẳng TGĐ.",
     "Mở tờ trình: luồng ở đầu (✓ đã ký · ⏳ đang chờ), bấm **Xem ý kiến, chữ ký** để xem chi tiết. Mỗi cấp **Ký** hoặc **Trả lại** (về cấp trước bất kỳ).",
