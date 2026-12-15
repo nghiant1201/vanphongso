@@ -117,6 +117,24 @@
  },
  "ban": [
   {
+   "ban": 258,
+   "ngay": "15/12/2026",
+   "tom": "Công văn, tờ trình, đề nghị thanh toán: trình ký bắt buộc có file PDF – máy chủ cũng kiểm.",
+   "muc": [
+    {
+     "l": "Trình ký bắt buộc PDF",
+     "k": "tt",
+     "t": "Đề nghị thanh toán phải có PDF giấy đề nghị, tờ trình phải có PDF tờ trình, công văn phải có PDF dự thảo mới trình ký được. Ngoài app đã chặn, nay máy chủ cũng từ chối (máy cũ / bản app cũ không lách được).",
+     "anh": {
+      "ttr": "Trình tờ trình phải có PDF",
+      "cv": "Giữ chặn từ bản 143"
+     },
+     "dl": "Không đổi dữ liệu; hồ sơ đang trình giữ nguyên.",
+     "kt": "Trình đề nghị / tờ trình không có PDF ⇒ báo cần đính kèm PDF."
+    }
+   ]
+  },
+  {
    "ban": 257,
    "ngay": "15/12/2026",
    "tom": "Màn ký chỉ ký trên file PDF – bỏ trang văn bản mẫu; chưa có PDF thì báo chưa có file trình ký.",

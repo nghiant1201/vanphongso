@@ -315,6 +315,13 @@ function hanhDongTT(d){ const h=[], me=S.me, b=buocHT(d), laND=d.nguoiTao===me;
   return h.length?`<div class="cv-viec"><h3>Việc của bạn</h3>${h.join('<div class="cach"></div>')}</div>`:''; }
 
 /* ---------- THAO TÁC ---------- */
+/* bản 258 (anh 15/12/2026: "tất cả từ công văn, tờ trình, đề nghị nếu luồng phải ký thì phải up file pdf"): MÁY CHỦ cũng chặn – chuyển sang
+   'trinh' (trình ký) mà chưa có PDF giấy đề nghị / PDF tờ trình ⇒ từ chối (công văn đã chặn từ bản 143 ở loiGhiCV). Gọi từ loiTaoMuc. */
+function loiPdfTrinhVB(k,v,vc){ if(!v||typeof v!=='object'||v.status!=='trinh') return ''; if(vc&&typeof vc==='object'&&vc.status==='trinh') return '';
+  const f=v.files||{};
+  if(k==='dntt'&&!(f.deNghi||[]).some(laPdf)) return 'Cần đính kèm file PDF giấy đề nghị trước khi trình ký';
+  if(k==='ttr'&&!(f.toTrinh||[]).some(laPdf)) return 'Cần đính kèm file PDF tờ trình trước khi trình ký';
+  return ''; }
 function trinhTT(id){ const d=DN(id); if(!pdfTen(d.files.deNghi)){ toast('Cần tải file PDF giấy đề nghị'); return; }
   if(!d.so) d.so=`${soMoi(d.dv,'tt')}/ĐNTT-${d.dv}`; d.luong=luongTT(d); d.buoc=0; d.tepKy=null; kyTT(id); }
 async function kyTT(id){ const d=DN(id), b=d.luong[d.buoc]; if(!b||b.u!==S.me){ toast('Chưa tới lượt bạn ký'); return; }
