@@ -215,7 +215,8 @@ if(typeof document!=='undefined'&&document.addEventListener){ document.addEventL
 /* máy chủ chưa có chức năng đẩy (404) ⇒ 5 phút thử lại 1 lần: máy chủ cập nhật xong thì máy đang mở app tự đăng ký ở lần chạm kế tiếp */
 if(typeof setInterval!=='undefined'&&typeof document!=='undefined') setInterval(()=>{ if(DAY.khongCo&&!DAY.bat){ DAY.khongCo=false; DAY.daDK=false; } }, 300000);
 /* bấm thông báo ⇒ mở đúng mục: app đang mở nhận tin từ sw; app đang tắt thì sw mở ./?mo=… */
-if(typeof navigator!=='undefined'&&navigator.serviceWorker&&navigator.serviceWorker.addEventListener) navigator.serviceWorker.addEventListener('message', e=>{ const d=e.data&&e.data.mo; if(d&&typeof nguoiDN==='function'&&nguoiDN()) try{ diToi(d); }catch(x){} });
+if(typeof navigator!=='undefined'&&navigator.serviceWorker&&navigator.serviceWorker.addEventListener) navigator.serviceWorker.addEventListener('message', e=>{ if(e.data&&e.data.demTB){ [800,3000,8000].forEach(t=>setTimeout(capHuyHieuTB,t)); return; }   /* bản 264: sw nhờ đếm lại số đỏ */
+  const d=e.data&&e.data.mo; if(d&&typeof nguoiDN==='function'&&nguoiDN()) try{ diToi(d); }catch(x){} });
 (function moTuThongBaoTB(){ if(typeof location==='undefined'||typeof history==='undefined') return; let d=null; try{ const q=new URLSearchParams(location.search).get('mo'); if(q) d=JSON.parse(q); }catch(e){} if(!d) return;
   history.replaceState(null,'',location.pathname+location.hash); let lan=0; const t=setInterval(()=>{ lan++; if(typeof nguoiDN==='function'&&nguoiDN()&&typeof diToi==='function'){ clearInterval(t); setTimeout(()=>{ try{ diToi(d); }catch(e){} },300); } else if(lan>60) clearInterval(t); },500); })();
 /* khối trong ⚙️ Cài đặt thông báo */

@@ -1,5 +1,5 @@
 /* Lưu sẵn giao diện để mở nhanh, mở được khi mạng chập chờn. */
-const BAN = 'vps-banmau-263';
+const BAN = 'vps-banmau-264';
 const TEP = ['./','index.html','style.css','data.js','app.js','kpi.js','chat.js','congvan.js','thongbao.js','kyso.js','kho.js','taikhoan.js','hieuluc.js','bangtin.js','lich.js','thuky.js','nghi.js','dexuat.js','maudenghi.js','taitep.js','thanhtoan.js','totrinh.js','luongvb.js','capnhat.js','capnhat.json','dangnhap.js','trolyai.js','ptb.js','ptb.svg','anhdaidien.js','huongdan.js','huongdan.json','thungrac.js','dongbo.js','manifest.json','icon-192.png','icon-512.png','icon-180.png','icon-maskable-512.png','logo-phutai.png','logo-phutai-toi.png','xem.html'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(BAN).then(c => c.addAll(TEP))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== BAN).map(k => caches.delete(k))))); self.clients.claim(); });
@@ -9,9 +9,13 @@ self.addEventListener('fetch', e => { if(new URL(e.request.url).pathname.include
 /* bản 104: THÔNG BÁO ĐẨY từ máy chủ (Web Push) – hiện ra màn hình khoá kể cả khi đã tắt app; số đỏ trên biểu tượng app */
 self.addEventListener('push', e => { let d = {}; try{ d = e.data ? e.data.json() : {}; }catch(x){ d = {noi: e.data ? e.data.text() : ''}; }
   const tag = d.di ? JSON.stringify(d.di).slice(0, 120) : 'vps';
-  e.waitUntil(Promise.all([
-    self.registration.showNotification(d.tieu || 'Văn phòng số', {body: d.noi || 'Bạn có thông báo mới', icon: 'icon-192.png', badge: 'icon-192.png', tag, renotify: true, data: {di: d.di || null}}),
-    (d.so != null && self.navigator && self.navigator.setAppBadge) ? self.navigator.setAppBadge(d.so).catch(() => {}) : null ])); });
+  /* bản 264 (anh 15/12/2026: "sao lâu lâu hiện 3 thông báo … trong khi ko có"): app còn đang mở trên màn hình (dù cửa sổ không được chọn) thì
+     app tự đánh dấu đã đọc tin đang xem – số máy chủ gửi kèm có thể đã cũ ⇒ KHÔNG đặt số theo máy chủ, nhờ app tự đếm lại theo quả chuông. */
+  e.waitUntil(clients.matchAll({type:'window', includeUncontrolled:true}).then(ws => { const mo = ws.filter(w => w.visibilityState === 'visible');
+    mo.forEach(w => { try{ w.postMessage({demTB: 1}); }catch(x){} });
+    return Promise.all([
+      self.registration.showNotification(d.tieu || 'Văn phòng số', {body: d.noi || 'Bạn có thông báo mới', icon: 'icon-192.png', badge: 'icon-192.png', tag, renotify: true, data: {di: d.di || null}}),
+      (!mo.length && d.so != null && self.navigator && self.navigator.setAppBadge) ? self.navigator.setAppBadge(d.so).catch(() => {}) : null ]); })); });
 /* bấm thông báo ⇒ mở app đúng mục (công văn, đề xuất, tin chat…) */
 self.addEventListener('notificationclick', e => { e.notification.close(); const di = e.notification.data && e.notification.data.di;
   e.waitUntil(clients.matchAll({type:'window', includeUncontrolled:true}).then(ws => {

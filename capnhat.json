@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 264,
+   "ngay": "15/12/2026",
+   "tom": "Sửa số đỏ trên biểu tượng app thỉnh thoảng hiện (vd 3) khi quả chuông không có thông báo.",
+   "muc": [
+    {
+     "l": "Số đỏ biểu tượng app khớp quả chuông",
+     "k": "tb",
+     "t": "App đang mở trên màn hình (kể cả khi đang làm cửa sổ khác) mà có thông báo đẩy ⇒ không lấy số máy chủ gửi kèm (có thể đã cũ vì app vừa tự đánh dấu đã đọc tin đang xem) mà app tự đếm lại theo quả chuông.",
+     "anh": {
+      "chat": "Tin trong kênh đang mở không còn làm treo số đỏ"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Mở app ở kênh chat, chuyển sang cửa sổ khác, người khác nhắn vào kênh ⇒ số đỏ trên thanh tác vụ về đúng số trên quả chuông sau vài giây."
+    }
+   ]
+  },
+  {
    "ban": 263,
    "ngay": "15/12/2026",
    "tom": "Ký nhiều trang: vị trí chữ ký riêng từng trang, trang đã chốt bị khoá, ký nháy kéo được từng trang.",
