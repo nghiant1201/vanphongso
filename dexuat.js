@@ -291,7 +291,7 @@ function moDX(id){ const d=DXr(id); if(!d) return; if(!thayDX(d)){ toast('Anh/ch
     </div>
     <h3 id="dx-luong-ct">Người duyệt</h3>${ky||'<div>Không cần duyệt.</div>'}
     ${['xong','tuchoi','huy'].includes(d.status)||d.status==='duyet'?`<div class="kiem" style="margin-top:10px">🔒 Đề xuất ${TT_DX[d.status][0].toLowerCase()} – không sửa được.</div>`:''}
-    <h3>Nhật ký</h3>${(d.log||[]).slice().reverse().map(x=>`<div class="nhat-ky">${gioVN(x.at)} · <b>${esc(tenNg(x.u))}</b>: ${esc(x.t)}</div>`).join('')}</div>`); setTimeout(cuonLuongTT,60); }
+    ${typeof htmlTDVB==='function'?htmlTDVB('dx',d):''}<h3>Nhật ký</h3>${(d.log||[]).slice().reverse().map(x=>`<div class="nhat-ky">${gioVN(x.at)} · <b>${esc(tenNg(x.u))}</b>: ${esc(x.t)}</div>`).join('')}</div>`); setTimeout(cuonLuongTT,60); }
 function lamMoiDX(id){ luu(); ve(); if($('#hop')) moDX(id); }
 function dongYDX(id){ const d=DXr(id), b=d&&buocDX(d); if(!b||b.u!==S.me){ toast('Chưa tới lượt bạn duyệt'); return; }
   hopNho(`<div class="hoi-noi"><b>✔ Đồng ý đề xuất “${esc(d.tieuDe)}”</b></div><textarea id="dx-yk" class="o-lon" rows="2" style="width:100%" placeholder="Ý kiến (không bắt buộc)"></textarea>

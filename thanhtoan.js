@@ -281,7 +281,7 @@ function moTT(id){ const d=DN(id); if(!d) return; docTBTheo(x=>x.k==='tt'&&x.id=
       <h3 style="margin-top:14px">File đề nghị</h3>${(f.deNghi||[]).map(tepHtml).join('')||'<div>Không có.</div>'}
       ${dsBanKy(f.daKy)}
       <h3 style="margin-top:14px">Chứng từ kèm</h3>${(f.chungTu||[]).map(tepHtml).join('')||'<div>Không có.</div>'}
-      <h3 style="margin-top:14px">Nhật ký</h3><div class="nhat-ky-cv">${d.log.map(l=>`<div>${gioVN(l.at)} · <b>${esc(tenNg(l.u))}</b>: ${esc(l.t)}</div>`).join('')}</div></div>`); setTimeout(cuonLuongTT,60); }
+      ${typeof htmlTDVB==='function'?htmlTDVB('dntt',d):''}<h3 style="margin-top:14px">Nhật ký</h3><div class="nhat-ky-cv">${d.log.map(l=>`<div>${gioVN(l.at)} · <b>${esc(tenNg(l.u))}</b>: ${esc(l.t)}</div>`).join('')}</div></div>`); setTimeout(cuonLuongTT,60); }
 /* bản 118: điện thoại – hàng luồng vuốt ngang, tự cuộn tới người đang giữ hồ sơ */
 function cuonLuongTT(){ document.querySelectorAll('.lb-ds').forEach(ds=>{ const a=ds.querySelector('.lb.dang')||ds.querySelector('.lb.thieu'); if(a&&ds.scrollWidth>ds.clientWidth) ds.scrollLeft=a.offsetLeft-ds.offsetLeft-(ds.clientWidth-a.offsetWidth)/2; }); }
 function chenhHU(d,tu){ const truoc=Math.max(0,(+tu.soTien||0)-daQTTU(tu,d.id)-daNopTU(tu)), c=(+d.soTien||0)-truoc; if(!c) return `<div class="ghi-chu">Số hoàn ứng bằng số còn nợ tạm ứng (${tien(truoc)}).</div>`;

@@ -42,9 +42,9 @@
    "id": "moi-1512",
    "tab": "moi",
    "ic": "🆕",
-   "tieu": "Cập nhật ngày 15/12/2026 (bản 238 – 264)",
+   "tieu": "Cập nhật ngày 15/12/2026 (bản 238 – 265)",
    "tom": "Tóm tắt thay đổi trong ngày; chi tiết xem bài tương ứng.",
-   "buoc": ["**Số đỏ trên biểu tượng app (bản 264):** luôn theo số trên **quả chuông 🔔** – app đang mở thì tự đếm lại, không còn treo số (vd 3) khi chuông không có gì.", "**Ký nháy giữ người soạn (bản 262):** bước **✒️ Ký nháy** (vd Trưởng phòng của người soạn) mà người soạn chính là trưởng phòng ⇒ bấm **Trình** là tự ký nháy luôn, không bỏ bước. Góp ý / Thẩm định / Duyệt vẫn bỏ người soạn.", "**Người soạn ký nháy (bản 261):** Quản trị → **Luồng văn bản** → thêm bước, **Ai làm = Người soạn**, kiểu **✒️ Ký nháy**. Người soạn bấm **Trình** là màn ký nháy mở ngay, ký xong mới chuyển người kế tiếp.", "**Thu hồi tới khi duyệt cuối (bản 260):** **công văn, tờ trình, đề nghị thanh toán, đề xuất** – chưa được duyệt cuối thì người soạn luôn bấm được **↩ Thu hồi để sửa** (tờ trình kể cả khi đã lên Công ty). Chữ ký / ý kiến đã có bị huỷ, app hỏi lại trước và báo cho những người đó.", "**Ký nhiều trang (bản 259, sửa bản 263):** PDF nhiều trang – mỗi trang 1 vị trí riêng. Kéo chữ ký tới chỗ ký ⇒ **🔒 Chốt ký trang này** (trang đó khoá, muốn sửa bấm **🔓 Đặt lại trang này**) ⇒ ‹ › sang trang khác, chữ ký về vị trí mặc định, đặt tiếp. Tick **Ký nháy các trang còn lại** ⇒ mỗi trang còn lại có 1 chữ ký nhỏ góc dưới phải; mở từng trang kéo tới chỗ cần nháy – kéo trang nào chỉ đổi trang đó. Bấm số trang để xem nhanh. Bấm **Ký** là đóng tất cả vào PDF; chỉ ký 1 trang thì đặt xong bấm **Ký** luôn.", "**Trình ký phải có PDF (bản 258):** **công văn, tờ trình, đề nghị thanh toán** – chưa đính kèm file PDF thì **không trình ký được** (máy chủ cũng kiểm). Đề xuất có PDF thì ký trên PDF, không có PDF thì chỉ ghi nhận đồng ý trên app.", "**Chỉ ký trên PDF (bản 257):** màn ký **không còn trang văn bản mẫu** – văn bản chưa đính kèm PDF thì báo **Chưa có file trình ký**, người ký bấm **↩ Trả lại** để người soạn đính kèm.", 
+   "buoc": ["**💬 Trao đổi trong văn bản (bản 265):** mở công văn / tờ trình / đề nghị / đề xuất ⇒ mục **💬 Trao đổi** cuối văn bản – nhắn như trao đổi trong việc, mọi người trong luồng được báo.", "**↩ Huỷ ký để sửa (bản 265):** công văn đã ký mà văn thư **chưa cấp số** ⇒ người ký hoặc người soạn bấm **↩ Huỷ ký để sửa** ⇒ về nháp, sửa, trình ký lại. Đã cấp số thì ban hành văn bản thay thế.", "**Số đỏ trên biểu tượng app (bản 264):** luôn theo số trên **quả chuông 🔔** – app đang mở thì tự đếm lại, không còn treo số (vd 3) khi chuông không có gì.", "**Ký nháy giữ người soạn (bản 262):** bước **✒️ Ký nháy** (vd Trưởng phòng của người soạn) mà người soạn chính là trưởng phòng ⇒ bấm **Trình** là tự ký nháy luôn, không bỏ bước. Góp ý / Thẩm định / Duyệt vẫn bỏ người soạn.", "**Người soạn ký nháy (bản 261):** Quản trị → **Luồng văn bản** → thêm bước, **Ai làm = Người soạn**, kiểu **✒️ Ký nháy**. Người soạn bấm **Trình** là màn ký nháy mở ngay, ký xong mới chuyển người kế tiếp.", "**Thu hồi tới khi duyệt cuối (bản 260):** **công văn, tờ trình, đề nghị thanh toán, đề xuất** – chưa được duyệt cuối thì người soạn luôn bấm được **↩ Thu hồi để sửa** (tờ trình kể cả khi đã lên Công ty). Chữ ký / ý kiến đã có bị huỷ, app hỏi lại trước và báo cho những người đó.", "**Ký nhiều trang (bản 259, sửa bản 263):** PDF nhiều trang – mỗi trang 1 vị trí riêng. Kéo chữ ký tới chỗ ký ⇒ **🔒 Chốt ký trang này** (trang đó khoá, muốn sửa bấm **🔓 Đặt lại trang này**) ⇒ ‹ › sang trang khác, chữ ký về vị trí mặc định, đặt tiếp. Tick **Ký nháy các trang còn lại** ⇒ mỗi trang còn lại có 1 chữ ký nhỏ góc dưới phải; mở từng trang kéo tới chỗ cần nháy – kéo trang nào chỉ đổi trang đó. Bấm số trang để xem nhanh. Bấm **Ký** là đóng tất cả vào PDF; chỉ ký 1 trang thì đặt xong bấm **Ký** luôn.", "**Trình ký phải có PDF (bản 258):** **công văn, tờ trình, đề nghị thanh toán** – chưa đính kèm file PDF thì **không trình ký được** (máy chủ cũng kiểm). Đề xuất có PDF thì ký trên PDF, không có PDF thì chỉ ghi nhận đồng ý trên app.", "**Chỉ ký trên PDF (bản 257):** màn ký **không còn trang văn bản mẫu** – văn bản chưa đính kèm PDF thì báo **Chưa có file trình ký**, người ký bấm **↩ Trả lại** để người soạn đính kèm.", 
     "**Biểu tượng nền trắng bo góc mềm (bản 256):** biểu tượng app nay là **ô trắng bo góc mềm** (kiểu biểu tượng iPhone) có viền mảnh, **logo Phú Tài màu gốc** to và rõ hơn – đọc được chữ PHU TAI cả ở cỡ thanh tác vụ. Thay bản nền tối 248 – 254. Máy đã cài: gỡ app cài lại để thấy ngay. Xem bài **📲 Cài app ra màn hình chính**.",
     "**Biểu tượng nền trong suốt (bản 254):** ô nền của biểu tượng app nay **trong suốt hơn** (chỉ còn đục 35%), logo trắng như trên trang **phutai.com.vn**, hoà vào thanh tác vụ. iPhone / iPad vẫn nền đặc (hệ điều hành không cho biểu tượng trong suốt). Máy đã cài: gỡ app cài lại để thấy ngay. Xem bài **📲 Cài app ra màn hình chính**.",
     "**Số đỏ trên biểu tượng app đúng với chuông (bản 252):** số trên biểu tượng ở thanh tác vụ / màn hình chính nay luôn bằng số trên **🔔 quả chuông** – đọc hết thì số mất ngay. Mở app thì các thông báo hệ thống cũ còn treo trong trung tâm thông báo Windows / điện thoại tự đóng. Xem bài **🔕 Không nhận được thông báo**.",
@@ -411,7 +411,7 @@
    "man": [
     "congvan"
    ],
-   "buoc": [
+   "buoc": ["**💬 Trao đổi:** cuối mỗi công văn có mục Trao đổi – hỏi / góp ý ngay trong văn bản. Đã ký mà phát hiện sai khi **văn thư chưa cấp số** ⇒ người ký / người soạn bấm **↩ Huỷ ký để sửa**.", 
     "**Soạn:** Văn bản → nút **＋ Soạn văn bản** → chọn nội bộ / bên ngoài, loại, trích yếu, nơi nhận, tải **bản dự thảo PDF** (bắt buộc – thiếu PDF app không cho trình) → **Trình ký**.",
     "**Chọn nhầm người ký / cần sửa khi đã trình:** chưa ký thì người soạn mở văn bản bấm **↩ Thu hồi để sửa** ⇒ về nháp ⇒ **✏️ Sửa** ⇒ trình lại.",
     "**Lãnh đạo ký:** mở văn bản → **Ký** → đặt chữ ký lên PDF – nhiều trang thì **＋ Ký cả trang này** / tick **Ký nháy các trang còn lại** (chỉ ký trên PDF – chưa có PDF thì app báo **Chưa có file trình ký**, bấm **↩ Trả lại**).",
@@ -451,7 +451,7 @@
    "man": [
     "dexuat"
    ],
-   "buoc": [
+   "buoc": ["**💬 Trao đổi:** cuối mỗi đề xuất có mục Trao đổi để hỏi / bổ sung thông tin với người duyệt.", 
     "**Chọn nhầm người duyệt / cần sửa khi đã gửi:** chưa duyệt xong thì bấm **↩ Thu hồi để sửa** ⇒ về nháp ⇒ sửa ⇒ gửi lại (ý kiến đã có bị huỷ).",
     "**Đề nghị, Đề xuất → ＋ Tạo đề xuất** → chọn loại (ô tìm).",
     "**Luồng duyệt** hiện ngay đầu hộp (ai duyệt, ai thực hiện) – đổi loại là luồng đổi theo. Điền thông tin hoặc **tải file đề nghị** ở khối Hồ sơ đính kèm (có file thì chỉ cần tên đề xuất).",
@@ -473,7 +473,7 @@
    "man": [
     "thanhtoan"
    ],
-   "buoc": [
+   "buoc": ["**💬 Trao đổi:** cuối mỗi đề nghị có mục Trao đổi để hỏi / bổ sung thông tin với người duyệt.", 
     "**Chọn nhầm người / cần sửa khi đã trình:** chưa duyệt đủ thì bấm **↩ Thu hồi để sửa** ⇒ về nháp ⇒ **✏️ Sửa** ⇒ ký & trình lại (chữ ký đã có bị huỷ).",
     "**Luồng duyệt** hiện ngay đầu hộp **＋ Lập đề nghị** (ai ký, theo thứ tự) và tự đổi khi gõ số tiền. Mở một đề nghị đã trình: chuỗi luồng ở ngay dưới tên — **✓** đã ký, **⏳** đang giữ hồ sơ; bấm **Xem ý kiến, chữ ký** để xem chi tiết từng người. Điện thoại: vuốt ngang hàng luồng.",
     "Trong danh sách: thanh bước dưới mỗi đề nghị; hàng **Đang ở bước** ở đầu trang bấm để lọc.",
@@ -514,7 +514,7 @@
    "man": [
     "totrinh"
    ],
-   "buoc": [
+   "buoc": ["**💬 Trao đổi:** cuối mỗi tờ trình có mục Trao đổi – người trong luồng nhắn với nhau ngay trong tờ trình, ai cũng được báo.", 
     "**Chọn nhầm người / cần sửa khi đã trình:** chưa ký duyệt quyết định thì bấm **↩ Thu hồi để sửa** (kể cả khi đã lên Công ty); chữ ký / ý kiến đã có bị huỷ.",
     "**Tờ trình → ＋ Soạn tờ trình** → chọn **Trình TGĐ** hoặc **Trình Chủ tịch HĐQT**. **Luồng duyệt** hiện ngay đầu hộp, đổi người ký / phòng chủ trì là cập nhật. Tải **PDF** tờ trình (+ dự thảo quyết định) ở khối Hồ sơ đính kèm.",
     "Đơn vị: lãnh đạo đơn vị ký → **phòng tham mưu** cho ý kiến → TGĐ. Phòng ban Cơ quan Công ty: trưởng phòng ký → thẳng TGĐ.",

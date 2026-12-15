@@ -117,6 +117,36 @@
  },
  "ban": [
   {
+   "ban": 265,
+   "ngay": "15/12/2026",
+   "tom": "💬 Trao đổi riêng trong từng công văn, tờ trình, đề nghị, đề xuất; người ký / người soạn ↩ Huỷ ký để sửa khi văn thư chưa cấp số.",
+   "muc": [
+    {
+     "l": "💬 Trao đổi trong văn bản",
+     "k": "ttr",
+     "t": "Mỗi công văn / tờ trình / đề nghị thanh toán / đề xuất có mục 💬 Trao đổi (giống trao đổi trong việc): ai xem được văn bản thì đọc và nhắn được; gửi ⇒ báo người trong luồng và người đã trao đổi. Không sửa / xoá được tin đã gửi.",
+     "anh": {
+      "cv": "Trao đổi trong công văn",
+      "tt": "Trao đổi trong đề nghị thanh toán",
+      "dx": "Trao đổi trong đề xuất",
+      "tb": "Thông báo 💬 khi có trao đổi mới"
+     },
+     "dl": "Văn bản thêm trường traoDoi [{u,t,at}]; dữ liệu cũ không đổi.",
+     "kt": "Mở tờ trình đang trình ⇒ nhắn ở 💬 Trao đổi ⇒ người ký, người soạn nhận thông báo, mở ra thấy tin."
+    },
+    {
+     "l": "↩ Huỷ ký để sửa",
+     "k": "cv",
+     "t": "Công văn đã ký, đang chờ văn thư cấp số: người ký hoặc người soạn bấm ↩ Huỷ ký để sửa (ghi lý do) ⇒ về nháp, chữ ký bị huỷ, báo văn thư; sửa xong trình ký lại. Đã cấp số / ban hành thì ban hành văn bản thay thế.",
+     "anh": {
+      "cv": "Không phải nhờ văn thư trả lại"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "TGĐ ký xong ⇒ thấy sai ⇒ Huỷ ký để sửa ⇒ văn bản về nháp, văn thư không còn thấy ở Chờ cấp số."
+    }
+   ]
+  },
+  {
    "ban": 264,
    "ngay": "15/12/2026",
    "tom": "Sửa số đỏ trên biểu tượng app thỉnh thoảng hiện (vd 3) khi quả chuông không có thông báo.",

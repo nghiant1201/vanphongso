@@ -421,3 +421,28 @@ try{ napLoaiVB(); }catch(e){}
 /* nạp lại loại văn bản thêm (đồng bộ từ máy khác) trước mỗi lần vẽ */
 if(typeof ve==='function'){ const _veLVB=ve; ve=function(){ try{ napLoaiVB(); }catch(e){} return _veLVB.apply(this,arguments); }; }
 if(typeof TRANG==='object') TRANG.luongvb = {ten:'Luồng văn bản', fn:()=>trangLuongVB()};
+
+/* ---------- bản 265 (anh 15/12/2026: "thêm phần chat trong mọi luồng văn bản tờ trình – giống như luồng công việc, luồng vb cũng có chat riêng
+   cho từng tờ trình"): 💬 TRAO ĐỔI ngay trong từng công văn / tờ trình / đề nghị thanh toán / đề xuất. Lưu trong chính văn bản: d.traoDoi=[{u,t,at}]
+   ⇒ ai xem được văn bản thì thấy trao đổi (đúng quyền xem của văn bản, máy chủ lọc); máy chủ chỉ cho THÊM, mỗi người chỉ thêm tin của mình.
+   Gửi ⇒ báo người trong luồng + người đã trao đổi (ai còn xem được văn bản). ---------- */
+const TD_VB = {
+  cv:  {tb:'cv', lay:id=>CVv(id), thay:(d,u)=>thayCV(d,u),  ten:d=>d.trich,   lm:id=>lamMoiCV(id)},
+  ttr: {tb:'tr', lay:id=>TR(id),  thay:(d,u)=>thayTTr(d,u), ten:d=>d.trich,   lm:id=>lamMoiTTr(id)},
+  dntt:{tb:'tt', lay:id=>DN(id),  thay:(d,u)=>thayTT(d,u),  ten:d=>d.noiDung, lm:id=>lamMoiTT(id)},
+  dx:  {tb:'dx', lay:id=>DXr(id), thay:(d,u)=>thayDX(d,u),  ten:d=>d.tieuDe,  lm:id=>lamMoiDX(id)} };
+function nguoiTDVB(k,d){ const a=[d.nguoiTao,d.nguoiSoan,d.nguoiKy];
+  if(k==='cv') (d.luongTr||[]).forEach(b=>a.push(...(b.ds||[])));
+  if(k==='ttr') (d.luong||[]).forEach(b=>a.push(b.vai==='tm'?(O(b.org)||{}).head:b.u));
+  if(k==='dntt') (d.luong||[]).forEach(b=>a.push(b.u));
+  if(k==='dx'){ (d.duyet||[]).forEach(b=>a.push(b.u)); a.push(d.xuLy); }
+  return a; }
+function htmlTDVB(k,d){ if(!d||(d.status==='nhap'&&!(d.traoDoi||[]).length)) return ''; const ds=d.traoDoi||[];
+  return `<h3 style="margin-top:14px">💬 Trao đổi (${ds.length})</h3>${ds.map(c=>`<div class="binh-luan"><span class="ai">${esc(tenNg(c.u))}</span> · ${gioVN(c.at)}<div class="td-noi">${esc(c.t)}</div></div>`).join('')||'<div>Chưa có trao đổi. Nhắn ở đây – mọi người trong luồng văn bản đều thấy và được báo.</div>'}
+    <div class="hang o-bl" style="margin:8px 0 14px"><input id="td-vb" autocomplete="off" maxlength="2000" placeholder="Viết trao đổi về văn bản này…" style="flex:1;min-width:0;border:1px solid var(--vien);border-radius:6px;padding:6px 8px" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();guiTDVB('${k}','${d.id}')}"><button class="nut chinh" onclick="guiTDVB('${k}','${d.id}')">Gửi</button></div>`; }
+function guiTDVB(k,id){ const o=$('#td-vb'), t=(o&&o.value||'').trim().slice(0,2000); if(!t) return; const x=TD_VB[k], d=x&&x.lay(id);
+  if(!d||!x.thay(d,S.me)){ toast('Bạn không xem được văn bản này'); return; }
+  d.traoDoi=(d.traoDoi||[]).concat([{u:S.me,t,at:bayGio()}]);
+  const ai=[...new Set([...nguoiTDVB(k,d), ...d.traoDoi.map(c=>c.u)])].filter(u=>u&&u!==S.me&&U(u)&&U(u).trangThai!=='khoa'&&x.thay(d,u));
+  if(ai.length) baoTin(ai,x.tb,`💬 ${tenNg(S.me)} trao đổi về “${String(x.ten(d)||'văn bản').slice(0,60)}”: ${t.slice(0,90)}`,{k:x.tb,id});
+  x.lm(id); setTimeout(()=>$('#td-vb')?.focus(),40); }

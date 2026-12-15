@@ -1730,3 +1730,4 @@ a.da-xem{color:inherit;text-decoration:underline dotted;cursor:pointer}
 .ghim-dau .ghim-xo{margin-left:auto}
 /* bản 240: ô chọn người thực hiện trong ô luồng đề xuất – không tràn khổ điện thoại */
 .lvb-nut select.lvb-them{margin-top:0;min-width:0;max-width:100%;width:auto} @media (max-width:700px){ .lvb-nut select.lvb-them{width:100%} }
+.td-noi{white-space:pre-wrap;word-break:break-word}
