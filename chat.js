@@ -253,7 +253,13 @@ function nguoiTatCaCT(ch){ const tru=a=>[...new Set(a)].filter(u=>u&&u!==S.me&&U
 const coTatCaCT = t => /@Tất cả(?![\p{L}\p{N}])/u.test(t||'');
 function chenTatCaCT(){ const o=$('#chat-o'); const vt=o.selectionStart; const truoc=o.value.slice(0,vt).replace(/@([^@\n]{0,25})$/,'@'+TEN_TAT_CA+' ');
   o.value=truoc+o.value.slice(vt); $('#goi-y-tag').classList.add('an'); o.focus(); o.setSelectionRange(truoc.length,truoc.length); }
-function goiYTag(o){ o.style.height='auto'; o.style.height=Math.min(140,o.scrollHeight)+'px';
+/* bản 245 (anh 15/12/2026: "đang chat nhưng bật xem 1 gì đó khác thì chữ trong ô chat bị mất"): bản nháp ô chat nhớ theo từng kênh, trên máy này
+   (localStorage riêng từng người, không lên máy chủ) – đổi kênh / sang trang khác / tải lại rồi quay về vẫn còn; gửi xong thì xoá. */
+const khoaNhapCT = () => 'vps_nhap_' + (S.me || '');
+function dsNhapCT(){ try{ return JSON.parse(localStorage.getItem(khoaNhapCT()) || '{}') || {}; }catch(e){ return {}; } }
+function luuNhapCT(ch, t){ if(!ch) return; const d = dsNhapCT(); if(t && t.trim()) d[ch] = t; else delete d[ch]; try{ localStorage.setItem(khoaNhapCT(), JSON.stringify(d)); }catch(e){} }
+function traNhapCT(){ const o = $('#chat-o'); if(!o || o.value) return; const t = dsNhapCT()[UI.chatKenh]; if(t){ o.value = t; o.style.height='auto'; o.style.height=Math.min(140,o.scrollHeight)+'px'; } }
+function goiYTag(o){ luuNhapCT(UI.chatKenh, o.value); o.style.height='auto'; o.style.height=Math.min(140,o.scrollHeight)+'px';
   const truoc=o.value.slice(0,o.selectionStart); const m=truoc.match(/@([^@\n]{0,25})$/); const hop=$('#goi-y-tag');
   if(!m){ hop.classList.add('an'); return; }
   const ds=thanhVienKenh(UI.chatKenh).filter(u=>u.id!==S.me&&khopTim(u.name+' '+u.title,m[1])).slice(0,7);
@@ -311,7 +317,7 @@ function nhoViTriDS(){ const b=$('.chat-ben'); if(!b||!b.offsetParent) return; c
   UI.dsTop={ben:b.scrollTop, trang:(document.scrollingElement||document.documentElement).scrollTop, than:document.body.scrollTop, nd:n?n.scrollTop:0}; }
 function traViTriDS(){ const b=$('.chat-ben'); if(!b||!b.offsetParent||!UI.dsTop) return; const v=UI.dsTop, n=$('#noidung');
   b.scrollTop=v.ben; (document.scrollingElement||document.documentElement).scrollTop=v.trang; document.body.scrollTop=v.than||0; if(n) n.scrollTop=v.nd; }
-function sauKhiVeChat(){ const ch=UI.chatKenh; if(innerWidth<=700 && UI.chatXem!=='tin') return; docTBTheo(x=>x.k==='chat'&&x.ch===ch); (S.daDoc[S.me]=S.daDoc[S.me]||{})[ch]=new Date().toISOString();
+function sauKhiVeChat(){ const ch=UI.chatKenh; traNhapCT(); if(innerWidth<=700 && UI.chatXem!=='tin') return; docTBTheo(x=>x.k==='chat'&&x.ch===ch); (S.daDoc[S.me]=S.daDoc[S.me]||{})[ch]=new Date().toISOString();
   S.msgs.forEach(m=>{ if(m.ch===ch&&m.u!==S.me&&thayTin(m)&&!m.seen.includes(S.me)) m.seen.push(S.me); }); luu();
   $('#menu').innerHTML=veMenu('chat');
   const box=$('#chat-tin'); if(!box) return; ganCuonCT(box,ch);
@@ -376,7 +382,7 @@ async function guiTin(boQuaTrung){ UI.chatXaDay=false;
   const tag=S.users.filter(u=>u.id!==S.me&&t.includes('@'+u.name)).map(u=>u.id);
   const mm={id:uid('m'),ch:UI.chatKenh,u:S.me,t,at:new Date().toISOString(),reply:UI.chatTraLoi,pin:false,chidao:null,seen:[],tag,files:tep};
   if(coTatCaCT(t)&&duocTatCaCT(UI.chatKenh)) mm.tatCa=1; S.msgs.push(mm); baoTinChat(mm); if(typeof guiChiaBMSauGui==='function') guiChiaBMSauGui(mm);   /* bản 159 */
-  UI.chatTraLoi=null; UI.chatTep=[]; UI.chatTag=[]; if(!luu()) return; ve(); setTimeout(()=>$('#chat-o')?.focus(),30); }
+  luuNhapCT(mm.ch,''); UI.chatTraLoi=null; UI.chatTep=[]; UI.chatTag=[]; if(!luu()) return; ve(); setTimeout(()=>$('#chat-o')?.focus(),30); }
 function nhacToi(ch){ const t=docLuc(ch); return S.msgs.some(m=>m.ch===ch&&m.u!==S.me&&m.at>t&&((m.tag||[]).includes(S.me)||m.tatCa)&&!m.seen.includes(S.me)); }
 /* ---------- gửi chỉ đạo ---------- */
 let CD=null;

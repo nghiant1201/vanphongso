@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 245,
+   "ngay": "15/12/2026",
+   "tom": "Chữ đang gõ trong ô chat không còn mất khi chuyển sang xem chỗ khác.",
+   "muc": [
+    {
+     "l": "Giữ bản nháp ô chat",
+     "k": "chat",
+     "t": "Đang gõ dở mà chuyển kênh, mở trang khác (Việc, Văn bản…) hay tải lại app, quay về kênh đó chữ vẫn còn. Nháp nhớ theo từng kênh, chỉ trên máy đang dùng; gửi xong tự xoá.",
+     "anh": {
+      "chat": "Không mất tin đang soạn"
+     },
+     "dl": "localStorage vps_nhap_<uid> (không lên máy chủ).",
+     "kt": "Gõ dở trong kênh A ⇒ mở Giao việc ⇒ quay lại Chat kênh A: chữ còn nguyên; gửi ⇒ ô trống."
+    }
+   ]
+  },
+  {
    "ban": 244,
    "ngay": "15/12/2026",
    "tom": "Điện thoại: phím Enter xuống hàng chắc chắn hơn (nhận diện thêm máy cảm ứng màn hẹp).",
