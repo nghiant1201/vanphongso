@@ -4,7 +4,7 @@
   "start_url": "./#homnay",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0f2b3d",
+  "background_color": "#ffffff",
   "theme_color": "#0f2b3d",
   "lang": "vi",
   "icons": [
