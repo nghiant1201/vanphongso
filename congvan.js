@@ -303,7 +303,9 @@ function moDongSo(id,n,f){ const c=CVv(id); UI.dsKieu=UI.dsKieu||'du'; const chu
     nutDat:'↖ Về chỗ số', viTri:{x:.09,y:.115}, nut:'Tiếp: ghi ngày ban hành ›', duoi:'_coso', pdfKho:f.kho, pdfTen:f.ten,
     xong:dat=>moDongNgay(id,n,dat)}, anhChu(chu()))); }
 /* bản 42: bước 2 – ghi "<địa danh>, ngày … tháng … năm …" (chữ nghiêng, NĐ30: ngày < 10 và tháng 1, 2 thêm số 0) */
-function chuNgayBH(d=new Date()){ const ng=d.getDate(), th=d.getMonth()+1; return `${S.diaDanh||'Bình Định'}, ngày ${ng<10?'0'+ng:ng} tháng ${th<3?'0'+th:th} năm ${d.getFullYear()}`; }
+/* bản 239 (anh 15/12/2026): Bình Định đã sáp nhập vào tỉnh Gia Lai – địa danh mặc định trên văn bản = Gia Lai, đổi được ở ⚙️ Quy tắc số (S.diaDanh) */
+const diaDanhVB = () => S.diaDanh || 'Gia Lai';
+function chuNgayBH(d=new Date()){ const ng=d.getDate(), th=d.getMonth()+1; return `${diaDanhVB()}, ngày ${ng<10?'0'+ng:ng} tháng ${th<3?'0'+th:th} năm ${d.getFullYear()}`; }
 /* bản 47: dò dòng ngày trong trang 1 của PDF (chữ thật, pdf.js) —
    đã có "ngày dd tháng mm năm yyyy" ⇒ đề nghị giữ ngày có sẵn; có dòng ngày còn trống ⇒ đặt vào đó;
    chưa có ⇒ tự đặt dưới "Độc lập – Tự do – Hạnh phúc". PDF quét (ảnh) không đọc được ⇒ để người dùng tự xem. */
@@ -440,7 +442,7 @@ function moVaoSo(){ const so=soDangXem(); VS={so,loai:'CV',noiGui:'',soGoc:'',ng
 function docVaoSo(){ ['noiGui','soGoc','ngayGoc','trich','hanTL','lanhDao','hlTu','hlDen','noiLuu','hanLuu','dienGiai'].forEach(k=>{ const e=$('#vs-'+k); if(e) VS[k]=e.value.trim(); }); }
 function veVaoSo(){ const o=(k,l,type='text',ph='')=>`<label class="nhan-o">${l}</label><input id="vs-${k}" type="${type}" class="o-nhap" value="${esc(VS[k])}" placeholder="${ph}">`;
   moHop(`<div class="dau"><h2 style="margin:0">📥 Vào sổ công văn đến – ${esc(O(VS.so).name)}</h2><button class="nut" style="margin-left:auto" onclick="dongHop()">Đóng</button></div><div class="than">
-    ${o('noiGui','Nơi gửi','text','Ví dụ: Sở Tài chính tỉnh Bình Định')}<div class="luoi luoi-2" style="gap:10px"><div>${o('soGoc','Số, ký hiệu','text','Ví dụ: 1234/STC-QLG')}</div><div>${o('ngayGoc','Ngày văn bản','date')}</div></div>
+    ${o('noiGui','Nơi gửi','text','Ví dụ: Sở Tài chính tỉnh Gia Lai')}<div class="luoi luoi-2" style="gap:10px"><div>${o('soGoc','Số, ký hiệu','text','Ví dụ: 1234/STC-QLG')}</div><div>${o('ngayGoc','Ngày văn bản','date')}</div></div>
     <label class="nhan-o">Loại văn bản</label><select class="o-nhap" onchange="docVaoSo();VS.loai=this.value">${(typeof napLoaiVB==='function'&&napLoaiVB(),Object.entries(LOAI_CV)).map(([k,t])=>`<option value="${esc(k)}" ${VS.loai===k?'selected':''}>${esc(t)}</option>`).join('')}</select>
     <label class="nhan-o">Trích yếu</label><textarea id="vs-trich" class="o-nhap" rows="2">${esc(VS.trich)}</textarea>
     <label class="nhan-o">Diễn giải <span style="font-weight:400">– tóm tắt, lưu ý khi trình lãnh đạo</span></label><textarea id="vs-dienGiai" class="o-nhap" rows="2" placeholder="Ví dụ: Yêu cầu nộp báo cáo trước 15/12, liên quan phòng Kế toán">${esc(VS.dienGiai)}</textarea>
@@ -537,7 +539,7 @@ function themVTMau(){ const t=bayGio();
 /* bản 41: ⚙️ Quy tắc số — ký hiệu theo loại văn bản (quản trị / văn thư Công ty) + số kế tiếp từng sổ (văn thư sổ đó / quản trị) */
 const suaMauSo = () => laQuanTri(toi())||laVTSo(S.me,'PT');
 function moQuyTacSo(){ const qt=laQuanTri(toi()), sm=suaMauSo(), dsS=dsSo().filter(o=>qt||laVTSo(S.me,o.id)), vd=so=>so==='PT'?'CNTT':'VP';
-  UI.qts=UI.qts||{mau:Object.assign({},S.kyHieuCV||{}), lai:soLaiNam(), dia:S.diaDanh||'Bình Định'};
+  UI.qts=UI.qts||{mau:Object.assign({},S.kyHieuCV||{}), lai:soLaiNam(), dia:diaDanhVB()};
   const xem=(k,m)=>esc(apMauSo(m||KH_MAC_DINH, soKe(soToi(),'di'), k, soToi(), vd(soToi())));
   moHop(`<div class="dau"><h2 style="margin:0">⚙️ Quy tắc số công văn đi</h2><button class="nut" style="margin-left:auto" onclick="UI.qts=null;dongHop()">Đóng</button></div><div class="than">
     <label class="nhan-o">1. Ký hiệu theo loại văn bản</label>
@@ -555,7 +557,7 @@ function moQuyTacSo(){ const qt=laQuanTri(toi()), sm=suaMauSo(), dsS=dsSo().filt
     </div><div class="chan"><button class="nut to" onclick="UI.qts=null;dongHop()">Huỷ</button><button class="nut chinh to" onclick="luuQuyTacSo()">💾 Lưu quy tắc</button></div>`); }
 function luuQuyTacSo(){ const q=UI.qts; if(!q) return;
   if(suaMauSo()){ const sai=Object.entries(q.mau).find(([k,m])=>m&&!m.includes('{so}')); if(sai){ toast(`Quy tắc của ${LOAI_CV[sai[0]]} phải có {so}`); return; }
-    S.kyHieuCV={}; Object.entries(q.mau).forEach(([k,m])=>{ if(m) S.kyHieuCV[k]=m; }); S.soLaiNam=q.lai; S.diaDanh=q.dia||'Bình Định'; }
+    S.kyHieuCV={}; Object.entries(q.mau).forEach(([k,m])=>{ if(m) S.kyHieuCV[k]=m; }); S.soLaiNam=q.lai; S.diaDanh=q.dia||'Gia Lai'; }
   const nam=new Date().getFullYear(); let loi='';
   document.querySelectorAll('#hop input[data-so]').forEach(i=>{ const so=i.dataset.so, n=parseInt(i.value,10); if(!(n>=1)){ loi='Số kế tiếp phải là số nguyên dương'; return; }
     if(n===soKe(so,'di')) return;

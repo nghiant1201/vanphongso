@@ -117,6 +117,25 @@
  },
  "ban": [
   {
+   "ban": 239,
+   "ngay": "15/12/2026",
+   "tom": "Văn bản, mẫu Word ghi địa danh Gia Lai (Bình Định đã sáp nhập).",
+   "muc": [
+    {
+     "l": "Địa danh Gia Lai",
+     "k": "cv",
+     "t": "Dòng “<địa danh>, ngày … tháng … năm …” trên công văn, mẫu Word đề nghị / đề xuất / tạm ứng / thanh toán và phiếu ký đổi mặc định từ Bình Định sang Gia Lai; ngày < 10 và tháng 1–2 thêm số 0 theo NĐ30. Đổi được ở Công văn → ⚙️ Quy tắc số → Địa danh.",
+     "anh": {
+      "dx": "Mẫu Word tải về ghi Gia Lai",
+      "tt": "Mẫu đề nghị thanh toán / tạm ứng ghi Gia Lai",
+      "ky": "Phiếu trình duyệt ghi Gia Lai"
+     },
+     "dl": "Không đổi dữ liệu (S.diaDanh chưa đặt ⇒ dùng mặc định Gia Lai).",
+     "kt": "Tải mẫu Word đề xuất sửa chữa thiết bị ⇒ “Gia Lai, ngày 15 tháng 12 năm 2026”."
+    }
+   ]
+  },
+  {
    "ban": 238,
    "ngay": "15/12/2026",
    "tom": "Việc cha không báo xong / duyệt xong được khi còn việc con chưa xong.",

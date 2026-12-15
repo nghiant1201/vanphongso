@@ -92,7 +92,7 @@ function trangChuKy(){ const ck=chuKyCua(S.me); setTimeout(ganBangVe,30);
 function trangMau(c){ const dv=donViPhatHanh(c.tuOrg), ky=U(c.nguoiKy), nn=c.kind==='noibo'?(c.nhan||[]).map(o=>tenNgan(O(o))):[c.noiNhan||''];
   const ngay=new Date(); const tep=(c.files||[])[0];
   return `<div class="vb"><div class="vb-dau"><div class="vb-trai"><div>CÔNG TY CỔ PHẦN PHÚ TÀI</div><b>${esc(dv.name||dv.ten||'')}</b><div class="vb-so">Số: ${c.so?esc(c.so):'…… (cấp khi phát hành)'}</div></div>
-    <div class="vb-phai"><b>CỘNG HOÀ XÃ HỘI CHỦ NGHĨA VIỆT NAM</b><div><u>Độc lập – Tự do – Hạnh phúc</u></div><i>Bình Định, ngày ${ngay.getDate()} tháng ${ngay.getMonth()+1} năm ${ngay.getFullYear()}</i></div></div>
+    <div class="vb-phai"><b>CỘNG HOÀ XÃ HỘI CHỦ NGHĨA VIỆT NAM</b><div><u>Độc lập – Tự do – Hạnh phúc</u></div><i>${typeof chuNgayBH==='function'?chuNgayBH(ngay):((S.diaDanh||'Gia Lai')+', ngày '+ngay.getDate()+' tháng '+(ngay.getMonth()+1)+' năm '+ngay.getFullYear())}</i></div></div>
     <div class="vb-ten"><b>${esc((LOAI_CV[c.loai]||'Công văn').toUpperCase())}</b><div>${esc(c.trich)}</div></div>
     <div class="vb-than">${tep?`<div>Nội dung theo dự thảo đính kèm: <b>${esc(tep.ten)}</b></div>`:''}${'<i></i>'.repeat(9)}</div>
     <div class="vb-cuoi"><div class="vb-nn"><b><i>Nơi nhận:</i></b>${nn.map(x=>`<div>- ${esc(x)};</div>`).join('')}<div>- Lưu: VT.</div></div>

@@ -26,7 +26,7 @@ function docSoChu(n){ n=Math.round(Math.abs(+n||0)); if(!n) return 'Không đồ
   const g=[]; while(n>0){ g.push(n%1000); n=Math.floor(n/1000); }
   const r=[]; for(let i=g.length-1;i>=0;i--) if(g[i]) r.push(doc3(g[i], i<g.length-1)+dvi[i]);
   const s=r.join(' ').replace(/\s+/g,' ').trim(); return s.charAt(0).toUpperCase()+s.slice(1)+' đồng'; }
-const ngayChu = () => { const d=new Date(); return `ngày ${d.getDate()} tháng ${d.getMonth()+1} năm ${d.getFullYear()}`; };
+const ngayChu = () => { const d=new Date(), ng=d.getDate(), th=d.getMonth()+1; return `ngày ${ng<10?'0'+ng:ng} tháng ${th<3?'0'+th:th} năm ${d.getFullYear()}`; };   /* NĐ30: ngày < 10, tháng 1–2 thêm 0 */
 const kyBang = ds => `<table class="ky" style="margin-top:14pt"><tr>${ds.map(([cv])=>`<td style="width:${Math.floor(100/ds.length)}%"><b>${esc(cv)}</b><br><i>(Ký, họ tên)</i></td>`).join('')}</tr>
   <tr>${ds.map(()=>'<td style="height:70pt"></td>').join('')}</tr><tr>${ds.map(([,ten])=>`<td><b>${esc(ten||'')}</b></td>`).join('')}</tr></table>`;
 /* đầu chứng từ kế toán: đơn vị · bộ phận | mẫu số */
@@ -34,7 +34,7 @@ const dauCT = (dv,org,mau) => `<table><tr><td style="width:55%">Đơn vị: <b>$
   <td class="c" style="width:45%"><b>Mẫu số ${mau} - TT</b><br><i style="font-size:11pt">(Kèm theo Thông tư số 99/2025/TT-BTC ngày 27/10/2025 của Bộ trưởng Bộ Tài chính)</i></td></tr></table>`;
 /* đầu văn bản hành chính NĐ30 */
 const dauVB = (dv,org,soKH) => `<table><tr><td class="c" style="width:42%">CÔNG TY CỔ PHẦN PHÚ TÀI<br><b>${esc(dv==='PT'?(O(org)?O(org).name:''):O(dv).name).toUpperCase()}</b><br>Số: ......./${soKH}</td>
-  <td class="c" style="width:58%"><b>CỘNG HOÀ XÃ HỘI CHỦ NGHĨA VIỆT NAM</b><br><b>Độc lập – Tự do – Hạnh phúc</b><br><i>Bình Định, ${ngayChu()}</i></td></tr></table>`;
+  <td class="c" style="width:58%"><b>CỘNG HOÀ XÃ HỘI CHỦ NGHĨA VIỆT NAM</b><br><b>Độc lập – Tự do – Hạnh phúc</b><br><i>${typeof diaDanhVB==='function'?diaDanhVB():(S.diaDanh||'Gia Lai')}, ${ngayChu()}</i></td></tr></table>`;
 const kinhGui = dv => dv==='PT' ? 'Tổng Giám đốc Công ty CP Phú Tài' : 'Giám đốc '+O(dv).name;
 
 /* ---------- 1) Đề nghị thanh toán / tạm ứng / hoàn ứng (dùng LT đang lập) ---------- */
