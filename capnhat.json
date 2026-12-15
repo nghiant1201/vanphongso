@@ -117,6 +117,24 @@
  },
  "ban": [
   {
+   "ban": 257,
+   "ngay": "15/12/2026",
+   "tom": "Màn ký chỉ ký trên file PDF – bỏ trang văn bản mẫu; chưa có PDF thì báo chưa có file trình ký.",
+   "muc": [
+    {
+     "l": "Bỏ trang văn bản mẫu khi ký",
+     "k": "ky",
+     "t": "Trước đây mở màn ký thấy trang mẫu trước, bấm ký sớm (hoặc PDF không tải được) là ký trên mẫu dù văn bản có PDF. Nay công văn, quyết định của tờ trình và mọi hồ sơ chỉ ký trên PDF: đang tải hiện ⏳, chưa đính kèm PDF thì báo 'Chưa có file trình ký' và không cho ký.",
+     "anh": {
+      "cv": "Lãnh đạo ký công văn trên PDF",
+      "ttr": "Ký quyết định theo tờ trình phải có PDF"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Mở ký công văn có PDF ⇒ chỉ thấy trang PDF; công văn cũ không có PDF ⇒ báo chưa có file, bấm Ký bị chặn."
+    }
+   ]
+  },
+  {
    "ban": 256,
    "ngay": "15/12/2026",
    "tom": "Biểu tượng app nền trắng bo góc mềm, logo Phú Tài màu gốc to rõ hơn.",

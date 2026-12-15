@@ -219,7 +219,7 @@ async function kyLanhDaoTTr(id){ const d=TR(id), b=buocTr(d); if(!b||b.u!==S.me)
       tienTTr(d,{at:dat.at,anh:dat.anh,yk,tep:dat.tep||null}); ghiTTr(d,'TGĐ duyệt, chuyển Chủ tịch'+(yk?': '+yk:'')); sauKy(id,'Đã chuyển Chủ tịch'); }}); return; }
   if(!d.qd||!d.qd.trich) d.qd={trich:`V/v phê duyệt ${d.trich.replace(/^V\/v\s*/i,'')}`.slice(0,220), files:(d.qd&&d.qd.files)||[], u:d.nguoiTao, at:bayGio()};
   const tam=cvQD(d); tam.nguoiKy=S.me; const p=d.qd.tepKy||pdfDau(d.qd.files);
-  moKyChung({key:'qd:'+id, vb:{trich:d.qd.trich}, mau:()=>trangMau(tam), nut:'Ký duyệt quyết định', pdfKho:p&&p.kho, pdfTen:p&&p.ten, xong:dat=>{
+  moKyChung({key:'qd:'+id, vb:{trich:d.qd.trich}, canPdf:true, mau:MAU_CHO_PDF, nut:'Ký duyệt quyết định', pdfKho:p&&p.kho, pdfTen:p&&p.ten, xong:dat=>{
     const ky=Object.assign({},dat,{u:S.me}); delete ky.tep; d.qd.ky=ky; if(dat.tep) d.qd.tepKy=dat.tep;
     tienTTr(d,{at:dat.at,anh:dat.anh,yk}); ghiTTr(d,`Ký duyệt quyết định “${d.qd.trich}”`+(yk?': '+yk:'')+' – chuyển văn thư cấp số');
     baoTin([...new Set([d.nguoiTao,d.nguoiKy,d.qd.u].filter(Boolean))],'tr',`${tenNg(S.me)} đã ký duyệt quyết định theo tờ trình ${d.so} – chờ văn thư cấp số, ban hành`,{k:'tr',id});

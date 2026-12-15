@@ -39,7 +39,7 @@ function ganBangVe(){ const c=$('#bang-ve'); if(!c) return; const g=c.getContext
   c.onpointerup=c.onpointercancel=()=>{ ve=false; }; }
 function xoaBangVe(){ const c=$('#bang-ve'); c.getContext('2d').clearRect(0,0,c.width,c.height); c._co=false; c.parentNode.classList.remove('co'); }
 function luuBangVe(){ const c=$('#bang-ve'); if(!c._co){ toast('Hãy ký vào khung trước'); return; } const url=catChuKy(c,c.width,c.height,false); if(!url){ toast('Chưa thấy nét ký'); return; }
-  luuChuKy(url); if(KY&&!KY.anh){ KY.anh=url; if(KY.cfg&&KY.cfg.pdfKho&&!KY.pdf) moKyChung(KY.cfg); else veManKy(); } else ve(); }   /* bản 109: vẽ chữ ký xong ⇒ nạp file PDF như khi tải ảnh chữ ký */
+  luuChuKy(url); if(KY&&!KY.anh){ KY.anh=url; napLaiKy(); } else ve(); }   /* bản 109: vẽ chữ ký xong ⇒ nạp file PDF như khi tải ảnh chữ ký */
 
 /* ---------- trang "Chữ ký của tôi" ---------- */
 /* bản 131 (BUG-00, anh chốt 10/12/2026 “cứ tạo nhưng không bắt buộc nhập”): thêm năm sinh, CCCD, địa chỉ thường trú – TUỲ CHỌN.
@@ -98,35 +98,47 @@ function trangMau(c){ const dv=donViPhatHanh(c.tuOrg), ky=U(c.nguoiKy), nn=c.kin
     <div class="vb-cuoi"><div class="vb-nn"><b><i>Nơi nhận:</i></b>${nn.map(x=>`<div>- ${esc(x)};</div>`).join('')}<div>- Lưu: VT.</div></div>
       <div class="vb-ky"><b>${esc((ky.title||'').toUpperCase())}</b><div class="o-ky" id="o-ky"><span>Khu vực ký</span></div><b>${esc(ky.name)}</b></div></div></div>`; }
 
+/* bản 257 (anh 15/12/2026: "đã yêu cầu PDF rồi nên bỏ luôn file mẫu, ko up file thì báo chưa có file trình ký"): công văn (và mọi hồ sơ canPdf)
+   CHỈ ký trên PDF – bỏ trang văn bản mẫu. Chưa đính kèm PDF / không tải được ⇒ báo, không cho ký. Riêng đóng số / ngày (cfg.chu) giữ như cũ. */
+/* vừa tạo chữ ký xong ⇒ nạp file PDF (công văn: moKySo, hồ sơ khác: moKyChung) */
+function napLaiKy(){ if(!KY) return; if(KY.pdf){ veManKy(); return; } if(KY.cfg){ if(KY.cfg.pdfKho) moKyChung(KY.cfg); else veManKy(); } else moKySo(KY.id); }
+const canPdfKy = () => !!KY && (!KY.cfg || !!KY.cfg.canPdf);
+function trangChoPdfKy(){ const ma=KY.chuaCoPdf;
+  if(!ma) return '<div class="ky-trong">⏳ Đang mở file PDF trình ký…</div>';
+  return `<div class="ky-trong"><div class="ky-trong-t">📄 ${ma==='tai'?'Không tải được file PDF trình ký':'Chưa có file trình ký'}</div>
+    <div>${ma==='tai'?'File PDF đính kèm không mở được trên máy này (mạng chập chờn hoặc file lỗi). Thử đóng rồi mở lại, hoặc bấm <b>📄 Mở PDF</b> chọn file trên máy.':'Văn bản chưa đính kèm bản PDF để ký. <b>Trả lại</b> người soạn để đính kèm PDF, hoặc bấm <b>📄 Mở PDF</b> nếu anh/chị có file trên máy.'}</div></div>`; }
 /* ---------- màn ký ---------- */
 function moKySo(id){ const c=CVv(id); if(!c) return;
   KY={id, anh:chuKyCua(S.me), pdf:null, so:0, trang:0, x:null, y:null, w:.22, vao:false, tl:1};
   dongNgan(); veManKy(); if(PDF_TAM[id]&&!(c.files||[]).some(f=>/_nhay\.pdf$/i.test(f.ten))){ docPdfKy(PDF_TAM[id]); return; }   /* bản 175: đã có bản ký nháy ⇒ ký tiếp trên bản đó */
   const p=(c.files||[]).filter(f=>f.kho&&laPdf(f)&&!/_daky\.pdf$/i.test(f.ten)).pop();   // dự thảo PDF đã đính kèm trước đó
-  if(p&&KY.anh) layTep(p.kho).then(b=>{ if(b&&KY&&KY.id===id&&!KY.pdf) docPdfKy(new File([b],p.ten,{type:'application/pdf'})); }); }
+  if(!p){ KY.chuaCoPdf=true; if(KY.anh) veManKy(); return; }
+  if(KY.anh) layTep(p.kho).then(b=>{ if(!KY||KY.id!==id||KY.pdf) return; if(b) docPdfKy(new File([b],p.ten,{type:'application/pdf'})); else { KY.chuaCoPdf='tai'; veManKy(); } }); }
 /* Ký dùng chung cho hồ sơ khác công văn (đề nghị thanh toán, tờ trình):
    cfg = {key, vb:{trich}, mau:()=>html trang mẫu có #o-ky, nut:'Ký duyệt', pdfKho: id tệp PDF trong kho (bản mới nhất), xong:(dat)=>{}}.
    Có PDF ⇒ đóng chữ ký vào PDF, dat.tep = tệp PDF đã ký mới (cất kho); không PDF ⇒ ký trên phiếu mẫu. */
 function moKyChung(cfg){ KY={id:cfg.key, anh:cfg.anh||chuKyCua(S.me), pdf:null, so:0, trang:0, x:null, y:null, w:cfg.w||.22, vao:false, tl:1, cfg};
   dongNgan(); veManKy();
-  if(cfg.pdfKho&&KY.anh) layTep(cfg.pdfKho).then(b=>{ if(!b){ if(KY&&KY.cfg===cfg) toast('Không tìm thấy file PDF trên máy này – bấm 📄 Mở PDF để chọn lại file'); return; } if(KY&&KY.cfg===cfg&&!KY.pdf) docPdfKy(new File([b],cfg.pdfTen||'van_ban.pdf',{type:'application/pdf'})); }); }
+  if(!cfg.pdfKho&&cfg.canPdf){ KY.chuaCoPdf=true; if(KY.anh) veManKy(); }
+  if(cfg.pdfKho&&KY.anh) layTep(cfg.pdfKho).then(b=>{ if(!b){ if(KY&&KY.cfg===cfg&&!KY.pdf){ KY.chuaCoPdf='tai'; veManKy(); } return; } if(KY&&KY.cfg===cfg&&!KY.pdf) docPdfKy(new File([b],cfg.pdfTen||'van_ban.pdf',{type:'application/pdf'})); }); }
 function dongKy(){ $('#ky-man')?.remove(); KY=null; }
 function veManKy(){ const c=KY.cfg?KY.cfg.vb:CVv(KY.id); $('#ky-man')?.remove(); const m=document.createElement('div'); m.id='ky-man'; m.className='ky-man';
   if(!KY.anh){ m.innerHTML=`<div class="ky-dau"><b style="flex:1">Bạn chưa có chữ ký</b><button class="nut" onclick="dongKy()">✕ Đóng</button></div>
     <div class="ky-cuon"><div class="the" style="max-width:640px;margin:0 auto"><div>Tạo chữ ký một lần, lần sau chỉ cần kéo vào văn bản.</div>
-      <div style="margin:10px 0"><label class="nut chinh to">📷 Tải ảnh chữ ký<input type="file" accept="image/*" class="an" onchange="docAnhKy(this.files[0],()=>{KY.anh=chuKyCua(S.me);veManKy();if(KY.cfg&&KY.cfg.pdfKho&&!KY.pdf)moKyChung(KY.cfg);})"></label></div>
+      <div style="margin:10px 0"><label class="nut chinh to">📷 Tải ảnh chữ ký<input type="file" accept="image/*" class="an" onchange="docAnhKy(this.files[0],()=>{KY.anh=chuKyCua(S.me);napLaiKy();})"></label></div>
       <div><b>Hoặc ký trực tiếp:</b></div>${htmlVeKy()}</div></div>`; document.body.appendChild(m); setTimeout(ganBangVe,30); return; }
   const nhieu=KY.pdf&&KY.so>1, vaoTruoc=KY.vao;
   m.innerHTML=`<div class="ky-dau"><div style="flex:1;min-width:0"><b>${KY.cfg&&KY.cfg.tieuDe?esc(KY.cfg.tieuDe):'Ký văn bản'}</b><div class="mot-dong">${esc(c.trich)}</div>${c.dienGiai?`<div class="ky-dg" title="${esc(c.dienGiai)}">📝 ${esc(c.dienGiai)}</div>`:''}</div>
       <label class="nut">📄 ${KY.pdf?'Đổi PDF':'Mở PDF'}<input type="file" accept="application/pdf,.pdf" class="an" onchange="docPdfKy(this.files[0])"></label><button class="nut" onclick="dongKy()">✕</button></div>
-    <div class="ky-cuon" id="ky-cuon"><div class="ky-trang ${KY.pdf?'pdf':'mau'}" id="ky-trang">${KY.pdf?'<canvas id="ky-canvas"></canvas>':KY.cfg?KY.cfg.mau():trangMau(c)}
-      <div class="ky-kt" id="ky-kt"><img src="${KY.anh}" alt="Chữ ký" draggable="false"><span class="ky-goc" id="ky-goc">◢</span></div></div></div>
+    <div class="ky-cuon" id="ky-cuon"><div class="ky-trang ${KY.pdf?'pdf':'mau'}" id="ky-trang">${KY.pdf?'<canvas id="ky-canvas"></canvas>':canPdfKy()?trangChoPdfKy():KY.cfg.mau()}
+      <div class="ky-kt${!KY.pdf&&canPdfKy()?' an':''}" id="ky-kt"><img src="${KY.anh}" alt="Chữ ký" draggable="false"><span class="ky-goc" id="ky-goc">◢</span></div></div></div>
     <div class="ky-duoi"><div class="ky-goi" id="ky-goi">${KY.cfg&&KY.cfg.goi?KY.cfg.goi:KY.pdf?'Kéo chữ ký tới chỗ ký trên trang. Kéo góc ◢ để to / nhỏ.':'Kéo chữ ký vào khung <b>Khu vực ký</b>. Kéo góc ◢ để to / nhỏ.'}</div>
       <div class="hang">${nhieu?`<button class="nut" onclick="doiTrangKy(-1)">‹</button><b>Trang ${KY.trang+1}/${KY.so}</b><button class="nut" onclick="doiTrangKy(1)">›</button>`:''}
         ${KY.cfg&&KY.cfg.thanh?KY.cfg.thanh():''}<span class="nhom-co"><button class="nut" onclick="coKy(1/1.15)" title="Nhỏ lại">−</button><b>Cỡ<span id="ky-pt"></span></b><button class="nut" onclick="coKy(1.15)" title="To lên">＋</button></span>
         <button class="nut" onclick="datVaoO()">${KY.cfg&&KY.cfg.nutDat?KY.cfg.nutDat:'🎯 Đặt vào ô ký'}</button>
         <button class="nut ${KY.cfg&&KY.cfg.nutPhu?'':'chinh'} to" onclick="xacNhanKy()">${KY.cfg&&KY.cfg.nutPhu?'':'✅ '}${KY.cfg?esc(KY.cfg.nut||'Ký'):'Ký duyệt – chuyển văn thư'}</button></div></div>`;
   document.body.appendChild(m); ganKeoKy();
+  if(!KY.pdf&&canPdfKy()) return;
   const im=$('#ky-kt img'); const xong=()=>{ KY.tl=im.naturalHeight/im.naturalWidth||.4; if(KY.pdf) veTrangPdf(); else { if(KY.x==null||vaoTruoc) datVaoO(true); else datViTri(); } };
   im.complete?xong():im.onload=xong; }
 function trangRect(){ return $('#ky-trang').getBoundingClientRect(); }
@@ -178,7 +190,7 @@ async function dongDauPdf(){ const L=await napThuVien('pdf-lib/1.17.1/pdf-lib.mi
   else { const png=await doc.embedPng(KY.anh); tr.drawImage(png,{x, y:yTren-h, width:w, height:h}); }
   const byt=await doc.save(); const ten=KY.pdf.ten.replace(/(_nhay)?(_daky)?(_coso)?\.pdf$/i,'')+(cfg.duoi||'_daky')+'.pdf'; return {url:URL.createObjectURL(new Blob([byt],{type:'application/pdf'})), ten, byt}; }
 
-async function xacNhanKy(){ if(KY.cfg&&KY.cfg.canPdf&&!KY.pdf){ toast('Đang mở file PDF – chờ một chút rồi bấm lại'); return; }   /* bản 83: TT / tờ trình chỉ ký trên PDF */
+async function xacNhanKy(){ if(canPdfKy()&&!KY.pdf){ toast(KY.chuaCoPdf?'Chưa có file PDF trình ký – không ký được':'Đang mở file PDF – chờ một chút rồi bấm lại'); return; }   /* bản 83: TT / tờ trình chỉ ký trên PDF · bản 257: cả công văn */
   const c=KY.cfg?null:CVv(KY.id); if(KY.x==null||!$('#ky-kt')){ toast('Trang chưa hiện xong, chờ một chút rồi bấm lại'); return; }
   const lam=async()=>{ const dat={u:S.me,at:bayGio(),anh:KY.anh,trang:KY.trang,x:+KY.x.toFixed(4),y:+KY.y.toFixed(4),w:+KY.w.toFixed(4),tl:KY.tl,pdf:KY.pdf?KY.pdf.ten:null};
     if(KY.cfg){ const cfg=KY.cfg; if(KY.pdf){ try{ toast('Đang đóng chữ ký vào PDF…'); const r=await dongDauPdf(); const kho=uid('f'); await catTep(kho,new Blob([r.byt],{type:'application/pdf'})); dat.tep={ten:r.ten,co:r.byt.length,loai:'application/pdf',url:null,kho}; }

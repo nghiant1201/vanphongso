@@ -42,9 +42,9 @@
    "id": "moi-1512",
    "tab": "moi",
    "ic": "🆕",
-   "tieu": "Cập nhật ngày 15/12/2026 (bản 238 – 256)",
+   "tieu": "Cập nhật ngày 15/12/2026 (bản 238 – 257)",
    "tom": "Tóm tắt thay đổi trong ngày; chi tiết xem bài tương ứng.",
-   "buoc": [
+   "buoc": ["**Chỉ ký trên PDF (bản 257):** màn ký **không còn trang văn bản mẫu** – văn bản chưa đính kèm PDF thì báo **Chưa có file trình ký**, người ký bấm **↩ Trả lại** để người soạn đính kèm.", 
     "**Biểu tượng nền trắng bo góc mềm (bản 256):** biểu tượng app nay là **ô trắng bo góc mềm** (kiểu biểu tượng iPhone) có viền mảnh, **logo Phú Tài màu gốc** to và rõ hơn – đọc được chữ PHU TAI cả ở cỡ thanh tác vụ. Thay bản nền tối 248 – 254. Máy đã cài: gỡ app cài lại để thấy ngay. Xem bài **📲 Cài app ra màn hình chính**.",
     "**Biểu tượng nền trong suốt (bản 254):** ô nền của biểu tượng app nay **trong suốt hơn** (chỉ còn đục 35%), logo trắng như trên trang **phutai.com.vn**, hoà vào thanh tác vụ. iPhone / iPad vẫn nền đặc (hệ điều hành không cho biểu tượng trong suốt). Máy đã cài: gỡ app cài lại để thấy ngay. Xem bài **📲 Cài app ra màn hình chính**.",
     "**Số đỏ trên biểu tượng app đúng với chuông (bản 252):** số trên biểu tượng ở thanh tác vụ / màn hình chính nay luôn bằng số trên **🔔 quả chuông** – đọc hết thì số mất ngay. Mở app thì các thông báo hệ thống cũ còn treo trong trung tâm thông báo Windows / điện thoại tự đóng. Xem bài **🔕 Không nhận được thông báo**.",
@@ -414,7 +414,7 @@
    "buoc": [
     "**Soạn:** Văn bản → nút **＋ Soạn văn bản** → chọn nội bộ / bên ngoài, loại, trích yếu, nơi nhận, tải **bản dự thảo PDF** (bắt buộc – thiếu PDF app không cho trình) → **Trình ký**.",
     "**Chọn nhầm người ký / cần sửa khi đã trình:** chưa ký thì người soạn mở văn bản bấm **↩ Thu hồi để sửa** ⇒ về nháp ⇒ **✏️ Sửa** ⇒ trình lại.",
-    "**Lãnh đạo ký:** mở văn bản → **Ký** → đặt chữ ký lên PDF.",
+    "**Lãnh đạo ký:** mở văn bản → **Ký** → đặt chữ ký lên PDF (chỉ ký trên PDF – chưa có PDF thì app báo **Chưa có file trình ký**, bấm **↩ Trả lại**).",
     "**Văn thư cấp số:** ghi số và ngày ban hành vào PDF → phát hành. Nội bộ tự vào sổ đến của đơn vị nhận.",
     "**Đơn vị nhận:** lãnh đạo giao người xử lý → phản hồi hoặc **📝 Trả lời bằng công văn**.",
     "Thanh giai đoạn trên mỗi văn bản cho biết đang ở bước nào; bấm số đếm ở hàng **Đang ở bước** để lọc."
