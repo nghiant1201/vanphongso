@@ -138,6 +138,7 @@ function yKienHtml(y){ const o=O(y.org), k=y.y&&KQ_YK[y.y.kq];
 /* hộp "Việc của bạn" */
 function hanhDongTTr(d){ const h=[], me=S.me, b=buocTr(d), laTao=d.nguoiTao===me;
   if(d.status==='nhap'&&laTao) h.push(`<div>Bản nháp – chưa trình.</div><div class="hang"><button class="nut to" onclick="dongNgan();moLapTTr('${d.id}')">✏️ Sửa</button><button class="nut chinh to" onclick="trinhTTr('${d.id}')">${d.nguoiKy===me?'✍️ Ký & trình':'📨 Trình '+esc(tenNg(d.nguoiKy))+' ký'}</button><button class="nut to" onclick="xoaTTr('${d.id}')">Xoá nháp</button></div>`);
+  if(buocKyLaiTTr(d)>=0) h.push(`<div>Bạn đã ký / cho ý kiến – người kế tiếp chưa xử lý. Thấy sai thì huỷ để làm lại.</div><div class="hang"><button class="nut to" onclick="kyLaiTTr('${d.id}')">✍️ Huỷ để ký lại</button></div>`);
   if(duocThuHoiTTr(d)) h.push(`<div>Chọn nhầm người ký / cần sửa nội dung, tệp: thu hồi về nháp, sửa xong trình lại.</div><div class="hang"><button class="nut to" onclick="thuHoiTTr('${d.id}')">↩ Thu hồi để sửa</button></div>`);
   if(d.status==='tralai'&&laTao) h.push(`<div class="kiem do">↩ <b>${esc(tenNg(d.traLai.u))}</b> trả lại: ${esc(d.traLai.ly)}</div><div class="hang"><button class="nut chinh to" onclick="dongNgan();moLapTTr('${d.id}')">✏️ Sửa & trình lại</button><button class="nut to" onclick="huyTTr('${d.id}')">Huỷ tờ trình</button></div>`);
   if(b&&laNguoiBuoc(b)){
@@ -269,6 +270,13 @@ function xoaTTr(id){ hoi('Xoá bản nháp này?',()=>{ const tr=boThungRac('ttr
    Tờ trình: chỉ khi còn chờ ở đơn vị (lãnh đạo / trưởng phòng / góp ý) – đã tới Công ty (tham mưu, TGĐ…) thì phải xin trả lại. */
 /* bản 260 (anh 15/12/2026: "kiểm tra xem mọi văn bản đều có thể thu hồi nếu chưa được duyệt"): thu hồi được tới khi DUYỆT CUỐI – chữ ký / ý kiến
    của người đã duyệt giữa chừng bị huỷ (hỏi xác nhận, báo cả họ lẫn người đang được chờ). */
+/* bản 266 (anh 15/12/2026: "mặc định ai ký rồi xem lại nếu sai có thể huỷ để ký lại"): người vừa ký / đồng ý ở bước trước, khi người kế tiếp
+   CHƯA xử lý, tự huỷ chữ ký của mình để ký lại – luồng lùi về đúng bước đó, báo người kế tiếp. */
+const buocKyLaiTTr = d => { if(!d||d.status!=='trinh'||d.buoc<1||d.traLai) return -1; const i=d.buoc-1, b=d.luong[i], sau=d.luong[d.buoc];
+  if(!b||!b.ky||['nd','vt'].includes(b.vai)||!sau||sau.ky||aiBuocTr(b)!==S.me) return -1; if(sau.vai==='tm'&&(d.yKien||[]).some(y=>y.y)) return -1; return i; };
+function kyLaiTTr(id){ hoi('Huỷ chữ ký / ý kiến của bạn để làm lại? Người kế tiếp chưa xử lý nên chưa ảnh hưởng ai.',()=>{ const d=TR(id), i=buocKyLaiTTr(d); if(i<0) return; const sau=d.luong[d.buoc], cho=aiBuocTr(sau);
+  d.luong[i].ky=null; d.buoc=i; const truoc=d.luong.slice(0,i).reverse().find(b=>b.ky&&b.ky.tep); d.tepKy=truoc?truoc.ky.tep:null; if(sau.vai==='tm') d.yKien=[];
+  if(cho&&cho!==S.me) baoTin([cho],'tr',`${tenNg(S.me)} huỷ chữ ký để ký lại – tạm chưa tới lượt bạn: ${d.trich}`,{k:'tr',id}); ghiTTr(d,'Huỷ chữ ký / ý kiến để làm lại'); lamMoiTTr(id); toast('Đã huỷ – làm lại ở bước của bạn'); }); }
 const duocThuHoiTTr = d => { const b=d&&buocTr(d); return !!b && d.nguoiTao===S.me && b.vai!=='vt' && (!laNguoiBuoc(b)||b.vai==='th') && !(d.qd&&d.qd.ky); };
 const aiBuocTr = b => b ? (b.vai==='tm' ? O(b.org)&&O(b.org).head : b.u) : null;
 function thuHoiTTr(id){ const d0=TR(id); if(!duocThuHoiTTr(d0)) return; const da=(d0.luong||[]).filter(x=>x.ky&&aiBuocTr(x)!==S.me).map(aiBuocTr).filter(Boolean);

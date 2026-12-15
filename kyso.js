@@ -111,7 +111,7 @@ function trangChoPdfKy(){ const ma=KY.chuaCoPdf;
 function moKySo(id){ const c=CVv(id); if(!c) return;
   KY={id, anh:chuKyCua(S.me), pdf:null, so:0, trang:0, x:null, y:null, w:.22, vao:false, tl:1};
   dongNgan(); veManKy(); if(PDF_TAM[id]&&!(c.files||[]).some(f=>/_nhay\.pdf$/i.test(f.ten))){ docPdfKy(PDF_TAM[id]); return; }   /* bản 175: đã có bản ký nháy ⇒ ký tiếp trên bản đó */
-  const p=(c.files||[]).filter(f=>f.kho&&laPdf(f)&&!/_daky\.pdf$/i.test(f.ten)).pop();   // dự thảo PDF đã đính kèm trước đó
+  const p=(c.files||[]).filter(f=>f.kho&&laPdf(f)&&!/_daky\.pdf$/i.test(f.ten)&&!(c.boTep||[]).includes(f.kho)).pop();   // dự thảo PDF đã đính kèm trước đó
   if(!p){ KY.chuaCoPdf=true; if(KY.anh) veManKy(); return; }
   if(KY.anh) layTep(p.kho).then(b=>{ if(!KY||KY.id!==id||KY.pdf) return; if(b) docPdfKy(new File([b],p.ten,{type:'application/pdf'})); else { KY.chuaCoPdf='tai'; veManKy(); } }); }
 /* Ký dùng chung cho hồ sơ khác công văn (đề nghị thanh toán, tờ trình):

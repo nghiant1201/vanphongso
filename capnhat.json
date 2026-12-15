@@ -117,6 +117,36 @@
  },
  "ban": [
   {
+   "ban": 266,
+   "ngay": "15/12/2026",
+   "tom": "Ai đã ký mà người kế tiếp chưa xử lý thì tự ✍️ Huỷ để ký lại; văn thư đang cấp số mà người ký huỷ thì app báo, không cấp số.",
+   "muc": [
+    {
+     "l": "✍️ Huỷ để ký lại",
+     "k": "ky",
+     "t": "Công văn (bước ký nháy / góp ý, và người ký khi văn thư chưa cấp số), tờ trình, đề nghị thanh toán, đề xuất: người vừa ký / đồng ý, khi người kế tiếp chưa xử lý, bấm ✍️ Huỷ để ký lại ⇒ luồng lùi về bước của mình, bản ký cũ bị bỏ, báo người kế tiếp.",
+     "anh": {
+      "cv": "Người ký huỷ chữ ký để ký lại trước khi cấp số",
+      "ttr": "Huỷ chữ ký / ý kiến khi bước sau chưa xử lý",
+      "tt": "Huỷ chữ ký khi bước sau chưa ký",
+      "dx": "Huỷ đồng ý khi bước sau chưa duyệt"
+     },
+     "dl": "Công văn thêm c.boTep (bản ký đã huỷ, không dùng để ký tiếp).",
+     "kt": "TGĐ ký công văn ⇒ thấy ký sai chỗ ⇒ ✍️ Huỷ chữ ký để ký lại ⇒ văn bản về chờ TGĐ ký, ký lại trên bản chưa ký."
+    },
+    {
+     "l": "Văn thư đang cấp số mà người ký huỷ",
+     "k": "cv",
+     "t": "Văn thư đang mở màn cấp số, người ký / người soạn huỷ ký ⇒ khi văn thư bấm tiếp app báo “Người ký vừa huỷ…” và không cấp số, không giữ số; máy chủ cũng từ chối bản ghi cũ.",
+     "anh": {
+      "cv": "Không ban hành văn bản có chữ ký đã huỷ"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Văn thư mở cấp số ⇒ TGĐ huỷ ký ⇒ văn thư bấm Tiếp ⇒ báo ⚠, văn bản vẫn chưa có số."
+    }
+   ]
+  },
+  {
    "ban": 265,
    "ngay": "15/12/2026",
    "tom": "💬 Trao đổi riêng trong từng công văn, tờ trình, đề nghị, đề xuất; người ký / người soạn ↩ Huỷ ký để sửa khi văn thư chưa cấp số.",

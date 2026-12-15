@@ -148,7 +148,16 @@ function xongBuocCV(id,them){ const c=CVv(id), b=buocCV(c); if(!b||!b.ds.include
 /* bản 175 (anh 11/12/2026: "cho ký nháy thật… ký nháy thì kéo nhỏ để ở trên ô ký; ký thật thì để lớn bỏ vào ô ký của thư ký"):
    bước Ký nháy / Ký ⇒ đóng chữ ký thật lên PDF dự thảo (bản mới nhất), lưu tệp *_nhay.pdf vào công văn; người ký ban hành ký tiếp trên chính tệp đó.
    Ký nháy: chữ ký nhỏ, đặt sẵn phía trên ô ký ban hành · Ký: chữ ký cỡ thường, kéo vào ô ký của mình (vd thư ký HĐQT). Không có PDF ⇒ chỉ ghi nhận như cũ. */
-const pdfMoiCV = c => (c.files||[]).filter(f=>f.kho&&laPdf(f)&&!/_daky\.pdf$/i.test(f.ten)).pop() || null;
+const pdfMoiCV = c => (c.files||[]).filter(f=>f.kho&&laPdf(f)&&!/_daky\.pdf$/i.test(f.ten)&&!(c.boTep||[]).includes(f.kho)).pop() || null;   /* bản 266: c.boTep = bản ký đã huỷ */
+/* bản 266 (anh 15/12/2026: "mặc định ai ký rồi xem lại nếu sai có thể huỷ để ký lại"): người vừa ký / đồng ý ở bước trước, khi người kế tiếp
+   CHƯA xử lý, tự huỷ chữ ký của mình để ký lại – luồng lùi về đúng bước đó, báo người kế tiếp. */
+function buocKyLaiCV(c){ if(!c||c.status!=='trinh') return -1; const a=c.luongTr||[], j=a.findIndex(b=>!b.xong), i=(j<0?a.length:j)-1; if(i<0) return -1;
+  const b=a[i]; if(!b.xong||b.xong.u!==S.me||b.kieu==='bq') return -1; if(j>=0&&Object.keys(a[j].phieu||{}).length) return -1; return i; }
+function kyLaiBuocCV(id){ hoi('Huỷ chữ ký / ý kiến của bạn ở bước này để làm lại? Người kế tiếp chưa xử lý nên chưa ảnh hưởng ai.',()=>{ const c=CVv(id), i=buocKyLaiCV(c); if(i<0) return; const b=c.luongTr[i];
+  if(b.xong.tep){ const f=(c.files||[]).filter(x=>x.ten===b.xong.tep&&x.kho).pop(); if(f) c.boTep=[...new Set([...(c.boTep||[]),f.kho])]; }
+  const sau=c.luongTr[i+1], cho=sau?sau.ds:[c.nguoiKy]; b.xong=null; b.phieu={};
+  baoTin((cho||[]).filter(u=>u&&u!==S.me),'cv',`${tenNg(S.me)} huỷ ${KIEU_VB[b.kieu][1].toLowerCase()} để làm lại – tạm chưa tới lượt bạn: ${c.trich}`,{k:'cv',id});
+  ghiCV(c,`Huỷ ${KIEU_VB[b.kieu][1].toLowerCase()} để làm lại`); lamMoiCV(id); toast('Đã huỷ – làm lại ở bước của bạn'); }); }
 function kyBuocCV(id){ const c=CVv(id), b=buocCV(c); if(!b||!b.ds.includes(S.me)) return; const yk=(($('#lvb-yk')||{}).value||'').trim().slice(0,500), nhay=b.kieu==='kn';
   const p=pdfMoiCV(c);
   if(!p){ hoi(`Văn bản chưa có tệp PDF nên không đóng được chữ ký – chỉ ghi nhận bạn đã ${nhay?'ký nháy':'ký'} và chuyển tiếp?`,()=>xongBuocCV(id,{yk})); return; }

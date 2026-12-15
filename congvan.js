@@ -58,7 +58,8 @@ function loiChiThemTepCV(cu,moi){ cu=Array.isArray(cu)?cu:[]; moi=Array.isArray(
 const duocSuaTepCV = (c,u) => c.nguoiSoan===u||c.nguoiKy===u||(typeof nguoiCapSo==='function'&&nguoiCapSo(c,u))||laVTSo(u,soCua(c.tuOrg))||(c.kind==='den'&&laVT(u)&&thayCV(c,u))||laQuanTri(U(u))||(typeof laQTHT==='function'&&laQTHT(U(u)));
 function loiGhiCV(v,vc,u){ if(!v||typeof v!=='object') return ''; const cu=vc&&typeof vc==='object'?vc:null;
   if(cu&&JSON.stringify(cu.files||[])!==JSON.stringify(v.files||[])&&!duocSuaTepCV(cu,u)){ const l=loiChiThemTepCV(cu.files,v.files); if(l) return l; }
-  if(cu&&cu.status==='chocapso'&&v.status==='nhap'&&!cu.ttrId&&[cu.nguoiKy,cu.nguoiSoan].includes(u)) return '';   /* bản 265: người ký / người soạn huỷ ký để sửa */
+  if(cu&&cu.status==='chocapso'&&v.status==='nhap'&&!cu.ttrId&&[cu.nguoiKy,cu.nguoiSoan].includes(u)) return '';
+  if(cu&&cu.status==='chocapso'&&v.status==='trinh'&&!cu.ttrId&&cu.nguoiKy===u) return '';   /* bản 266: người ký huỷ chữ ký để ký lại */   /* bản 265: người ký / người soạn huỷ ký để sửa */
   if(cu&&cu.status==='chocapso'&&v.status!=='chocapso'&&!nguoiCapSo(cu,u)) return v.status==='nhap'?'Chỉ văn thư của sổ được trả lại văn bản đang chờ cấp số':'Chỉ văn thư của sổ được cấp số & phát hành';
   if(['trinh','chocapso'].includes(v.status)&&(!cu||cu.status==='nhap')&&v.kind!=='den'&&!v.ttrId&&!(v.files||[]).some(laPdf)) return 'Cần đính kèm bản dự thảo PDF trước khi trình ký';
   return ''; }
@@ -262,7 +263,8 @@ function hanhDongCV(c){ const h=[], me=S.me;
   if(c.status==='chocapso'){ const so=soCua(c.tuOrg);
     if(nguoiCapSo(c,me)) h.push(`<div><b>${esc(tenNg(c.nguoiKy))}</b> đã ký ngày <b>${ngayVN(c.ngayKy||homNay())}</b>${coVTSo(so)?'':' – sổ chưa có văn thư nên người ký tự cấp số'}. Nhập số, ${coPdfKy(c)?'đóng số vào tệp PDF đã ký':'ghi số'} rồi ${c.kind==='noibo'?'phát hành tới nơi nhận':'chuyển gửi đi'}.</div><div class="hang"><button class="nut chinh to" onclick="capSoCV('${c.id}')">🔢 Cấp số & ${c.kind==='noibo'?'phát hành':'chờ gửi'}</button>${c.nguoiKy!==me?`<button class="nut to" onclick="traLaiVT('${c.id}')">↩ Trả lại</button>`:''}</div>`);
     else if([c.nguoiSoan,c.nguoiKy].includes(me)) h.push(`<div>Đã ký – chờ văn thư <b>${esc(O(so).name)}</b> cấp số và ${c.kind==='noibo'?'phát hành':'gửi đi'}.</div>`);
-    if(duocHuyKyCV(c)) h.push(`<div>Phát hiện sai trước khi cấp số: huỷ chữ ký, văn bản về nháp để sửa rồi trình ký lại.</div><div class="hang"><button class="nut to" onclick="huyKyCV('${c.id}')">↩ Huỷ ký để sửa</button></div>`); }
+    if(duocHuyKyCV(c)) h.push(`<div>Phát hiện sai trước khi cấp số: ${duocKyLaiCV(c)?'<b>ký sai chỗ / sai trang</b> ⇒ huỷ chữ ký để ký lại; <b>nội dung sai</b> ⇒ ':''}huỷ ký để sửa (văn bản về nháp, sửa rồi trình ký lại).</div><div class="hang">${duocKyLaiCV(c)?`<button class="nut to" onclick="kyLaiCV('${c.id}')">✍️ Huỷ chữ ký để ký lại</button>`:''}<button class="nut to" onclick="huyKyCV('${c.id}')">↩ Huỷ ký để sửa</button></div>`); }
+  if(typeof buocKyLaiCV==='function'&&buocKyLaiCV(c)>=0) h.push(`<div>Bạn vừa ${KIEU_VB[c.luongTr[buocKyLaiCV(c)].kieu][1].toLowerCase()} – người kế tiếp chưa xử lý. Thấy sai thì huỷ để làm lại.</div><div class="hang"><button class="nut to" onclick="kyLaiBuocCV('${c.id}')">✍️ Huỷ để ký lại</button></div>`);
   if(c.kind==='di'&&c.status==='phathanh'&&!c.guiLuc&&(laVTSo(me,soCua(c.tuOrg))||laQuanTri(toi())||c.nguoiSoan===me)) h.push(`<div>Đã ký số <b>${esc(c.so)}</b>, chờ gửi tới <b>${esc(c.noiNhan)}</b>.</div><button class="nut chinh to" onclick="daGui('${c.id}')">📤 Đánh dấu đã gửi</button>`);
   if(c.kind==='den'&&c.status==='trinh'&&c.lanhDao===me) h.push(`<div>Văn thư trình. Bút phê để giao người chủ trì xử lý.</div><button class="nut chinh to" onclick="moButPhe('${c.id}')">✍️ Bút phê & giao xử lý</button>`);
   if(c.kind==='den'&&c.status==='dagiao'&&c.chuTri===me) h.push(`<div>Bạn chủ trì xử lý, hạn <b>${ngayVN(c.han)}</b>.</div><div class="hang"><button class="nut to" onclick="traLoiDen('${c.id}')">📤 Soạn CV trả lời</button><button class="nut chinh to" onclick="baoXongDen('${c.id}')">✅ Báo đã xử lý xong</button></div>`);
@@ -287,13 +289,16 @@ function kyCV(id){ const c=CVv(id); c.status='chocapso'; c.ngayKy=homNay(); cons
   if(vt.length) baoTin(vt,'cv',`Chờ cấp số: ${c.trich} (${tenNg(S.me)} đã ký)`,{k:'cv',id});
   if(c.nguoiSoan!==S.me) baoTin([c.nguoiSoan],'cv',`${tenNg(S.me)} đã ký: ${c.trich} – chờ văn thư cấp số`,{k:'cv',id});
   lamMoiCV(id); toast(vt.length?'Đã ký – chuyển văn thư cấp số':'Đã ký – sổ chưa có văn thư, bạn cấp số luôn'); }
-function capSoCV(id){ const c=CVv(id); if(!c||c.status!=='chocapso'||!nguoiCapSo(c)) return; const so=soCua(c.tuOrg), ke=soKe(so,'di');
+/* bản 266 (anh 15/12/2026: "văn thư đang mở màn hình để cấp số, nhưng TGĐ thấy ký sai muốn huỷ thì ntn"): người ký huỷ trước khi văn thư bấm xong ⇒
+   văn bản không còn 'chờ cấp số' ⇒ báo rõ cho văn thư, KHÔNG cấp số (máy chủ cũng từ chối bản ghi cũ – chống ghi đè). */
+function baoHuyCapSoCV(c){ dongNgan(); if(typeof dongKy==='function'&&KY) dongKy(); toast(`⚠ ${c&&c.status==='nhap'?'Người ký / người soạn vừa huỷ ký để sửa':'Người ký vừa huỷ chữ ký để ký lại'} – văn bản không cấp số nữa, chờ trình lại`); ve(); }
+function capSoCV(id){ const c=CVv(id); if(c&&c.status!=='chocapso'&&nguoiCapSo(Object.assign({},c,{status:'chocapso'}))){ baoHuyCapSoCV(c); return; } if(!c||c.status!=='chocapso'||!nguoiCapSo(c)) return; const so=soCua(c.tuOrg), ke=soKe(so,'di');
   hopNho(`<div class="hoi-noi"><b>🔢 Cấp số – sổ công văn đi ${esc(O(so).name)}</b></div><div>${esc(c.trich)}</div>
     <label class="nhan-o">Số thứ tự</label><div class="hang"><input id="cs-n" class="o-nhap" type="number" inputmode="numeric" min="1" step="1" value="${ke}" style="max-width:120px" oninput="$('#cs-xem').textContent=maSo(CVv('${id}'),this.value||'…')"><span>Số văn bản: <b id="cs-xem">${esc(maSo(c,ke))}</b></span></div>
     <div class="ghi-chu" style="margin-top:6px">Số kế tiếp của sổ là <b>${ke}</b>${soLaiNam()?' (đánh lại từ 1 mỗi năm)':''}. Chỉ sửa khi cần (ví dụ đã lấy số trên sổ giấy); không được trùng số đã cấp. Ký hiệu <b>${esc(LOAI_CV[c.loai]||c.loai)}</b> theo quy tắc <b>${esc(mauSo(c.loai))}</b>${laQuanTri(toi())||laVTSo(S.me,'PT')?' – đổi ở ⚙️ Quy tắc số':''}.</div>
     <div class="hang" style="justify-content:flex-end;margin-top:10px"><button class="nut to" onclick="dongHopNho()">Huỷ</button><button class="nut chinh to" onclick="xongNhapSo('${id}')">${coPdfKy(c)?'Tiếp: đóng số vào PDF ›':'✅ Cấp số & '+(c.kind==='noibo'?'phát hành':'chờ gửi')}</button></div>`);
   setTimeout(()=>{ const i=$('#cs-n'); if(i) i.select(); },30); }
-function xongNhapSo(id){ const c=CVv(id), so=soCua(c.tuOrg), n=parseInt(($('#cs-n')||{}).value,10);
+function xongNhapSo(id){ if(CVv(id)&&CVv(id).status!=='chocapso'){ baoHuyCapSoCV(CVv(id)); return; } const c=CVv(id), so=soCua(c.tuOrg), n=parseInt(($('#cs-n')||{}).value,10);
   if(!(n>=1)){ toast('Nhập số thứ tự là số nguyên dương'); return; }
   const nam=String(new Date().getFullYear()), cungNam=x=>!soLaiNam()||String(x.ngay||'').slice(0,4)===nam;
   const trung=S.cv.find(x=>x.id!==id&&x.kind!=='den'&&x.so&&soCua(x.tuOrg)===so&&(x.soTT||parseInt(x.so,10))===n&&cungNam(x));
@@ -345,7 +350,7 @@ function moDongNgay(id,n,datSo){ const c=CVv(id); if(!['du','ngay','tu'].include
     xong:dat=>{ dat.coNgay=true; dat.chuNgay=chuNgayDong(); phatHanhCV(id,n,dat); }}, anhChu(chuNgayDong(),13,true))); }
 function boQuaNgay(){ const x=UI.dsCho; if(!x) return; dongKy(); phatHanhCV(x.id,x.n,x.datSo); }
 function doiKieuSo(k,khoa='dsKieu'){ if(!KY||!KY.cfg||!KY.cfg.chu) return; UI[khoa]=k; const pt=(typeof ptChuKy==='function'&&ptChuKy())||13, a=anhChu(KY.cfg.chu(),13,KY.cfg.nghieng); KY.anh=a.anh; KY.w=a.w*pt/13; veManKy(); }   /* bản 171: đổi kiểu ghi giữ nguyên cỡ chữ đang chọn */
-function phatHanhCV(id,n,dat){ const c=CVv(id); if(!c||c.status!=='chocapso') return; const so=soCua(c.tuOrg);
+function phatHanhCV(id,n,dat){ const c=CVv(id); if(c&&c.status!=='chocapso'&&!c.capSo){ baoHuyCapSoCV(c); return; } if(!c||c.status!=='chocapso') return; const so=soCua(c.tuOrg);
   S.soDV=S.soDV||{}; const x=S.soDV[so]=S.soDV[so]||{di:0,den:0}; chotNamSo(x,'di'); x.di=Math.max(x.di||0,n); if(so==='PT'&&S.soCV) S.soCV.di=x.di;
   c.so=maSo(c,n); c.soTT=n; c.ngay=homNay(); c.status='phathanh'; c.capSo={u:S.me,at:bayGio()};
   if(dat&&dat.tep){ c.files=(c.files||[]).filter(f=>f.ten!==dat.tep.ten).concat([dat.tep]); if(c.chuKyDat) c.chuKyDat.pdfKy=dat.tep.ten; if(typeof PDF_DA_KY!=='undefined') delete PDF_DA_KY[id]; Object.assign(c.capSo,{pdf:dat.tep.ten,trang:dat.trang,x:dat.x,y:dat.y,w:dat.w}); }
@@ -359,6 +364,12 @@ function phatHanhCV(id,n,dat){ const c=CVv(id); if(!c||c.status!=='chocapso') re
   lamMoiCV(id); toast('Đã cấp số '+c.so+(c.kind==='noibo'?' – đã phát hành tới nơi nhận':' – chờ gửi đi')); }
 /* bản 265 (anh 15/12/2026 "bổ sung luôn huỷ ký để sửa"): TGĐ / người ký hoặc người soạn tự rút văn bản đã ký khi văn thư CHƯA cấp số –
    về nháp, huỷ chữ ký, báo văn thư sổ + người liên quan. Đã cấp số / ban hành thì phải ban hành văn bản thay thế. Quyết định của tờ trình: văn thư trả lại. */
+const duocKyLaiCV = c => !!c && c.status==='chocapso' && c.kind!=='den' && !c.ttrId && c.nguoiKy===S.me;   /* bản 266: người ký huỷ chữ ký để ký lại (văn thư chưa cấp số) */
+function kyLaiCV(id){ hoi('Huỷ chữ ký của bạn để ký lại? Văn bản quay về bước chờ bạn ký – văn thư chưa cấp số nên chưa ảnh hưởng ai.',()=>{ const c=CVv(id); if(!duocKyLaiCV(c)) return;
+  const k=c.chuKyDat; if(k&&k.pdfKy){ const f=(c.files||[]).find(x=>x.ten===k.pdfKy&&x.kho); if(f) c.boTep=[...new Set([...(c.boTep||[]),f.kho])]; }
+  const so=soCua(c.tuOrg), vt=S.users.filter(u=>laVTSo(u.id,so)).map(u=>u.id); c.status='trinh'; c.chuKyDat=null; c.ngayKy=null;
+  if(vt.some(u=>u!==S.me)) baoTin(vt.filter(u=>u!==S.me),'cv',`${tenNg(S.me)} huỷ chữ ký để ký lại – chưa cấp số: ${c.trich}`,{k:'cv',id});
+  ghiCV(c,'Huỷ chữ ký để ký lại'); lamMoiCV(id); toast('Đã huỷ chữ ký – bấm ký lại'); }); }
 const duocHuyKyCV = c => !!c && c.status==='chocapso' && c.kind!=='den' && !c.ttrId && [c.nguoiKy,c.nguoiSoan].includes(S.me);
 function huyKyCV(id){ if(!duocHuyKyCV(CVv(id))) return;
   hoiLyDo('Lý do huỷ ký (sai nội dung, sai người ký…)? Văn bản về nháp, chữ ký bị huỷ – sửa xong trình ký lại.', ly=>{ const c=CVv(id); if(!duocHuyKyCV(c)) return;

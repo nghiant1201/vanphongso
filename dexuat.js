@@ -92,6 +92,12 @@ const buocDX = d => d.status==='trinh' ? d.duyet[d.buoc] : null;
    Chữ ký của chính người lập bị bỏ (bản đã ký đánh dấu Đã huỷ), báo người đang được chờ. Máy chủ: chỉ kiểm chữ ký MỚI (kiemKy) – bỏ chữ ký không cần quyền thêm. */
 /* bản 260 (anh 15/12/2026: "kiểm tra xem mọi văn bản đều có thể thu hồi nếu chưa được duyệt"): thu hồi được tới khi DUYỆT CUỐI – chữ ký / ý kiến
    của người đã duyệt giữa chừng bị huỷ (hỏi xác nhận, báo cả họ lẫn người đang được chờ). */
+/* bản 266 (anh 15/12/2026: "mặc định ai ký rồi xem lại nếu sai có thể huỷ để ký lại"): người vừa ký / đồng ý ở bước trước, khi người kế tiếp
+   CHƯA xử lý, tự huỷ chữ ký của mình để ký lại – luồng lùi về đúng bước đó, báo người kế tiếp. */
+const buocKyLaiDX = d => { if(!d||d.status!=='trinh'||d.buoc<1) return -1; const i=d.buoc-1, b=d.duyet[i], sau=d.duyet[d.buoc]; return b&&b.u===S.me&&b.kq==='dy'&&sau&&!sau.kq ? i : -1; };
+function kyLaiDX(id){ hoi('Huỷ ý kiến đồng ý / chữ ký của bạn để làm lại? Người kế tiếp chưa duyệt nên chưa ảnh hưởng ai.',()=>{ const d=DXr(id), i=buocKyLaiDX(d); if(i<0) return; const sau=d.duyet[d.buoc];
+  Object.assign(d.duyet[i],{kq:null,yk:'',at:null,ky:null}); d.buoc=i; const truoc=d.duyet.slice(0,i).reverse().find(b=>b.ky&&b.ky.tep); d.tepKy=truoc?truoc.ky.tep:(d.kyND&&d.kyND.tep)||null;
+  if(sau.u!==S.me) baoTin([sau.u],'dx',`${tenNg(S.me)} huỷ ý kiến để làm lại – tạm chưa tới lượt bạn: “${d.tieuDe}”`,{k:'dx',id}); ghiDX(d,'Huỷ đồng ý / chữ ký để làm lại'); lamMoiDX(id); toast('Đã huỷ – duyệt lại ở bước của bạn'); }); }
 const duocThuHoiDX = d => !!d && d.status==='trinh' && d.nguoiTao===S.me && !!buocDX(d) && buocDX(d).u!==S.me;
 function thuHoiDX(id){ const d0=DXr(id); if(!duocThuHoiDX(d0)) return; const da=(d0.duyet||[]).filter(b=>b.kq&&b.u!==S.me).map(b=>b.u);
   hoi(`Thu hồi đề xuất về nháp để sửa?${da.length?` Ý kiến đồng ý đã có của ${da.map(tenNg).join(', ')} sẽ bị huỷ, gửi lại phải duyệt lại từ đầu.`:' Sửa xong gửi duyệt lại.'}`, ()=>{ const d=DXr(id); if(!duocThuHoiDX(d)) return;
@@ -271,6 +277,7 @@ function moDX(id){ const d=DXr(id); if(!d) return; if(!thayDX(d)){ toast('Anh/ch
   if(laToi&&['nhap','tralai'].includes(d.status)) nut.push(`<button class="nut chinh" onclick="dongHop();moLapDX(null,'${id}')">✏️ Sửa${d.status==='tralai'?' & gửi lại':''}</button>`);
   if(laToi&&d.status==='nhap') nut.push(`<button class="nut chinh" onclick="guiNhapDX('${id}')">📨 Gửi duyệt</button>`,`<button class="nut do-chu" onclick="xoaNhapDX('${id}')">🗑️ Xoá nháp</button>`);
   if(laToi&&d.status==='trinh') nut.push(`<button class="nut" onclick="nhacDX('${id}')">🔔 Nhắc ${esc(tenNg(b.u))}</button>`);
+  if(buocKyLaiDX(d)>=0) nut.push(`<button class="nut" onclick="kyLaiDX('${id}')">✍️ Huỷ để ký lại</button>`);
   if(duocThuHoiDX(d)) nut.push(`<button class="nut" onclick="thuHoiDX('${id}')">↩ Thu hồi để sửa</button>`);
   if(laToi&&['trinh','tralai'].includes(d.status)) nut.push(`<button class="nut" onclick="huyDX('${id}')">✖ Huỷ đề xuất</button>`);
   moHop(`<div class="dau"><h2 style="margin:0">${l.ic} ${esc(d.tieuDe)}</h2><button class="nut" style="margin-left:auto" onclick="dongHop()">✕ Đóng</button></div><div class="than">

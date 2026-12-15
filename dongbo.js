@@ -433,6 +433,7 @@ soMoi = function(so, k){ if(!DB.bat || !DB.token) return _soMoiGocDB(so, k);
 const _xongNhapSoGocDB = xongNhapSo;
 xongNhapSo = function(id){ if(!DB.bat || !DB.token) return _xongNhapSoGocDB(id);
   const c = CVv(id), n = parseInt(($('#cs-n')||{}).value, 10);
+  if(c && c.status !== 'chocapso') return _xongNhapSoGocDB(id);   /* bản 266: người ký vừa huỷ ⇒ không giữ số */
   if(c && n >= 1){ const so = soCua(c.tuOrg), r = goiNgayDB('/api/giuso', {so, n, id});
     if(!r.ok){ toast('⚠ ' + (r.loi || 'Không giữ được số')); return; }
     if(r.x) datSoDVDB(so, r.x, r.phienban); ghiTTDB(); }
