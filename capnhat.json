@@ -117,6 +117,25 @@
  },
  "ban": [
   {
+   "ban": 260,
+   "ngay": "15/12/2026",
+   "tom": "Mọi văn bản thu hồi được tới khi duyệt cuối (tờ trình kể cả khi đã lên Công ty).",
+   "muc": [
+    {
+     "l": "Thu hồi tới khi duyệt cuối",
+     "k": "ttr",
+     "t": "Công văn (tới khi người ký ký), đề nghị thanh toán (tới khi duyệt đủ), tờ trình (tới khi ký duyệt quyết định – kể cả đang ở phòng tham mưu / TGĐ), đề xuất (tới khi duyệt xong): người soạn bấm ↩ Thu hồi để sửa. Chữ ký / ý kiến đã có bị huỷ (app hỏi lại), báo người đã duyệt và người đang được chờ.",
+     "anh": {
+      "tt": "Thu hồi cả khi đã có người ký giữa chừng",
+      "dx": "Thu hồi cả khi đã có người đồng ý giữa chừng",
+      "cv": "Báo cả người đã cho ý kiến trong luồng"
+     },
+     "dl": "Không đổi dữ liệu; nhật ký ghi chữ ký / ý kiến bị huỷ.",
+     "kt": "Tờ trình đang ở phòng tham mưu ⇒ người soạn thấy nút Thu hồi ⇒ về nháp; đề nghị đã có trưởng phòng ký ⇒ thu hồi ⇒ hỏi lại, chữ ký bị huỷ."
+    }
+   ]
+  },
+  {
    "ban": 259,
    "ngay": "15/12/2026",
    "tom": "Ký nhiều trang trong 1 lần + ký nháy các trang còn lại.",

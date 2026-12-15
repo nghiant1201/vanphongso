@@ -265,10 +265,17 @@ function xoaTTr(id){ hoi('Xoá bản nháp này?',()=>{ const tr=boThungRac('ttr
 /* bản 249 (anh 15/12/2026 "thêm cả ba" – sau thu hồi công văn bản 247): người lập THU HỒI về nháp khi chưa ai khác ký / duyệt ⇒ sửa (người ký, nội dung, tệp) rồi trình lại.
    Chữ ký của chính người lập bị bỏ (bản đã ký đánh dấu Đã huỷ), báo người đang được chờ. Máy chủ: chỉ kiểm chữ ký MỚI (kiemKy) – bỏ chữ ký không cần quyền thêm.
    Tờ trình: chỉ khi còn chờ ở đơn vị (lãnh đạo / trưởng phòng / góp ý) – đã tới Công ty (tham mưu, TGĐ…) thì phải xin trả lại. */
-const duocThuHoiTTr = d => { const b=d&&buocTr(d); return !!b && d.nguoiTao===S.me && ['ld','tp','th','nd'].includes(b.vai) && !laNguoiBuoc(b) && !d.qd && (d.luong||[]).every(x=>!x.ky||x.u===d.nguoiTao); };
-function thuHoiTTr(id){ if(!duocThuHoiTTr(TR(id))) return; hoi('Thu hồi tờ trình về nháp để sửa? Sửa xong trình lại từ đầu.', ()=>{ const d=TR(id); if(!duocThuHoiTTr(d)) return;
-  const b=buocTr(d), cho=b.u; (d.luong||[]).forEach(x=>x.ky=null); d.buoc=0; d.tepKy=null; d.traLai=null; huyBanKy(d,null,'Người soạn thu hồi để sửa'); d.status='nhap';
-  if(cho) baoTin([cho],'tr',`${tenNg(S.me)} đã thu hồi tờ trình ${d.so||''} để sửa – không cần xử lý: ${d.trich}`,{k:'tr',id}); ghiTTr(d,'Thu hồi về nháp để sửa'); lamMoiTTr(id); toast('Đã thu hồi về nháp – bấm ✏️ Sửa, xong trình lại'); }); }
+/* bản 260 (anh 15/12/2026: "kiểm tra xem mọi văn bản đều có thể thu hồi nếu chưa được duyệt"): thu hồi được tới khi DUYỆT CUỐI – chữ ký / ý kiến
+   của người đã duyệt giữa chừng bị huỷ (hỏi xác nhận, báo cả họ lẫn người đang được chờ). */
+const duocThuHoiTTr = d => { const b=d&&buocTr(d); return !!b && d.nguoiTao===S.me && b.vai!=='vt' && !laNguoiBuoc(b) && !(d.qd&&d.qd.ky); };
+const aiBuocTr = b => b ? (b.vai==='tm' ? O(b.org)&&O(b.org).head : b.u) : null;
+function thuHoiTTr(id){ const d0=TR(id); if(!duocThuHoiTTr(d0)) return; const da=(d0.luong||[]).filter(x=>x.ky&&aiBuocTr(x)!==S.me).map(aiBuocTr).filter(Boolean);
+  hoi(`Thu hồi tờ trình về nháp để sửa?${da.length?` Chữ ký / ý kiến đã có của ${da.map(tenNg).join(', ')} sẽ bị huỷ,`:''} sửa xong trình lại từ đầu.`, ()=>{ const d=TR(id); if(!duocThuHoiTTr(d)) return;
+  const bao=[...new Set([aiBuocTr(buocTr(d)), ...(d.luong||[]).filter(x=>x.ky).map(aiBuocTr), ...(d.yKien||[]).map(y=>O(y.org)&&O(y.org).head)])].filter(u=>u&&u!==S.me);
+  (d.luong||[]).forEach(x=>x.ky=null); d.buoc=0; d.tepKy=null; d.traLai=null; d.yKien=[]; huyBanKy(d,null,'Người soạn thu hồi để sửa');
+  if(d.qd){ d.qd.ky=null; d.qd.tepKy=null; const q=qdCua(d); if(q&&q.status!=='phathanh'){ S.cv=S.cv.filter(x=>x.id!==q.id); d.qdId=null; } }
+  d.status='nhap';
+  baoTin(bao,'tr',`${tenNg(S.me)} đã thu hồi tờ trình ${d.so||''} để sửa – không cần xử lý: ${d.trich}`,{k:'tr',id}); ghiTTr(d,'Thu hồi về nháp để sửa'+(da.length?' – huỷ chữ ký / ý kiến của '+da.map(tenNg).join(', '):'')); lamMoiTTr(id); toast('Đã thu hồi về nháp – bấm ✏️ Sửa, xong trình lại'); }); }
 function huyTTr(id){ hoiLyDo('Lý do huỷ tờ trình?', ly=>{ const d=TR(id); d.status='huy'; ghiTTr(d,'Huỷ: '+ly); lamMoiTTr(id); }); }
 function themTepTTr(id,files){ const d=TR(id); if(!files.length) return; d.files.kem=(d.files.kem||[]).concat([...files].map(ganTep)); ghiTTr(d,`Bổ sung ${files.length} tài liệu`);
   const b=buocTr(d); if(b&&b.u) baoTin([b.u],'tr',`${tenTr(d)} bổ sung tài liệu cho tờ trình ${d.so}`,{k:'tr',id}); lamMoiTTr(id); }

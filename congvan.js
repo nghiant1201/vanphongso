@@ -370,7 +370,7 @@ function noiTraLoi(c){ const g=c.traLoi&&CVv(c.traLoi); if(!g||g.kind!=='noibo')
 const duocThuHoiCV = c => !!c && c.status==='trinh' && c.kind!=='den' && !c.ttrId && c.nguoiSoan===S.me && c.nguoiKy!==S.me;
 function thuHoiCV(id){ const c0=CVv(id); if(!duocThuHoiCV(c0)) return; const coYK=(c0.luongTr||[]).some(b=>b.xong||Object.keys(b.phieu||{}).length);
   hoi(`Thu hồi văn bản về nháp để sửa?${coYK?' Các ý kiến / chữ ký nháy đã có trong luồng sẽ bị huỷ, trình lại phải đi lại từ đầu.':''}`, ()=>{ const c=CVv(id); if(!duocThuHoiCV(c)) return;
-    const b=buocCV(c), cho=b?b.ds:[c.nguoiKy]; c.status='nhap'; c.luongTr=null; c.chuKyDat=null;
+    const b=buocCV(c), cho=[...new Set([...(b?b.ds:[c.nguoiKy]), ...(c.luongTr||[]).flatMap(x=>[x.xong&&x.xong.u, ...Object.keys(x.phieu||{})])])]; c.status='nhap'; c.luongTr=null; c.chuKyDat=null;
     baoTin(cho.filter(u=>u&&u!==S.me),'cv',`${tenNg(S.me)} đã thu hồi văn bản để sửa – không cần xử lý: ${c.trich}`,{k:'cv',id});
     ghiCV(c,'Thu hồi về nháp để sửa'); lamMoiCV(id); toast('Đã thu hồi về nháp – bấm ✏️ Sửa, xong trình lại'); }); }
 function traLaiCV(id){ hoiLyDo('Lý do trả lại dự thảo?', ly=>{ const c=CVv(id); c.status='nhap'; c.luongTr=null; baoTin([c.nguoiSoan],'cv',`${tenNg(S.me)} trả lại dự thảo: ${ly}`,{k:'cv',id}); ghiCV(c,'Trả lại dự thảo: '+ly); lamMoiCV(id); }); }
