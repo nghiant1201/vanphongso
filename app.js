@@ -3,7 +3,7 @@ let KEY = 'vanphongso_banmau';   // bản máy chủ: dongbo.js đổi thành kh
 /* PB_APP = số phiên bản app (khớp tên bộ nhớ đệm trong sw.js: vps-banmau-<PB_APP>). Cập nhật app KHÔNG xoá dữ liệu đang thử:
    chỉ tạo dữ liệu mẫu khi máy CHƯA có dữ liệu; phần mới thêm bằng các bước bổ sung trong taiDuLieu();
    trước mỗi lần lên bản mới, giữ 1 bản dữ liệu cũ ở KEY+'_truoc_capnhat' để khôi phục nếu cần. */
-const PB_APP = 245, PB_DL = 8;
+const PB_APP = 246, PB_DL = 8;
 /* bản 56: lời chào theo giới tính — u.gt (nam / nu) ghi ở Sửa tài khoản; người mẫu có sẵn bảng dưới */
 const GT_MAU = {u1:'nam',u2:'nu',u3:'nam',u4:'nam',u5:'nu',u6:'nam',u7:'nu',u8:'nam',u9:'nu',u10:'nam',u11:'nam',u12:'nu',u13:'nam',u14:'nu',u15:'nam',u16:'nu',u17:'nam',u18:'nu',u19:'nam',u20:'nu',
                  u21:'nu',u22:'nu',u23:'nam',u24:'nam',u25:'nu',u26:'nu',u27:'nu',u28:'nu'};
@@ -207,6 +207,11 @@ const demGD = (ds,f) => ds.reduce((m,x)=>{ const k=f(x); if(k!=null) m[k]=(m[k]|
 function locGD(dem, buoc, khoa){ const v=UI[khoa];
   return `<div class="loc-gd"><span class="loc-gd-t">Đang ở bước:</span>${buoc.map(([k,t])=>{ const n=dem[k]||0; return `<button class="${v===k?'on':''}" ${n||v===k?'':'disabled'} onclick="UI.${khoa}=UI.${khoa}==='${k}'?null:'${k}';ve()">${esc(t)} <b>${n}</b></button>`; }).join('<i>›</i>')}${v?`<a onclick="UI.${khoa}=null;ve()">✕ Bỏ lọc</a>`:''}</div>`; }
 /* bản 40: vẽ lại hộp / ngăn / trang mà vẫn là cái đó (cùng tiêu đề) thì giữ nguyên chỗ đang cuộn — bấm nút không nhảy về đầu */
+/* bản 246 (anh 15/12/2026, video iPhone: hàng tab Hướng dẫn tự trượt, vuốt xem tab khác bị kéo về): chỉ căn tab đang chọn ra giữa KHI VỪA ĐỔI TAB;
+   các lần vẽ lại sau (tin mới, đồng bộ) giữ nguyên chỗ người dùng đang vuốt tới (traCuon đã trả lại). */
+function giuaTabMot(sk, nhom){ const ak=sk&&sk.querySelector('a.on'); if(!ak) return; UI.tabGiua=UI.tabGiua||{};
+  const k=(location.hash||'')+'|'+ak.textContent.trim(); if(UI.tabGiua[nhom]===k) return; UI.tabGiua[nhom]=k;
+  sk.scrollLeft=ak.offsetLeft-sk.offsetLeft-(sk.clientWidth-ak.offsetWidth)/2; }
 const khoaCuon = (e,goc) => e===goc?'@':(e.id?'#'+e.id:e.tagName+'.'+(e.getAttribute('class')||''));
 const tieuDeCuon = goc => ((goc.querySelector('h2,h3')||{}).textContent||'').trim();
 function chupCuon(goc){ if(!goc) return null; const dem={}, r=[];
@@ -303,7 +308,7 @@ function ve(){
   $('#vaitro').innerHTML = S.users.map(u=>`<option value="${u.id}" ${u.id===S.me?'selected':''}>${esc(u.name)} — ${esc(u.title)}${kiemNhiem(u.id).length?' · kiêm '+esc(chuKiem(u.id)):''}${u.trangThai==='khoa'?' (đã khoá)':''}</option>`).join('');
   $('#noidung').innerHTML = (laKpi(t)?tabKpi(t):laQT(t)?tabQT(t):laDXt(t)?tabDX(t):'') + TRANG[t].fn() + (['homnay','viec'].includes(t)?`<button class="nut-noi chi-dt" onclick="moGiaoViec('')" title="Giao việc">＋<span class="chu-nut"> Giao việc</span></button>`:'');
   traCuon($('#noidung'),cuonCu);
-  if(laKpi(t)||laQT(t)||laDXt(t)){ const sk=$('.tab-kpi'), ak=sk&&sk.querySelector('a.on'); if(ak) sk.scrollLeft=ak.offsetLeft-sk.offsetLeft-(sk.clientWidth-ak.offsetWidth)/2; }
+  if(laKpi(t)||laQT(t)||laDXt(t)) giuaTabMot($('.tab-kpi'),'kpi');
   $('#thanh-duoi').innerHTML = veThanhDuoi(t);
   $('#nut-vai').innerHTML = `${anh(toi(),28)} <span class="chi-dt">${esc(toi().name.split(' ').slice(-1)[0])}</span><span class="an-dt nv-ten"><b>${esc(toi().name)}</b><small>${esc(toi().title||'')}</small></span> ▾`;
   if(typeof nutHDTrang==='function') nutHDTrang(t);

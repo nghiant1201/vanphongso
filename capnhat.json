@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 246,
+   "ngay": "15/12/2026",
+   "tom": "Hàng tab Hướng dẫn / KPI / Quản trị không còn tự trượt, vuốt xem tab khác không bị kéo về.",
+   "muc": [
+    {
+     "l": "Hàng tab đứng yên",
+     "k": "chung",
+     "t": "Trước đây mỗi lần app vẽ lại (có tin mới, đồng bộ) hàng tab lại bị căn về tab đang chọn ⇒ trên iPhone thấy tự trượt, vuốt sang tab khác bị kéo ngược. Nay chỉ căn khi vừa đổi tab.",
+     "anh": {
+      "hd": "Hàng tab không tự trượt", "kpi": "Hàng tab KPI giữ chỗ vuốt", "qt": "Hàng tab Quản trị giữ chỗ vuốt", "dx": "Hàng tab Đề xuất giữ chỗ vuốt"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Điện thoại: mở Hướng dẫn, vuốt hàng tab sang phải, chờ có tin mới ⇒ hàng tab đứng yên."
+    }
+   ]
+  },
+  {
    "ban": 245,
    "ngay": "15/12/2026",
    "tom": "Chữ đang gõ trong ô chat không còn mất khi chuyển sang xem chỗ khác.",

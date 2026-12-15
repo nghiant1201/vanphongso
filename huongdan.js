@@ -68,7 +68,7 @@ function moHD(id){ const b=HD.d&&HD.d.bai.find(x=>x.id===id); if(b){ UI.hdTab=b.
   setTimeout(()=>{ const el=document.getElementById('hd-'+id); if(el){ el.open=true; el.scrollIntoView({block:'start',behavior:'smooth'}); } },80); }
 
 /* nút ❓ trên thanh đầu: chỉ ở trang có bài (trường "man"); nhiều bài ⇒ mở bài đầu, các bài khác cùng tab ở ngay dưới */
-function nutHDTrang(t){ if(t==='huongdan'){ const sk=document.querySelector('.tab-hd'), ak=sk&&sk.querySelector('a.on'); if(ak) sk.scrollLeft=ak.offsetLeft-sk.offsetLeft-(sk.clientWidth-ak.offsetWidth)/2; }
+function nutHDTrang(t){ if(t==='huongdan') giuaTabMot(document.querySelector('.tab-hd'),'hd'); else if(UI.tabGiua) delete UI.tabGiua.hd;
   const ph=document.querySelector('.thanhtren .phai'); if(!ph) return;
   let n=document.getElementById('nut-hd'); let dn=null; try{ dn=typeof nguoiDN==='function'?nguoiDN():S.me; }catch(e){}
   const b=dn&&HD.d&&HD.d.bai.find(x=>(x.man||[]).includes(t));
