@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 250,
+   "ngay": "15/12/2026",
+   "tom": "Biểu tượng app theo đúng logo thanh bên: nền xanh đậm, chữ PHU TAI và ngôi sao trắng.",
+   "muc": [
+    {
+     "l": "Biểu tượng app theo logo thanh bên",
+     "k": "giaodien",
+     "t": "Lấy đúng tệp logo chuẩn Phú Tài (không vẽ lại), chuyển sang bản nền tối như logo thanh bên: ô bo góc nền xanh đậm #0f2b3d, chữ PHU TAI và ngôi sao màu trắng, vòng cung giữ màu gốc. Thay bản 248 (vẽ lại, chữ trắng – vàng).",
+     "anh": {
+      "tb": "Ảnh nhỏ trên thông báo đẩy dùng biểu tượng mới"
+     },
+     "dl": "Không đổi dữ liệu. Tệp: icon-192/512/180.png, icon-maskable-512.png.",
+     "kt": "Gỡ app cài lại (hoặc chờ trình duyệt tự đổi) ⇒ biểu tượng nền xanh đậm, chữ trắng."
+    }
+   ]
+  },
+  {
    "ban": 249,
    "ngay": "15/12/2026",
    "tom": "Đề nghị thanh toán, Tờ trình, Đề xuất: người lập bấm ↩ Thu hồi để sửa khi chưa ai ký / duyệt.",
