@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 248,
+   "ngay": "15/12/2026",
+   "tom": "Biểu tượng app mới: ô xanh Phú Tài, chữ PHU TAI trắng – vàng, dễ nhìn trên thanh tác vụ tối.",
+   "muc": [
+    {
+     "l": "Biểu tượng app mới",
+     "k": "giaodien",
+     "t": "Biểu tượng cài app (thanh tác vụ Windows, màn hình chính Android / iPhone / iPad, thông báo) đổi từ ô trắng có logo nhỏ sang ô xanh Phú Tài bo góc: vòng cung cam, ngôi sao vàng, chữ PHU TAI trắng với P, T vàng. Thêm biểu tượng maskable cho Android (không bị cắt logo), nền màn khởi động đổi xanh đậm.",
+     "anh": {
+      "tb": "Ảnh nhỏ trên thông báo đẩy dùng biểu tượng mới"
+     },
+     "dl": "Không đổi dữ liệu. Tệp: icon-192/512/180.png, icon-maskable-512.png (mới), manifest.json.",
+     "kt": "Máy tính + điện thoại: gỡ app cài lại (hoặc chờ trình duyệt tự đổi) ⇒ biểu tượng ô xanh, không còn ô trắng."
+    }
+   ]
+  },
+  {
    "ban": 247,
    "ngay": "15/12/2026",
    "tom": "Công văn đang chờ ký: người soạn bấm ↩ Thu hồi để sửa (chọn nhầm người ký, sửa nội dung, tệp).",
@@ -143,7 +160,10 @@
      "k": "chung",
      "t": "Trước đây mỗi lần app vẽ lại (có tin mới, đồng bộ) hàng tab lại bị căn về tab đang chọn ⇒ trên iPhone thấy tự trượt, vuốt sang tab khác bị kéo ngược. Nay chỉ căn khi vừa đổi tab.",
      "anh": {
-      "hd": "Hàng tab không tự trượt", "kpi": "Hàng tab KPI giữ chỗ vuốt", "qt": "Hàng tab Quản trị giữ chỗ vuốt", "dx": "Hàng tab Đề xuất giữ chỗ vuốt"
+      "hd": "Hàng tab không tự trượt",
+      "kpi": "Hàng tab KPI giữ chỗ vuốt",
+      "qt": "Hàng tab Quản trị giữ chỗ vuốt",
+      "dx": "Hàng tab Đề xuất giữ chỗ vuốt"
      },
      "dl": "Không đổi dữ liệu.",
      "kt": "Điện thoại: mở Hướng dẫn, vuốt hàng tab sang phải, chờ có tin mới ⇒ hàng tab đứng yên."
