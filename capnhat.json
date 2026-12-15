@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 238,
+   "ngay": "15/12/2026",
+   "tom": "Việc cha không báo xong / duyệt xong được khi còn việc con chưa xong.",
+   "muc": [
+    {
+     "l": "Chặn báo xong khi còn việc con",
+     "k": "viec",
+     "t": "Báo hoàn thành / duyệt xong việc có việc con đang mở ⇒ app hiện danh sách việc con chưa xong và dừng (trước chỉ hỏi lại). Việc Chờ duyệt còn việc con mở: nút Duyệt hoàn thành mờ, dòng đỏ 'Còn N việc con chưa xong'; Trả lại vẫn dùng. Bật / tắt ở Quản trị → Hệ thống → ⚙️ Quy tắc giao việc (S.cauHinhQT.chanViecConMo, mặc định bật). Máy chủ cũng chặn.",
+     "anh": {
+      "viec": "Việc triển khai không bị báo xong khi người dưới chưa làm xong"
+     },
+     "dl": "Thêm cauHinhQT.chanViecConMo khi quản trị tắt.",
+     "kt": "Việc cha có 1 việc con đang làm: bấm báo xong ⇒ hiện hộp Còn 1 việc con chưa xong."
+    }
+   ]
+  },
+  {
    "ban": 236,
    "ngay": "14/12/2026",
    "tom": "Chỉ Quản trị hệ thống sửa / gỡ / xoá nội dung của người khác; BGĐ chỉ xem, điều hành.",

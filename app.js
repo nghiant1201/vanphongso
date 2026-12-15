@@ -3,7 +3,7 @@ let KEY = 'vanphongso_banmau';   // bản máy chủ: dongbo.js đổi thành kh
 /* PB_APP = số phiên bản app (khớp tên bộ nhớ đệm trong sw.js: vps-banmau-<PB_APP>). Cập nhật app KHÔNG xoá dữ liệu đang thử:
    chỉ tạo dữ liệu mẫu khi máy CHƯA có dữ liệu; phần mới thêm bằng các bước bổ sung trong taiDuLieu();
    trước mỗi lần lên bản mới, giữ 1 bản dữ liệu cũ ở KEY+'_truoc_capnhat' để khôi phục nếu cần. */
-const PB_APP = 236, PB_DL = 8;
+const PB_APP = 238, PB_DL = 8;
 /* bản 56: lời chào theo giới tính — u.gt (nam / nu) ghi ở Sửa tài khoản; người mẫu có sẵn bảng dưới */
 const GT_MAU = {u1:'nam',u2:'nu',u3:'nam',u4:'nam',u5:'nu',u6:'nam',u7:'nu',u8:'nam',u9:'nu',u10:'nam',u11:'nam',u12:'nu',u13:'nam',u14:'nu',u15:'nam',u16:'nu',u17:'nam',u18:'nu',u19:'nam',u20:'nu',
                  u21:'nu',u22:'nu',u23:'nam',u24:'nam',u25:'nu',u26:'nu',u27:'nu',u28:'nu'};
@@ -418,12 +418,26 @@ function loiDoiTT(t, st){ const laNhan=laNguoiLam(t), laGiao=giaoViec(t);
   if(t.status==='duyet'){ if(st==='xong' && !laGiao) return 'Việc đang chờ người giao duyệt';
     if(st==='chua') return 'Việc đang chờ duyệt – người giao bấm “↩ Trả lại” nếu chưa đạt'; }
   return ''; }
+/* bản 238 (anh chốt 15/12/2026 "Đồng ý chặn"): việc cha KHÔNG được báo xong / duyệt xong khi còn việc con chưa xong (khác xong, huỷ).
+   Tắt được ở Quản trị → Hệ thống → ⚙️ Quy tắc giao việc (S.cauHinhQT.chanViecConMo=false ⇒ chỉ hỏi lại như cũ). Máy chủ cũng chặn. */
+const chanViecConMo = () => (S.cauHinhQT||{}).chanViecConMo!==false;
+const conMoViec = id => S.tasks.filter(x=>x.parent===id&&!khoaViec(x));
+function baoConMoViec(t,conMo){ hopNho(`<div class="hoi-noi"><b style="color:#c62828">⚠ Còn ${conMo.length} việc con chưa xong</b><div style="margin-top:6px">Hoàn thành hoặc huỷ các việc con trước khi báo xong / duyệt “${esc(t.title)}”:</div></div>
+  <div style="display:flex;flex-direction:column;gap:4px;margin:8px 0">${conMo.map(x=>`<a class="nut" style="justify-content:flex-start;text-align:left" onclick="dongHopNho();moViec('${x.id}')"><b>${esc(x.title)}</b>&nbsp;· ${esc(tenNg(x.assignee))} · ${TT[x.status]||x.status}</a>`).join('')}</div>
+  <div class="hang" style="justify-content:flex-end"><button class="nut chinh" onclick="dongHopNho()">Đã hiểu</button></div>`); }
+const baoConMoViecId = id => baoConMoViec(S.tasks.find(x=>x.id===id),conMoViec(id));
+function theQuyTacViec(){ const sua=laQTHT(toi()), bat=chanViecConMo();
+  return `<div class="the"><h2>⚙️ Quy tắc giao việc</h2><label class="hang" style="align-items:flex-start;gap:8px"><input type="checkbox" ${bat?'checked':''} ${sua?'':'disabled'} onchange="doiChanViecConMo(this.checked)" style="margin-top:4px">
+    <span><b>Chặn báo xong khi còn việc con chưa xong</b><br>Bật: việc cha không chuyển được sang Chờ duyệt / Xong khi còn việc con đang mở. Tắt: chỉ hỏi lại.</span></label>${sua?'':'<div class="ghi-chu">Chỉ Quản trị hệ thống chỉnh được.</div>'}</div>`; }
+function doiChanViecConMo(v){ if(!laQTHT(toi())){ toast('Chỉ Quản trị hệ thống chỉnh được'); return; } S.cauHinhQT=Object.assign({},S.cauHinhQT||{},{chanViecConMo:!!v});
+  ghiNK(`Quy tắc giao việc: ${v?'bật':'tắt'} chặn báo xong khi còn việc con chưa xong`); luu(); ve(); toast('Đã lưu'); }
 function datTrangThai(id, st){ const t=S.tasks.find(x=>x.id===id); if(!t) return;
   const laNhan=laNguoiLam(t), laGiao=t.creator===S.me;
   if(t.status===st) return;
   const loi=loiDoiTT(t,st); if(loi){ toast(loi); return; }
   if(st==='huy'){ huyViec(id); return; }
-  const conMo=S.tasks.filter(x=>x.parent===id&&!khoaViec(x));
+  const conMo=conMoViec(id);
+  if((st==='xong'||st==='duyet') && conMo.length && chanViecConMo()){ baoConMoViec(t,conMo); return; }   /* bản 238 */
   if((st==='xong'||st==='duyet') && conMo.length && !datTrangThai.boQua){
     if(!hoi(`Còn ${conMo.length} việc con chưa xong. Vẫn báo hoàn thành việc này?`,()=>{ datTrangThai.boQua=1; try{ datTrangThai(id,st); } finally{ datTrangThai.boQua=0; } })) return; }
   if(st==='xong' && laNhan && !laGiao && !laNguoiLam(t,t.creator)){ st='duyet'; toast('Đã gửi người giao duyệt'); baoTin([t.creator],'viec',`${tenNg(S.me)} báo xong, chờ bạn duyệt: ${t.title}`,{k:'viec',id:t.id}); }
@@ -432,7 +446,7 @@ function datTrangThai(id, st){ const t=S.tasks.find(x=>x.id===id); if(!t) return
   ghiNhatKy(t,'Đổi trạng thái → '+TT[st]); luu(); veLai(); }
 function bamHop(e,id){ e.stopPropagation(); const t=S.tasks.find(x=>x.id===id);
   if(khoaViec(t)){ toast(loiDoiTT(t,'dang')); return; }
-  if(t.status==='duyet'){ if(giaoViec(t)){ datTrangThai(id,'xong'); toast('Đã duyệt hoàn thành'); } else toast('Đang chờ người giao duyệt'); return; }
+  if(t.status==='duyet'){ if(giaoViec(t)){ datTrangThai(id,'xong'); if(t.status==='xong') toast('Đã duyệt hoàn thành'); } else toast('Đang chờ người giao duyệt'); return; }
   datTrangThai(id,'xong'); }
 function huyViec(id){ const t=S.tasks.find(x=>x.id===id); if(!t) return; const loi=loiDoiTT(t,'huy'); if(loi){ toast(loi); return; }
   const con=S.tasks.filter(x=>x.parent===id&&!khoaViec(x));
@@ -453,7 +467,8 @@ function thaViec(st){ const id=UI.keo; UI.keo=null; const t=S.tasks.find(x=>x.id
 function nutTrangThai(t){ const id=t.id, laNhan=laNguoiLam(t), laGiao=giaoViec(t), b=[];
   if(khoaViec(t)){ if(laGiao) b.push(`<button class="nut nho" onclick="moLaiViec('${id}')">↺ Mở lại</button>`); }
   else if(t.status==='duyet'){
-    if(laGiao) b.push(`<button class="nut xanh nho" onclick="datTrangThai('${id}','xong')">✔ Duyệt hoàn thành</button>`,`<button class="nut nho" onclick="traLai('${id}')">↩ Trả lại</button>`);
+    if(laGiao){ const cm=chanViecConMo()?conMoViec(id):[];
+      b.push(cm.length?`<button class="nut nho" style="opacity:.5" title="Còn ${cm.length} việc con chưa xong" onclick="baoConMoViecId('${id}')">✔ Duyệt hoàn thành</button><b style="color:#c62828">Còn ${cm.length} việc con chưa xong</b>`:`<button class="nut xanh nho" onclick="datTrangThai('${id}','xong')">✔ Duyệt hoàn thành</button>`,`<button class="nut nho" onclick="traLai('${id}')">↩ Trả lại</button>`); }
     else if(laNhan) b.push(`<button class="nut nho" onclick="rutBaoXong('${id}')">↶ Rút lại báo xong</button>`); }
   else { if(laNhan&&t.status==='chua') b.push(`<button class="nut chinh nho" onclick="datTrangThai('${id}','dang')">▶ Bắt đầu làm</button>`);
     if(laNhan) b.push(`<button class="nut xanh nho" onclick="datTrangThai('${id}','xong')">✔ ${laGiao||laNguoiLam(t,t.creator)?'Hoàn thành':'Báo hoàn thành'}</button>`);
@@ -624,7 +639,7 @@ function dsChoXuLy(){
     ...trCho.map(x=>`<div class="dong-viec" onclick="${D}location.hash='#totrinh';setTimeout(()=>moTTr('${x.d.id}'),60)"><span>📑</span><div class="ten"><div class="t">${esc(x.ten)}: ${esc(x.d.trich)}</div><div class="phu"><b>${esc(x.d.so||'')}</b> · ${esc(tenTr(x.d))}</div></div><button class="nut nho">Mở</button></div>`),
     ...ghCho.map(t=>`<div class="dong-viec" onclick="${D}moViec('${t.id}')"><span>⏰</span><div class="ten"><div class="t">Xin gia hạn: ${esc(t.title)}</div><div class="phu">${esc(tenNg(t.giaHan.u))} · ${esc(noiNhanViec(t).ten)} · từ ${ngayVN(t.giaHan.cu)} đến <b>${ngayVN(t.giaHan.den)}</b></div></div><button class="nut nho">Xem</button></div>`),
     ...chuaNhan.map(t=>`<div class="dong-viec" onclick="${D}moViec('${t.id}')"><span>📌</span><div class="ten"><div class="t">Chỉ đạo chưa bấm nhận: ${esc(t.title)}</div><div class="phu">Từ ${esc(tenNg(t.creator))} · ${hanHtml(t)}</div></div><button class="nut chinh nho" onclick="event.stopPropagation();nhanChiDao('${t.id}');moChoXuLy()">Đã nhận</button></div>`),
-    ...choDuyet.map(t=>`<div class="dong-viec" onclick="${D}moViec('${t.id}')"><span>✔️</span><div class="ten"><div class="t">Duyệt hoàn thành: ${esc(t.title)}</div><div class="phu">${nguoiNhanHtml(t)}</div></div><button class="nut xanh nho" onclick="event.stopPropagation();datTrangThai('${t.id}','xong');moChoXuLy()">Duyệt</button></div>`),
+    ...choDuyet.map(t=>`<div class="dong-viec" onclick="${D}moViec('${t.id}')"><span>✔️</span><div class="ten"><div class="t">Duyệt hoàn thành: ${esc(t.title)}</div><div class="phu">${nguoiNhanHtml(t)}</div></div><button class="nut xanh nho" onclick="event.stopPropagation();datTrangThai('${t.id}','xong');if((S.tasks.find(x=>x.id==='${t.id}')||{}).status==='xong')moChoXuLy()">Duyệt</button></div>`),
     ...choPhan.map(t=>`<div class="dong-viec" onclick="${D}moViec('${t.id}')"><span>🏢</span><div class="ten"><div class="t">Phân công: ${esc(t.title)}</div><div class="phu">Giao cho ${esc(tenNgan(O(t.assigneeOrg)))} · từ ${esc(tenNg(t.creator))} · ${hanHtml(t)}</div></div><button class="nut nho">Phân cho…</button></div>`),
     ...kpiCho.map(c=>`<div class="dong-viec" onclick="${D}UI.chamCard='${c.id}';location.hash='#kpi-cham'"><span>🎯</span><div class="ten"><div class="t">KPI Quý IV – ${esc(tenChuThe(c))}</div><div class="phu"><span class="nhan lam">${BUOC_TEN[c.stage]}</span> hạn ${ngayVN(S.thamso.hanBuoc[c.stage]||'')}</div></div><button class="nut nho">Mở</button></div>`)];
   return {n:h.length, h:h.join('')}; }
@@ -963,7 +978,7 @@ function cayHtml(id, onClickFn, sel, hienNguoi, dem){ const o=O(id); const cs=co
 
 /* ---------- TRANG: Công văn (sắp có) ---------- */
 function trangQuanTri(){ const qt=coQuyen(toi(),'saoLuu');
-  return theDangNhap() + `<div class="luoi luoi-2"><div class="luoi">
+  return theDangNhap() + theQuyTacViec() + `<div class="luoi luoi-2"><div class="luoi">
   <div class="the"><div class="dau-the"><h2>Sao lưu & khôi phục</h2><div class="phai"><button class="nut chinh" ${qt?'':'disabled'} onclick="saoLuuNgay()">Sao lưu ngay</button></div></div>
     <div class="ghi-chu" style="margin-bottom:8px">Tự sao lưu <b>23:00 mỗi đêm</b>, giữ <b>30 bản</b> gần nhất, có bản sao đẩy lên OneDrive / Google Drive của công ty.</div>
     <table class="bang"><tr><th>Bản sao lưu</th><th>Dung lượng</th><th></th></tr>${S.saoluu.map(b=>`<tr><td>${esc(b.ten)}</td><td>${b.co}</td><td><button class="nut nho" ${qt?'':'disabled'} onclick="hoi('Khôi phục về ${esc(b.ten)}? Dữ liệu hiện tại sẽ được sao lưu trước.',()=>toast('Bản thật: tự sao lưu hiện trạng rồi khôi phục'))">Khôi phục</button></td></tr>`).join('')}</table></div>
