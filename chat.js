@@ -131,7 +131,7 @@ function trangChat(){
       <div class="soan-hang">
         <label class="nut-tron" title="Gửi tệp, ảnh">📎<input type="file" multiple class="an" onchange="chonTep(this.files)"></label><button class="nut-tron" onclick="moHenCT()" title="Nhắc hẹn: hẹn giờ, mọi người trong cuộc trò chuyện được nhắc">⏰</button>
         ${duocChiDao()?`<button class="nut-tron cd-tron" onclick="moChiDao()" title="Gửi thành chỉ đạo (có người nhận + hạn, tự thành việc)">📌</button>`:''}
-        <textarea id="chat-o" rows="1" placeholder="${matchMedia('(max-width:700px)').matches?'Nhắn tin…':'Nhập tin nhắn, gõ @ để nhắc tên…'}" oninput="goiYTag(this)" onkeydown="phimSoan(event)" onpaste="danTep(event)"></textarea>
+        <textarea id="chat-o" rows="1" enterkeyhint="${enterXuongHangCT()?'enter':'send'}" placeholder="${matchMedia('(max-width:700px)').matches?'Nhắn tin…':'Nhập tin nhắn, gõ @ để nhắc tên…'}" oninput="goiYTag(this)" onkeydown="phimSoan(event)" onpaste="danTep(event)"></textarea>
         <button class="nut-tron gui" onclick="guiTin()" title="Gửi">➤</button>
       </div>
       ${duocChiDao()?`<div class="hang cd-hang" style="margin-top:8px"><button class="nut cam-nut" onclick="moChiDao()">📌 Gửi thành chỉ đạo</button><span class="ghi-chu an-dt">Chỉ đạo = có người nhận + hạn, tự thành việc, người nhận phải bấm “Đã nhận”.</span></div>`:''}
@@ -265,7 +265,10 @@ function chenTag(id){ const o=$('#chat-o'); const vt=o.selectionStart; const tru
   $('#goi-y-tag').classList.add('an'); o.focus(); o.setSelectionRange(truoc.length,truoc.length); }
 function phimSoan(e){ const hop=$('#goi-y-tag'); if(!hop.classList.contains('an') && (e.key==='Enter'||e.key==='Tab')){ e.preventDefault(); const a=hop.querySelector('.muc-tag'); a&&a.dispatchEvent(new MouseEvent('mousedown')); return; }
   if(e.key==='Escape'){ hop.classList.add('an'); return; }
-  if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); guiTin(); } }
+  if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&!enterXuongHangCT()){ e.preventDefault(); guiTin(); } }
+/* bản 243 (anh 15/12/2026 "trên máy tính shift enter xuống hàng, trên dt thì ntn"): điện thoại / máy tính bảng không gắn bàn phím
+   (chỉ có cảm ứng) ⇒ phím Enter / ↵ trên bàn phím ảo XUỐNG HÀNG, gửi bằng nút ➤ (như Zalo, Messenger). Máy tính: Enter gửi, Shift + Enter xuống hàng. */
+const enterXuongHangCT = () => matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches;
 /* bản 177 (anh 12/12/2026: thẻ Theo dõi chỉ đạo trống tiêu đề – "cần mô tả rõ trong công việc"): nội dung chỉ đạo lấy theo thứ tự
    chidao.noi → chữ của tin → mô tả / tên việc; tệp lấy từ tin hoặc việc đầu tiên */
 const viecCD = m => (m.chidao.tasks||[]).map(id=>S.tasks.find(t=>t.id===id)).filter(Boolean);

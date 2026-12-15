@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 243,
+   "ngay": "15/12/2026",
+   "tom": "Điện thoại: phím Enter xuống hàng, gửi bằng nút ➤.",
+   "muc": [
+    {
+     "l": "Xuống hàng trên điện thoại",
+     "k": "chat",
+     "t": "Điện thoại / máy tính bảng chỉ cảm ứng: phím Enter (↵) trên bàn phím ảo xuống hàng, bấm nút ➤ để gửi. Máy tính (hoặc iPad gắn bàn phím có chuột / trackpad): Enter gửi, Shift + Enter xuống hàng như cũ.",
+     "anh": {
+      "chat": "Soạn tin nhiều dòng trên điện thoại"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Điện thoại: gõ chữ, bấm ↵ ⇒ xuống dòng, không gửi; bấm ➤ ⇒ gửi. Máy tính: Enter gửi."
+    }
+   ]
+  },
+  {
    "ban": 242,
    "ngay": "15/12/2026",
    "tom": "Tin vừa gửi không còn treo “⏳ Đang gửi…”; tin mới hiện ngay cả khi con trỏ đang ở ô chat.",
