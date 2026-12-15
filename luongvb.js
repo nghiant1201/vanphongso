@@ -13,7 +13,8 @@
 const LOAI_CV_GOC = Object.assign({}, LOAI_CV);
 const KIEU_VB = {gy:['💬','Góp ý'], kn:['✒️','Ký nháy'], ky:['✍️','Ký'], td:['🔍','Thẩm định'], bq:['🗳️','Biểu quyết'], dy:['✅','Duyệt']};
 /* bản 261 (anh 15/12/2026: "người soạn là người ký nháy được ko, mình thấy thiếu"): vai 'soan' = chính người soạn – bước Ký nháy / Ký của người soạn,
-   bấm Trình là mở ngay màn ký nháy (công văn: kyBuocCV, tờ trình: kyThTTr). Các vai khác vẫn tự bỏ người soạn. */
+   bấm Trình là mở ngay màn ký nháy (công văn: kyBuocCV, tờ trình: kyThTTr). Các vai khác vẫn tự bỏ người soạn.
+   bản 262 (anh: "trưởng bộ phận ký nháy mà người soạn là trưởng bộ phận thì vẫn để người đó ký nháy" – Đổi đi): bước kiểu Ký nháy GIỮ người soạn. */
 const VAI_VB = {soan:'Người soạn (tự ký nháy khi trình)', tpSoan:'Trưởng phòng của người soạn', gdDV:'Giám đốc đơn vị (ở Công ty: Tổng giám đốc)', phoGD:'Phó Giám đốc đơn vị (ở Công ty: Phó TGĐ)',
   ktt:'Kế toán trưởng đơn vị', hcns:'Trưởng phòng Hành chính – Nhân sự đơn vị', phong:'Trưởng một phòng (chọn phòng)', nguoi:'Một người cụ thể (chọn người)',
   tgd:'Tổng giám đốc Công ty', ct:'Chủ tịch HĐQT', hdqt:'Các thành viên HĐQT'};
@@ -108,7 +109,7 @@ function kyCVCauHinh(x){ if(coCapCV(x)){ x.capTr=x.capTr||capMacDinhCV(x); if(x.
 const KHI_VB = {'':'Luôn luôn', ct:'Chỉ khi trình Chủ tịch HĐQT (sau Tổng giám đốc duyệt)', chon:'Người soạn chọn khi soạn (tick nếu cần)'};
 const canBuocVB = (b,i,x) => !b.khi ? true : b.khi==='ct' ? (x.capTr==='ct'&&coCapCV(x)) : b.khi==='chon' ? !!(x.chonThem||{})[i] : true;
 function tinhLuongCV(c){ const so=soCua(c.tuOrg), chon=c.chonBuoc||{}, cf=buocCfgCV(so,c.loai);
-  const mot=(b,i)=>{ if(!canBuocVB(b,i,c)) return null; let ds=nguoiVaiVB(b,c.nguoiSoan||S.me,so).filter(u=>u!==c.nguoiKy&&(b.kieu==='bq'||b.vai==='soan'||u!==(c.nguoiSoan||S.me)));
+  const mot=(b,i)=>{ if(!canBuocVB(b,i,c)) return null; let ds=nguoiVaiVB(b,c.nguoiSoan||S.me,so).filter(u=>u!==c.nguoiKy&&(b.kieu==='bq'||b.kieu==='kn'||b.vai==='soan'||u!==(c.nguoiSoan||S.me)));
     if(b.kieu!=='bq'&&ds.length>1) ds=[ds.includes(chon[i])?chon[i]:ds[0]];
     return ds.length ? {kieu:b.kieu, vai:b.vai, ten:tenVaiVB(b), ds, xong:null, phieu:{}} : null; };
   const truoc=cf.map((b,i)=>b.khi==='ct'?null:mot(b,i)).filter(Boolean), sau=cf.map((b,i)=>b.khi==='ct'?mot(b,i):null).filter(Boolean);
@@ -183,7 +184,7 @@ function luongSoanHtml(x){ const so=soCua(x.tuOrg), cf=buocCfgCV(so,x.loai); x.c
 
 /* ---------- TỜ TRÌNH: bước thêm trong đơn vị / ở Công ty ---------- */
 function buocThemTTr(d,doan){ const so=doan==='dv'?d.dv:'PT', cf=(doan==='cty'?cfgVB('PT').ttrCty:doan==='ct'?cfgVB('PT').ttrCT:cfgVB(d.dv).ttrDV)||[], chon=d.chonBuoc||{};
-  return cf.filter(b=>!b.tien||(+d.kinhPhi||0)>=+b.tien).map((b,i)=>{ let ds=nguoiVaiVB(b,d.nguoiTao,so).filter(u=>(b.vai==='soan'||u!==d.nguoiTao)&&(doan!=='dv'||u!==d.nguoiKy));
+  return cf.filter(b=>!b.tien||(+d.kinhPhi||0)>=+b.tien).map((b,i)=>{ let ds=nguoiVaiVB(b,d.nguoiTao,so).filter(u=>(b.vai==='soan'||b.kieu==='kn'||u!==d.nguoiTao)&&(doan!=='dv'||u!==d.nguoiKy));
     if(!ds.length) return null; const k=doan+i, u=ds.includes(chon[k])?chon[k]:ds[0];
     return {vai:'th', kieu:b.kieu==='bq'?'gy':b.kieu, u, ten:tenVaiVB(b), ky:null}; }).filter(Boolean); }
 function hdThTTr(d,b,tl,nutTL,tenSau){ return `${tl}<div><b>${esc(KIEU_VB[b.kieu][1])}</b> tờ trình (${esc(b.ten)}), xong chuyển <b>${esc(tenSau)}</b>.</div>

@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 262,
+   "ngay": "15/12/2026",
+   "tom": "Bước Ký nháy giữ cả người soạn: trưởng phòng tự soạn thì tự ký nháy khi trình.",
+   "muc": [
+    {
+     "l": "Ký nháy giữ người soạn",
+     "k": "cv",
+     "t": "Bước ✒️ Ký nháy (vd Trưởng phòng của người soạn) mà người được chọn chính là người soạn ⇒ không bỏ bước nữa: bấm Trình là màn ký nháy mở ngay cho người soạn. Các kiểu Góp ý / Thẩm định / Duyệt / Ký vẫn bỏ người soạn.",
+     "anh": {
+      "ttr": "Tờ trình: bước ký nháy trong đơn vị cũng giữ người soạn"
+     },
+     "dl": "Không đổi dữ liệu; chỉ áp dụng văn bản trình từ nay.",
+     "kt": "Luồng có bước Trưởng phòng ký nháy ⇒ trưởng phòng soạn công văn ⇒ Trình ⇒ màn ký nháy mở cho chính trưởng phòng."
+    }
+   ]
+  },
+  {
    "ban": 261,
    "ngay": "15/12/2026",
    "tom": "Luồng văn bản: người soạn có thể là người ký nháy (vai \"Người soạn\").",
