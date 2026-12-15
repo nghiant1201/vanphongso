@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 241,
+   "ngay": "15/12/2026",
+   "tom": "Máy cũ không còn tự xoá cấu hình vừa lưu.",
+   "muc": [
+    {
+     "l": "Chặn xoá cấu hình không chủ động",
+     "k": "baomat",
+     "t": "Luồng văn bản, loại văn bản, loại đề xuất, thư ký, tài khoản, đơn vị, vai trò chỉ gửi lệnh xoá khi người dùng bấm đúng nút xoá (kèm dấu chủ động, máy chủ 242 từ chối lệnh xoá không có dấu). Bản dữ liệu '$' rỗng cũ không còn ghi đè cả danh sách.",
+     "anh": {
+      "chung": "Cấu hình đã lưu không còn bị máy khác xoá"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Lưu luồng văn bản → mở app ở máy khác → luồng vẫn giữ."
+    }
+   ]
+  },
+  {
    "ban": 240,
    "ngay": "15/12/2026",
    "tom": "Người thực hiện đề xuất chọn đích danh người; nút ↪ Giao người thực hiện.",

@@ -451,7 +451,7 @@ function luuLoaiDX(){ docSuaLoaiDX(); const L=LDF; L.ten=(L.ten||'').trim().slic
   ['luongDV','theoDoiDV'].forEach(k=>{ if(!Object.keys(L[k]||{}).length) delete L[k]; }); if(!(L.theoDoi||[]).length) delete L.theoDoi;
   const ds=sauLoaiDX(); if(L.id){ const i=ds.findIndex(x=>x.id===L.id); if(i>=0) ds[i]=L; } else { L.id='l'+Date.now().toString(36); ds.push(L); }
   luu(); dongHop(); ve(); toast('Đã lưu loại “'+L.ten+'”'); }
-function xoaLoaiDX(id){ hoi('Xoá loại đề xuất này?',()=>{ const tr=boThungRac('loaidx',sauLoaiDX().find(l=>l.id===id)); S.loaiDX=sauLoaiDX().filter(l=>l.id!==id); ghiNK('Xoá loại đề xuất'); luu(); dongHop(); ve(); toastHoanTac('Đã xoá loại đề xuất',tr); }); }
+function xoaLoaiDX(id){ hoi('Xoá loại đề xuất này?',()=>{ const tr=boThungRac('loaidx',sauLoaiDX().find(l=>l.id===id)); xoaChuDong('loaiDX',id); S.loaiDX=sauLoaiDX().filter(l=>l.id!==id); ghiNK('Xoá loại đề xuất'); luu(); dongHop(); ve(); toastHoanTac('Đã xoá loại đề xuất',tr); }); }
 
 /* bản 116: MÁY CHỦ hỏi hàm này trước khi nhận chỉ đạo / việc từ chỉ đạo / đề xuất mới (quyen_worker.js lệnh 'tao').
    '' = được; chuỗi = lý do từ chối. Cùng luật với giao diện ⇒ sửa 1 chỗ. */

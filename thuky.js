@@ -354,7 +354,7 @@ function ganThuKy(chonSep){ const sep=chonSep?$('#tk-sep').value:S.me, tk=$('#tk
 function doiMucTK(id,muc){ const x=(S.thuKy||[]).find(v=>v.id===id); if(!x||!(x.sep===S.me||laQuanTri(toi()))||!MUC_TK[muc]) return; x.muc=muc;
   if(typeof ghiNK==='function') ghiNK(`Đổi quyền thư ký ${tenU(x.tk)} → ${tenU(x.sep)}: ${MUC_TK[muc][0]}`); baoTin([x.tk],'lich',`🗂️ Quyền thư ký của bạn cho ${tenDayDu(x.sep)} đổi thành: ${MUC_TK[muc][0]}`,{k:'lichld',tab:'tk'}); luu(); ve(); toast('Đã đổi quyền'); }
 function thuHoiTK(id){ const x=(S.thuKy||[]).find(v=>v.id===id); if(!x||!(x.sep===S.me||laQuanTri(toi()))) return;
-  hoi(`Thu hồi quyền thư ký của ${tenU(x.tk)} đối với lịch ${tenDayDu(x.sep)}?`,()=>{ S.thuKy=S.thuKy.filter(v=>v.id!==id); if(typeof ghiNK==='function') ghiNK(`Thu hồi thư ký ${tenU(x.tk)} → ${tenU(x.sep)}`);
+  hoi(`Thu hồi quyền thư ký của ${tenU(x.tk)} đối với lịch ${tenDayDu(x.sep)}?`,()=>{ if(typeof xoaChuDong==='function') xoaChuDong('thuKy',id); S.thuKy=S.thuKy.filter(v=>v.id!==id); if(typeof ghiNK==='function') ghiNK(`Thu hồi thư ký ${tenU(x.tk)} → ${tenU(x.sep)}`);
     baoTin([x.tk],'lich',`🗂️ Đã thu hồi quyền thư ký của bạn đối với lịch ${tenDayDu(x.sep)}`,{k:'lichld',tab:'tk'}); luu(); ve(); toast('Đã thu hồi'); }); }
 
 /* ---------- 6. nhắc thư ký việc chuẩn bị chưa xong (hôm nay / ngày mai) ---------- */

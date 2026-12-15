@@ -375,7 +375,7 @@ function chepLVB(tu){ const x=LVB(tu); if(!x) return; const n=sao(x); delete n.i
   [...Object.values(n.cv).flat(),...n.ttrDV,...n.ttrCty,...n.ttrCT,...Object.values(n.ky),...(n.ttrKy?[n.ttrKy]:[])].forEach(lam);
   UI.lvb.nhap=n; doiLVB(); toast('Đã chép luồng của '+tenSoVB(tu)+' – xem lại rồi bấm Lưu'); }
 function veMauLVB(){ hoi('Bỏ luồng riêng của đơn vị này và dùng lại Mẫu chung? (bản hiện tại vẫn lấy lại được ở Thùng rác)',()=>{ const so=UI.lvb.so, cu=LVB(so); if(!cu) return;
-  if(typeof boThungRac==='function') boThungRac('luongVB',cu); S.luongVB=S.luongVB.filter(x=>x.id!==so); ghiNK(`Bỏ luồng riêng – ${tenSoVB(so)}, dùng Mẫu chung`); luu(); moLVB(so); toast('Đơn vị dùng lại Mẫu chung'); }); }
+  if(typeof boThungRac==='function') boThungRac('luongVB',cu); if(typeof xoaChuDong==='function') xoaChuDong('luongVB',so); S.luongVB=S.luongVB.filter(x=>x.id!==so); ghiNK(`Bỏ luồng riêng – ${tenSoVB(so)}, dùng Mẫu chung`); luu(); moLVB(so); toast('Đơn vị dùng lại Mẫu chung'); }); }
 function moLichSuLVB(){ const cu=LVB(UI.lvb.so); if(!cu) return;
   hopNho(`<div class="hoi-noi"><b>🕘 Các bản trước – ${esc(tenSoVB(UI.lvb.so))}</b></div>${(cu.ls||[]).map((x,i)=>`<div class="hang" style="justify-content:space-between;border-bottom:1px solid var(--vien);padding:6px 0"><span>${gioVN(x.at)} – <b>${esc((U(x.u)||{}).name||'')}</b></span><button class="nut nho" onclick="layBanLVB(${i})">Lấy lại bản này</button></div>`).join('')}
     <div class="hang phai-hang"><button class="nut to" onclick="dongHopNho()">Đóng</button></div>`); }

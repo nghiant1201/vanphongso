@@ -74,6 +74,7 @@ const laDT = v => v && typeof v==='object' && !Array.isArray(v);
 /* S ⇒ Map(khoá → {k,id,v,truoc,h}) – cùng quy tắc với tach_muc() ở máy chủ */
 function tachMucDB(src){ const m = new Map();
   for(const k of Object.keys(src)){ if(DB_RIENG.has(k)) continue; const v = src[k]; if(v===undefined || typeof v==='function') continue;
+    if(Array.isArray(v) && !v.length && BAO_VE_DB.has(k)) continue;   /* bản 241: không bao giờ sinh '$' = [] cho khoá lưu theo id */
     if(laDSid(v)){ let truoc=null; for(const x of v){ const id=String(x.id), j=JSON.stringify(x); m.set(k+DB_SEP+id,{k,id,v:x,truoc,h:bamDB(j)}); truoc=id; } }
     else if(laDT(v) && Object.keys(v).length){ for(const kk of Object.keys(v)){ const vv=v[kk]; if(vv===undefined) continue; const id='.'+kk; m.set(k+DB_SEP+id,{k,id,v:vv,truoc:null,h:bamDB(JSON.stringify(vv)??'null')}); } }
     else { const j=JSON.stringify(v); m.set(k+DB_SEP+'$',{k,id:'$',v,truoc:null,h:bamDB(j??'null')}); } }
@@ -91,11 +92,13 @@ function dungSDB(muc){ const nhom = {};
       goc.sort((a,b)=>b.i-a.i).forEach(lui); mo.sort((a,b)=>a.i-b.i).forEach(lui); dsach.forEach(lui);
       S2[k] = ra; }
     else if(dt.length){ S2[k] = {}; dt.forEach(m => { S2[k][m.id.slice(1)] = m.v; }); }
-    else if(ca) S2[k] = ca.v; }
+    else if(ca && !BAO_VE_DB.has(k)) S2[k] = ca.v; }   /* bản 241: khoá lưu theo id không bao giờ lấy bản '$' (mảng rỗng cũ từng xoá sạch luồng văn bản) */
   return S2; }
 
 /* Áp 1 mục từ máy chủ vào S; trả true nếu S đổi */
 function apMucDB(m){ const {k, id, v} = m;
+  /* bản 241 (sự cố 15/12/2026: '$' = [] của luongVB ghi đè cả mảng ⇒ máy gửi xoá mọi sổ): khoá lưu theo id bỏ qua '$' */
+  if(id==='$' && (BAO_VE_DB.has(k) || laDSid(S[k]))) return false;
   if(id==='$'){ if(v===null) return false; if(JSON.stringify(S[k])===JSON.stringify(v)) return false; S[k] = v; return true; }
   if(id.startsWith('.')){ const kk = id.slice(1); if(!laDT(S[k])) S[k] = {};
     if(v===null){ if(!(kk in S[k])) return false; delete S[k][kk]; return true; }
@@ -149,9 +152,13 @@ async function chuKyDB(){ if(!DB.bat || !DB.token || DB.ngung) return; if(DB.dan
    (a) KHÔNG BAO GIỜ gửi xoá users / org / vaiTro – trừ đúng mục vừa xoá tường minh (choPhepXoaDB, xoá đơn vị / vai trò).
    (b) CHẶN LÔ LỚN: quá 20 lệnh xoá hoặc quá 50 mục tạo mới / sửa (không kể thông báo, đã đọc, tin chat, thùng rác) trong 1 lần ⇒ KHÔNG gửi,
        tải lại toàn bộ từ máy chủ; lặp lại lần 2 trong 2 phút ⇒ khoá gửi hẳn, báo tải lại trang. */
-const BAO_VE_DB = new Set(['users','org','vaiTro']), NHE_DB = new Set(['tb','daDoc','msgs','thungRac']);
+/* bản 241 (anh 15/12/2026 "cứ báo đã lưu nhưng vài giây sau bị máy khác xoá"): mở rộng danh sách bảo vệ – cấu hình (luồng / loại văn bản,
+   loại đề xuất, thư ký) cũng chỉ xoá khi NGƯỜI DÙNG BẤM NÚT XOÁ: nút đó gọi xoaChuDong(k,id) ⇒ lệnh xoá gửi kèm chuDong:true;
+   máy chủ (bản 242) từ chối mọi lệnh xoá các khoá này không có chuDong. Thêm nút xoá mới cho các khoá này ⇒ PHẢI gọi xoaChuDong. */
+const BAO_VE_DB = new Set(['users','org','vaiTro','luongVB','loaiVB','loaiDX','thuKy']), NHE_DB = new Set(['tb','daDoc','msgs','thungRac']);
 DB.choXoa = new Set();
 function choPhepXoaDB(k, id){ DB.choXoa.add(k+DB_SEP+id); }
+const xoaChuDong = (k, id) => choPhepXoaDB(k, String(id));
 function chanLoDB(ly){ const now = Date.now(); console.error('guiDB chặn:', ly);
   if(DB.chanLuc && now - DB.chanLuc < 120000){ DB.khoaGui = true; toast('⚠ Đã dừng đồng bộ để bảo vệ dữ liệu – tải lại trang (F5). Nếu lặp lại, báo P.CNTT.'); }
   else toast('⚠ Thay đổi bất thường (' + ly + ') – không gửi, đang tải lại dữ liệu từ máy chủ');
@@ -160,16 +167,16 @@ async function guiDB(){ if(DB.khoaGui || !DB.seq) return;   /* chưa kéo toàn 
   cur.forEach((m,key) => { if(DB.bam[key]!==m.h) ds.push({k:m.k, id:m.id, v:m.v, truoc:m.truoc, goc:DB.sm[key]||0}); });
   Object.keys(DB.bam).forEach(key => { if(!cur.has(key) && !laTinDB(key)){ if(!(DB.thay && DB.thay.has(key))){ DB.canTaiLai = true; return; }   // bản 207: chưa từng có trên máy ⇒ không xoá, tải lại
       const [k,id] = key.split(DB_SEP);
+      if(id==='$' && BAO_VE_DB.has(k)) return;   /* bản 241: '$' cũ của khoá theo id – không gửi gì, không tải lại */
       if(BAO_VE_DB.has(k) && !DB.choXoa.has(key)){ DB.canTaiLai = true; console.error('guiDB: bỏ lệnh xoá', k, id); return; }   // bản 213
-      ds.push({k, id, v:null, goc:DB.sm[key]||0}); } });
+      ds.push(Object.assign({k, id, v:null, goc:DB.sm[key]||0}, DB.choXoa.has(key)?{chuDong:true}:{})); } });
   if(!ds.length) return;
   const nXoa = ds.filter(m => m.v===null && !NHE_DB.has(m.k)).length, nSua = ds.filter(m => m.v!==null && !NHE_DB.has(m.k)).length;
   if(nXoa > 20 || nSua > 50){ chanLoDB(nXoa > 20 ? nXoa + ' mục bị xoá' : nSua + ' mục thay đổi'); return; }
-  ds.forEach(m => { if(m.v===null) DB.choXoa.delete(m.k+DB_SEP+m.id); });
   datTTDB('gui'); let veLai = false;
   for(let i=0;i<ds.length;i+=400){ const lo = ds.slice(i,i+400);
     const r = await apiDB('/api/gui', {json:{muc:lo, pb:PB_APP}}); if(!r.ok){ if(r.banCu || /bản cũ/i.test(r.loi||'')) banCuDB(r.loi); throw new Error(r.loi || 'gửi lỗi'); }
-    lo.forEach(m => { const key = m.k+DB_SEP+m.id; if(m.v===null){ delete DB.bam[key]; delete DB.sm[key]; DB.thay && DB.thay.delete(key); } else { DB.bam[key] = cur.get(key).h; thayDB(key); } });
+    lo.forEach(m => { const key = m.k+DB_SEP+m.id; if(m.v===null){ DB.choXoa.delete(key); delete DB.bam[key]; delete DB.sm[key]; DB.thay && DB.thay.delete(key); } else { DB.bam[key] = cur.get(key).h; thayDB(key); } });
     ghiPBDB(r.phienban);
     if(apBanMayDB(r.doi)) veLai = true;
     if((r.tuchoi||[]).length){ if(apBanMayDB(r.tuchoi)) veLai = true;
