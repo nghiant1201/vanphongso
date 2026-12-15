@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 252,
+   "ngay": "15/12/2026",
+   "tom": "Số đỏ trên biểu tượng app luôn khớp quả chuông; mở app là tắt thông báo hệ thống cũ còn treo.",
+   "muc": [
+    {
+     "l": "Số đỏ trên biểu tượng app",
+     "k": "tb",
+     "t": "Trước đây số trên biểu tượng (thanh tác vụ Windows, màn hình chính) chỉ cập nhật khi đổi cửa sổ hoặc 15 giây một lần, và số do máy chủ gửi kèm thông báo đẩy có thể lớn hơn số trên quả chuông ⇒ chuông không có gì mà biểu tượng vẫn hiện 1. Nay: mỗi lần chuông vẽ lại hoặc đọc thông báo, số trên biểu tượng đặt lại theo đúng số chuông (0 thì xoá). Đang dùng app thì đóng các thông báo hệ thống cũ còn nằm trong trung tâm thông báo Windows / điện thoại.",
+     "anh": {
+      "chat": "Đọc tin chat (đánh dấu đã đọc) cũng xoá số trên biểu tượng"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Máy cài app: để có 1 thông báo đẩy khi cửa sổ khác đang chọn ⇒ biểu tượng hiện 1 ⇒ mở app, đọc ⇒ số trên biểu tượng mất ngay, trung tâm thông báo Windows không còn thông báo đó."
+    }
+   ]
+  },
+  {
    "ban": 250,
    "ngay": "15/12/2026",
    "tom": "Biểu tượng app theo đúng logo thanh bên: nền xanh đậm, chữ PHU TAI và ngôi sao trắng.",

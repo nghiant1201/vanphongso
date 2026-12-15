@@ -23,7 +23,7 @@ function baoTinChat(m){ const ch=m.ch, ten=tenNg(S.me), ngan=(m.t||'📎 Tệp')
   if((m.tag||[]).length) baoTin(m.tag,'chat',`${ten} nhắc bạn trong ${tenKenh(ch)}: ${ngan}`,{k:'chat',ch},{nhac:1}); }
 const tbCuaToi = () => (S.tb||[]).filter(x=>x.u===S.me && caiDatTB()[x.loai]!==false && !(x.loai==='chat'&&!x.nhac&&x.di&&x.di.ch&&kenhTatTB(x.di.ch)));
 const soTB = () => tbCuaToi().filter(x=>!x.doc).length;
-function docTBTheo(f){ let doi=false; (S.tb||[]).forEach(x=>{ if(x.u===S.me&&!x.doc&&x.di&&f(x.di)){ x.doc=true; doi=true; } }); if(doi){ luu(); const n=soTB(), b=$('#nut-tb'); if(b) b.innerHTML='🔔'+(n?`<span class="so-tb">${n}</span>`:''); } }
+function docTBTheo(f){ let doi=false; (S.tb||[]).forEach(x=>{ if(x.u===S.me&&!x.doc&&x.di&&f(x.di)){ x.doc=true; doi=true; } }); if(doi){ luu(); capHuyHieuTB(); const n=soTB(), b=$('#nut-tb'); if(b) b.innerHTML='🔔'+(n?`<span class="so-tb">${n}</span>`:''); } }
 function moTB(id){ const x=S.tb.find(t=>t.id===id); if(!x) return; x.doc=true; luu(); dongHop(); diToi(x.di); }
 function diToi(d){ if(!d) return;
   if(d.k==='cv'){ if(location.hash!=='#congvan'){ location.hash='#congvan'; setTimeout(()=>moCV(d.id),80); } else { ve(); moCV(d.id); } }
@@ -134,7 +134,14 @@ function quyenTB(){ if(!('Notification' in window)) return '<div class="ghi-chu"
   return '<button class="nut chinh to" onclick="xinQuyenTB()">🔔 Bật thông báo ra màn hình trên máy này</button>'; }
 function xinQuyenTB(){ try{ Promise.resolve(Notification.requestPermission()).then(()=>moHopTB('cai')).catch(()=>toast('Không bật được thông báo ở đây')); }catch(e){ toast('Không bật được thông báo ở đây'); } }
 /* thông báo mới (chưa báo) → hiện khung nổi trong app + thông báo hệ thống */
-function baoHeThong(){ if(document.getElementById("ky-man")) return; const moi=tbCuaToi().filter(x=>!x.doc&&!x.bao); if(!moi.length) return; moi.forEach(x=>x.bao=true); luu(); hienPopTB(moi);
+/* bản 252 (anh 15/12/2026: "ko có thông báo nào sao trên này cứ hiện"): số đỏ trên biểu tượng app luôn theo đúng số trên quả chuông –
+   cập nhật mỗi lần vẽ lại chuông / đọc thông báo; đang dùng app (cửa sổ được chọn) thì đóng luôn thông báo hệ thống cũ còn treo
+   trong trung tâm thông báo Windows / điện thoại (chúng cũng làm hiện số trên thanh tác vụ). */
+function capHuyHieuTB(){ try{ if(typeof navigator==='undefined'||typeof nguoiDN!=='function'||!nguoiDN()) return;
+  if(navigator.setAppBadge){ const n=soTB(); (n?navigator.setAppBadge(n):navigator.clearAppBadge?navigator.clearAppBadge():Promise.resolve()).catch(()=>{}); }
+  const dangDung=document.visibilityState==='visible'&&(typeof document.hasFocus!=='function'||document.hasFocus());
+  if(dangDung&&navigator.serviceWorker&&navigator.serviceWorker.getRegistration) navigator.serviceWorker.getRegistration().then(r=>r&&r.getNotifications?r.getNotifications():[]).then(ds=>(ds||[]).forEach(x=>{ try{ x.close(); }catch(e){} })).catch(()=>{}); }catch(e){} }
+function baoHeThong(){ capHuyHieuTB(); if(document.getElementById("ky-man")) return; const moi=tbCuaToi().filter(x=>!x.doc&&!x.bao); if(!moi.length) return; moi.forEach(x=>x.bao=true); luu(); hienPopTB(moi);
   if(DAY.bat) return;   /* bản 104: máy này đã nhận thông báo đẩy từ máy chủ ⇒ chỉ hiện khung nổi trong app, không báo đôi */
   try{ if('Notification' in window && Notification.permission==='granted'){
     const tieu=moi.length===1?'Văn phòng số – '+LOAI_TB[moi[0].loai][1]:`Văn phòng số – ${moi.length} thông báo mới`, noi=moi.slice(-3).map(x=>x.t).join('\n');
@@ -200,7 +207,7 @@ function guiHienTB(hien){ if(!coDayTB()||DAY.khongCo||!DAY.bat||typeof DB==='und
   try{ fetch('/api/push/hien',{method:'POST',keepalive:true,cache:'no-store',headers:{'Content-Type':'application/json',Authorization:'Bearer '+DB.token},body:JSON.stringify({hien})})
     .then(r=>{ if(r&&r.status===404) DAY.khongCo=true; }).catch(()=>{}); }catch(e){} }
 function hienAppTB(){ const hien=document.visibilityState==='visible'&&(typeof document.hasFocus!=='function'||document.hasFocus());
-  try{ if(hien&&navigator.setAppBadge&&typeof soTB==='function'&&typeof nguoiDN==='function'&&nguoiDN()){ const n=soTB(); n?navigator.setAppBadge(n).catch(()=>{}):navigator.clearAppBadge&&navigator.clearAppBadge().catch(()=>{}); } }catch(e){}
+  if(hien) capHuyHieuTB();
   guiHienTB(hien); }
 if(typeof document!=='undefined'&&document.addEventListener){ document.addEventListener('visibilitychange', hienAppTB); setInterval(()=>{ if(document.visibilityState==='visible') hienAppTB(); }, 15000);
   /* blur cũng bắn khi bấm vào khung PDF (iframe) trong app ⇒ đợi 1 nhịp, document.hasFocus() còn true thì vẫn đang ở app */

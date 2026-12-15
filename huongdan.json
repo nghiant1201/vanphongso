@@ -42,9 +42,11 @@
    "id": "moi-1512",
    "tab": "moi",
    "ic": "🆕",
-   "tieu": "Cập nhật ngày 15/12/2026 (bản 238 – 250)",
+   "tieu": "Cập nhật ngày 15/12/2026 (bản 238 – 252)",
    "tom": "Tóm tắt thay đổi trong ngày; chi tiết xem bài tương ứng.",
-   "buoc": ["**Thu hồi để sửa (bản 249):** **Đề nghị thanh toán, Tờ trình, Đề xuất** – đã trình / gửi mà **chưa ai ký hay duyệt**, người lập mở ra bấm **↩ Thu hồi để sửa** ⇒ về nháp, sửa rồi trình lại.", 
+   "buoc": [
+    "**Số đỏ trên biểu tượng app đúng với chuông (bản 252):** số trên biểu tượng ở thanh tác vụ / màn hình chính nay luôn bằng số trên **🔔 quả chuông** – đọc hết thì số mất ngay. Mở app thì các thông báo hệ thống cũ còn treo trong trung tâm thông báo Windows / điện thoại tự đóng. Xem bài **🔕 Không nhận được thông báo**.",
+    "**Thu hồi để sửa (bản 249):** **Đề nghị thanh toán, Tờ trình, Đề xuất** – đã trình / gửi mà **chưa ai ký hay duyệt**, người lập mở ra bấm **↩ Thu hồi để sửa** ⇒ về nháp, sửa rồi trình lại.",
     "**Biểu tượng app mới (bản 248, 250):** biểu tượng trên thanh tác vụ, màn hình chính điện thoại / iPad đổi sang **ô xanh đậm giống logo thanh bên, chữ PHU TAI và ngôi sao trắng**, thay ô trắng cũ khó nhìn trên nền tối. Máy đã cài app: biểu tượng tự đổi sau vài lần mở app (có khi tới 1 ngày); muốn đổi ngay thì gỡ app rồi cài lại. Xem bài **📲 Cài app ra màn hình chính**.",
     "**Chọn nhầm người ký (bản 247):** văn bản đã trình mà **chưa ký**, người soạn mở văn bản bấm **↩ Thu hồi để sửa** ⇒ về nháp, bấm **✏️ Sửa** đổi người ký / nội dung / tệp rồi **trình lại**.",
     "**Hàng tab đứng yên (bản 246):** ở Hướng dẫn, KPI, Quản trị, Đề xuất – vuốt hàng tab sang xem tab khác **không còn bị kéo ngược** khi có tin mới.",
@@ -710,14 +712,15 @@
    "id": "hd-khong-tb",
    "tab": "hoidap",
    "ic": "🔕",
-   "tieu": "Không nhận được thông báo",
+   "tieu": "Không nhận được thông báo / số đỏ trên biểu tượng",
    "tom": "Thường do chưa bật, đã chặn, hoặc iPhone chưa cài app.",
    "buoc": [
     "Vào **Thông báo → Cài đặt** xem trạng thái máy này.",
     "Chưa bật / đã chặn: làm theo tab **🔔 Thông báo**.",
     "iPhone: phải mở app từ **biểu tượng trên màn hình chính**, không mở bằng Safari.",
     "Kiểm tra chế độ **Không làm phiền / Tập trung** của điện thoại.",
-    "**Máy tính:** khi đang ở cửa sổ app thì thông báo hiện **trong app**; chuyển sang cửa sổ khác hoặc thu nhỏ trình duyệt thì có **thông báo hệ thống** ngay (bản 224)."
+    "**Máy tính:** khi đang ở cửa sổ app thì thông báo hiện **trong app**; chuyển sang cửa sổ khác hoặc thu nhỏ trình duyệt thì có **thông báo hệ thống** ngay (bản 224).",
+    "**Biểu tượng app hiện số đỏ mà chuông không có gì:** số trên biểu tượng = số thông báo **chưa đọc** trên 🔔. Từ **bản 252** mở app là số tự đặt lại cho khớp chuông và các thông báo cũ trong trung tâm thông báo Windows / điện thoại được đóng. Vẫn còn số: bấm **🔔 → ✓ Đã đọc hết**, hoặc mở **trung tâm thông báo Windows** (góc phải dưới, bấm ngày giờ) → **Xoá tất cả**."
    ]
   },
   {
