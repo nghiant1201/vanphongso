@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 247,
+   "ngay": "15/12/2026",
+   "tom": "Công văn đang chờ ký: người soạn bấm ↩ Thu hồi để sửa (chọn nhầm người ký, sửa nội dung, tệp).",
+   "muc": [
+    {
+     "l": "Thu hồi văn bản đang chờ ký",
+     "k": "cv",
+     "t": "Văn bản đã trình nhưng chưa ký: người soạn bấm ↩ Thu hồi để sửa ⇒ về nháp, đổi người ký / nội dung / tệp rồi trình lại. Người đang được chờ xử lý nhận thông báo đã thu hồi. Ý kiến các bước luồng đã có bị huỷ.",
+     "anh": {
+      "tb": "Báo người đang chờ ký / duyệt rằng văn bản đã thu hồi"
+     },
+     "dl": "Không đổi dữ liệu; nhật ký văn bản ghi 'Thu hồi về nháp để sửa'.",
+     "kt": "Soạn → trình ký → người soạn mở văn bản ⇒ ↩ Thu hồi để sửa ⇒ Sửa người ký ⇒ trình lại ⇒ người ký mới nhận."
+    }
+   ]
+  },
+  {
    "ban": 246,
    "ngay": "15/12/2026",
    "tom": "Hàng tab Hướng dẫn / KPI / Quản trị không còn tự trượt, vuốt xem tab khác không bị kéo về.",

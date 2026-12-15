@@ -257,6 +257,7 @@ function hanhDongCV(c){ const h=[], me=S.me;
   const bLVB=typeof buocCV==='function'?buocCV(c):null; if(bLVB){ const x=hdBuocCV(c); if(x) h.push(x); }
   if(c.status==='trinh'&&c.kind!=='den'&&c.nguoiKy===me&&!bLVB) h.push(`${typeof ykTruocKyCV==='function'?ykTruocKyCV(c):''}<div><b>${esc(tenNg(c.nguoiSoan))}</b> trình bạn ký.</div><div class="hang"><button class="nut chinh to" onclick="moKySo('${c.id}')">✍️ Ký duyệt</button><button class="nut to" onclick="traLaiCV('${c.id}')">↩ Trả lại</button></div>`);
   else if(c.status==='trinh'&&c.kind!=='den'&&c.nguoiSoan===me&&!bLVB) h.push(`<div>Đang chờ <b>${esc(tenNg(c.nguoiKy))}</b> ký.</div>`);
+  if(duocThuHoiCV(c)) h.push(`<div class="hang"><button class="nut to" onclick="thuHoiCV('${c.id}')">↩ Thu hồi để sửa</button></div><div>Chọn nhầm người ký / cần sửa nội dung, tệp: thu hồi về nháp, sửa xong trình lại.</div>`);
   if(c.status==='chocapso'){ const so=soCua(c.tuOrg);
     if(nguoiCapSo(c,me)) h.push(`<div><b>${esc(tenNg(c.nguoiKy))}</b> đã ký ngày <b>${ngayVN(c.ngayKy||homNay())}</b>${coVTSo(so)?'':' – sổ chưa có văn thư nên người ký tự cấp số'}. Nhập số, ${coPdfKy(c)?'đóng số vào tệp PDF đã ký':'ghi số'} rồi ${c.kind==='noibo'?'phát hành tới nơi nhận':'chuyển gửi đi'}.</div><div class="hang"><button class="nut chinh to" onclick="capSoCV('${c.id}')">🔢 Cấp số & ${c.kind==='noibo'?'phát hành':'chờ gửi'}</button>${c.nguoiKy!==me?`<button class="nut to" onclick="traLaiVT('${c.id}')">↩ Trả lại</button>`:''}</div>`);
     else if([c.nguoiSoan,c.nguoiKy].includes(me)) h.push(`<div>Đã ký – chờ văn thư <b>${esc(O(so).name)}</b> cấp số và ${c.kind==='noibo'?'phát hành':'gửi đi'}.</div>`); }
@@ -363,6 +364,15 @@ function noiTraLoi(c){ const g=c.traLoi&&CVv(c.traLoi); if(!g||g.kind!=='noibo')
   ghiCV(g,`${O(dv).name} trả lời bằng công văn số ${c.so}`); if(g.chuTri) baoTin([g.chuTri],'cv',`${O(dv).name} trả lời CV ${g.so} bằng công văn số ${c.so}`,{k:'cv',id:c.id});
   const o=g.nhan.find(x=>soCua(x)===dv), x=o&&g.xl[o]; if(!x||!g.canPH||x.buoc==='daphanhoi') return;
   x.phanHoi={noi:`Trả lời bằng công văn số ${c.so}: ${c.trich}`,files:tepGuiCV(c),u:c.nguoiSoan,at:bayGio(),duyet:{u:S.me,at:bayGio()},cv:c.id}; x.buoc='daphanhoi'; x.traLai=null; if(x.task) datViec(x.task,'xong'); }
+/* bản 247 (anh 15/12/2026: "người tạo chọn sai người ký thì ntn, hiện tại ko cho sửa khi đã chuyển tới người ký"): người soạn THU HỒI văn bản
+   đang chờ ký (chưa ký) về nháp ⇒ sửa người ký / nội dung / tệp rồi trình lại. Ý kiến các bước luồng đã có bị huỷ (trình lại đi lại từ đầu).
+   Quyết định của tờ trình (ttrId) không thu hồi ở đây. Máy chủ: về nháp do người soạn – đã cho phép (traLaiCv, loiLuongCV). */
+const duocThuHoiCV = c => !!c && c.status==='trinh' && c.kind!=='den' && !c.ttrId && c.nguoiSoan===S.me && c.nguoiKy!==S.me;
+function thuHoiCV(id){ const c0=CVv(id); if(!duocThuHoiCV(c0)) return; const coYK=(c0.luongTr||[]).some(b=>b.xong||Object.keys(b.phieu||{}).length);
+  hoi(`Thu hồi văn bản về nháp để sửa?${coYK?' Các ý kiến / chữ ký nháy đã có trong luồng sẽ bị huỷ, trình lại phải đi lại từ đầu.':''}`, ()=>{ const c=CVv(id); if(!duocThuHoiCV(c)) return;
+    const b=buocCV(c), cho=b?b.ds:[c.nguoiKy]; c.status='nhap'; c.luongTr=null; c.chuKyDat=null;
+    baoTin(cho.filter(u=>u&&u!==S.me),'cv',`${tenNg(S.me)} đã thu hồi văn bản để sửa – không cần xử lý: ${c.trich}`,{k:'cv',id});
+    ghiCV(c,'Thu hồi về nháp để sửa'); lamMoiCV(id); toast('Đã thu hồi về nháp – bấm ✏️ Sửa, xong trình lại'); }); }
 function traLaiCV(id){ hoiLyDo('Lý do trả lại dự thảo?', ly=>{ const c=CVv(id); c.status='nhap'; c.luongTr=null; baoTin([c.nguoiSoan],'cv',`${tenNg(S.me)} trả lại dự thảo: ${ly}`,{k:'cv',id}); ghiCV(c,'Trả lại dự thảo: '+ly); lamMoiCV(id); }); }
 function xoaNhap(id){ hoi('Xoá bản nháp này?', ()=>{ const tr=boThungRac('cv',S.cv.find(c=>c.id===id)); S.cv=S.cv.filter(c=>c.id!==id); luu(); dongNgan(); ve(); toastHoanTac('Đã xoá bản nháp',tr); }); }
 function daGui(id){ hopNho(`<div class="hoi-noi"><b>Đã gửi bằng cách nào?</b></div><div class="hang">${['Email','Bưu điện','Trực tiếp','Email + bưu điện'].map(k=>`<button class="nut to" onclick="xongGui('${id}','${k}')">${k}</button>`).join('')}</div>`); }
