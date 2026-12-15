@@ -333,7 +333,7 @@ async function kyTT(id){ const d=DN(id), b=d.luong[d.buoc]; if(!b||b.u!==S.me){ 
   moKyChung({key:'tt:'+id, vb:{trich:d.noiDung,dienGiai:d.dienGiai}, canPdf:true, mau:MAU_CHO_PDF, nut:d.buoc===0?'Ký & trình':'Ký duyệt', pdfKho:p.kho, pdfTen:p.ten, xong:dat=>xongKyTT(id,dat)}); }
 function xongKyTT(id,dat){ const d=DN(id), b=d.luong[d.buoc], yk=d.buoc===0?'':UI.ttYK; UI.ttYK='';
   b.ky={at:dat.at, anh:dat.anh, yk, pdf:!!dat.tep, tep:dat.tep||null}; d.daBoSung=null; if(dat.tep){ d.tepKy=dat.tep; d.files.daKy=(d.files.daKy||[]).concat([dat.tep]); }
-  ghiTT(d,(d.buoc===0?'Ký & trình':'Ký duyệt – '+BUOC_TT[b.vai])+(yk?': '+yk:'')+(dat.tep?' (trên '+dat.tep.ten+')':''));
+  ghiTT(d,(d.buoc===0?'Ký & trình':'Ký duyệt – '+BUOC_TT[b.vai])+(yk?': '+yk:'')+(dat.tep?' (trên '+dat.tep.ten+')'+chuTrangKy(dat):''));
   d.buoc++; d.traLai=null;
   if(d.buoc>=d.luong.length){ d.status='duyet'; baoTin([...nguoiChiTT(d),d.nguoiTao],'tt',`Đề nghị ${d.so} đã duyệt đủ – chờ ${d.loai==='hu'?'quyết toán':'chi'} ${tien(d.soTien)}: ${d.noiDung}`,{k:'tt',id}); toast('Đã duyệt đủ – chuyển kế toán chi'); }
   else { d.status='trinh'; const t=d.luong[d.buoc]; baoTin([t.u],'tt',`${tenNg(S.me)} trình bạn ${t.vai==='kt'?'kiểm tra chứng từ':'ký duyệt'} đề nghị ${LOAI_TT[d.loai][1].toLowerCase()} ${tien(d.soTien)}: ${d.noiDung}`,{k:'tt',id}); toast('Đã ký – chuyển '+tenNg(t.u)); }

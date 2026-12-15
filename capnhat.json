@@ -117,6 +117,26 @@
  },
  "ban": [
   {
+   "ban": 259,
+   "ngay": "15/12/2026",
+   "tom": "Ký nhiều trang trong 1 lần + ký nháy các trang còn lại.",
+   "muc": [
+    {
+     "l": "Ký nhiều trang",
+     "k": "ky",
+     "t": "PDF nhiều trang: bấm ＋ Ký cả trang này để giữ chữ ký ở trang đang xem, chuyển trang đặt tiếp; tick Ký nháy các trang còn lại để tự đặt chữ ký nhỏ góc dưới phải mọi trang chưa ký. Bấm Ký ⇒ đóng tất cả vào PDF một lần. Nhật ký ghi các trang đã ký.",
+     "anh": {
+      "cv": "Ký công văn nhiều trang",
+      "tt": "Ký đề nghị nhiều trang",
+      "ttr": "Ký tờ trình / quyết định nhiều trang",
+      "dx": "Ký đề xuất nhiều trang"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Mở ký PDF 3 trang ⇒ đặt trang 1, ＋ Ký cả trang này ⇒ sang trang 3 ⇒ tick Ký nháy ⇒ Ký ⇒ PDF đã ký có chữ ký trang 1, 3 và nháy trang 2."
+    }
+   ]
+  },
+  {
    "ban": 258,
    "ngay": "15/12/2026",
    "tom": "Công văn, tờ trình, đề nghị thanh toán: trình ký bắt buộc có file PDF – máy chủ cũng kiểm.",

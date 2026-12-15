@@ -241,7 +241,7 @@ function guiDX(d,dat){ const lan2=d.status==='tralai'; if(!d.so) d.so=`${soMoi(d
   d.theoDoi=[...new Set([...(d.theoDoi||[]), ...theoDoiMacDinhDX(d)])];   /* bản 116: người theo dõi mặc định của loại / đơn vị */
   d.duyet.forEach(b=>{ b.kq=null; b.yk=''; b.at=null; b.ky=null; }); d.buoc=0; d.ketQua=null; d.traLai=null; d.tepKy=null; d.kyND=null;   /* gửi lại ⇒ ký lại từ đầu trên file mới */
   if(dat){ d.kyND={at:dat.at, pdf:!!dat.tep, tep:dat.tep||null}; if(dat.tep) d.tepKy=dat.tep; }   /* chữ ký người đề xuất – người duyệt ký nối tiếp trên bản này */
-  ghiDX(d,(lan2?'Bổ sung và gửi lại':'Gửi duyệt')+(dat&&dat.tep?' – đã ký trên '+dat.tep.ten:''));
+  ghiDX(d,(lan2?'Bổ sung và gửi lại':'Gửi duyệt')+(dat&&dat.tep?' – đã ký trên '+dat.tep.ten+chuTrangKy(dat):''));
   if(!d.duyet.length){ xongDuyetDX(d); toast('Đã gửi – không cần duyệt'); return; }
   d.status='trinh'; baoTin([d.duyet[0].u],'dx',`${tenNg(S.me)} gửi đề xuất “${d.tieuDe}” (${LDX(d.loai).ten.toLowerCase()}), chờ bạn duyệt`,{k:'dx',id:d.id});
   toast('Đã gửi tới '+tenNg(d.duyet[0].u)); }
@@ -315,7 +315,7 @@ function chotGuiDX(id,dat){ const d=DXr(id); if(!d||d.nguoiTao!==S.me||!['nhap',
 function guiKhongKyDX(id){ chotGuiDX(id,null); }
 function chotDongYDX(id,yk,dat){ const d=DXr(id), b=d&&buocDX(d); if(!b||b.u!==S.me) return;
   Object.assign(b,{kq:'dy',yk,at:bayGio()}); if(dat){ b.ky={at:dat.at, pdf:!!dat.tep, tep:dat.tep||null}; if(dat.tep) d.tepKy=dat.tep; }
-  ghiDX(d,'Đồng ý'+(yk?': '+yk:'')+(dat&&dat.tep?' – đã ký trên '+dat.tep.ten:'')); d.buoc++;
+  ghiDX(d,'Đồng ý'+(yk?': '+yk:'')+(dat&&dat.tep?' – đã ký trên '+dat.tep.ten+chuTrangKy(dat):'')); d.buoc++;
   if(d.buoc>=d.duyet.length) xongDuyetDX(d);
   else { const k=d.duyet[d.buoc]; baoTin([k.u],'dx',`Đề xuất “${d.tieuDe}” của ${tenNg(d.nguoiTao)} chờ bạn duyệt`,{k:'dx',id}); baoTin([d.nguoiTao],'dx',`${tenNg(S.me)} đồng ý đề xuất “${d.tieuDe}” – chuyển ${tenNg(k.u)}`,{k:'dx',id}); }
   toast('Đã đồng ý'); lamMoiDX(id); }

@@ -154,7 +154,7 @@ function kyBuocCV(id){ const c=CVv(id), b=buocCV(c); if(!b||!b.ds.includes(S.me)
     goi:nhay?'Chữ ký nháy để <b>nhỏ</b> – kéo tới <b>ngay phía trên ô ký</b> của người ký ban hành (thường cuối trang, bên phải). Kéo góc ◢ để to / nhỏ.'
       :'Kéo chữ ký vào <b>ô ký của bạn</b> trên văn bản (vd “THƯ KÝ HĐQT”). Kéo góc ◢ để to / nhỏ.',
     xong:dat=>{ const c2=CVv(id); if(dat.tep) c2.files=(c2.files||[]).concat([dat.tep]);   /* bản 176: chỉ nối thêm – giữ bản ký nháy của người trước */ if(PDF_TAM&&PDF_TAM[id]) delete PDF_TAM[id];
-      xongBuocCV(id,{yk, tep:dat.tep&&dat.tep.ten}); }}); }
+      xongBuocCV(id,{yk, tep:dat.tep&&(dat.tep.ten+chuTrangKy(dat))}); }}); }
 function phieuCV(id,kq){ const c=CVv(id), b=buocCV(c); if(!b||b.kieu!=='bq'||!b.ds.includes(S.me)) return; const yk=(($('#lvb-yk')||{}).value||'').trim().slice(0,500);
   if(kq==='yk'&&!yk){ toast('Ghi ý kiến khác'); return; }
   b.phieu=b.phieu||{}; b.phieu[S.me]={kq,yk,at:bayGio()}; ghiCV(c,`Biểu quyết: ${PHIEU[kq][1]}${yk?' – '+yk:''}`);
@@ -193,7 +193,7 @@ async function kyThTTr(id){ const d=TR(id), b=buocTr(d); if(!b||b.vai!=='th'||b.
     goi:nhay?'Chữ ký nháy để <b>nhỏ</b> – kéo tới <b>ngay phía trên ô ký</b>. Kéo góc ◢ để to / nhỏ.':'Kéo chữ ký vào <b>ô ký của bạn</b> trên tờ trình. Kéo góc ◢ để to / nhỏ.',
     xong:dat=>{ if(dat.tep){ d.tepKy=dat.tep; d.files.daKy=(d.files.daKy||[]).concat([dat.tep]); }
       tienTTr(d,{at:dat.at,anh:dat.anh,yk,tep:dat.tep||null}); const sau=buocTr(d);
-      ghiTTr(d,`${KIEU_VB[b.kieu][1]}${dat.tep?' trên '+dat.tep.ten:''}${yk?' – '+yk:''}${sau?' – chuyển '+tenBuocDai(sau):''}`); sauKy(id,'Đã ký, chuyển '+(sau?tenBuocDai(sau):'')); }}); }
+      ghiTTr(d,`${KIEU_VB[b.kieu][1]}${dat.tep?' trên '+dat.tep.ten+chuTrangKy(dat):''}${yk?' – '+yk:''}${sau?' – chuyển '+tenBuocDai(sau):''}`); sauKy(id,'Đã ký, chuyển '+(sau?tenBuocDai(sau):'')); }}); }
 function xongThTTr(id){ const d=TR(id), b=buocTr(d); if(!b||b.vai!=='th'||b.u!==S.me){ toast('Chưa tới lượt bạn'); return; }
   const yk=(($('#tr-yk')||{}).value||'').trim().slice(0,300); tienTTr(d,{at:bayGio(),anh:null,yk}); const sau=buocTr(d);
   ghiTTr(d,`${KIEU_VB[b.kieu][1]}: đồng ý${yk?' – '+yk:''}${sau?' – chuyển '+tenBuocDai(sau):''}`); sauKy(id,'Đã chuyển '+(sau?tenBuocDai(sau):'')); }

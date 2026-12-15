@@ -187,7 +187,7 @@ async function kyTTr(id){ const d=TR(id), b=d.luong[d.buoc]; if(!b||b.u!==S.me){
     if(dat.tep){ d.tepKy=dat.tep; d.files.daKy=(d.files.daKy||[]).concat([dat.tep]); }
     if(!d.so) d.so=`${soMoi(d.dv,'ttr')}/TTr-${d.dv==='PT'?String(d.org||'PT').replace(/^CQ-/,''):d.dv}`;
     tienTTr(d,{at:dat.at,anh:dat.anh,yk:'',tep:dat.tep||null}); const sau=buocTr(d);
-    ghiTTr(d,`Ký tờ trình số ${d.so}`+(dat.tep?' (trên '+dat.tep.ten+')':'')+(sau?` – chuyển ${tenBuocDai(sau)}`:'')+(sau&&sau.vai==='tm'?` (vào sổ đến Công ty số ${d.soDen})`:''));
+    ghiTTr(d,`Ký tờ trình số ${d.so}`+(dat.tep?' (trên '+dat.tep.ten+')'+chuTrangKy(dat):'')+(sau?` – chuyển ${tenBuocDai(sau)}`:'')+(sau&&sau.vai==='tm'?` (vào sổ đến Công ty số ${d.soDen})`:''));
     if(d.nguoiTao!==S.me) baoTin([d.nguoiTao],'tr',`${tenNg(S.me)} đã ký tờ trình ${d.so}`,{k:'tr',id});
     sauKy(id,'Đã ký – chuyển '+(sau?tenBuocDai(sau):'')); }}); }
 
