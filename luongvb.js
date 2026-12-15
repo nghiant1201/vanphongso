@@ -202,6 +202,9 @@ function xongThTTr(id){ const d=TR(id), b=buocTr(d); if(!b||b.vai!=='th'||b.u!==
 function kyTTrCauHinh(dv,org){ const k=(cfgVB(dv)||{}).ttrKy; if(!k||!k.vai) return null;
   const ds=nguoiVaiVB(k,S.me,dv).map(U).filter(Boolean); return ds.length?ds:null; }
 /* đề xuất: chỉ luồng RIÊNG của đơn vị (không lấy mẫu chung – loại đề xuất đã có luồng chung ở Quản trị) */
+/* bản 240: người thực hiện đề xuất theo đơn vị – vai, 'u:<id>' hoặc '-' (không cần); không đặt = theo loại đề xuất */
+function xlCuaDVLVB(dv,id){ const x=LVB(dv); return (x&&x.dxXL&&x.dxXL[id])||null; }
+function datXLLVB(id,v){ const n=UI.lvb.nhap; n.dxXL=n.dxXL||{}; if(v) n.dxXL[id]=v; else delete n.dxXL[id]; doiLVB(); }
 function dxCuaDVLVB(dv,id){ const x=LVB(dv); const a=x&&x.dx&&x.dx[id]; return Array.isArray(a)?a:null; }
 const tenVaiDXLVB = v => String(v).startsWith('u:') ? ((U(v.slice(2))||{}).name||'?')+' (chỉ định)' : (typeof VAI_DX!=='undefined'&&VAI_DX[v])||v;
 function dsDXLVB(id){ const n=UI.lvb.nhap; n.dx=n.dx||{}; return n.dx[id]; }
@@ -215,7 +218,7 @@ function moLVB(so,khongVe){ const ds=soSuaLVB(); if(!ds.length&&!xemHetLVB()){ t
   so=so||(ds.includes(soCua(toi().org))?soCua(toi().org):ds[0]||'_mau'); const goc=LVB(so);
   UI.lvb={so, rieng:!!goc||so==='_mau', nhap:sao(goc||LVB('_mau')||{}), tab:'*', thu:null, doi:false};
   ['loai','cv','ky'].forEach(k=>UI.lvb.nhap[k]=UI.lvb.nhap[k]||{}); ['ttrDV','ttrCty','ttrCT'].forEach(k=>UI.lvb.nhap[k]=UI.lvb.nhap[k]||[]);
-  if(!goc&&so!=='_mau'){ delete UI.lvb.nhap.dx; delete UI.lvb.nhap.ttrKy; }   /* mẫu chung không mang luồng đề xuất / người ký riêng */
+  if(!goc&&so!=='_mau'){ delete UI.lvb.nhap.dx; delete UI.lvb.nhap.ttrKy; delete UI.lvb.nhap.dxXL; }   /* mẫu chung không mang luồng đề xuất / người ký riêng */
   delete UI.lvb.nhap.ls; if(khongVe) return; if(location.hash!=='#luongvb') location.hash='#luongvb'; else ve(); }
 const suaDuocLVB = () => UI.lvb && soSuaLVB().includes(UI.lvb.so);
 function dsBuocLVB(p){ const n=UI.lvb.nhap; if(p==='ttrDV'||p==='ttrCty'||p==='ttrCT') return n[p]=n[p]||[]; const k=p.slice(3); return n.cv[k]=n.cv[k]||[]; }
@@ -314,11 +317,13 @@ function manDXLVB(so,n,sua){ if(so==='_mau') return '<div class="lvb-goi">Luồn
     return oLVB('✅',esc(tenVaiDXLVB(v)),u&&U(u)?tenNg(u)+thay:'',{sua:rieng&&sua, thieu:!u||!U(u),
     nut:rieng&&sua?`<span class="lvb-nut"><button class="nut nho" title="Lên" ${i?'':'disabled'} onclick="doiDXLVB('${l.id}',${i},-1)">↑</button><button class="nut nho" title="Xuống" ${i<chain.length-1?'':'disabled'} onclick="doiDXLVB('${l.id}',${i},1)">↓</button><button class="nut nho" title="Bỏ" onclick="xoaDXLVB('${l.id}',${i})">✕</button></span>`:''}); });
   if(rieng&&sua) oB.push(`<select class="o-nhap lvb-them" onchange="themDXLVB('${l.id}',this.value)"><option value="">＋ Thêm cấp duyệt…</option>${Object.entries(VAI_DX).filter(([k])=>!a.includes(k)).map(([k,t])=>`<option value="${k}">${esc(t)}</option>`).join('')}<optgroup label="Một người cụ thể">${nguoiSoVB(so).filter(u=>!a.includes('u:'+u.id)).map(u=>`<option value="u:${u.id}">${esc(u.name)} – ${esc(u.title||'')}</option>`).join('')}</optgroup></select>`);
-  const xl=typeof xuLyMacDinhDX==='function'?xuLyMacDinhDX(Object.assign({loai:l.id},d0)):null;
+  const xlV=(n.dxXL||{})[l.id]||'', vXL=xlV==='-'?'':(xlV||l.xuLy||''), xl=vXL?nguoiVaiDX(vXL,Object.assign({loai:l.id},d0)):null;
+  const chonXL=sua?`<select class="o-nhap lvb-them" title="Đổi người thực hiện cho đơn vị" onchange="datXLLVB('${l.id}',this.value)"><option value="">Theo loại đề xuất – ${esc(l.xuLy?tenVaiDXLVB(l.xuLy):'không cần')}</option><option value="-" ${xlV==='-'?'selected':''}>Không cần – duyệt xong là hoàn tất</option>${Object.entries(VAI_DX).map(([k,t])=>`<option value="${k}" ${xlV===k?'selected':''}>${esc(t)}</option>`).join('')}<optgroup label="Một người cụ thể">${nguoiSoVB(so).map(u=>`<option value="u:${u.id}" ${xlV==='u:'+u.id?'selected':''}>${esc(u.name)} – ${esc(u.title||'')}</option>`).join('')}${xlV.startsWith('u:')&&!nguoiSoVB(so).some(u=>'u:'+u.id===xlV)?`<option value="${esc(xlV)}" selected>${esc(tenVaiDXLVB(xlV))}</option>`:''}</optgroup></select>`:'';
   return `<div class="hang lvb-chon"><span>Loại đề xuất:</span><select class="o-nhap" onchange="UI.lvb.dxLoai=this.value;ve()">${ds.map(x=>`<option value="${x.id}" ${x.id===l.id?'selected':''}>${x.ic} ${esc(x.ten)}${(n.dx||{})[x.id]?' – luồng riêng':''}</option>`).join('')}</select>
     ${sua?(rieng?`<button class="nut" onclick="datDXLVB('${l.id}',false)">↺ Dùng luồng chung</button>`:`<button class="nut chinh" onclick="datDXLVB('${l.id}',true)">✏️ Đặt luồng riêng cho đơn vị</button>`):''}</div>
     ${rieng?'':`<div class="lvb-goi">Đang dùng <b>luồng chung</b>${(l.luongDV||{})[so]?' (Quản trị đặt riêng cho đơn vị)':''}. Bấm “Đặt luồng riêng” để sửa cho đơn vị mình.</div>`}
-    <div class="lvb-tl">${ghepLVB([oLVB(l.ic||'📝','Người lập đề xuất',(U(thu)||{}).name||''), ...(oB.length?oB:[oLVB('➡️','Không qua duyệt – gửi thẳng người thực hiện',null)]), oLVB('🛠️','Người thực hiện',xl&&U(xl)?tenNg(xl):'',{phu:'theo loại đề xuất'})])}</div>`; }
+    <div class="lvb-tl">${ghepLVB([oLVB(l.ic||'📝','Người lập đề xuất',(U(thu)||{}).name||''), ...(oB.length?oB:[oLVB('➡️','Không qua duyệt – gửi thẳng người thực hiện',null)]), oLVB('🛠️','Người thực hiện',vXL?(xl&&U(xl)?tenNg(xl):''):'Không cần',{phu:xlV?(xlV==='-'?'đơn vị đặt: không cần':'đơn vị đặt: '+esc(tenVaiDXLVB(xlV))):'theo loại đề xuất'+(vXL?' – '+esc(tenVaiDXLVB(vXL)):''), thieu:!!vXL&&!(xl&&U(xl)), sua:!!sua, nut:chonXL?`<span class="lvb-nut">${chonXL}</span>`:''})])}</div>
+    ${sua?'<div class="lvb-goi">🛠️ <b>Người thực hiện</b>: chọn vai hoặc đích danh người (VD người đi mua thiết bị) – áp cho đề xuất của đơn vị này gửi từ lúc lưu. Người đang thực hiện vẫn bấm <b>↪ Giao người thực hiện</b> trong đề xuất để chuyển cho người khác.</div>':''}`; }
 /* --- thẻ Loại văn bản --- */
 function manLoaiLVB(so,n,sua,loaiDs){ return `<div class="hang" style="gap:8px;flex-wrap:wrap">${loaiDs.map(k=>{ const x=(S.loaiVB||[]).find(l=>l.id===k), on=loaiBatVB(so,k,n);
       return `<label class="lvb-loai ${on?'on':''}"><input type="checkbox" ${on?'checked':''} ${sua?'':'disabled'} onchange="UI.lvb.nhap.loai['${k}']=this.checked;doiLVB()"> ${esc(LOAI_CV[k]||k)} <span>(${esc(k)})</span>${x&&sua&&soSuaLVB().includes(x.chu==='*'?'_mau':x.chu)?` <a title="Sửa tên" onclick="event.preventDefault();moLoaiVB('${k}')">✏️</a>`:''}</label>`; }).join('')}</div>
@@ -356,10 +361,10 @@ function luuLVB(){ if(!suaDuocLVB()) return; const L=UI.lvb, so=L.so, n=sao(L.nh
   const thieu=[...Object.values(n.cv||{}).flat(),...(n.ttrDV||[]),...(n.ttrCty||[]),...(n.ttrCT||[])].find(b=>(b.vai==='phong'&&!b.org)||(b.vai==='nguoi'&&!b.u));
   if(thieu){ toast('Còn bước chưa chọn phòng / người'); return; }
   Object.values(n.ky||{}).forEach(k=>{ if((k.vai==='phong'&&!k.org)||(k.vai==='nguoi'&&!k.u)) k.vai=''; }); Object.keys(n.ky||{}).forEach(k=>{ if(!n.ky[k].vai) delete n.ky[k]; });
-  if(so!=='PT'){ n.ttrCty=[]; n.ttrCT=[]; } if(so==='PT'||so==='_mau'){ delete n.ttrKy; delete n.dx; }
+  if(so!=='PT'){ n.ttrCty=[]; n.ttrCT=[]; } if(so==='PT'||so==='_mau'){ delete n.ttrKy; delete n.dx; } if(so==='_mau') delete n.dxXL;
   if(n.ttrKy&&((n.ttrKy.vai==='phong'&&!n.ttrKy.org)||(n.ttrKy.vai==='nguoi'&&!n.ttrKy.u))){ toast('Người ký tờ trình: chưa chọn phòng / người'); return; }
-  const ls=cu?[{u:cu.u,at:cu.at,cfg:{loai:cu.loai,cv:cu.cv,ky:cu.ky,ttrDV:cu.ttrDV,ttrCty:cu.ttrCty,ttrCT:cu.ttrCT||[],ttrKy:cu.ttrKy||null,dx:cu.dx||{}}}].concat(cu.ls||[]).slice(0,10):[];
-  const moi=Object.assign({id:so},{loai:n.loai||{},cv:n.cv||{},ky:n.ky||{},ttrDV:n.ttrDV||[],ttrCty:n.ttrCty||[],ttrCT:n.ttrCT||[],dx:n.dx||{}},n.ttrKy?{ttrKy:n.ttrKy}:{},{u:S.me,at:bayGio(),ls});
+  const ls=cu?[{u:cu.u,at:cu.at,cfg:{loai:cu.loai,cv:cu.cv,ky:cu.ky,ttrDV:cu.ttrDV,ttrCty:cu.ttrCty,ttrCT:cu.ttrCT||[],ttrKy:cu.ttrKy||null,dx:cu.dx||{},dxXL:cu.dxXL||{}}}].concat(cu.ls||[]).slice(0,10):[];
+  const moi=Object.assign({id:so},{loai:n.loai||{},cv:n.cv||{},ky:n.ky||{},ttrDV:n.ttrDV||[],ttrCty:n.ttrCty||[],ttrCT:n.ttrCT||[],dx:n.dx||{}},n.ttrKy?{ttrKy:n.ttrKy}:{},n.dxXL&&Object.keys(n.dxXL).length?{dxXL:n.dxXL}:{},{u:S.me,at:bayGio(),ls});
   S.luongVB=(S.luongVB||[]).filter(x=>x.id!==so).concat([moi]); ghiNK(`Sửa luồng văn bản – ${tenSoVB(so)}`); L.doi=false; luu(); ve();
   toast('Đã lưu luồng – áp dụng cho văn bản trình từ bây giờ (văn bản đang trình giữ luồng cũ)'); }
 function chepLVB(tu){ const x=LVB(tu); if(!x) return; const n=sao(x); delete n.id; delete n.ls; delete n.u; delete n.at;

@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 240,
+   "ngay": "15/12/2026",
+   "tom": "Người thực hiện đề xuất chọn đích danh người; nút ↪ Giao người thực hiện.",
+   "muc": [
+    {
+     "l": "Người thực hiện đề xuất: chọn đích danh + giao lại",
+     "k": "moi",
+     "t": "Loại đề xuất và 📐 Luồng văn bản → Đề xuất (ô 🛠️ Người thực hiện) chọn được vai hoặc 1 người cụ thể; đơn vị đặt riêng thì ưu tiên trước loại. Đề xuất đã duyệt: người thực hiện bấm ↪ Giao người thực hiện để chuyển cho người khác (VD người đi mua thiết bị), người mới + người đề xuất được báo, người giao chuyển sang theo dõi.",
+     "anh": {
+      "dx": "Chọn người thực hiện, giao lại không cần chat"
+     },
+     "dl": "Thêm luongVB.dxXL theo đơn vị; loaiDX.xuLy nhận 'u:<id>'.",
+     "kt": "Đề xuất sửa chữa đã duyệt → người thực hiện mở → ↪ Giao người thực hiện → chọn người → người đó thấy nút Đã thực hiện xong."
+    }
+   ]
+  },
+  {
    "ban": 239,
    "ngay": "15/12/2026",
    "tom": "Văn bản, mẫu Word ghi địa danh Gia Lai (Bình Định đã sáp nhập).",
