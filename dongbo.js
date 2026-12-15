@@ -231,6 +231,12 @@ async function keoToanBoDB(){ const r = await apiDB('/api/toanbo', {han:120000})
 /* vẽ lại khi có thay đổi từ máy khác – hoãn nếu người dùng đang gõ trong trang */
 function lamMoiDB(){ if(typeof nguoiDN!=='function' || !nguoiDN()) return;
   const a = document.activeElement, noi = document.getElementById('noidung');
+  /* bản 242 (anh 15/12/2026: "mình gửi cứ báo đang gửi hoài trong khi bài test thì báo nhận rất nhanh"): gửi xong con trỏ quay lại ô chat ⇒
+     trước đây hoãn vẽ mãi (tin mình "⏳ Đang gửi…", tin người khác không hiện) cho tới khi bấm ra ngoài. Ô chat: vẽ lại ngay, giữ chữ đang gõ + vị trí con trỏ. */
+  if(a && a.id==='chat-o' && noi && noi.contains(a)){ const gt=a.value, d=a.selectionStart, c=a.selectionEnd; clearTimeout(DB._ve); DB.choVe = false;
+    try{ ve(); }catch(e){ console.error('ve', e); }
+    const b=document.getElementById('chat-o'); if(b){ b.value=gt; try{ b.focus({preventScroll:true}); b.setSelectionRange(d,c); }catch(e){} if(gt) b.dispatchEvent(new Event('input')); }
+    return; }
   if(a && noi && noi.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type!=='checkbox'){ DB.choVe = true; clearTimeout(DB._ve); DB._ve = setTimeout(lamMoiDB, 1500);
     /* bản 224: đang gõ thì hoãn vẽ trang nhưng chuông + thông báo hệ thống vẫn báo ngay */
     try{ const n=soTB(), c=document.getElementById('nut-tb'); if(c) c.innerHTML='🔔'+(n?`<span class="so-tb">${n}</span>`:''); baoHeThong(); }catch(e){} return; }

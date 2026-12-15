@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 242,
+   "ngay": "15/12/2026",
+   "tom": "Tin vừa gửi không còn treo “⏳ Đang gửi…”; tin mới hiện ngay cả khi con trỏ đang ở ô chat.",
+   "muc": [
+    {
+     "l": "Hết treo “Đang gửi…”",
+     "k": "chat",
+     "t": "Gửi tin xong con trỏ nằm lại ô chat ⇒ trước đây trang chat hoãn vẽ lại cho tới khi bấm ra ngoài nên tin mình báo “⏳ Đang gửi…” mãi và tin người khác không hiện. Nay vẽ lại ngay, giữ nguyên chữ đang gõ và vị trí con trỏ.",
+     "anh": {
+      "tb": "Tin mới trong kênh đang mở hiện ngay"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Gửi 1 tin, để con trỏ trong ô chat ⇒ sau ~1 giây hiện “Đã xem…” thay “Đang gửi…”; đang gõ dở thì chữ không mất."
+    }
+   ]
+  },
+  {
    "ban": 241,
    "ngay": "15/12/2026",
    "tom": "Máy cũ không còn tự xoá cấu hình vừa lưu.",
