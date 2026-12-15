@@ -117,6 +117,21 @@
  },
  "ban": [
   {
+   "ban": 254,
+   "ngay": "15/12/2026",
+   "tom": "Biểu tượng app nền trong suốt hơn (35%) – logo trắng như trang phutai.com.vn, hoà vào thanh tác vụ.",
+   "muc": [
+    {
+     "l": "Biểu tượng nền trong suốt",
+     "k": "giaodien",
+     "t": "Theo anh chọn (mức B trong 5 mức so sánh): ô nền xanh đậm của biểu tượng chỉ còn đục 35%, logo trắng + vòng cung cam giữ nguyên – gần với logo trên trang phutai.com.vn (logo trắng trên nền ảnh tối), hoà vào thanh tác vụ tối, trên thanh tác vụ sáng thành ô xám nhạt. Riêng iPhone / iPad và biểu tượng Android dạng khung (maskable) vẫn nền đặc vì hệ điều hành không cho biểu tượng trong suốt (tự tô đen).",
+     "anh": {},
+     "dl": "Không đổi dữ liệu. Tệp: icon-192.png, icon-512.png.",
+     "kt": "Máy tính: gỡ app cài lại (hoặc chờ tự đổi) ⇒ biểu tượng nền trong suốt trên thanh tác vụ."
+    }
+   ]
+  },
+  {
    "ban": 252,
    "ngay": "15/12/2026",
    "tom": "Số đỏ trên biểu tượng app luôn khớp quả chuông; mở app là tắt thông báo hệ thống cũ còn treo.",

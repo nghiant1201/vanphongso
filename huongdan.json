@@ -42,9 +42,10 @@
    "id": "moi-1512",
    "tab": "moi",
    "ic": "🆕",
-   "tieu": "Cập nhật ngày 15/12/2026 (bản 238 – 252)",
+   "tieu": "Cập nhật ngày 15/12/2026 (bản 238 – 254)",
    "tom": "Tóm tắt thay đổi trong ngày; chi tiết xem bài tương ứng.",
    "buoc": [
+    "**Biểu tượng nền trong suốt (bản 254):** ô nền của biểu tượng app nay **trong suốt hơn** (chỉ còn đục 35%), logo trắng như trên trang **phutai.com.vn**, hoà vào thanh tác vụ. iPhone / iPad vẫn nền đặc (hệ điều hành không cho biểu tượng trong suốt). Máy đã cài: gỡ app cài lại để thấy ngay. Xem bài **📲 Cài app ra màn hình chính**.",
     "**Số đỏ trên biểu tượng app đúng với chuông (bản 252):** số trên biểu tượng ở thanh tác vụ / màn hình chính nay luôn bằng số trên **🔔 quả chuông** – đọc hết thì số mất ngay. Mở app thì các thông báo hệ thống cũ còn treo trong trung tâm thông báo Windows / điện thoại tự đóng. Xem bài **🔕 Không nhận được thông báo**.",
     "**Thu hồi để sửa (bản 249):** **Đề nghị thanh toán, Tờ trình, Đề xuất** – đã trình / gửi mà **chưa ai ký hay duyệt**, người lập mở ra bấm **↩ Thu hồi để sửa** ⇒ về nháp, sửa rồi trình lại.",
     "**Biểu tượng app mới (bản 248, 250):** biểu tượng trên thanh tác vụ, màn hình chính điện thoại / iPad đổi sang **ô xanh đậm giống logo thanh bên, chữ PHU TAI và ngôi sao trắng**, thay ô trắng cũ khó nhìn trên nền tối. Máy đã cài app: biểu tượng tự đổi sau vài lần mở app (có khi tới 1 ngày); muốn đổi ngay thì gỡ app rồi cài lại. Xem bài **📲 Cài app ra màn hình chính**.",
@@ -95,7 +96,7 @@
     "**Android:** mở trang bằng **Chrome** → bấm **⋮** (góc trên phải) → **Thêm vào màn hình chính** (hoặc **Cài đặt ứng dụng**).",
     "**iPhone / iPad:** mở trang bằng **Safari** → bấm nút **Chia sẻ** (ô vuông có mũi tên lên) → **Thêm vào MH chính** → **Thêm**.",
     "**Máy tính:** Chrome / Edge → biểu tượng **cài đặt** ở cuối ô địa chỉ → **Cài đặt**.",
-    "Từ đó mở app bằng biểu tượng **ô xanh đậm có chữ PHU TAI trắng** (ngôi sao trắng, vòng cung cam) trên màn hình / thanh tác vụ."
+    "Từ đó mở app bằng biểu tượng **logo PHU TAI trắng** (ngôi sao trắng, vòng cung cam) trên **ô nền xanh đậm trong suốt** – trên thanh tác vụ màu sáng ô nền thành xám nhạt; iPhone / iPad nền xanh đậm đặc."
    ],
    "luu": [
     "iPhone **bắt buộc** cài ra màn hình chính mới nhận được thông báo (iOS 16.4 trở lên).",
