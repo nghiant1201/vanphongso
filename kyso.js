@@ -131,13 +131,13 @@ function veManKy(){ const c=KY.cfg?KY.cfg.vb:CVv(KY.id); $('#ky-man')?.remove();
   m.innerHTML=`<div class="ky-dau"><div style="flex:1;min-width:0"><b>${KY.cfg&&KY.cfg.tieuDe?esc(KY.cfg.tieuDe):'Ký văn bản'}</b><div class="mot-dong">${esc(c.trich)}</div>${c.dienGiai?`<div class="ky-dg" title="${esc(c.dienGiai)}">📝 ${esc(c.dienGiai)}</div>`:''}</div>
       <label class="nut">📄 ${KY.pdf?'Đổi PDF':'Mở PDF'}<input type="file" accept="application/pdf,.pdf" class="an" onchange="docPdfKy(this.files[0])"></label><button class="nut" onclick="dongKy()">✕</button></div>
     <div class="ky-cuon" id="ky-cuon"><div class="ky-trang ${KY.pdf?'pdf':'mau'}" id="ky-trang">${KY.pdf?'<canvas id="ky-canvas"></canvas>':canPdfKy()?trangChoPdfKy():KY.cfg.mau()}
-      <div class="ky-kt${!KY.pdf&&canPdfKy()?' an':''}" id="ky-kt"><img src="${KY.anh}" alt="Chữ ký" draggable="false"><span class="ky-goc" id="ky-goc">◢</span></div></div></div>
+      <div class="ky-kt${!KY.pdf&&canPdfKy()?' an':''}${khoaTrangKy()?' khoa':''}${loaiTrangKy()==='nhay'?' nhay':''}" id="ky-kt"><img src="${KY.anh}" alt="Chữ ký" draggable="false"><span class="ky-goc" id="ky-goc">◢</span></div></div></div>
     <div class="ky-duoi"><div class="ky-goi" id="ky-goi">${KY.cfg&&KY.cfg.goi?KY.cfg.goi:KY.pdf?'Kéo chữ ký tới chỗ ký trên trang. Kéo góc ◢ để to / nhỏ.':'Kéo chữ ký vào khung <b>Khu vực ký</b>. Kéo góc ◢ để to / nhỏ.'}</div>
       ${nhieuTrangKy()?'<div class="ky-ds" id="ky-ds"></div>':''}
       <div class="hang">${nhieu?`<button class="nut" onclick="doiTrangKy(-1)">‹</button><b>Trang ${KY.trang+1}/${KY.so}</b><button class="nut" onclick="doiTrangKy(1)">›</button>`:''}
-        ${nhieuTrangKy()?`<button class="nut" onclick="kyThemTrang()" title="Giữ chữ ký ở trang này rồi chuyển trang khác đặt tiếp">＋ Ký cả trang này</button><label class="nut ky-nhay"><input type="checkbox" ${KY.nhay?'checked':''} onchange="KY.nhay=this.checked;veDsTrangKy()"> Ký nháy các trang còn lại</label>`:''}
+        ${nhieuTrangKy()?(khoaTrangKy()?`<button class="nut" onclick="boTrangKy(${KY.trang})" title="Mở khoá để đặt lại chữ ký trang này">🔓 Đặt lại trang này</button>`:`<button class="nut" onclick="kyThemTrang()" title="Chốt chữ ký ở đúng vị trí này của trang này rồi chuyển trang khác">🔒 Chốt ký trang này</button>`)+`<label class="nut ky-nhay"><input type="checkbox" ${KY.nhay?'checked':''} onchange="batNhayKy(this.checked)"> Ký nháy các trang còn lại</label>`:''}
         ${KY.cfg&&KY.cfg.thanh?KY.cfg.thanh():''}<span class="nhom-co"><button class="nut" onclick="coKy(1/1.15)" title="Nhỏ lại">−</button><b>Cỡ<span id="ky-pt"></span></b><button class="nut" onclick="coKy(1.15)" title="To lên">＋</button></span>
-        <button class="nut" onclick="datVaoO()">${KY.cfg&&KY.cfg.nutDat?KY.cfg.nutDat:'🎯 Đặt vào ô ký'}</button>
+        <button class="nut" onclick="datVaoO()" ${khoaTrangKy()?'disabled':''}>${KY.cfg&&KY.cfg.nutDat?KY.cfg.nutDat:'🎯 Đặt vào ô ký'}</button>
         <button class="nut ${KY.cfg&&KY.cfg.nutPhu?'':'chinh'} to" onclick="xacNhanKy()">${KY.cfg&&KY.cfg.nutPhu?'':'✅ '}${KY.cfg?esc(KY.cfg.nut||'Ký'):'Ký duyệt – chuyển văn thư'}</button></div></div>`;
   document.body.appendChild(m); ganKeoKy(); veDsTrangKy();
   if(!KY.pdf&&canPdfKy()) return;
@@ -149,21 +149,22 @@ function caoKy(){ const r=trangRect(); return KY.w*KY.tl*r.width/r.height; }   /
    chữ ký ảnh giữ mức cũ. Cạnh chữ "Cỡ" hiện cỡ chữ (pt) sẽ ghi vào PDF */
 const nhoNhatKy = () => KY&&KY.cfg&&KY.cfg.chu ? .008 : .05;
 function ptChuKy(){ return KY&&KY.bw&&KY.tl ? KY.w*KY.bw*KY.tl/1.35 : 0; }
-function datViTri(){ const k=$('#ky-kt'); if(!k) return; const h=caoKy();
+function datViTri(){ const k=$('#ky-kt'); if(!k) return; const e0=trangHTKy(); if(e0&&e0.loai==='ky') Object.assign(KY,{x:e0.x,y:e0.y,w:e0.w}); const h=caoKy();
   KY.w=Math.max(nhoNhatKy(),Math.min(.7,KY.w)); const pc=$('#ky-pt'); if(pc){ const pt=ptChuKy(); pc.textContent=pt?' '+(Math.round(pt*2)/2).toString().replace('.',',')+' pt':''; } KY.x=Math.max(0,Math.min(1-KY.w,KY.x)); KY.y=Math.max(0,Math.min(1-h,KY.y));
-  Object.assign(k.style,{left:KY.x*100+'%',top:KY.y*100+'%',width:KY.w*100+'%'}); kiemVao(); }
+  Object.assign(k.style,{left:KY.x*100+'%',top:KY.y*100+'%',width:KY.w*100+'%'}); kiemVao();
+  if(e0&&e0.loai==='nhay') Object.assign(e0,{x:KY.x,y:KY.y,w:KY.w}); }   /* bản 263: chữ ký nháy trang nào lưu vị trí trang đó */
 function oKyRect(){ const o=$('#o-ky'); if(!o) return null; const r=trangRect(), b=o.getBoundingClientRect(); return {x:(b.left-r.left)/r.width,y:(b.top-r.top)/r.height,w:b.width/r.width,h:b.height/r.height}; }
 function kiemVao(){ const o=oKyRect(); if(!o){ KY.vao=!!KY.pdf; return; } const h=caoKy(), cx=KY.x+KY.w/2, cy=KY.y+h/2;
   KY.vao = cx>o.x && cx<o.x+o.w && cy>o.y && cy<o.y+o.h; $('#o-ky').classList.toggle('vao',KY.vao); $('#ky-kt').classList.toggle('vao',KY.vao);
   $('#o-ky span').textContent=KY.vao?'✓ Đã vào ô ký':'Khu vực ký'; }
-function datVaoO(dau){ const o=oKyRect();
+function datVaoO(dau){ if(khoaTrangKy()) return; const o=oKyRect();
   if(!o&&KY.cfg&&KY.cfg.viTri){ KY.x=KY.cfg.viTri.x; KY.y=KY.cfg.viTri.y; datViTri(); return; }
   if(!o){ const r=trangRect(); KY.w=Math.min(KY.w,.28); KY.x=.62; KY.y=Math.max(0,.86-caoKy()); datViTri(); if(!dau) toast('Đã đặt chữ ký góc dưới bên phải — kéo tới đúng chỗ ký'); return; }
   const r=trangRect(), toiDaW=o.w*.92, toiDaH=o.h*.92*r.height/r.width/KY.tl;   // vừa khung theo cả rộng lẫn cao
   KY.w=Math.min(toiDaW,toiDaH); const h=caoKy(); KY.x=o.x+(o.w-KY.w)/2; KY.y=o.y+(o.h-h)/2; datViTri(); }
-function coKy(k){ const h=caoKy(), cx=KY.x+KY.w/2, cy=KY.y+h/2; KY.w*=k; KY.w=Math.max(nhoNhatKy(),Math.min(.7,KY.w)); KY.x=cx-KY.w/2; KY.y=cy-caoKy()/2; datViTri(); }
+function coKy(k){ if(khoaTrangKy()){ toast('Trang này đã chốt chữ ký – bấm 🔓 Đặt lại trang này để sửa'); return; } const h=caoKy(), cx=KY.x+KY.w/2, cy=KY.y+h/2; KY.w*=k; KY.w=Math.max(nhoNhatKy(),Math.min(.7,KY.w)); KY.x=cx-KY.w/2; KY.y=cy-caoKy()/2; datViTri(); }
 function ganKeoKy(){ const k=$('#ky-kt'), goc=$('#ky-goc'); let bd=null;
-  const xuong=(e,loai)=>{ e.preventDefault(); e.stopPropagation(); try{ k.setPointerCapture(e.pointerId); }catch(_){} bd={loai,cx:e.clientX,cy:e.clientY,x:KY.x,y:KY.y,w:KY.w,r:trangRect()}; k.classList.add('dang'); };
+  const xuong=(e,loai)=>{ e.preventDefault(); e.stopPropagation(); if(khoaTrangKy()){ toast('Trang này đã chốt chữ ký – bấm 🔓 Đặt lại trang này để sửa'); return; } try{ k.setPointerCapture(e.pointerId); }catch(_){} bd={loai,cx:e.clientX,cy:e.clientY,x:KY.x,y:KY.y,w:KY.w,r:trangRect()}; k.classList.add('dang'); };
   goc.onpointerdown=e=>xuong(e,'co'); k.onpointerdown=e=>{ if(e.target!==goc) xuong(e,'keo'); };
   k.onpointermove=e=>{ if(!bd) return; const dx=(e.clientX-bd.cx)/bd.r.width, dy=(e.clientY-bd.cy)/bd.r.height;
     if(bd.loai==='keo'){ KY.x=bd.x+dx; KY.y=bd.y+dy; } else KY.w=Math.max(nhoNhatKy(),bd.w+dx); datViTri(); };
@@ -174,7 +175,7 @@ function ganKeoKy(){ const k=$('#ky-kt'), goc=$('#ky-goc'); let bd=null;
 /* ---------- PDF ---------- */
 async function docPdfKy(f){ if(!f) return; if(!/pdf$/i.test(f.type)&&!/\.pdf$/i.test(f.name)){ toast('Chọn tệp PDF'); return; }
   try{ toast('Đang mở PDF…'); const lib=await napPdfJs(), buf=await f.arrayBuffer(); const doc=await lib.getDocument({isEvalSupported:false, data:buf.slice(0)}).promise;
-    PDF_TAM[KY.id]=f; Object.assign(KY,{pdf:{doc,buf,ten:f.name},so:doc.numPages,trang:KY.cfg&&KY.cfg.trangDau?0:doc.numPages-1,x:null,vao:false,ds:[],daLuu:false,nhay:false});
+    PDF_TAM[KY.id]=f; Object.assign(KY,{pdf:{doc,buf,ten:f.name},so:doc.numPages,trang:KY.cfg&&KY.cfg.trangDau?0:doc.numPages-1,x:null,vao:false,ds:[],nhay:false,w0:KY.w0||KY.w});
     const k0=KY; if(KY.cfg&&KY.cfg.doPdf){ try{ await KY.cfg.doPdf(doc); }catch(e){ console.warn('doPdf',e); } if(KY!==k0) return; }   /* bản 47: đọc PDF trước khi vẽ (dò ngày có sẵn…) */
     veManKy(); }
   catch(e){ toast('Không mở được PDF: '+e.message); } }
@@ -184,23 +185,42 @@ async function veTrangPdf(){ const p=await KY.pdf.doc.getPage(KY.trang+1), cv=$(
   if(!KY||!$('#ky-kt')) return;   /* bản 84: đã đóng màn ký khi trang còn đang vẽ */
   if(KY.x==null) datVaoO(true); else datViTri(); }
 /* bản 259 (anh 15/12/2026 "có cho ký nhiều trang ko" → "làm cả hai"): KÝ NHIỀU TRANG + KÝ NHÁY CÁC TRANG CÒN LẠI.
-   KY.ds = chữ ký đã đặt ở trang khác [{trang,x,y,w}]; KY.daLuu = trang đang xem đã bấm "＋ Ký cả trang này" (chuyển trang tự giữ);
+   (bản 263 đã đổi: xem ghi chú ngay dưới) KY.ds = chữ ký từng trang;
    KY.nhay = tick "Ký nháy các trang còn lại" ⇒ chữ ký nhỏ góc dưới phải mọi trang chưa có chữ ký. Bấm Ký ⇒ đóng tất cả vào PDF 1 lần.
    Đóng số / ngày (cfg.chu) không dùng. */
 const nhieuTrangKy = () => !!(KY&&KY.pdf&&KY.so>1&&!(KY.cfg&&KY.cfg.chu));
-function luuTrangKy(){ if(KY.x==null) return; KY.ds=(KY.ds||[]).filter(e=>e.trang!==KY.trang).concat([{trang:KY.trang,x:KY.x,y:KY.y,w:KY.w}]); }
-function kyThemTrang(){ if(!nhieuTrangKy()||KY.x==null) return; KY.daLuu=true; veDsTrangKy(); toast('Đã đặt chữ ký ở trang '+(KY.trang+1)+' – chuyển trang khác để đặt tiếp'); }
-function boTrangKy(t){ if(t===KY.trang) KY.daLuu=false; else KY.ds=(KY.ds||[]).filter(e=>e.trang!==t); veDsTrangKy(); }
-function dsTrangKy(){ return [...new Set([...(KY.ds||[]).map(e=>e.trang), ...(KY.daLuu?[KY.trang]:[])])].sort((a,b)=>a-b); }
-function veDsTrangKy(){ const o=$('#ky-ds'); if(!o) return; const t=dsTrangKy();
-  o.innerHTML=(t.length?`<b>Đã đặt chữ ký ở trang:</b> ${t.map(i=>`<span class="ky-ds-t">${i+1}<button title="Bỏ chữ ký trang ${i+1}" onclick="boTrangKy(${i})">✕</button></span>`).join('')} · trang đang xem luôn được ký khi bấm Ký`:'')+(KY.nhay?`${t.length?'<br>':''}<b>Ký nháy</b> góc dưới bên phải các trang còn lại.`:''); }
-function doiTrangKy(d){ const moi=Math.max(0,Math.min(KY.so-1,KY.trang+d)); if(moi===KY.trang) return;
-  if(KY.daLuu) luuTrangKy(); KY.trang=moi; const e=(KY.ds||[]).find(x=>x.trang===moi);
-  if(e){ KY.ds=KY.ds.filter(x=>x!==e); Object.assign(KY,{x:e.x,y:e.y,w:e.w}); KY.daLuu=true; } else KY.daLuu=false;
+/* bản 263 (anh 15/12/2026: "kéo chữ ký đi thì các trang khác cũng bị – ký trang nào chỉ áp dụng trang đó, ký rồi thì lock; ký nháy các trang
+   khác: chữ ký nhỏ người dùng nắm kéo, trang nào áp dụng trang đó, vị trí không ăn theo các trang"):
+   KY.ds = [{trang,x,y,w,loai:'ky'|'nhay'}] – MỖI TRANG 1 VỊ TRÍ RIÊNG. 'ky' = đã chốt ⇒ khoá (không kéo / đổi cỡ, bấm 🔓 để đặt lại).
+   'nhay' = chữ ký nhỏ, kéo được, vị trí lưu cho đúng trang đó. Trang chưa có gì ⇒ chữ ký về vị trí mặc định (không mang theo từ trang trước);
+   bấm Ký mà trang đang xem chưa có gì ⇒ ký đầy đủ trang đó như trước. */
+const trangHTKy = () => KY&&nhieuTrangKy() ? (KY.ds||[]).find(e=>e.trang===KY.trang) : null;
+const loaiTrangKy = () => (trangHTKy()||{}).loai||'';
+const khoaTrangKy = () => loaiTrangKy()==='ky';
+function viTriNhayKy(){ const r=$('#ky-trang')?trangRect():null, tlTrang=r&&r.width?r.height/r.width:1.414, w=Math.min(.12,KY.bw?90/KY.bw:.12), h=w*(KY.tl||.4)/tlTrang;
+  return {x:.95-w, y:Math.max(0,1-.035-h), w}; }
+function kyThemTrang(){ if(!nhieuTrangKy()||KY.x==null||khoaTrangKy()) return;
+  KY.ds=(KY.ds||[]).filter(e=>e.trang!==KY.trang).concat([{trang:KY.trang,x:KY.x,y:KY.y,w:KY.w,loai:'ky'}]); KY.w0=KY.w;
+  toast('Đã chốt chữ ký trang '+(KY.trang+1)+' – chuyển trang khác để đặt tiếp'); veManKy(); }
+function boTrangKy(t){ KY.ds=(KY.ds||[]).filter(e=>e.trang!==t); if(t===KY.trang) veManKy(); else veDsTrangKy(); }
+function batNhayKy(bat){ KY.ds=KY.ds||[]; KY.nhay=!!bat; const cu=loaiTrangKy();
+  if(bat){ const v=viTriNhayKy(); for(let i=0;i<KY.so;i++) if(i!==KY.trang&&!(KY.ds||[]).some(e=>e.trang===i)) KY.ds.push(Object.assign({trang:i,loai:'nhay'},v)); }
+  else { KY.ds=(KY.ds||[]).filter(e=>e.loai!=='nhay'); if(cu==='nhay'){ KY.w=KY.w0||KY.w; KY.x=null; } }
   veManKy(); }
-/* các chỗ đóng chữ ký: trang đang xem + trang đã đặt (+ nháy) */
-function choKyPdf(){ const ds=(KY.ds||[]).filter(e=>e.trang!==KY.trang).concat([{trang:KY.trang,x:KY.x,y:KY.y,w:KY.w}]);
-  const nhay=KY.nhay&&nhieuTrangKy()?[...Array(KY.so).keys()].filter(i=>!ds.some(e=>e.trang===i)):[]; return {ds,nhay}; }
+function denTrangKy(moi){ KY.ds=KY.ds||[]; moi=Math.max(0,Math.min(KY.so-1,moi)); if(moi===KY.trang) return;
+  if(nhieuTrangKy()&&KY.nhay&&!trangHTKy()) KY.ds.push(Object.assign({trang:KY.trang,loai:'nhay'},viTriNhayKy()));   // rời trang chưa chốt khi đang tick ký nháy ⇒ trang đó ký nháy
+  KY.trang=moi; const e=trangHTKy();
+  if(e) Object.assign(KY,{x:e.x,y:e.y,w:e.w}); else { KY.w=KY.w0||KY.w; KY.x=null; }   // trang chưa có gì ⇒ vị trí mặc định, không ăn theo trang trước
+  veManKy(); }
+function doiTrangKy(d){ denTrangKy(KY.trang+d); }
+function veDsTrangKy(){ const o=$('#ky-ds'); if(!o) return; const ds=KY.ds||[], ky=ds.filter(e=>e.loai==='ky').map(e=>e.trang).sort((a,b)=>a-b), nh=ds.filter(e=>e.loai==='nhay').map(e=>e.trang).sort((a,b)=>a-b), l=loaiTrangKy();
+  const so=(t,bo)=>`<span class="ky-ds-t${t===KY.trang?' ht':''}"><button class="ky-ds-so" title="Xem trang ${t+1}" onclick="denTrangKy(${t})">${t+1}</button>${bo?`<button title="Bỏ chữ ký trang ${t+1}" onclick="boTrangKy(${t})">✕</button>`:''}</span>`;
+  o.innerHTML=`<div><b>Trang ${KY.trang+1}:</b> ${l==='ky'?'🔒 đã chốt chữ ký – không kéo được (🔓 Đặt lại trang này để sửa)':l==='nhay'?'✒️ ký nháy – kéo chữ ký nhỏ tới chỗ cần nháy, vị trí chỉ áp dụng trang này':'kéo chữ ký tới chỗ ký rồi bấm <b>🔒 Chốt ký trang này</b> (chỉ ký 1 trang thì bấm Ký luôn)'}</div>`
+    +(ky.length?`<div><b>Đã chốt ký:</b> ${ky.map(t=>so(t,1)).join('')}</div>`:'')+(nh.length?`<div><b>Ký nháy:</b> ${nh.map(t=>so(t,1)).join('')}</div>`:''); }
+/* các chỗ đóng chữ ký: trang đã chốt + trang ký nháy (vị trí riêng từng trang) + trang đang xem nếu chưa có gì */
+function choKyPdf(){ const ds0=nhieuTrangKy()?(KY.ds||[]):[], ht=ds0.find(e=>e.trang===KY.trang);
+  const ds=ds0.filter(e=>e.loai==='ky').concat(ht?[]:[{trang:KY.trang,x:KY.x,y:KY.y,w:KY.w}]);
+  return {ds, nhay:ds0.filter(e=>e.loai==='nhay')}; }
 const chuTrangKy = dat => !dat||(!(dat.cacTrang&&dat.cacTrang.length>1)&&!dat.nhay) ? '' : ` – ký trang ${(dat.cacTrang||[]).join(', ')}${dat.nhay?`, ký nháy ${dat.nhay} trang còn lại`:''}`;
 async function dongDauPdf(){ const L=await napThuVien('pdf-lib/1.17.1/pdf-lib.min.js','PDFLib'); const doc=await L.PDFDocument.load(KY.pdf.buf.slice(0));
   const tr=doc.getPages()[KY.trang], b=tr.getCropBox(), w=KY.w*b.width, h=w*KY.tl, x=b.x+KY.x*b.width, yTren=b.y+b.height-KY.y*b.height, cfg=KY.cfg||{};
@@ -209,7 +229,7 @@ async function dongDauPdf(){ const L=await napThuVien('pdf-lib/1.17.1/pdf-lib.mi
     tr.drawText(uni?t:chuWinAnsi(t),Object.assign({x:x+co/13, y:yTren-co*1.05, size:co, font:f, color:L.rgb(0,0,0)}, cfg.nghieng?{ySkew:L.degrees(12)}:{})); }
   else { const png=await doc.embedPng(KY.anh), trs=doc.getPages(), {ds,nhay}=choKyPdf();
     ds.forEach(e=>{ const t=trs[e.trang]; if(!t) return; const bb=t.getCropBox(), ww=e.w*bb.width, hh=ww*KY.tl; t.drawImage(png,{x:bb.x+e.x*bb.width, y:bb.y+bb.height-e.y*bb.height-hh, width:ww, height:hh}); });
-    nhay.forEach(i=>{ const t=trs[i]; if(!t) return; const bb=t.getCropBox(), ww=Math.min(.12*bb.width,90), hh=ww*KY.tl; t.drawImage(png,{x:bb.x+bb.width*.95-ww, y:bb.y+bb.height*.035, width:ww, height:hh}); }); }
+    nhay.forEach(e=>{ const t=trs[e.trang]; if(!t) return; const bb=t.getCropBox(), ww=e.w*bb.width, hh=ww*KY.tl; t.drawImage(png,{x:bb.x+e.x*bb.width, y:bb.y+bb.height-e.y*bb.height-hh, width:ww, height:hh}); }); }
   const byt=await doc.save(); const ten=KY.pdf.ten.replace(/(_nhay)?(_daky)?(_coso)?\.pdf$/i,'')+(cfg.duoi||'_daky')+'.pdf'; return {url:URL.createObjectURL(new Blob([byt],{type:'application/pdf'})), ten, byt}; }
 
 async function xacNhanKy(){ if(canPdfKy()&&!KY.pdf){ toast(KY.chuaCoPdf?'Chưa có file PDF trình ký – không ký được':'Đang mở file PDF – chờ một chút rồi bấm lại'); return; }   /* bản 83: TT / tờ trình chỉ ký trên PDF · bản 257: cả công văn */

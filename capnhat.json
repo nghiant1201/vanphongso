@@ -117,6 +117,26 @@
  },
  "ban": [
   {
+   "ban": 263,
+   "ngay": "15/12/2026",
+   "tom": "Ký nhiều trang: vị trí chữ ký riêng từng trang, trang đã chốt bị khoá, ký nháy kéo được từng trang.",
+   "muc": [
+    {
+     "l": "Ký nhiều trang – vị trí riêng từng trang",
+     "k": "ky",
+     "t": "Chuyển sang trang chưa ký ⇒ chữ ký về vị trí mặc định, không ăn theo trang trước. 🔒 Chốt ký trang này ⇒ trang đó khoá (không kéo / đổi cỡ; 🔓 Đặt lại trang này để sửa). Tick Ký nháy các trang còn lại ⇒ mỗi trang 1 chữ ký nhỏ, mở từng trang kéo tới chỗ cần nháy, vị trí chỉ áp dụng trang đó. Bấm số trang để xem nhanh.",
+     "anh": {
+      "cv": "Ký công văn nhiều trang",
+      "ttr": "Ký tờ trình nhiều trang",
+      "tt": "Ký đề nghị nhiều trang",
+      "dx": "Ký đề xuất nhiều trang"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "PDF 5 trang: chốt trang 5 ⇒ kéo không được; sang trang 4 chữ ký ở vị trí mặc định; tick ký nháy, kéo trang 1 lên đầu trang ⇒ trang 2 vẫn góc dưới phải; PDF đã ký mỗi trang 1 chữ ký."
+    }
+   ]
+  },
+  {
    "ban": 262,
    "ngay": "15/12/2026",
    "tom": "Bước Ký nháy giữ cả người soạn: trưởng phòng tự soạn thì tự ký nháy khi trình.",

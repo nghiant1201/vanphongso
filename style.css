@@ -456,6 +456,8 @@ body.dang-keo{user-select:none;cursor:col-resize}
 .ky-trang{position:relative;background:#fff;width:min(760px,100%);margin:0 auto 14px;box-shadow:0 2px 10px rgba(0,0,0,.15);user-select:none}
 .ky-trang canvas{display:block;width:100%;height:auto}
 .ky-ds{font-size:14px;color:#000}.ky-ds:empty{display:none}.ky-ds-t{display:inline-flex;align-items:center;gap:2px;border:1px solid #0b6e99;border-radius:12px;padding:0 4px 0 8px;margin:2px 4px 2px 0;font-weight:700}.ky-ds-t button{border:0;background:none;cursor:pointer;color:#c62828;font-size:13px;padding:2px 4px}.ky-nhay{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.ky-ds-t.ht{background:#e3f1f8}.ky-ds-t button.ky-ds-so{color:#000;font-weight:700;font-size:14px;padding:2px 2px}.ky-ds>div{margin:2px 0}
+.ky-kt.khoa{cursor:not-allowed;outline:2px solid var(--xanh)}.ky-kt.khoa .ky-goc{display:none}.ky-kt.nhay{outline-style:dotted}
 .ky-trong{padding:48px 24px;text-align:center;color:#000;font-size:16px;line-height:1.6}.ky-trong-t{font-size:19px;font-weight:700;margin-bottom:8px}.ky-kt.an{display:none}
 .ky-cuon.xem-pdf .ky-trang{width:calc(min(760px,100%) * var(--z,1));max-width:none}   /* bản 83: phóng to khi xem PDF */
 .xem-zoom{position:absolute;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:3;display:flex;align-items:center;gap:6px;background:#fff;border-radius:24px;padding:5px;box-shadow:0 2px 10px rgba(0,0,0,.25)}
