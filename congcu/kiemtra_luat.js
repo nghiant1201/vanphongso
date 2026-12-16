@@ -48,6 +48,7 @@ const LUAT = [
   { ban: 252, noi: 'Số đỏ trên biểu tượng cập nhật mỗi lần vẽ chuông', tep: 'thongbao.js', ham: 'baoHeThong', phai: [/capHuyHieuTB\(\)/] },
   { ban: 256, noi: 'Biểu tượng app nền trắng bo góc mềm, có bản maskable cho Android', tep: 'manifest.json', phai: [/"background_color": "#ffffff"/, /icon-maskable-512\.png[^\n]*"purpose": "maskable"/] },
   { ban: 256, noi: 'Biểu tượng maskable được lưu cho chạy không mạng', tep: 'sw.js', phai: [/'icon-maskable-512\.png'/] },
+  { ban: 275, noi: 'Đọc hết / Xoá số đỏ: đánh dấu cả thông báo loại ẩn (loại tắt, hội thoại tắt tiếng) để số trên biểu tượng không còn ảo', tep: 'thongbao.js', ham: 'docHetTB', phai: [/tbConChuaDocTB\(\)/, /xoaSoBieuTuongTB\(\)/] },
   { ban: 238, noi: 'Chặn báo xong khi còn việc con – chỉnh được ở cấu hình', tep: 'app.js', ham: 'chanViecConMo', phai: [/cauHinhQT/] },
 ];
 

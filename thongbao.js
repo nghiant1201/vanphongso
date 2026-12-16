@@ -94,7 +94,7 @@ function veHopTB(){ const st=TBS('h'), n=soTB(), tat=tbCuaToi().length, t=st.tab
     <div class="ghi-chu" style="margin-top:10px">Chat chỉ báo khi có <b>tin riêng, tin trong nhóm, hoặc có người @nhắc tên bạn</b>. Tin chung của kênh phòng / đơn vị chỉ hiện số chưa đọc, để đỡ phiền.</div>
     <div class="ghi-chu" style="margin-top:6px">Tắt một loại thì thông báo loại đó cũng ẩn khỏi Lịch sử; bật lại là thấy lại.</div>`
     :`<div class="hang tb-loc"><input id="tb-tim-h" class="o-nhap" placeholder="🔍 Tìm trong thông báo…" value="${esc(st.tim||'')}" oninput="TBS('h').tim=this.value.trim();TBS('h').so=30;capNhatTB('h')">
-      ${t==='moi'&&n?'<button class="nut nho" onclick="docHetTB()">✓ Đã đọc hết</button>':''}</div>
+      ${t!=='cai'?nutDocHetTB(n):''}</div>
     ${chipTB('h','veHopTB()')}
     <div id="tb-ds-h">${veDsTB('h')}</div>
     <a class="nut tb-den-trang" href="#thongbao" onclick="dongHop()">📂 Tìm thông báo cũ theo tháng, năm, khoảng ngày →</a>`}</div>`,'min(560px,96vw)'); }
@@ -123,11 +123,21 @@ function trangThongBao(){ const st=TBS('p'); if(st.tab==='cai') st.tab='tat'; co
   return `<div class="tb-trang">${moc}<div class="the">
     <div class="tab tab-tb"><a class="${st.tab==='moi'?'on':''}" onclick="TBS('p').tab='moi';TBS('p').so=30;ve()">Chưa đọc${n?` <span class="so-tab">${n}</span>`:''}</a><a class="${st.tab==='tat'?'on':''}" onclick="TBS('p').tab='tat';TBS('p').so=30;ve()">Tất cả <span class="so-tab xam">${tbCuaToi().length}</span></a></div>
     ${chonKy}
-    <div class="hang tb-loc"><input id="tb-tim-p" class="o-nhap" placeholder="🔍 Tìm trong thông báo…" value="${esc(st.tim||'')}" oninput="TBS('p').tim=this.value.trim();TBS('p').so=30;capNhatTB('p')">${n?'<button class="nut nho" onclick="docHetTB(1)" title="Đánh dấu đã đọc hết">✓ Đọc hết</button>':''}<button class="nut nho" onclick="moHopTB('cai')" title="Cài đặt nhận thông báo">⚙️</button></div>
+    <div class="hang tb-loc"><input id="tb-tim-p" class="o-nhap" placeholder="🔍 Tìm trong thông báo…" value="${esc(st.tim||'')}" oninput="TBS('p').tim=this.value.trim();TBS('p').so=30;capNhatTB('p')">${nutDocHetTB(n,1)}<button class="nut nho" onclick="moHopTB('cai')" title="Cài đặt nhận thông báo">⚙️</button></div>
     ${chipTB('p','ve()')}
     <div class="tb-dang-xem">Đang xem: <b>${tenKyTB(st)}</b> · <b id="tb-so-p">${dsTBLoc('p').length}</b> thông báo ${st.ky||st.loai||st.tim?`<a onclick="Object.assign(TBS('p'),{ky:'',loai:'',tim:'',so:30});ve()">✕ Bỏ lọc</a>`:''}</div>
     <div id="tb-ds-p">${veDsTB('p')}</div></div></div>`; }
-function docHetTB(trang){ tbCuaToi().forEach(x=>x.doc=true); luu(); ve(); if(!trang) veHopTB(); toast(trang?'Đã đánh dấu đọc hết':'Đã đánh dấu đọc hết – xem lại ở tab Lịch sử'); }
+/* bản 275 (anh 16/12/2026: "vẫn còn báo ảo phần này, làm sao vô thông báo để có nút xem hết … để ko còn hiển thị nữa"):
+   số trên biểu tượng còn tính cả thông báo chưa đọc của LOẠI ĐÃ TẮT / HỘI THOẠI ĐÃ TẮT TIẾNG (app ẩn, không bao giờ đọc được) ⇒
+   "Đọc hết" đánh dấu đã đọc MỌI thông báo của người đăng nhập (kể cả loại ẩn), xoá số trên biểu tượng + đóng thông báo hệ thống còn treo. */
+const tbConChuaDocTB = () => { const dn=typeof nguoiDN==='function'&&nguoiDN(), u=dn?dn.id:S.me; return (S.tb||[]).filter(x=>(x.u===S.me||x.u===u)&&!x.doc); };
+function xoaSoBieuTuongTB(){ try{ if(navigator.clearAppBadge) navigator.clearAppBadge().catch(()=>{});
+  if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration) navigator.serviceWorker.getRegistration().then(r=>r&&r.getNotifications?r.getNotifications():[]).then(ds=>(ds||[]).forEach(x=>{ try{ x.close(); }catch(e){} })).catch(()=>{}); }catch(e){} }
+function docHetTB(trang){ const ds=tbConChuaDocTB(); ds.forEach(x=>x.doc=true); if(ds.length) luu(); xoaSoBieuTuongTB(); ve(); if(!trang) veHopTB();
+  toast(ds.length?(trang?'Đã đánh dấu đọc hết – đã xoá số trên biểu tượng app':'Đã đánh dấu đọc hết, xoá số trên biểu tượng app – xem lại ở tab Lịch sử'):'Đã xoá số trên biểu tượng app'); }
+const nutDocHetTB = (n,trang) => { const an=tbConChuaDocTB().length-n;
+  return n?`<button class="nut nho" onclick="docHetTB(${trang?1:''})" title="Đánh dấu đã đọc hết, xoá số trên biểu tượng app">✓ Đọc hết</button>`
+    :`<button class="nut nho" onclick="docHetTB(${trang?1:''})" title="Xoá số đỏ còn hiện trên biểu tượng app ở thanh tác vụ / màn hình chính${an>0?` (còn ${an} thông báo chưa đọc thuộc loại / hội thoại đã tắt)`:''}">🧹 Xoá số đỏ</button>`; };
 function quyenTB(){ if(!('Notification' in window)) return '<div class="ghi-chu">Trình duyệt này chưa cho hiện thông báo ra màn hình. Bản thật: cài app lên màn hình chính điện thoại để nhận.</div>';
   if(Notification.permission==='granted') return '✅ <b>Đã bật thông báo ra màn hình trên máy này.</b>';
   if(Notification.permission==='denied') return '<b>Máy này đang chặn thông báo.</b> Vào cài đặt trình duyệt → Thông báo → cho phép trang này.';

@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 275,
+   "ngay": "16/12/2026",
+   "tom": "Nút 🧹 Xoá số đỏ / ✓ Đọc hết trong Thông báo: xoá hẳn số ảo trên biểu tượng app, kể cả thông báo của loại / hội thoại đã tắt.",
+   "muc": [
+    {
+     "l": "Xoá số ảo trên biểu tượng app",
+     "k": "tb",
+     "t": "Số đỏ trên biểu tượng (thanh tác vụ, màn hình chính) do máy chủ đếm còn tính cả thông báo chưa đọc thuộc LOẠI ĐÃ TẮT hoặc HỘI THOẠI ĐÃ TẮT TIẾNG – app ẩn những thông báo này nên không bao giờ đọc được, số không bao giờ mất. Nay nút trong 🔔 Thông báo (cả tab Chưa đọc lẫn Lịch sử) và trang Thông báo: còn thông báo chưa đọc ⇒ ✓ Đọc hết; chuông đã 0 ⇒ 🧹 Xoá số đỏ. Bấm là đánh dấu đã đọc MỌI thông báo của mình (kể cả loại ẩn) ⇒ máy chủ đếm về 0, xoá số trên biểu tượng và đóng thông báo Windows / điện thoại còn treo.",
+     "anh": {
+      "chat": "Thông báo chat của hội thoại đã tắt tiếng cũng được đánh dấu đã đọc"
+     },
+     "dl": "Không đổi cấu trúc; thông báo ẩn chưa đọc chuyển doc=true khi người dùng bấm.",
+     "kt": "Tắt 1 loại thông báo, để có thông báo loại đó chưa đọc ⇒ biểu tượng hiện số, chuông 0 ⇒ 🔔 → 🧹 Xoá số đỏ ⇒ số trên biểu tượng mất, không quay lại sau lần đẩy kế."
+    }
+   ]
+  },
+  {
    "ban": 274,
    "ngay": "16/12/2026",
    "tom": "Soạn tờ trình có thêm lựa chọn 🧑‍💼 Trình Phó Tổng giám đốc – chọn Phó TGĐ nào duyệt.",
