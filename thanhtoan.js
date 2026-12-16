@@ -41,7 +41,7 @@ async function damBaoPdf(f, dong){ if(!f||f.kho) return f;
 function huyBanKy(d, con, ly){ const ds=d.files.daKy||[], at=bayGio(), i=con?ds.findIndex(f=>f.kho===con.kho):-1;
   ds.forEach((f,k)=>{ if(k>i&&!f.huy) f.huy={at,ly:String(ly||'').slice(0,200)}; }); }
 function dsBanKy(ds){ ds=ds||[]; if(!ds.length) return ''; const con=ds.filter(f=>!f.huy).length;
-  return `<h3 style="margin-top:14px">Bản đã ký (${con}${con<ds.length?` · ${ds.length-con} đã huỷ`:''})</h3>${ds.map(f=>f.huy?`<div class="the-tep huy"><span class="tt">🚫</span><div style="min-width:0"><b class="mot-dong"><s>${esc(f.ten)}</s></b><div><span class="nhan do">Đã huỷ</span> ${gioVN(f.huy.at)} – chữ ký bị huỷ do trả lại, không mở được</div></div></div>`:tepHtml(f)).join('')}`; }
+  return `<h3 style="margin-top:14px">Bản đã ký (${con}${con<ds.length?` · ${ds.length-con} đã huỷ`:''})</h3>${ds.map(f=>f.huy?`<div class="the-tep huy"><span class="tt">🚫</span><div style="min-width:0"><b class="mot-dong"><s>${esc(f.ten)}</s></b><div><span class="nhan do">Đã huỷ</span> ${f.huy.at?gioVN(f.huy.at)+' ':''}– ${/ký lại|thu hồi/i.test(f.huy.ly||'')?esc(f.huy.ly):'chữ ký bị huỷ do trả lại'}, không mở được</div></div></div>`:tepHtml(f)).join('')}`; }
 const MAU_CHO_PDF = () => '<div class="the" style="margin:24px;text-align:center">⏳ Đang mở file PDF…</div>';
 
 /* ---------- người trong luồng ---------- */

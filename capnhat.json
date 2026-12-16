@@ -117,6 +117,25 @@
  },
  "ban": [
   {
+   "ban": 270,
+   "ngay": "16/12/2026",
+   "tom": "Huỷ để ký lại: bản ký cũ hiện gạch xoá “Đã huỷ”, không mở được (tờ trình, công văn, đề nghị thanh toán).",
+   "muc": [
+    {
+     "l": "Bản ký đã huỷ bị gạch",
+     "k": "ttr",
+     "t": "Người ký bấm ✍️ Huỷ để ký lại ⇒ bản đã ký của mình trong mục Bản đã ký / Tệp đính kèm hiện 🚫 gạch xoá, nhãn Đã huỷ, không mở được; chỉ còn bản ký mới. Tờ trình đã huỷ ký trước bản này cũng tự hiện gạch.",
+     "anh": {
+      "ttr": "Bản đã ký chỉ đếm bản còn dùng",
+      "cv": "Tệp ký đã huỷ hiện gạch xoá",
+      "tt": "Ghi rõ lý do huỷ"
+     },
+     "dl": "Tờ trình: files.daKy[].huy khi huỷ để ký lại.",
+     "kt": "Ký tờ trình ⇒ Huỷ để ký lại ⇒ Bản đã ký (0 · 1 đã huỷ) ⇒ ký lại ⇒ (1 · 1 đã huỷ)."
+    }
+   ]
+  },
+  {
    "ban": 269,
    "ngay": "16/12/2026",
    "tom": "Số đỏ trên biểu tượng app ở thanh tác vụ không còn số ảo: đếm theo người đăng nhập và dọn thông báo hệ thống cũ đã đọc.",

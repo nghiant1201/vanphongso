@@ -124,7 +124,7 @@ function moTTr(id){ const d=TR(id); if(!d) return; if(!thayTTr(d)){ toast('Bạn
       ${d.qd&&d.qd.trich?`<h3 style="margin-top:14px">Dự thảo quyết định</h3><div class="tr-yk"><b>${esc(d.qd.trich)}</b>${d.qd.u?`<div style="font-size:13px">Lập: ${esc(tenNg(d.qd.u))} – ${gioVN(d.qd.at)}</div>`:''}${(d.qd.files||[]).map(tepHtml).join('')}${d.qd.tepKy?tepHtml(d.qd.tepKy):''}${d.qd.ky?`<div>✓ Đã ký duyệt: <b>${esc(tenNg(d.qd.ky.u))}</b> – ${gioVN(d.qd.ky.at)}</div>`:''}</div>`:''}
       <div class="hang" style="margin-top:10px">${d.tepKy?`<button class="nut" onclick="moTep('${d.tepKy.kho}')">📄 Tờ trình PDF đã ký</button>`:pdfDau(f.toTrinh)?`<button class="nut" onclick="moTep('${pdfDau(f.toTrinh).kho}')">📄 Xem tờ trình (PDF)</button>`:''}</div>${['trinh','tralai'].includes(d.status)&&!pdfTen(f.toTrinh)?'<div class="kiem cam" style="margin-top:6px">⚠️ Tờ trình <b>chưa có file PDF</b> nên không có chỗ ký – trả lại người soạn để tải file PDF lên.</div>':''}
       <h3 style="margin-top:14px">File tờ trình</h3>${(f.toTrinh||[]).map(tepHtml).join('')||'<div>Không có.</div>'}
-      ${dsBanKy(f.daKy)}
+      ${dsBanKy(daKyTTr(d))}
       <h3 style="margin-top:14px">Hồ sơ kèm</h3>${(f.kem||[]).map(tepHtml).join('')||'<div>Không có.</div>'}
       ${typeof htmlTDVB==='function'?htmlTDVB('ttr',d):''}<h3 style="margin-top:14px">Nhật ký</h3><div class="nhat-ky-cv">${d.log.map(l=>`<div>${gioVN(l.at)} · <b>${esc(tenNg(l.u))}</b>: ${esc(l.t)}</div>`).join('')}</div></div>`); setTimeout(cuonLuongTT,60); }
 function luongTrHtml(d){ const ds=d.status==='nhap'||!(d.luong||[]).length?luongTTr(d):d.luong;
@@ -274,8 +274,12 @@ function xoaTTr(id){ hoi('Xoá bản nháp này?',()=>{ const tr=boThungRac('ttr
    CHƯA xử lý, tự huỷ chữ ký của mình để ký lại – luồng lùi về đúng bước đó, báo người kế tiếp. */
 const buocKyLaiTTr = d => { if(!d||d.status!=='trinh'||d.buoc<1||d.traLai) return -1; const i=d.buoc-1, b=d.luong[i], sau=d.luong[d.buoc];
   if(!b||!b.ky||['nd','vt'].includes(b.vai)||!sau||sau.ky||aiBuocTr(b)!==S.me) return -1; if(sau.vai==='tm'&&(d.yKien||[]).some(y=>y.y)) return -1; return i; };
+/* bản 270: tờ trình huỷ ký trước bản 270 chưa đánh dấu ⇒ bản ký không còn bước nào / d.tepKy / QĐ dùng tới thì hiện Đã huỷ (chỉ hiển thị) */
+function daKyTTr(d){ const ds=(d.files&&d.files.daKy)||[], dung=new Set([d.tepKy,d.qd&&d.qd.tepKy,...(d.luong||[]).map(b=>b.ky&&b.ky.tep)].filter(Boolean).map(f=>f.kho));
+  return ds.map(f=>f.huy||dung.has(f.kho)?f:Object.assign({},f,{huy:{at:null,ly:'Chữ ký đã huỷ để ký lại'}})); }
 function kyLaiTTr(id){ hoi('Huỷ chữ ký / ý kiến của bạn để làm lại? Người kế tiếp chưa xử lý nên chưa ảnh hưởng ai.',()=>{ const d=TR(id), i=buocKyLaiTTr(d); if(i<0) return; const sau=d.luong[d.buoc], cho=aiBuocTr(sau);
   d.luong[i].ky=null; d.buoc=i; const truoc=d.luong.slice(0,i).reverse().find(b=>b.ky&&b.ky.tep); d.tepKy=truoc?truoc.ky.tep:null; if(sau.vai==='tm') d.yKien=[];
+  huyBanKy(d,d.tepKy,'Người ký huỷ để ký lại');   /* bản 270 (anh 16/12/2026 "file ký trước ko bị gạch xoá"): bản ký của bước bị huỷ ⇒ Đã huỷ, không ký tiếp trên đó */
   if(cho&&cho!==S.me) baoTin([cho],'tr',`${tenNg(S.me)} huỷ chữ ký để ký lại – tạm chưa tới lượt bạn: ${d.trich}`,{k:'tr',id}); ghiTTr(d,'Huỷ chữ ký / ý kiến để làm lại'); lamMoiTTr(id); toast('Đã huỷ – làm lại ở bước của bạn'); }); }
 const duocThuHoiTTr = d => { const b=d&&buocTr(d); return !!b && d.nguoiTao===S.me && b.vai!=='vt' && (!laNguoiBuoc(b)||b.vai==='th') && !(d.qd&&d.qd.ky); };
 const aiBuocTr = b => b ? (b.vai==='tm' ? O(b.org)&&O(b.org).head : b.u) : null;

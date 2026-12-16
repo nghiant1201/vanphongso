@@ -204,7 +204,7 @@ function moCV(id){ const c=CVv(id); if(!c) return; docTBTheo(x=>x.k==='cv'&&x.id
   moNgan(`<div class="dau"><div style="flex:1;min-width:0"><div class="hang" style="gap:6px">${c.khan!=='thuong'?`<span class="nhan do">${KHAN[c.khan]}</span>`:''}<b>${c.kind==='den'?'Công văn đến':c.kind==='di'?'Công văn đi':laDenCua(c,soDangXem())&&soCua(c.tuOrg)!==soDangXem()?'Nội bộ – đến':'Nội bộ – đi'} · ${soCV(c)}</b>${nhanCV(c)}</div>
       <h2 style="margin:6px 0 0;font-size:17px">${esc(c.trich)}</h2></div><button class="nut" onclick="dongNgan()">✕</button></div>
     <div class="than">${hanhDongCV(c)}${dongDaKy(c)}${hopDG(c,'cv')}${thongTinCV(c)}${c.kind==='den'?xuLyDen(c):''}${c.kind==='noibo'&&c.status==='phathanh'?bangDonVi(c)+traLoiNB(c):''}
-      <h3 style="margin-top:14px">Tệp đính kèm</h3>${(c.files||[]).map(tepHtml).join('')||'<div>Không có tệp.</div>'}
+      <h3 style="margin-top:14px">Tệp đính kèm</h3>${(c.files||[]).map(f=>(c.boTep||[]).includes(f.kho)?tepHuyCV(f):tepHtml(f)).join('')||'<div>Không có tệp.</div>'}
       ${typeof htmlTDVB==='function'?htmlTDVB('cv',c):''}<h3 style="margin-top:14px">Luồng xử lý</h3><div class="nhat-ky-cv">${c.log.map(l=>`<div>${gioVN(l.at)} · <b>${esc(tenNg(l.u))}</b>: ${esc(l.t)}</div>`).join('')}</div></div>`); }
 function thongTinCV(c){ return thongTinCV0(c).replace(/<\/div>$/, `<div>Hiệu lực</div><div>${moTaHL(c)}${suaDuocHL(c)?` <a onclick="moHL('${c.id}')">⚙️ Cập nhật</a>`:''}</div>${dongLuuTru(c)}</div>`); }
 /* bản 44: LƯU TRỮ BẢN GỐC (giấy) — mỗi sổ ghi nơi để bản gốc của mình (kho · tủ · kệ · hộp / cặp) + thời hạn bảo quản.
@@ -406,6 +406,8 @@ function tinKenh2(ch,t,tag,files){ if(typeof kenhKhoa==='function'&&kenhKhoa(ch)
 const gocTenCV = t => String(t||'').replace(/\.pdf$/i,'').replace(/(_daky|_coso)+$/i,'');
 /* bản 267 (anh 16/12/2026: "khi gửi lên thì chỉ đưa file ký thôi"): đã có bản ký / cấp số ⇒ CHỈ gửi đúng tệp đó,
    không kèm bản dự thảo / bản nháy / tệp khác. Chưa có bản ký (văn bản không ký PDF) ⇒ gửi tệp chưa bị bỏ. */
+/* bản 270: bản ký đã huỷ (c.boTep – huỷ để ký lại / bỏ ký nháy) hiện gạch xoá, không mở */
+const tepHuyCV = f => `<div class="the-tep huy"><span class="tt">🚫</span><div style="min-width:0"><b class="mot-dong"><s>${esc(f.ten)}</s></b><div><span class="nhan do">Đã huỷ</span> chữ ký trên bản này đã huỷ để ký lại, không dùng nữa</div></div></div>`;
 function tepGuiCV(c){ const bo=c.boTep||[], ds=(c.files||[]).filter(f=>!bo.includes(f.kho)), cuoi=coPdfKy(c); return cuoi?[cuoi]:ds; }
 function phoBien(id,o){ const c=CVv(id); tinKenh2('k:'+o,`📄 Công văn ${c.so} – ${c.trich}`,[],tepGuiCV(c)); ghiCV(c,`Phổ biến vào kênh chat ${tenNgan(O(o))}`); lamMoiCV(id); toast('Đã đưa vào kênh chat '+tenNgan(O(o))); }
 function nhacDV(id,o){ const c=CVv(id), head=O(o).head; baoTin([head],'cv',`${tenNg(S.me)} nhắc phản hồi CV ${c.so} – hạn ${ngayVN(c.hanPH)}`,{k:'cv',id}); tinKenh2('k:'+o,`@${tenDauDV(head)} nhắc phản hồi công văn ${c.so} (${c.trich}) – hạn ${ngayVN(c.hanPH)}.`,[head]); ghiCV(c,`Nhắc ${tenNgan(O(o))}`); lamMoiCV(id); toast('Đã nhắc trong kênh chat '+tenNgan(O(o))); }
