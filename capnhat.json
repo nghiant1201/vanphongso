@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 298,
+   "ngay": "16/12/2026",
+   "tom": "Chat: nhóm đã giải tán bấm “Bỏ khỏi danh sách của tôi” thì ẩn hẳn phía mình, không hiện lại.",
+   "muc": [
+    {
+     "l": "Bỏ nhóm đã giải tán khỏi danh sách – không hiện lại",
+     "k": "chat",
+     "t": "Anh báo: bấm “Bỏ khỏi danh sách của tôi” ở nhóm đã giải tán thì báo không có quyền, nhóm vẫn hiện. Trước đây nút này xoá mình khỏi thành viên nhóm ⇒ máy chủ từ chối (thành viên thường sửa xong không còn quyền với nhóm). Nay chỉ ẩn phía mình (cài đặt riêng): không hiện trong danh sách, không ra khi tìm, không tính số chưa đọc, mở từ thông báo cũ cũng không vào lại. Tên nút giữ nguyên.",
+     "anh": {
+      "chat": "Nhóm đã giải tán trong danh sách Nhóm"
+     },
+     "dl": "Không sửa nhóm / tin nhắn; chỉ ghi vào cài đặt riêng của người bấm.",
+     "kt": "Nhóm đã giải tán ⇒ 🚪 Bỏ khỏi danh sách của tôi ⇒ nhóm biến mất, tải lại trang vẫn không hiện, tìm tên nhóm không ra."
+    }
+   ]
+  },
+  {
    "ban": 297,
    "ngay": "16/12/2026",
    "tom": "Đề nghị thanh toán: người lập xác nhận đã gửi hồ sơ gốc cho phòng kế toán rồi mới chuyển kế toán kiểm tra.",

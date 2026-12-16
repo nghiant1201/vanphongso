@@ -40,6 +40,9 @@ const thayTin = m => !m.chiThay || m.chiThay.includes(S.me);
    không xoá tin của người kia. Có tin mới sau lúc ẩn ⇒ tự hiện lại. "Xoá phía tôi" ⇒ không hiện các tin trước lúc xoá. */
 const anChatCT = () => { const c=(typeof caiDatTB==='function')?caiDatTB():{}; return c.anChat=c.anChat||{}; };
 const daAnCT = ch => { const x=((typeof caiDatTB==='function')?(caiDatTB().anChat||{}):{})[ch]; return x||null; };
+/* bản 298 (anh 16/12/2026 "ẩn đi … và ko cho hiển thị lại"): nhóm ĐÃ GIẢI TÁN mà mình đã bỏ khỏi danh sách ⇒ ẩn VĨNH VIỄN phía mình
+   (không hiện lại kể cả có tin mới, không ra trong tìm kiếm, không tính số chưa đọc). Nhóm còn hoạt động không dùng cơ chế này. */
+const boNhomTanCT = ch => nhomDaTan(ch) && !!daAnCT(ch);
 const laAnCT = ch => { const x=daAnCT(ch); return !!x && !(tinCuoiCT(ch)>x.t); };
 function moAnChatCT(ch){ const u=U(ch.split(':').slice(1).find(x=>x!==S.me))||{};
   hopNho(`<div class="hoi-noi"><b>Ẩn cuộc trò chuyện với ${esc(u.name||'')}</b><div style="margin-top:6px">Chỉ ẩn phía anh/chị – ${esc(u.name||'người kia')} vẫn giữ nguyên tin. Có tin mới thì tự hiện lại; muốn nhắn tiếp thì bấm “🔍 Tìm người” và gõ tên.</div></div>
@@ -48,7 +51,7 @@ function moAnChatCT(ch){ const u=U(ch.split(':').slice(1).find(x=>x!==S.me))||{}
 function anChatCTXong(ch,xoa){ anChatCT()[ch]={t:new Date().toISOString(),xoa:!!xoa}; dongHopNho(); if(UI.chatKenh===ch) UI.chatKenh=null; luu(); ve(); toast(xoa?'Đã ẩn và xoá lịch sử phía bạn':'Đã ẩn cuộc trò chuyện'); }
 const tinKenh = ch => { const x=daAnCT(ch), sau=x&&x.xoa?x.t:''; return S.msgs.filter(m=>m.ch===ch&&thayTin(m)&&(!sau||m.at>sau)).sort((a,b)=>a.at.localeCompare(b.at)); };
 function docLuc(ch){ return ((S.daDoc[S.me]||{})[ch]) || '1970'; }
-function soChuaDoc(ch){ if(kenhKhoa(ch)) return 0; const t=docLuc(ch); return S.msgs.filter(m=>m.ch===ch&&m.u!==S.me&&m.at>t&&!m.seen.includes(S.me)&&thayTin(m)).length; }
+function soChuaDoc(ch){ if(kenhKhoa(ch)||boNhomTanCT(ch)) return 0; const t=docLuc(ch); return S.msgs.filter(m=>m.ch===ch&&m.u!==S.me&&m.at>t&&!m.seen.includes(S.me)&&thayTin(m)).length; }
 function chiDaoQuaHan(ch){ return S.msgs.filter(m=>m.ch===ch&&m.chidao&&thayTin(m)).reduce((s,m)=>s+m.chidao.tasks.map(id=>S.tasks.find(t=>t.id===id)).filter(t=>t&&quaHan(t)).length,0); }
 function kenhCuaToi(){ const ks=S.org.map(o=>'k:'+o.id).filter(ch=>thayKenh(ch)); const rs=[...new Set(S.msgs.filter(m=>m.ch.startsWith('r:')&&m.ch.split(':').includes(S.me)).map(m=>m.ch))]; const ns=(S.nhom||[]).filter(g=>g.tv.includes(S.me)).map(g=>'n:'+g.id); return ks.concat(ns,rs); }
 function soChuaDocTong(){ return kenhCuaToi().reduce((s,ch)=>s+soChuaDoc(ch),0); }
@@ -76,7 +79,8 @@ function ghimKenh(ch){ const g=S.ghim[S.me]=S.ghim[S.me]||[]; const i=g.indexOf(
 
 /* ---------- Trang chat ---------- */
 function trangChat(){
-  const ks=kenhCuaToi(); if(!UI.chatKenh || !thayKenh(UI.chatKenh)) UI.chatKenh = (S.ghim[S.me]||[]).find(c=>thayKenh(c)) || 'k:'+toi().org;
+  const ks=kenhCuaToi(); if(UI.chatKenh&&boNhomTanCT(UI.chatKenh)) UI.chatKenh=null;   /* bản 298: nhóm đã giải tán đã bỏ – không mở lại (kể cả từ thông báo cũ) */
+  if(!UI.chatKenh || !thayKenh(UI.chatKenh)) UI.chatKenh = (S.ghim[S.me]||[]).find(c=>thayKenh(c)) || 'k:'+toi().org;
   docKenhCT(UI.chatKenh);   /* bản 288: trước khi vẽ danh sách ⇒ số chưa đọc của kênh đang mở = 0 */
   const ch=UI.chatKenh, ghim=(S.ghim[S.me]||[]).filter(c=>thayKenh(c));
   const badge=c=>{ const n=soChuaDoc(c), q=chiDaoQuaHan(c); return `${nhacToi(c)?'<span class="nhan do" title="Có người nhắc tới bạn">@</span>':''}${q?`<span class="nhan do" title="Chỉ đạo quá hạn">${q}</span>`:''}${n?`<span class="nhan so-moi" title="Tin chưa đọc">${n}</span>`:''}`; };
@@ -93,7 +97,7 @@ function trangChat(){
     const mo=UI.chatMo[id]!==undefined?UI.chatMo[id]!==false:(sau<2||toTienCh.has(id)); const o=O(id);
     return `<div class="nut-cay ${'k:'+id===ch?'on':''}" onclick="${vis?`moKenh('k:${id}')`:''}"><span class="mui" onclick="event.stopPropagation();UI.chatMo['${id}']=${!mo};ve()">${con(id).length?(mo?'▾':'▸'):'·'}</span><span style="flex:1">${esc(o.name)}${kenhKhoa('k:'+id)?' 🔒':''}</span>${vis?badge('k:'+id):''}${!mo&&cs?chuaDocConCay(id):''}</div>${mo&&cs?`<div class="con">${cs}</div>`:''}`; };
   const laRieng=c=>c.startsWith('r:')&&!laLienHe(S.me,c.split(':').slice(1).find(x=>x!==S.me));
-  const rieng=ks.filter(c=>laRieng(c)&&(c===ch||!laAnCT(c))).concat(laRieng(ch)&&!ks.includes(ch)?[ch]:[]), nhoms=ks.filter(c=>c.startsWith('n:')).sort((a,b)=>(!!(NH(a.slice(2))||{}).giaiTan)-(!!(NH(b.slice(2))||{}).giaiTan));
+  const rieng=ks.filter(c=>laRieng(c)&&(c===ch||!laAnCT(c))).concat(laRieng(ch)&&!ks.includes(ch)?[ch]:[]), nhoms=ks.filter(c=>c.startsWith('n:')&&!boNhomTanCT(c)).sort((a,b)=>(!!(NH(a.slice(2))||{}).giaiTan)-(!!(NH(b.slice(2))||{}).giaiTan));
   const gTan=ch.startsWith('n:')?(NH(ch.slice(2))||{}).giaiTan:null;
   const ds=tinKenh(ch);
   const ghimTin=ds.filter(m=>m.pin);
@@ -566,7 +570,7 @@ function moNhanToi(){ moHop(`<div class="dau"><h2 style="margin:0">💬 Nhắn t
   <div id="nt-ds" style="margin-top:10px"></div></div>`,'min(640px,96vw)'); veNhanToi(); setTimeout(()=>$('#nt-o')?.focus(),30); }
 function veNhanToi(){ const q=$('#nt-o').value; const kq=[];
   S.org.forEach(o=>{ if(!thayKenh('k:'+o.id)) return; const cha=O(o.parent); const ten=o.name+' '+(cha?cha.name+' '+viTat(cha):''); if(khopTim(ten,q)) kq.push({ic:'🏢',ten:o.name,phu:(cha?cha.name+' · ':'')+o.loai, go:`moKenh('k:${o.id}')`, n:soChuaDoc('k:'+o.id)}); });
-  (S.nhom||[]).forEach(g=>{ if(g.tv.includes(S.me)&&khopTim(g.ten,q)) kq.push({ic:'👥',ten:g.ten,phu:'Nhóm · '+g.tv.length+' người',go:`moKenh('n:${g.id}')`,n:soChuaDoc('n:'+g.id)}); });
+  (S.nhom||[]).forEach(g=>{ if(g.tv.includes(S.me)&&!boNhomTanCT('n:'+g.id)&&khopTim(g.ten,q)) kq.push({ic:'👥',ten:g.ten,phu:'Nhóm · '+g.tv.length+' người',go:`moKenh('n:${g.id}')`,n:soChuaDoc('n:'+g.id)}); });
   S.users.forEach(u=>{ if(u.id===S.me) return; if(khopTim(u.name+' '+u.title+' '+O(u.org).name,q)){ const dc=nhanDuoc(S.me,u.id), gui=loiMoiGiua(S.me,u.id);
     kq.push({ic:'👤',ten:u.name,phu:u.title+' · '+tenNgan(O(u.org)), go:dc?`moChatRieng('${u.id}')`:`moKetNoi('${u.id}')`, nut:dc?'Nhắn ➤':gui&&gui.tu===S.me?'⏳ Đã mời':gui?'🤝 Trả lời':'🤝 Kết nối'}); } });
   $('#nt-ds').innerHTML = kq.slice(0,12).map(x=>`<div class="muc-nt" onclick="${x.go}"><span style="font-size:22px">${x.ic}</span><div style="flex:1"><b>${esc(x.ten)}</b><div>${esc(x.phu)}</div></div>${x.n?`<span class="nhan lam">${x.n} mới</span>`:''}<span class="nut nho ${x.nut&&x.nut!=='Nhắn ➤'?'':'chinh'}">${x.nut||'Nhắn ➤'}</span></div>`).join('') || '<div>Không tìm thấy.</div>'; }
@@ -656,6 +660,9 @@ function roiNhom(id){ id=id||NM.id; const g=NH(id); if(!g) return; dongHopNho();
   const hoiT=tan?`Bỏ nhóm “${g.ten}” khỏi danh sách của bạn?`
     : con.length?`Rời khỏi nhóm “${g.ten}”? Bạn sẽ không nhận tin của nhóm nữa${ke?`; quyền trưởng nhóm chuyển cho ${tenNg(ke)}`:''}.`
     : `Bạn là người cuối cùng trong nhóm “${g.ten}” — rời nhóm thì nhóm giải tán. Tiếp tục?`;
+  /* bản 298 (anh 16/12/2026 "bỏ khỏi danh sách … báo ko có quyền chỉnh" ⇒ "ẩn đi"): nhóm ĐÃ GIẢI TÁN – thành viên thường sửa g.tv bị máy chủ từ chối
+     ("Sau khi sửa bạn không còn quyền") nên nhóm hiện lại. Nay chỉ ẨN phía mình (S.caiTB[me].anChat, như ẩn chat riêng), không sửa nhóm. */
+  if(tan){ hoi(hoiT,()=>{ anChatCT()['n:'+g.id]={t:new Date().toISOString(),xoa:false}; if(UI.chatKenh==='n:'+g.id) UI.chatKenh=null; dongHop(); luu(); ve(); toast('Đã bỏ nhóm khỏi danh sách'); }); return; }
   hoi(hoiT,()=>{ const now=new Date().toISOString();
     g.tv=con; g.qt=(g.qt||[]).filter(u=>u!==S.me);
     if(ke){ g.tao=ke; if(!g.qt.includes(ke)) g.qt.push(ke); }
