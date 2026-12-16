@@ -117,6 +117,21 @@
  },
  "ban": [
   {
+   "ban": 296,
+   "ngay": "16/12/2026",
+   "tom": "Thống kê đọc hoá đơn PDF theo nhà cung cấp – biết mẫu nào app hay đọc sai để chỉnh.",
+   "muc": [
+    {
+     "l": "tt",
+     "k": "qt",
+     "t": "Mỗi lần xác nhận hoá đơn PDF, app ghi ô nào không đọc được hoặc người lập phải sửa, theo MST người bán (không lưu nội dung hoá đơn). Quản trị xem ở ⚙️ Luồng duyệt đề nghị thanh toán → 📊 Thống kê đọc hoá đơn PDF: nhà cung cấp hay sai xếp đầu, tỷ lệ đọc đúng đủ 6 ô.",
+     "anh": {},
+     "dl": "S.tkHD[MST] = {ten, lan, dung, o:{ô: số lần}, cuoi, u} – mỗi MST 1 dòng (id .MST).",
+     "kt": "Xác nhận 1 hoá đơn PDF có sửa ô ⇒ thống kê tăng đúng ô đó."
+    }
+   ]
+  },
+  {
    "ban": 295,
    "ngay": "16/12/2026",
    "tom": "Hoá đơn PDF: app đọc thử và điền sẵn, người lập kiểm lại rồi xác nhận; ghi rõ XML được đối chiếu, PDF phải tự kiểm.",

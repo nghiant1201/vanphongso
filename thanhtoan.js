@@ -252,7 +252,7 @@ function veCanhHD(){ if(!XHD||!$('#xhd-canh')) return; const a=canhBaoHD(docXHD(
 function xongXacNhanHD(){ if(!XHD) return; const {d,i,sau}=XHD, h=d.hoaDon[i], v=docXHD(), c=cfgHD();
   if(!v.so){ toast('Nhập số hoá đơn'); $('#xhd-so')?.focus(); return; } if(c.tich&&!$('#xhd-tich')?.checked){ toast('Tích “Tôi đã đối chiếu” trước khi xác nhận'); return; }
   const dd=h.doc||{}; Object.assign(h,v); h.sua=h.nguon==='pdf'?O_HD.map(([k])=>k).filter(k=>dd[k]!=null&&String(k==='tien'?+dd[k]:dd[k])!==String(k==='tien'?+v[k]:v[k])):[];
-  h.xn={u:S.me,at:bayGio()}; delete h.chuaXN;
+  h.xn={u:S.me,at:bayGio()}; delete h.chuaXN; if(h.nguon==='pdf') ghiTKHD(h);
   const tr=trungHD(h,d.id); if(tr) toast('⚠️ Hoá đơn '+h.so+' đã có ở đề nghị '+(tr.so||'khác'));
   if(d===LT) dienTuHD(h);
   else { ghiTT(d,`Xác nhận hoá đơn số ${h.so} (${h.nguon==='pdf'?'đọc từ PDF':'nhập tay'})`); luu(); }
@@ -261,6 +261,23 @@ function xongXacNhanHD(){ if(!XHD) return; const {d,i,sau}=XHD, h=d.hoaDon[i], v
 function dienTuHD(h){ if(!h||!LT) return; if($('#lt-nd')) docLapTT(); if(!cfgHD().tuDien) return;
   if(LT.loai!=='tu'&&!(+LT.soTien)&&tongHD(LT)){ LT.soTien=tongHD(LT); const e=$('#lt-tien'); if(e) e.value=so(LT.soTien); }
   if(!(LT.ncc||'').trim()&&h.ten){ LT.ncc=h.ten; const e=$('#lt-ncc'); if(e) e.value=h.ten; } }
+/* bản 296 (anh 16/12/2026 "Làm hướng 1 + 3"): THỐNG KÊ ĐỌC PDF theo nhà cung cấp – mỗi lần xác nhận hoá đơn PDF ghi
+   S.tkHD[MST người bán] = {ten, lan, dung (lần đọc đủ + không sửa ô nào), o:{ô: số lần thiếu / sửa}, cuoi, u}. Chỉ ghi TÊN Ô sai, KHÔNG lưu nội dung
+   hoá đơn. Mỗi MST 1 dòng (id '.'+MST) ⇒ không phình, không xoá. Quản trị xem ở ⚙️ Luồng duyệt đề nghị thanh toán → 📊 Thống kê đọc hoá đơn PDF. */
+function ghiTKHD(h){ try{ const mst=String(h.mst||'').replace(/[^\d-]/g,'')||'khong-mst', dd=h.doc||{};
+  const sai=O_HD.map(([k])=>k).filter(k=>dd[k]==null||dd[k]===''||(h.sua||[]).includes(k));
+  S.tkHD=S.tkHD||{}; const x=Object.assign({ten:'',lan:0,dung:0,o:{}},S.tkHD[mst]||{}); x.o=Object.assign({},x.o);
+  x.ten=(h.ten||x.ten||'').slice(0,120); x.lan=(+x.lan||0)+1; if(!sai.length) x.dung=(+x.dung||0)+1; sai.forEach(k=>x.o[k]=(+x.o[k]||0)+1);
+  x.cuoi=bayGio(); x.u=S.me; S.tkHD[mst]=x; }catch(e){} }
+function moTKHD(){ const ten=Object.fromEntries(O_HD), ds=Object.entries(S.tkHD||{}).map(([mst,x])=>Object.assign({mst},x)).sort((a,b)=>(b.lan-b.dung)-(a.lan-a.dung)||b.lan-a.lan);
+  const tong=ds.reduce((s,x)=>s+(+x.lan||0),0), dung=ds.reduce((s,x)=>s+(+x.dung||0),0);
+  moHop(`<div class="dau"><h2 style="margin:0">📊 Thống kê đọc hoá đơn PDF</h2><button class="nut" style="margin-left:auto" onclick="moCaiTT()">← Quay lại</button></div><div class="than">
+    <div class="ghi-chu">Mỗi lần người lập xác nhận hoá đơn PDF, app ghi <b>ô nào app không đọc được hoặc người lập phải sửa</b>, theo từng nhà cung cấp (MST người bán). Không lưu nội dung hoá đơn. Nhà cung cấp hay đọc sai xếp trên cùng – gửi 1 file PDF của nhà cung cấp đó cho bộ phận IT để chỉnh cách đọc.</div>
+    <div style="margin:8px 0">Đã xác nhận <b>${tong}</b> hoá đơn PDF · đọc đúng đủ 6 ô: <b>${dung}</b>${tong?` (<b>${Math.round(dung*100/tong)}%</b>)`:''} · <b>${ds.length}</b> nhà cung cấp</div>
+    ${ds.length?`<div class="bang-cuon"><table class="bang"><thead><tr><th>Nhà cung cấp</th><th style="text-align:right">Lần</th><th style="text-align:right">Đúng đủ</th><th>Ô phải sửa / không đọc được</th><th>Gần nhất</th></tr></thead><tbody>
+      ${ds.map(x=>{ const o=Object.entries(x.o||{}).sort((a,b)=>b[1]-a[1]); return `<tr><td><b>${esc(x.ten||'—')}</b><div>MST ${esc(x.mst)}</div></td><td style="text-align:right">${+x.lan||0}</td><td style="text-align:right">${+x.dung||0}</td>
+        <td>${o.length?o.map(([k,n])=>`<span class="${n*2>=(+x.lan||1)?'chu-do':''}">${esc(ten[k]||k)} ${n}</span>`).join(' · '):'✅ không ô nào'}</td><td>${x.cuoi?gioVN(x.cuoi):''}${x.u?`<div>${esc(tenNg(x.u))}</div>`:''}</td></tr>`; }).join('')}</tbody></table></div>`:'<div>Chưa có hoá đơn PDF nào được xác nhận.</div>'}</div>
+    <div class="chan"><button class="nut" onclick="dongHop()">Đóng</button></div>`,'min(860px,96vw)'); }
 const xnHDLap = i => { docLapTT(); moXacNhanHD(LT,i,()=>{ if($('#lt-nd')) docLapTT(); veLapTT(); }); };
 const xnHDBS = (id,i) => { const d=DN(id); moXacNhanHD(d,i,()=>lamMoiTT(id)); };
 /* ai được kiểm & xác nhận hoá đơn của đề nghị: người lập, người đang tới lượt ký, kế toán chi – như quyền bổ sung hoá đơn */
@@ -375,7 +392,8 @@ function moCaiTT(){ const v=x=>x==null?'':so(x), oTT=(o,k,dis)=>`<input id="tt-$
     <label class="nhan-o" style="margin-top:12px">Hạn hoàn ứng sau khi chi tạm ứng (ngày)</label><input id="tt-hu" class="o-nhap" inputmode="numeric" value="${hanHU()}">
     <label class="nhan-o" style="margin-top:12px">Hoá đơn PDF (app đọc thử, người lập kiểm)</label>
     <label class="hang" style="gap:6px"><input type="checkbox" id="tt-hdtich" ${cfgHD().tich?'checked':''}> Bắt buộc tích “Tôi đã đối chiếu từng ô với hoá đơn” mới xác nhận được</label>
-    <label class="hang" style="gap:6px"><input type="checkbox" id="tt-hddien" ${cfgHD().tuDien?'checked':''}> Tự điền Số tiền / Người nhận tiền của đề nghị từ hoá đơn (khi còn trống)</label></div>
+    <label class="hang" style="gap:6px"><input type="checkbox" id="tt-hddien" ${cfgHD().tuDien?'checked':''}> Tự điền Số tiền / Người nhận tiền của đề nghị từ hoá đơn (khi còn trống)</label>
+    <button class="nut" style="margin-top:8px" onclick="moTKHD()">📊 Thống kê đọc hoá đơn PDF (${Object.keys(S.tkHD||{}).length} nhà cung cấp)</button></div>
     <div class="chan"><button class="nut" onclick="dongHop()">Huỷ</button><button class="nut chinh" onclick="luuCaiTT()">Lưu</button></div>`,'min(640px,96vw)'); }
 function luuCaiTT(){ const n=parseInt($('#tt-hu').value,10); if(!(n>0)){ toast('Nhập hạn hoàn ứng hợp lệ'); return; } const doc=id=>{ const e=$(id); if(!e||e.disabled) return null; const s=e.value.trim(); if(!s) return null; const x=docSo(s); return x>=0?x:NaN; }, ghi=[];
   for(const o of dvCaiTT()){ const c1=doc('#tt-cap1-'+o.id), tc=doc('#tt-tct-'+o.id); if(Number.isNaN(c1)||Number.isNaN(tc)){ toast('Số tiền không hợp lệ ở '+o.name); return; }
