@@ -389,6 +389,7 @@ const sauLoaiDX = () => { if(!S.loaiDX||!S.loaiDX.length) S.loaiDX=JSON.parse(JS
 const quanLyLoaiDX = () => laQuanTri(toi()) || coQuyen(toi(),'taiKhoan');
 function trangLoaiDX(){ const qt=quanLyLoaiDX(), ds=loaiDXds();
   return theVaiDV(qt)+`<div class="the"><div class="dau-the"><h2>📝 Loại đề xuất</h2><div class="phai">${qt?`<button class="nut chinh" onclick="moSuaLoaiDX()">＋ Thêm loại</button>`:''}</div></div>
+    <div class="ghi-chu" style="margin-bottom:8px">👉 <b>Đổi người duyệt theo từng đơn vị</b> (cả bảng mọi loại, đổi một cấp cho mọi loại): <a href="#luongvb" onclick="if(UI.lvb) UI.lvb.mang='dx'; else UI.lvbMangMo='dx'">📐 Luồng văn bản → Đề xuất</a>.</div>
     <div class="ghi-chu" style="margin-bottom:8px">Mỗi loại có <b>trường riêng</b>, <b>người duyệt mặc định</b> (theo vai – tự tìm đúng người theo phòng / đơn vị của người đề xuất; đơn vị không có phòng HC-NS thì giám đốc đơn vị duyệt thay, vai khác không có thì bỏ qua bước) và <b>người thực hiện</b> sau khi duyệt. Luồng cố định theo vị trí – người đề xuất không tự đổi được, chỉ thêm người theo dõi.${qt?'':' <b>Chỉ quản trị sửa được.</b>'}</div>
     ${NHOM_DX.concat([...new Set(ds.map(l=>l.nhom))].filter(n=>!NHOM_DX.includes(n))).map(n=>{ const a=ds.filter(l=>l.nhom===n), b=LK_DX.filter(l=>l.nhom===n); return a.length||b.length?`<div class="nhom-viec">${esc(n)}</div>
       ${b.map(l=>`<div class="dong-viec"><span>${l.ic}</span><div class="ten"><div class="t">${esc(l.ten)}</div><div class="phu">Phân hệ riêng – quy trình ký cố định</div></div></div>`).join('')}

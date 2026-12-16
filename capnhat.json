@@ -117,6 +117,24 @@
  },
  "ban": [
   {
+   "ban": 292,
+   "ngay": "16/12/2026",
+   "tom": "Luồng duyệt đề xuất theo đơn vị: một bảng xem và sửa mọi loại, đổi một cấp duyệt cho mọi loại một lần; Công ty cũng đặt được luồng riêng.",
+   "muc": [
+    {
+     "l": "📐 Luồng duyệt đề xuất theo đơn vị",
+     "k": "dx",
+     "t": "Quản trị → 📐 Luồng văn bản → chọn đơn vị → thẻ 📝 Đề xuất: bảng mọi loại đề xuất với các cấp duyệt và người cụ thể; bấm ✏️ Sửa từng loại hoặc dùng “🔁 Đổi một cấp duyệt cho mọi loại” (VD ở Công ty thay Giám đốc đơn vị bằng Phó TGĐ phụ trách), rồi 💾 Lưu. Trước đây sổ Công ty lưu luồng đề xuất riêng bị mất – đã sửa. Tab Loại đề xuất có đường dẫn sang đây. Đề xuất đã gửi giữ luồng cũ.",
+     "anh": {
+      "dx": "Đơn vị tự chỉnh người duyệt đề xuất trên một bảng",
+      "qt": "Công ty đặt được luồng đề xuất riêng"
+     },
+     "dl": "luongVB[sổ].dx (đã có từ bản 140) – nay sổ PT cũng lưu.",
+     "kt": "Luồng văn bản → Công ty → Đề xuất → Đổi Giám đốc đơn vị thành Phó TGĐ phụ trách → Lưu ⇒ tạo đề xuất Đi công tác ở Công ty: bước 2 là Phó TGĐ đã chọn ở bảng Người đảm nhận."
+    }
+   ]
+  },
+  {
    "ban": 291,
    "ngay": "16/12/2026",
    "tom": "Chat: tin gửi ngay sau dòng “… đã thu hồi một tin nhắn” không còn mất ảnh đại diện và tên người gửi.",

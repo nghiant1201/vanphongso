@@ -70,6 +70,8 @@ const LUAT = [
   { ban: 238, noi: 'Chặn báo xong khi còn việc con – chỉnh được ở cấu hình', tep: 'app.js', ham: 'chanViecConMo', phai: [/cauHinhQT/] },
   { ban: 280, noi: 'Màn bị lỗi khi vẽ không làm treo app: vẫn vẽ menu + thanh dưới, báo lỗi + Tải lại, ghi nhật ký lỗi', tep: 'app.js', ham: 've', phai: [/try\{ veGocApp\(\); \}catch\(e\)/, /veLoiTrang\(e\)/] },
   { ban: 283, noi: 'Lỗi app gửi về máy chủ (POST /api/loi), Quản trị hệ thống xem lỗi mọi máy', tep: 'app.js', phai: [/apiDB\('\/api\/loi'/, /function moLoiMayChuApp/] },
+  { ban: 292, noi: 'Luồng văn bản → Đề xuất: Công ty (PT) lưu được luồng đề xuất riêng (không xoá n.dx khi so===PT)', tep: 'luongvb.js', phai: [/if\(so==='PT'\|\|so==='_mau'\)\{ delete n\.ttrKy; \} if\(so==='_mau'\) delete n\.dx;/] },
+  { ban: 292, noi: 'Bảng mọi loại đề xuất của đơn vị + Đổi một cấp duyệt cho mọi loại', tep: 'luongvb.js', phai: [/function bangDXLVB\(so,n,sua\)/, /function doiHetDXLVB\(tu,thanh\)/, /return bangDXLVB\(so,n,sua\)\+/] },
   { ban: 291, noi: 'Tin sau dòng thu hồi / thẻ chỉ đạo của cùng người không bị gộp – vẫn hiện ảnh đại diện + tên', tep: 'chat.js', phai: [/const lienTiep=truoc&&truoc\.u===m\.u&&!m\.chidao&&!truoc\.he&&!truoc\.chidao&&/] },
   { ban: 290, noi: 'Thông báo hệ thống dùng chung 1 tag – cái mới thay cái cũ, khung thông báo Windows không xếp chồng thành số ảo', tep: 'sw.js', phai: [/const tag = 'vps'/], cam: [/JSON\.stringify\(d\.di\)\.slice/] },
 ];
