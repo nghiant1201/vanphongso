@@ -3,7 +3,7 @@ let KEY = 'vanphongso_banmau';   // bản máy chủ: dongbo.js đổi thành kh
 /* PB_APP = số phiên bản app (khớp tên bộ nhớ đệm trong sw.js: vps-banmau-<PB_APP>). Cập nhật app KHÔNG xoá dữ liệu đang thử:
    chỉ tạo dữ liệu mẫu khi máy CHƯA có dữ liệu; phần mới thêm bằng các bước bổ sung trong taiDuLieu();
    trước mỗi lần lên bản mới, giữ 1 bản dữ liệu cũ ở KEY+'_truoc_capnhat' để khôi phục nếu cần. */
-const PB_APP = 267, PB_DL = 8;
+const PB_APP = 268, PB_DL = 8;
 /* bản 56: lời chào theo giới tính — u.gt (nam / nu) ghi ở Sửa tài khoản; người mẫu có sẵn bảng dưới */
 const GT_MAU = {u1:'nam',u2:'nu',u3:'nam',u4:'nam',u5:'nu',u6:'nam',u7:'nu',u8:'nam',u9:'nu',u10:'nam',u11:'nam',u12:'nu',u13:'nam',u14:'nu',u15:'nam',u16:'nu',u17:'nam',u18:'nu',u19:'nam',u20:'nu',
                  u21:'nu',u22:'nu',u23:'nam',u24:'nam',u25:'nu',u26:'nu',u27:'nu',u28:'nu'};
@@ -434,6 +434,15 @@ const baoConMoViecId = id => baoConMoViec(S.tasks.find(x=>x.id===id),conMoViec(i
 function theQuyTacViec(){ const sua=laQTHT(toi()), bat=chanViecConMo();
   return `<div class="the"><h2>⚙️ Quy tắc giao việc</h2><label class="hang" style="align-items:flex-start;gap:8px"><input type="checkbox" ${bat?'checked':''} ${sua?'':'disabled'} onchange="doiChanViecConMo(this.checked)" style="margin-top:4px">
     <span><b>Chặn báo xong khi còn việc con chưa xong</b><br>Bật: việc cha không chuyển được sang Chờ duyệt / Xong khi còn việc con đang mở. Tắt: chỉ hỏi lại.</span></label>${sua?'':'<div class="ghi-chu">Chỉ Quản trị hệ thống chỉnh được.</div>'}</div>`; }
+/* bản 268: ⚙️ Quy tắc chat – số giờ người gửi được thu hồi tin (S.cauHinhQT.gioThuHoiTin) */
+function theQuyTacChat(){ const sua=laQTHT(toi()), g=gioThuHoiTin();
+  return `<div class="the"><h2>⚙️ Quy tắc chat</h2><label class="hang" style="gap:8px;flex-wrap:wrap"><b>Thu hồi tin nhắn trong</b>
+    <input type="number" id="qt-gio-th" min="0" max="8760" step="1" value="${g}" ${sua?'':'disabled'} style="width:90px"> <b>giờ</b> kể từ lúc gửi
+    ${sua?`<button class="nut chinh" onclick="doiGioThuHoi($('#qt-gio-th').value)">💾 Lưu</button>`:''}</label>
+    <div>Quá mốc này người gửi không thu hồi được nữa (máy chủ cũng chặn). Nhập <b>0</b> = không cho thu hồi. Tin chỉ đạo thu hồi trong thẻ chỉ đạo, không theo mốc này.</div>${sua?'':'<div class="ghi-chu">Chỉ Quản trị hệ thống chỉnh được.</div>'}</div>`; }
+function doiGioThuHoi(v){ if(!laQTHT(toi())){ toast('Chỉ Quản trị hệ thống chỉnh được'); return; } const g=Math.floor(Number(v));
+  if(!Number.isFinite(g)||g<0||g>8760){ toast('Nhập số giờ từ 0 đến 8760'); return; }
+  S.cauHinhQT=Object.assign({},S.cauHinhQT||{},{gioThuHoiTin:g}); ghiNK(`Quy tắc chat: thu hồi tin nhắn trong ${g} giờ`); luu(); ve(); toast('Đã lưu'); }
 function doiChanViecConMo(v){ if(!laQTHT(toi())){ toast('Chỉ Quản trị hệ thống chỉnh được'); return; } S.cauHinhQT=Object.assign({},S.cauHinhQT||{},{chanViecConMo:!!v});
   ghiNK(`Quy tắc giao việc: ${v?'bật':'tắt'} chặn báo xong khi còn việc con chưa xong`); luu(); ve(); toast('Đã lưu'); }
 function datTrangThai(id, st){ const t=S.tasks.find(x=>x.id===id); if(!t) return;
@@ -983,7 +992,7 @@ function cayHtml(id, onClickFn, sel, hienNguoi, dem){ const o=O(id); const cs=co
 
 /* ---------- TRANG: Công văn (sắp có) ---------- */
 function trangQuanTri(){ const qt=coQuyen(toi(),'saoLuu');
-  return theDangNhap() + theQuyTacViec() + `<div class="luoi luoi-2"><div class="luoi">
+  return theDangNhap() + theQuyTacViec() + theQuyTacChat() + `<div class="luoi luoi-2"><div class="luoi">
   <div class="the"><div class="dau-the"><h2>Sao lưu & khôi phục</h2><div class="phai"><button class="nut chinh" ${qt?'':'disabled'} onclick="saoLuuNgay()">Sao lưu ngay</button></div></div>
     <div class="ghi-chu" style="margin-bottom:8px">Tự sao lưu <b>23:00 mỗi đêm</b>, giữ <b>30 bản</b> gần nhất, có bản sao đẩy lên OneDrive / Google Drive của công ty.</div>
     <table class="bang"><tr><th>Bản sao lưu</th><th>Dung lượng</th><th></th></tr>${S.saoluu.map(b=>`<tr><td>${esc(b.ten)}</td><td>${b.co}</td><td><button class="nut nho" ${qt?'':'disabled'} onclick="hoi('Khôi phục về ${esc(b.ten)}? Dữ liệu hiện tại sẽ được sao lưu trước.',()=>toast('Bản thật: tự sao lưu hiện trạng rồi khôi phục'))">Khôi phục</button></td></tr>`).join('')}</table></div>

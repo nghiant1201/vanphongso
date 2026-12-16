@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 268,
+   "ngay": "16/12/2026",
+   "tom": "Số giờ được thu hồi tin nhắn chat do Quản trị hệ thống chỉnh (mặc định 24 giờ); máy chủ chặn thu hồi quá hạn.",
+   "muc": [
+    {
+     "l": "⚙️ Quy tắc chat",
+     "k": "chat",
+     "t": "Quản trị hệ thống → Hệ thống → ⚙️ Quy tắc chat: nhập số giờ người gửi được thu hồi tin (0 = không cho thu hồi). Quá mốc thì nút ↩ Thu hồi ẩn và máy chủ từ chối.",
+     "anh": {
+      "chat": "Mốc thu hồi tin theo cấu hình, không còn cố định 24 giờ"
+     },
+     "dl": "S.cauHinhQT.gioThuHoiTin (mặc định 24).",
+     "kt": "Đặt 2 giờ ⇒ tin gửi 3 giờ trước không còn nút Thu hồi."
+    }
+   ]
+  },
+  {
    "ban": 267,
    "ngay": "16/12/2026",
    "tom": "Công văn đưa vào chat / gửi phản hồi chỉ kèm đúng bản đã ký (đã cấp số), không kèm bản dự thảo.",

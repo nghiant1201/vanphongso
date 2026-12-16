@@ -349,9 +349,12 @@ function taiTinCuCT(box,ch){ if(typeof taiTinCuDB!=='function'||typeof DB==='und
 function nhayTin(id){ UI.chatNhay=id; ve(); }
 /* bản 169 (anh 11/12/2026: "trong tin nhắn có thể thu hồi tin đã nhắn không"): người gửi thu hồi tin của mình trong 24 giờ.
    Tin đổi thành dòng "… đã thu hồi một tin nhắn" ở mọi máy (bỏ chữ, tệp, @nhắc, ghim). Tin chỉ đạo dùng 🗑 Thu hồi trong thẻ chỉ đạo (thuHoiCD). */
-const GIO_THU_HOI_TIN=24;
-const thuHoiDuocTin = m => !!m&&!m.he&&!m.chidao&&m.u===S.me&&(Date.now()-new Date(m.at))<GIO_THU_HOI_TIN*3600000;
-function thuHoiTin(id){ const m=S.msgs.find(x=>x.id===id); if(!thuHoiDuocTin(m)){ toast(`Chỉ thu hồi được tin của mình trong ${GIO_THU_HOI_TIN} giờ`); return; }
+/* bản 268 (anh 16/12/2026 "Đồng ý"): số giờ được thu hồi chỉnh ở Quản trị → Hệ thống → ⚙️ Quy tắc chat (S.cauHinhQT.gioThuHoiTin, mặc định 24;
+   0 = không cho thu hồi). Máy chủ chặn đúng mốc này (ẩn nút ≠ bảo mật). */
+const GIO_THU_HOI_MD=24;
+const gioThuHoiTin = () => { const g=Number((S.cauHinhQT||{}).gioThuHoiTin); return Number.isFinite(g)&&g>=0?g:GIO_THU_HOI_MD; };
+const thuHoiDuocTin = m => !!m&&!m.he&&!m.chidao&&m.u===S.me&&(Date.now()-new Date(m.at))<gioThuHoiTin()*3600000;
+function thuHoiTin(id){ const m=S.msgs.find(x=>x.id===id); if(!thuHoiDuocTin(m)){ toast(gioThuHoiTin()?`Chỉ thu hồi được tin của mình trong ${gioThuHoiTin()} giờ`:'Hệ thống đang tắt thu hồi tin nhắn'); return; }
   hoi('Thu hồi tin nhắn này? Mọi người trong cuộc trò chuyện sẽ không còn thấy nội dung và tệp đính kèm.',()=>{
     const kho=(m.files||[]).map(f=>f.kho).filter(Boolean); if(kho.length) m.thuHoiKho=kho;   /* bản 170: máy khác biết tệp nào phải xoá bản lưu tạm */
     Object.assign(m,{he:true, t:`${toi().name} đã thu hồi một tin nhắn`, files:[], tag:[], pin:false, reply:null, thuHoi:new Date().toISOString()});
