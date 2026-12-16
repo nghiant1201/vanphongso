@@ -3,7 +3,7 @@ let KEY = 'vanphongso_banmau';   // bản máy chủ: dongbo.js đổi thành kh
 /* PB_APP = số phiên bản app (khớp tên bộ nhớ đệm trong sw.js: vps-banmau-<PB_APP>). Cập nhật app KHÔNG xoá dữ liệu đang thử:
    chỉ tạo dữ liệu mẫu khi máy CHƯA có dữ liệu; phần mới thêm bằng các bước bổ sung trong taiDuLieu();
    trước mỗi lần lên bản mới, giữ 1 bản dữ liệu cũ ở KEY+'_truoc_capnhat' để khôi phục nếu cần. */
-const PB_APP = 287, PB_DL = 8;
+const PB_APP = 288, PB_DL = 8;
 /* bản 56: lời chào theo giới tính — u.gt (nam / nu) ghi ở Sửa tài khoản; người mẫu có sẵn bảng dưới */
 const GT_MAU = {u1:'nam',u2:'nu',u3:'nam',u4:'nam',u5:'nu',u6:'nam',u7:'nu',u8:'nam',u9:'nu',u10:'nam',u11:'nam',u12:'nu',u13:'nam',u14:'nu',u15:'nam',u16:'nu',u17:'nam',u18:'nu',u19:'nam',u20:'nu',
                  u21:'nu',u22:'nu',u23:'nam',u24:'nam',u25:'nu',u26:'nu',u27:'nu',u28:'nu'};
@@ -167,8 +167,16 @@ function tenNgan(o){ if(!o) return ''; if(o.loai==='Phòng'){ const cha=O(o.pare
 function viTat(o){ return o.vt || ({'XNTL':'XN Thắng Lợi','NS':'Nhôm sắt','DBD':'Đá Bình Định','CQ':'Cơ quan Cty'})[o.id] || o.name; }
 function toast(t){ const d=document.createElement('div'); d.className='toast'; d.textContent=t; document.body.appendChild(d); setTimeout(()=>d.remove(),2200); }
 function chuCai(n){ const p=n.split(' '); return (p[p.length-1][0]||'').toUpperCase(); }
+/* bản 288 (anh 16/12/2026, video điện thoại: "chuyển qua chuyển lại bị treo"): ảnh đại diện / ảnh trong chat lưu dạng data:base64
+   (~18 KB/ảnh) ⇒ trang Chat mỗi lần vẽ nhúng ~800 KB chuỗi ảnh, điện thoại phải giải mã lại hết. anhNhe() đổi data:image MỘT lần
+   sang blob: (URL ngắn, trình duyệt giữ ảnh đã giải mã) rồi dùng lại; chỉ dùng để HIỂN THỊ, dữ liệu gốc không đổi. */
+const ANH_NHE = new Map();
+function anhNhe(url){ url=String(url||''); if(!url.startsWith('data:image/')||url.length<2048) return urlAnToan(url);
+  const c=ANH_NHE.get(url); if(c) return c; const a=urlAnToan(url); if(!a||!/;base64,/.test(a)) return a;
+  try{ const i=a.indexOf(','), bin=atob(a.slice(i+1)), b=new Uint8Array(bin.length); for(let k=0;k<bin.length;k++) b[k]=bin.charCodeAt(k);
+    const o=URL.createObjectURL(new Blob([b],{type:a.slice(5,a.indexOf(';'))})); if(ANH_NHE.size>400) ANH_NHE.clear(); ANH_NHE.set(url,o); return o; }catch(e){ return a; } }
 function anh(u,size=26){ const mau='#0b6e99'; u=u||{name:'?'};
-  const a=u&&urlAnToan(u.anhDD); if(a) return `<img class="anh-dd" src="${a}" alt="" title="${esc(u.name)}" style="width:${size}px;height:${size}px">`;   /* bản 86: ảnh khuôn mặt */
+  const a=u&&anhNhe(u.anhDD); if(a) return `<img class="anh-dd" src="${a}" alt="" title="${esc(u.name)}" style="width:${size}px;height:${size}px">`;   /* bản 86: ảnh khuôn mặt */
   return `<span title="${esc(u.name)}" style="display:inline-grid;place-items:center;width:${size}px;height:${size}px;border-radius:50%;background:${mau};color:#fff;font-weight:700;font-size:${Math.round(size*.45)}px;flex:none">${chuCai(u.name)}</span>`; }
 
 /* ---------- hộp thoại / ngăn kéo ---------- */

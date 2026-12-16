@@ -117,6 +117,24 @@
  },
  "ban": [
   {
+   "ban": 288,
+   "ngay": "16/12/2026",
+   "tom": "Điện thoại chuyển trang nhanh hơn: ảnh đại diện và ảnh trong chat chỉ giải mã một lần rồi dùng lại (trang Chat nhẹ từ ~840 KB xuống ~60 KB mỗi lần vẽ).",
+   "muc": [
+    {
+     "l": "⚡ Chuyển trang mượt hơn trên điện thoại",
+     "k": "giaodien",
+     "t": "Trước đây mỗi lần chuyển Hôm nay / Chat / Việc / Văn bản, trang Chat nhúng lại toàn bộ ảnh đại diện và ảnh trong tin dạng chuỗi (~840 KB) nên điện thoại phải giải mã lại – có lúc khựng 0,5–0,7 giây. Nay ảnh đổi sang dạng tham chiếu một lần, các lần sau dùng lại ngay.",
+     "anh": {
+      "chat": "Trang Chat nhẹ hơn ~13 lần",
+      "giaodien": "Chuyển tab dưới cùng mượt hơn"
+     },
+     "dl": "Không đổi dữ liệu (chỉ cách hiển thị ảnh).",
+     "kt": "Điện thoại: bấm qua lại Hôm nay – Chat – Việc – Văn bản liên tục ⇒ không khựng; ảnh đại diện, ảnh trong tin vẫn hiện và bấm mở xem được."
+    }
+   ]
+  },
+  {
    "ban": 287,
    "ngay": "16/12/2026",
    "tom": "Quản trị hệ thống: người không có quyền bấm vào thấy thông báo “Bạn không có quyền quản trị hệ thống”, không còn màn lỗi.",

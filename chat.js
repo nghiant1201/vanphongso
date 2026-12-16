@@ -77,6 +77,7 @@ function ghimKenh(ch){ const g=S.ghim[S.me]=S.ghim[S.me]||[]; const i=g.indexOf(
 /* ---------- Trang chat ---------- */
 function trangChat(){
   const ks=kenhCuaToi(); if(!UI.chatKenh || !thayKenh(UI.chatKenh)) UI.chatKenh = (S.ghim[S.me]||[]).find(c=>thayKenh(c)) || 'k:'+toi().org;
+  docKenhCT(UI.chatKenh);   /* bản 288: trước khi vẽ danh sách ⇒ số chưa đọc của kênh đang mở = 0 */
   const ch=UI.chatKenh, ghim=(S.ghim[S.me]||[]).filter(c=>thayKenh(c));
   const badge=c=>{ const n=soChuaDoc(c), q=chiDaoQuaHan(c); return `${nhacToi(c)?'<span class="nhan do" title="Có người nhắc tới bạn">@</span>':''}${q?`<span class="nhan do" title="Chỉ đạo quá hạn">${q}</span>`:''}${n?`<span class="nhan so-moi" title="Tin chưa đọc">${n}</span>`:''}`; };
   const muc=(c,ic,ten)=>`<div class="nut-cay ${c===ch?'on':''} ${soChuaDoc(c)?'co-moi':''}" onclick="moKenh('${c}')"><span class="mui">${ic}</span><span class="ten-cay">${esc(ten)}</span>${badge(c)}</div>`;
@@ -209,7 +210,7 @@ function noiDungTin(m){ let h=esc(m.t).replace(/https?:\/\/[^\s<]+/g,u=>`<a href
 const coTep = n => n<1024 ? n+' B' : n<1048576 ? Math.round(n/1024)+' KB' : (n/1048576).toFixed(1).replace('.',',')+' MB';
 function bieuTuongTep(f){ const e=(f.ten.split('.').pop()||'').toLowerCase(); if(f.loai&&f.loai.startsWith('image/')) return '🖼️'; return {pdf:'📕',xlsx:'📊',xls:'📊',csv:'📊',docx:'📝',doc:'📝',pptx:'📽️',zip:'🗜️',rar:'🗜️'}[e]||'📄'; }
 function tepHtml(f){ if(typeof anTepBM==='function'&&anTepBM(f)) return tepBMHtml(f);   /* bản 151: tệp bảo mật cao – không vẽ ảnh thu nhỏ */
-  if(f.loai&&f.loai.startsWith('image/')&&f.url) return `<img class="anh-tin" src="${urlAnToan(f.url)}" alt="${esc(f.ten)}" onclick="${f.kho?`moTep('${f.kho}')`:'xemTep(this.src)'}">`;
+  if(f.loai&&f.loai.startsWith('image/')&&f.url) return `<img class="anh-tin" src="${anhNhe(f.url)}" alt="${esc(f.ten)}" onclick="${f.kho?`moTep('${f.kho}')`:'xemTep(this.src)'}">`;
   return `<div class="the-tep" onclick="${nhanTep(f)}"><span class="tt">${bieuTuongTep(f)}</span><div style="min-width:0"><b>${esc(f.ten)}</b><div>${coTep(f.co||0)} · bấm để mở</div></div></div>`; }
 function xemTep(url){ hopNho(`<img src="${urlAnToan(url)}" style="display:block;max-width:100%;max-height:calc(75vh / var(--cz,1));margin:0 auto;border-radius:8px"><div class="hang phai-hang"><button class="nut to" onclick="dongHopNho()">Đóng</button></div>`); }
 /* gửi tệp: nội dung cất vào kho tệp (kho.js); ảnh nhỏ giữ thêm bản xem nhanh */
@@ -317,8 +318,11 @@ function nhoViTriDS(){ const b=$('.chat-ben'); if(!b||!b.offsetParent) return; c
   UI.dsTop={ben:b.scrollTop, trang:(document.scrollingElement||document.documentElement).scrollTop, than:document.body.scrollTop, nd:n?n.scrollTop:0}; }
 function traViTriDS(){ const b=$('.chat-ben'); if(!b||!b.offsetParent||!UI.dsTop) return; const v=UI.dsTop, n=$('#noidung');
   b.scrollTop=v.ben; (document.scrollingElement||document.documentElement).scrollTop=v.trang; document.body.scrollTop=v.than||0; if(n) n.scrollTop=v.nd; }
-function sauKhiVeChat(){ const ch=UI.chatKenh; traNhapCT(); if(innerWidth<=700 && UI.chatXem!=='tin') return; docTBTheo(x=>x.k==='chat'&&x.ch===ch); (S.daDoc[S.me]=S.daDoc[S.me]||{})[ch]=new Date().toISOString();
-  S.msgs.forEach(m=>{ if(m.ch===ch&&m.u!==S.me&&thayTin(m)&&!m.seen.includes(S.me)) m.seen.push(S.me); }); luu();
+/* bản 288 (anh 16/12/2026 "khi chọn vào thì ko mất thông báo 2 tin này, nên làm giống zalo"): đánh dấu đã đọc TRƯỚC khi vẽ danh sách kênh
+   (trangChat gọi đầu tiên) ⇒ bấm vào nhóm là số đỏ ở dòng nhóm + tiêu đề nhóm mất ngay; tin mới tới khi đang mở cũng không hiện số. */
+function docKenhCT(ch){ if(!ch||(innerWidth<=700 && UI.chatXem!=='tin')||!thayKenh(ch)) return; docTBTheo(x=>x.k==='chat'&&x.ch===ch); (S.daDoc[S.me]=S.daDoc[S.me]||{})[ch]=new Date().toISOString();
+  S.msgs.forEach(m=>{ if(m.ch===ch&&m.u!==S.me&&thayTin(m)&&!m.seen.includes(S.me)) m.seen.push(S.me); }); luu(); }
+function sauKhiVeChat(){ const ch=UI.chatKenh; traNhapCT(); if(innerWidth<=700 && UI.chatXem!=='tin') return; docKenhCT(ch);
   $('#menu').innerHTML=veMenu('chat');
   const box=$('#chat-tin'); if(!box) return; ganCuonCT(box,ch);
   if(UI.chatNhay){ const el=$('#tin-'+UI.chatNhay); if(el){ el.scrollIntoView({block:'center'}); setTimeout(()=>{ UI.chatNhay=null; el.classList.remove('nhay'); },2500); return; } }
@@ -712,7 +716,7 @@ function thanKho(ch,d){ const q=(UI.khoTim||'').trim(), t=UI.chatKho, nguoi=m=>`
     const kq=d.ds.filter(m=>!m.he&&(!UI.khoAi||m.u===UI.khoAi)&&khopTim((m.t||'')+' '+(m.files||[]).map(f=>f.ten).join(' '),q)).reverse();
     return `<div class="kho-dem">${kq.length} tin khớp</div>`+(kq.map(m=>`<div class="kho-tin" onclick="denTin('${m.id}')">${anh(U(m.u),28)}<div class="ten"><div class="phu"><b>${nguoi(m)}</b> · ${gioVN(m.at)}</div><div>${m.t?toDam(m.t.slice(0,160),q):(m.files||[]).map(f=>'📎 '+toDam(f.ten,q)).join(' ')}</div></div></div>`).join('')||'<div class="kho-trong">Không tìm thấy tin nào.</div>'); }
   if(t==='anh'){ const ds=d.anh.filter(x=>khopTim(x.f.ten,q)); if(!ds.length) return '<div class="kho-trong">Chưa có ảnh nào trong hội thoại này.</div>';
-    return `<div class="kho-luoi">${ds.map(x=>`<div class="kho-anh" title="${esc(x.f.ten)} – ${nguoi(x.m)}, ${ngay(x.m)}" onclick="${nhanTep(x.f)}">${x.f.url?`<img src="${urlAnToan(x.f.url)}" alt="">`:'<span>🖼️</span>'}</div>`).join('')}</div>`; }
+    return `<div class="kho-luoi">${ds.map(x=>`<div class="kho-anh" title="${esc(x.f.ten)} – ${nguoi(x.m)}, ${ngay(x.m)}" onclick="${nhanTep(x.f)}">${x.f.url?`<img src="${anhNhe(x.f.url)}" alt="">`:'<span>🖼️</span>'}</div>`).join('')}</div>`; }
   if(t==='link'){ const ds=d.link.filter(x=>khopTim(x.u+' '+(x.m.t||''),q)); if(!ds.length) return '<div class="kho-trong">Chưa có liên kết nào.</div>';
     return ds.map(x=>{ let mien=''; try{ mien=new URL(x.u).hostname; }catch(e){} return `<a class="kho-link" href="${esc(linkAnToan(x.u))}" target="_blank" rel="noopener"><span class="ic-tep">🔗</span><div class="ten"><b>${esc(mien)}</b><div class="mot-dong">${esc(x.u)}</div><div class="phu">gửi bởi ${nguoi(x.m)} · ${ngay(x.m)}</div></div></a>`; }).join(''); }
   const ds=d.file.filter(x=>khopTim(x.f.ten+' '+tenNg(x.m.u),q)); if(!ds.length) return '<div class="kho-trong">'+(q?'Không có tệp khớp.':'Chưa có tệp nào trong hội thoại này.')+'</div>';
