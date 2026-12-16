@@ -3,7 +3,7 @@ let KEY = 'vanphongso_banmau';   // bản máy chủ: dongbo.js đổi thành kh
 /* PB_APP = số phiên bản app (khớp tên bộ nhớ đệm trong sw.js: vps-banmau-<PB_APP>). Cập nhật app KHÔNG xoá dữ liệu đang thử:
    chỉ tạo dữ liệu mẫu khi máy CHƯA có dữ liệu; phần mới thêm bằng các bước bổ sung trong taiDuLieu();
    trước mỗi lần lên bản mới, giữ 1 bản dữ liệu cũ ở KEY+'_truoc_capnhat' để khôi phục nếu cần. */
-const PB_APP = 293, PB_DL = 8;
+const PB_APP = 294, PB_DL = 8;
 /* bản 56: lời chào theo giới tính — u.gt (nam / nu) ghi ở Sửa tài khoản; người mẫu có sẵn bảng dưới */
 const GT_MAU = {u1:'nam',u2:'nu',u3:'nam',u4:'nam',u5:'nu',u6:'nam',u7:'nu',u8:'nam',u9:'nu',u10:'nam',u11:'nam',u12:'nu',u13:'nam',u14:'nu',u15:'nam',u16:'nu',u17:'nam',u18:'nu',u19:'nam',u20:'nu',
                  u21:'nu',u22:'nu',u23:'nam',u24:'nam',u25:'nu',u26:'nu',u27:'nu',u28:'nu'};
@@ -1073,7 +1073,7 @@ function cayHtml(id, onClickFn, sel, hienNguoi, dem){ const o=O(id); const cs=co
 const duocQTHeThong = (u=toi()) => !!u && (laQuanTri(u) || coQuyen(u,'taiKhoan') || coQuyen(u,'saoLuu'));
 function tabQTDuoc(u=toi()){ const r=[];
   if(typeof quanLyDuocTK==='function'&&quanLyDuocTK(u)||coQuyen(u,'toChuc')) r.push('taikhoan');
-  if(typeof soSuaLVB==='function'&&(soSuaLVB(u.id).length||xemHetLVB(u.id))) r.push('luongvb','loaidx');   /* bản 293: luồng đề xuất theo đơn vị ở Loại đề xuất */
+  if(typeof soSuaLVB==='function'&&(soSuaLVB(u.id).length||xemHetLVB(u.id))) r.push('luongvb');
   return QT_TAB.filter(x=>r.includes(x[0])); }
 function khongQuyenQT(){ const ds=tabQTDuoc();
   return `<div class="the" style="max-width:720px"><h2 style="margin-top:0">🔒 Bạn không có quyền quản trị hệ thống</h2>

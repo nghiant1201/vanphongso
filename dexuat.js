@@ -114,7 +114,7 @@ function nguoiVaiDX(vai,d){ const dv=d.dv, o=O(d.org);
   if(vai==='tp') return o&&o.loai==='Phòng'&&o.head ? o.head : quanLyCua(d.nguoiTao);   /* bản 96 (UAT anh Vũ): người ở phân xưởng / tổ ⇒ cấp trên trực tiếp, không bỏ bước */
   if(vai==='hcns') return phongTenDX(dv,/hành chính|nhân sự|tổ chức/i) || (dv==='PT'&&O('CQ-HCNS')?O('CQ-HCNS').head:null);
   if(vai==='kt') return ketoanTruong(dv);
-  if(vai==='gd') return O(dv)?O(dv).head:null;
+  if(vai==='gd'){ const kc=typeof kyHopLe==='function'?kyHopLe('dx',d):null; return kc || (O(dv)?O(dv).head:null); }   /* bản 294: người lập chọn trong Ban giám đốc */
   if(vai==='cntt') return O('CQ-CNTT')?O('CQ-CNTT').head:null;
   if(vai==='tgd') return banTGD(dv);
   if(vai==='tong') return O('PT')?O('PT').head:null;
@@ -125,8 +125,10 @@ function luongMacDinhDX(d){ const r=[], l=LDX(d.loai), bl=buocLuongDX(l,d.dv);
   bl.forEach(v=>{ let u=nguoiVaiDX(v,d), vai=v, thay=null;
     if(!u&&v==='hcns'){ u=nguoiVaiDX('gd',d); vai='gd'; thay='hcns'; }   /* đơn vị không có phòng HC-NS ⇒ giám đốc đơn vị duyệt thay – nhãn ghi đúng là Giám đốc (bản 96) */
     const cu=r.find(x=>x.u===u); if(cu){ if(thay||v==='gd') { cu.vai='gd'; if(thay) cu.thay=thay; } return; }
-    if(conHoatDong(u)&&u!==d.nguoiTao) r.push(thay?{u,vai,thay,kq:null}:{u,vai,kq:null}); }); return r; }
-const nhanVaiDX = b => String(b.vai||'').startsWith('u:') ? 'Chỉ định: '+((U(b.vai.slice(2))||{}).title||'') : VAI_DX[b.vai] ? VAI_DX[b.vai]+(b.thay?` (thay ${VAI_DX[b.thay].replace(/^Trưởng phòng /,'phòng ')})`:'') : '';
+    if(conHoatDong(u)&&u!==d.nguoiTao) r.push(thay?{u,vai,thay,kq:null}:{u,vai,kq:null}); });
+  if(d.kyChon&&typeof kyHopLe==='function'&&kyHopLe('dx',d)) r.forEach(b=>{ if(b.vai==='gd'&&b.u===d.kyChon) b.chon=true; });   /* bản 294 */
+  return r; }
+const nhanVaiDX = b => b.chon ? 'Lãnh đạo duyệt – người lập chọn' : String(b.vai||'').startsWith('u:') ? 'Chỉ định: '+((U(b.vai.slice(2))||{}).title||'') : VAI_DX[b.vai] ? VAI_DX[b.vai]+(b.thay?` (thay ${VAI_DX[b.thay].replace(/^Trưởng phòng /,'phòng ')})`:'') : '';
 /* bản 240 (anh 15/12/2026 "người thực hiện này có thể là người đi mua thiết bị, nếu để vầy thì PP Hoà phải gửi lại cho bạn đó"): người thực hiện
    chọn được VAI hoặc ĐÍCH DANH ('u:<id>'); đơn vị đặt riêng ở 📐 Luồng văn bản (luongVB.dxXL, '-' = không cần) – ưu tiên trước loại đề xuất */
 function xuLyMacDinhDX(d){ const r=typeof xlCuaDVLVB==='function'?xlCuaDVLVB(d.dv,d.loai):null, v=r==='-'?'':(r||LDX(d.loai).xuLy); if(!v) return null; const u=nguoiVaiDX(v,d); return conHoatDong(u)?u:null; }
@@ -163,11 +165,12 @@ let DXF=null;
 function moLapDX(loai,id){ const cu=id?DXr(id):null, me=toi();
   if(!cu&&loai&&!duocTaoDX(LDX(loai))){ toast(`“${LDX(loai).ten}” chỉ dành cho: ${AI_TAO_DX[thuocLDX(LDX(loai),'aiTao')]}`); return; }
   DXF=cu?JSON.parse(JSON.stringify(cu)):{id:null, loai, dv:soToi(), org:me.org, nguoiTao:S.me, tieuDe:'', f:{}, bang:[], noiDung:'', files:[], han:'', lienKet:'', theoDoi:[], duyet:null, xuLy:undefined};
+  if(typeof cfgKyChon==='function'&&cfgKyChon().dx&&!(DXF.kyChon&&dsKyChon(DXF.dv).includes(DXF.kyChon))) DXF.kyChon=kyMacDinh('dx',DXF.dv,DXF.loai);   /* bản 294 */
   apLuongDX(DXF);   /* luồng theo vị trí – tính lại mỗi lần (người đổi vị trí thì theo người mới) */
   if(!DXF.bang.length) DXF.bang=[{ten:'',dvt:'',sl:'',gia:''}];
   veLapDX(); }
 function docLapDX(){ if(!$('#dx-td')) return; const v=s=>$(s)?$(s).value:undefined;
-  DXF.tieuDe=v('#dx-td'); DXF.noiDung=v('#dx-nd'); DXF.han=v('#dx-han')||''; DXF.lienKet=v('#dx-lk')||'';
+  DXF.tieuDe=v('#dx-td'); DXF.noiDung=v('#dx-nd'); if($('#dx-ky')) DXF.kyChon=$('#dx-ky').value||null; DXF.han=v('#dx-han')||''; DXF.lienKet=v('#dx-lk')||'';
   LDX(DXF.loai).truong.forEach(t=>{ if(t.kieu==='bang') return; const e=$('#dx-f-'+t.k); if(e) DXF.f[t.k]=t.kieu==='tien'||t.kieu==='so'?docSo(e.value):e.value; });
   document.querySelectorAll('#dx-bang tr[data-i]').forEach(tr=>{ const i=+tr.dataset.i, g=c=>tr.querySelector('[data-c="'+c+'"]').value; DXF.bang[i]={ten:g('ten'),dvt:g('dvt'),sl:docSo(g('sl')),gia:docSo(g('gia'))}; }); }
 function oTruongDX(t){ const v=DXF.f[t.k], id='dx-f-'+t.k, bb=t.bb&&!DXF.files.length?' <b class="chu-do">*</b>':'';
@@ -192,7 +195,7 @@ const VAI_NGAN_DX = {ql:'Cấp trên', tp:'Trưởng phòng', hcns:'TP HC-NS', k
 function chuoiLuongDX(d,xem){ const st=d.status, gui=xem&&st!=='nhap';
   const ds=[{c:gui?'xong':'', so:gui?'✓':'✍', ten:tenLB(d.nguoiTao), vai:'Đề xuất', title:((U(d.nguoiTao)||{}).name||'')+' – người đề xuất'}];
   (d.duyet||[]).forEach((b,i)=>{ const xong=xem&&b.kq==='dy', dang=xem&&st==='trinh'&&i===d.buoc, ko=xem&&b.kq==='kdy', tl=xem&&b.kq==='tl'&&st==='tralai';
-    const v=String(b.vai||'').startsWith('u:')?'Chỉ định':VAI_NGAN_DX[b.vai]||'Duyệt';
+    const v=b.chon?'Lãnh đạo':String(b.vai||'').startsWith('u:')?'Chỉ định':VAI_NGAN_DX[b.vai]||'Duyệt';
     ds.push({c:xong?'xong':dang?'dang':ko||tl?'do':'', so:xong?'✓':dang?'⏳':ko?'✗':tl?'↩':i+1, ten:tenLB(b.u), vai:v,
       title:((U(b.u)||{}).name||'')+' – '+(nhanVaiDX(b)||'')+(xong?' · đồng ý '+gioVN(b.at):dang?' · đang chờ duyệt':ko?' · không đồng ý':tl?' · trả lại':'')}); });
   if(d.xuLy) ds.push({c:xem&&st==='xong'?'xong':xem&&st==='duyet'?'dang':'', so:xem&&st==='xong'?'✓':xem&&st==='duyet'?'⏳':'🛠', ten:tenLB(d.xuLy), vai:'Thực hiện', title:((U(d.xuLy)||{}).name||'')+' – thực hiện sau khi duyệt'});
@@ -206,6 +209,7 @@ function veLapDX(){ const l=LDX(DXF.loai), dsLoai=loaiDXds().filter(x=>(!x.tat&&
       <label class="nhan-o" for="dx-loai">Loại đề xuất <span class="bb">*</span></label>
       <div class="hang" style="flex-wrap:nowrap"><select id="dx-loai" class="o-nhap" onchange="docLapDX();DXF.loai=this.value;apLuongDX(DXF);veLapDX()">${NHOM_DX.concat([...new Set(dsLoai.map(x=>x.nhom))].filter(n=>!NHOM_DX.includes(n))).map(n=>{ const a=dsLoai.filter(x=>x.nhom===n); return a.length?`<optgroup label="${esc(n)}">${a.map(x=>`<option value="${x.id}" ${x.id===DXF.loai?'selected':''}>${x.ic} ${esc(x.ten)}</option>`).join('')}</optgroup>`:''; }).join('')}</select>
         ${DXF.id?'':`<button class="nut" title="Chọn lại từ danh sách mọi loại (gồm thanh toán, tờ trình, nghỉ phép)" onclick="dongHop();moTaoDX()">☰</button>`}</div>
+      ${typeof oKyChon==='function'&&cfgKyChon().dx&&buocLuongDX(l,DXF.dv).includes('gd')?oKyChon('dx-ky',DXF.dv,DXF.kyChon,'docLapDX();apLuongDX(DXF);veLapDX()'):''}
       <label class="nhan-o" for="dx-td">Tên đề xuất <span class="bb">*</span></label><input id="dx-td" class="o-nhap" value="${esc(DXF.tieuDe||'')}" placeholder="VD: ${esc(l.ten)} – ${esc(l.moTa||'').split(/[,–]/)[0]}">
       ${l.truong.map(oTruongDX).join('')}
       <label class="nhan-o" for="dx-nd">${l.truong.length?'Ghi chú thêm':'Nội dung đề xuất'+(coTep?'':' <span class="bb">*</span>')}</label><textarea id="dx-nd" class="o-nhap" rows="${l.truong.length?2:4}" placeholder="Lý do, căn cứ, đề nghị cụ thể…">${esc(DXF.noiDung||'')}</textarea>
@@ -227,7 +231,7 @@ function tuLuuDX(){ if(!$('#dx-td')||!DXF) return false; docLapDX();
   const bang=(DXF.bang||[]).filter(r=>r&&(r.ten||'').trim());
   if(!((DXF.tieuDe||'').trim()||(DXF.noiDung||'').trim()||DXF.files.length||bang.length||Object.values(DXF.f||{}).some(v=>v!=null&&String(v).trim()!==''))) return false;
   let d=DXF.id?DXr(DXF.id):null; if(d&&!['nhap','tralai'].includes(d.status)) return false;
-  const giu={loai:DXF.loai, dv:DXF.dv, org:DXF.org, nguoiTao:DXF.nguoiTao, tieuDe:(DXF.tieuDe||'').trim().slice(0,200)||'(chưa đặt tên) '+LDX(DXF.loai).ten, f:JSON.parse(JSON.stringify(DXF.f||{})), bang, noiDung:DXF.noiDung||'', files:DXF.files.slice(), han:DXF.han, lienKet:DXF.lienKet, theoDoi:DXF.theoDoi.slice(), duyet:luongMacDinhDX(DXF), xuLy:xuLyMacDinhDX(DXF)};
+  const giu={loai:DXF.loai, dv:DXF.dv, org:DXF.org, nguoiTao:DXF.nguoiTao, tieuDe:(DXF.tieuDe||'').trim().slice(0,200)||'(chưa đặt tên) '+LDX(DXF.loai).ten, f:JSON.parse(JSON.stringify(DXF.f||{})), bang, noiDung:DXF.noiDung||'', files:DXF.files.slice(), han:DXF.han, lienKet:DXF.lienKet, theoDoi:DXF.theoDoi.slice(), kyChon:DXF.kyChon||null, duyet:luongMacDinhDX(DXF), xuLy:xuLyMacDinhDX(DXF)};
   S.dx=S.dx||[];
   if(!d){ d=Object.assign(giu,{id:uid('dx'),so:'',status:'nhap',buoc:0,log:[],taoLuc:bayGio()}); S.dx.push(d); DXF.id=d.id; ghiDX(d,'Tự lưu nháp'); }
   else { Object.assign(d,giu); d.capNhat=bayGio(); }
@@ -240,7 +244,7 @@ function luuDX(gui){ docLapDX(); const l=LDX(DXF.loai); if(!DXF.id&&!duocTaoDX(l
     if(thieu){ toast('Cần nhập: '+thieu.ten); if(!DXF.bang.length) DXF.bang=[{}]; veLapDX(); $('#dx-f-'+thieu.k)?.focus(); return; }
     if(!l.truong.length&&!DXF.noiDung){ toast('Nhập nội dung đề xuất'); $('#dx-nd')?.focus(); return; } }
   UI.tuLuu=null; S.dx=S.dx||[]; let d=DXF.id?DXr(DXF.id):null;
-  const giu={id:DXF.id, loai:DXF.loai, dv:DXF.dv, org:DXF.org, nguoiTao:DXF.nguoiTao, tieuDe:DXF.tieuDe, f:DXF.f, bang:DXF.bang, noiDung:DXF.noiDung, files:DXF.files, han:DXF.han, lienKet:DXF.lienKet, theoDoi:DXF.theoDoi, duyet:luongMacDinhDX(DXF), xuLy:xuLyMacDinhDX(DXF)};
+  const giu={id:DXF.id, loai:DXF.loai, dv:DXF.dv, org:DXF.org, nguoiTao:DXF.nguoiTao, tieuDe:DXF.tieuDe, f:DXF.f, bang:DXF.bang, noiDung:DXF.noiDung, files:DXF.files, han:DXF.han, lienKet:DXF.lienKet, theoDoi:DXF.theoDoi, kyChon:DXF.kyChon||null, duyet:luongMacDinhDX(DXF), xuLy:xuLyMacDinhDX(DXF)};
   if(!d){ d=Object.assign(giu,{id:uid('dx'),so:'',status:'nhap',buoc:0,log:[],taoLuc:bayGio()}); S.dx.push(d); ghiDX(d,'Tạo đề xuất'); }
   else { if(!['nhap','tralai'].includes(d.status)){ toast('Đề xuất đã gửi – không sửa được'); return; } Object.assign(d,giu,{log:d.log}); ghiDX(d,'Sửa đề xuất'); }
   dongHop(); UI.dxTab='dexuat';
@@ -388,7 +392,8 @@ function dongNghiDX(n){ const cho=n.tt==='cho'&&n.duyet;
 const sauLoaiDX = () => { if(!S.loaiDX||!S.loaiDX.length) S.loaiDX=JSON.parse(JSON.stringify(LOAI_DX_GOC)); return S.loaiDX; };
 const quanLyLoaiDX = () => laQuanTri(toi()) || coQuyen(toi(),'taiKhoan');
 function trangLoaiDX(){ const qt=quanLyLoaiDX(), ds=loaiDXds();
-  return (typeof theLuongDXDV==='function'?theLuongDXDV():'')+theVaiDV(qt)+`<div class="the"><div class="dau-the"><h2>📝 Loại đề xuất</h2><div class="phai">${qt?`<button class="nut chinh" onclick="moSuaLoaiDX()">＋ Thêm loại</button>`:''}</div></div>
+  return theVaiDV(qt)+theKyChonDV(qt)+`<div class="the"><div class="dau-the"><h2>📝 Loại đề xuất</h2><div class="phai">${qt?`<button class="nut chinh" onclick="moSuaLoaiDX()">＋ Thêm loại</button>`:''}</div></div>
+    <div class="ghi-chu" style="margin-bottom:8px">👉 <b>Đổi người duyệt theo từng đơn vị</b> (cả bảng mọi loại, đổi một cấp cho mọi loại): <a href="#luongvb" onclick="if(UI.lvb) UI.lvb.mang='dx'; else UI.lvbMangMo='dx'">📐 Luồng văn bản → Đề xuất</a>.</div>
     <div class="ghi-chu" style="margin-bottom:8px">Mỗi loại có <b>trường riêng</b>, <b>người duyệt mặc định</b> (theo vai – tự tìm đúng người theo phòng / đơn vị của người đề xuất; đơn vị không có phòng HC-NS thì giám đốc đơn vị duyệt thay, vai khác không có thì bỏ qua bước) và <b>người thực hiện</b> sau khi duyệt. Luồng cố định theo vị trí – người đề xuất không tự đổi được, chỉ thêm người theo dõi.${qt?'':' <b>Chỉ quản trị sửa được.</b>'}</div>
     ${NHOM_DX.concat([...new Set(ds.map(l=>l.nhom))].filter(n=>!NHOM_DX.includes(n))).map(n=>{ const a=ds.filter(l=>l.nhom===n), b=LK_DX.filter(l=>l.nhom===n); return a.length||b.length?`<div class="nhom-viec">${esc(n)}</div>
       ${b.map(l=>`<div class="dong-viec"><span>${l.ic}</span><div class="ten"><div class="t">${esc(l.ten)}</div><div class="phu">Phân hệ riêng – quy trình ký cố định</div></div></div>`).join('')}
@@ -418,7 +423,7 @@ function veSuaLoaiDX(){ const L=LDF;
     ${htmlBuocLD('chung')}
     <div class="ld-td" style="margin-top:8px"><b>👁 Người theo dõi mặc định</b> <span>– được báo, xem được hồ sơ, không phải ký (VD Phó TGĐ duyệt, Tổng giám đốc theo dõi)</span>${htmlBuocLD('td')}</div>
     ${(L.luongNeu||[]).map(n=>`<div class="ghi-chu">Tự thêm <b>${esc(VAI_DX[n.vai]||n.vai)}</b> khi “${esc((L.truong.find(t=>t.k===n.k)||{}).ten||n.k)}” = <b>${esc(n.gt)}</b>.</div>`).join('')}
-    <label class="nhan-o">Luồng riêng theo đơn vị <span style="font-weight:400">– đơn vị nào duyệt khác thì thêm ở đây (nên dùng 📐 Luồng duyệt đề xuất theo đơn vị ở đầu trang – được ưu tiên hơn)</span></label>
+    <label class="nhan-o">Luồng riêng theo đơn vị <span style="font-weight:400">– đơn vị nào duyệt khác thì thêm ở đây</span></label>
     ${Object.keys(L.luongDV).map(dv=>`<div class="ld-dv" style="border:1px solid var(--vien);border-radius:8px;padding:8px;margin-top:6px"><div class="hang"><b>🏢 ${esc((O(dv)||{name:dv}).name)}</b><a style="margin-left:auto" onclick="docSuaLoaiDX();delete LDF.luongDV['${dv}'];delete LDF.theoDoiDV['${dv}'];veSuaLoaiDX()">✕ Bỏ – dùng luồng chung</a></div>${htmlBuocLD(dv)}<div class="ld-td" style="margin-top:8px"><b>👁 Theo dõi</b>${htmlBuocLD('td_'+dv)}</div></div>`).join('')||'<div>Chưa có – mọi đơn vị dùng luồng chung.</div>'}
     <div class="hang" style="flex-wrap:nowrap;margin-top:4px"><select id="ld-dv-moi" class="o-nhap"><option value="">— chọn đơn vị cần luồng riêng —</option>${dsDonViDX().filter(o=>!L.luongDV[o.id]).map(o=>`<option value="${o.id}">${esc(o.name)}</option>`).join('')}</select><button class="nut" onclick="const v=$('#ld-dv-moi').value;if(!v)return;docSuaLoaiDX();LDF.luongDV[v]=LDF.luong.slice();LDF.theoDoiDV[v]=LDF.theoDoi.slice();veSuaLoaiDX()">＋ Thêm luồng riêng</button></div>
     <label class="nhan-o">Báo khi duyệt xong <span style="font-weight:400">– ngoài người đề xuất và người theo dõi (VD đặt xe báo Đội xe)</span></label>
@@ -458,6 +463,20 @@ function theVaiDV(qt){ const ds=dsDonViDX(); if(!ds.length) return '';
     <div class="ghi-chu" style="margin-bottom:8px">Luồng duyệt tự tìm người theo vai. Đơn vị không có phòng riêng (VD <b>Phòng Kế toán kiêm HC-NS</b>) thì chỉ định ở đây <b>một lần</b> – mọi loại đề xuất của đơn vị đó tự dùng.${qt?'':' <b>Chỉ quản trị sửa được.</b>'}</div>
     <table class="bang"><thead><tr><th>Đơn vị</th>${VAI_GIAO_DV.map(v=>`<th>${esc(VAI_DX[v].replace(/^Trưởng phòng /,''))}</th>`).join('')}</tr></thead><tbody>
     ${ds.map(o=>`<tr><td><b>${esc(o.name)}</b></td>${VAI_GIAO_DV.map(v=>`<td><div>${moTaGiaoVai(o.id,v)}</div>${qt?`<select class="o-nhap" style="margin-top:4px" onchange="datVaiDV('${o.id}','${v}',this.value)"><option value="">${((S.vaiDX||{})[o.id]||{})[v]?'↺ Về tự động':'— đổi —'}</option>${S.org.filter(p=>p.loai==='Phòng'&&soCua(p.id)===o.id&&p.head).map(p=>`<option value="o:${p.id}" ${((S.vaiDX||{})[o.id]||{})[v]==='o:'+p.id?'selected':''}>${esc(p.name)}</option>`).join('')}<option value="@nguoi">👤 Người cụ thể…</option></select>`:''}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`; }
+/* bản 294: danh sách lãnh đạo người lập được chọn trình ký + bật / tắt */
+function theKyChonDV(qt){ const c=cfgKyChon(), ds=dsDonViDX();
+  return `<div class="the"><div class="dau-the"><h2>✍️ Người lập chọn lãnh đạo trình ký</h2></div>
+    <div class="ghi-chu" style="margin-bottom:8px">Bước <b>Giám đốc đơn vị</b> do người lập chọn trong danh sách dưới (Công ty: Tổng giám đốc / Phó TGĐ; đơn vị: Giám đốc / Phó giám đốc). Chưa đặt = tự lấy Ban giám đốc theo chức vụ. Hồ sơ đã gửi giữ người cũ.${qt?'':' <b>Chỉ quản trị sửa được.</b>'}</div>
+    <div class="hang" style="gap:14px;margin-bottom:8px"><label class="hang" style="gap:6px"><input type="checkbox" ${c.dx?'checked':''} ${qt?'':'disabled'} onchange="datCfgKyChon('dx',this.checked)"> Đề xuất (mọi loại có bước Giám đốc)</label>
+      <label class="hang" style="gap:6px"><input type="checkbox" ${c.tt?'checked':''} ${qt?'':'disabled'} onchange="datCfgKyChon('tt',this.checked)"> Đề nghị thanh toán</label></div>
+    <table class="bang"><thead><tr><th>Đơn vị</th><th>Lãnh đạo được chọn</th>${qt?'<th></th>':''}</tr></thead><tbody>
+    ${ds.map(o=>{ const g=((S.vaiDX||{})[o.id]||{}).kyChon, rieng=Array.isArray(g)&&g.length; return `<tr><td><b>${esc(o.name)}</b></td><td>${dsKyChon(o.id).map(u=>`<span class="nhan den">${esc(tenNg(u))} – ${esc((U(u)||{}).title||'')}</span>`).join(' ')||'Chưa có'}<div>${rieng?'<b>Quản trị đặt</b>':'Tự động theo chức vụ'}</div></td>
+      ${qt?`<td><button class="nut nho" onclick="suaKyChonDV('${o.id}')">✏️ Chọn</button>${rieng?` <button class="nut nho" onclick="datKyChonDV('${o.id}',null)">↺ Tự động</button>`:''}</td>`:''}</tr>`; }).join('')}</tbody></table></div>`; }
+function datCfgKyChon(k,bat){ if(!quanLyLoaiDX()) return; S.vaiDX=S.vaiDX||{}; S.vaiDX._kyChon=Object.assign({},cfgKyChon(),{[k]:!!bat});
+  ghiNK(`Người lập chọn lãnh đạo trình ký – ${k==='dx'?'đề xuất':'đề nghị thanh toán'}: ${bat?'bật':'tắt'}`); luu(); ve(); }
+function suaKyChonDV(dv){ if(!quanLyLoaiDX()) return; chonNguoiNhan(dsKyChon(dv).map(id=>({t:'u',id})), ds=>{ const a=ds.filter(n=>n.t==='u').map(n=>n.id); datKyChonDV(dv,a.length?a:null); },'Lãnh đạo được chọn trình ký – '+((O(dv)||{}).name||dv)); }
+function datKyChonDV(dv,a){ if(!quanLyLoaiDX()) return; S.vaiDX=S.vaiDX||{}; const x={...(S.vaiDX[dv]||{})}; if(a) x.kyChon=a; else delete x.kyChon; S.vaiDX[dv]=x;
+  ghiNK(`Lãnh đạo được chọn trình ký – ${(O(dv)||{}).name}: ${a?a.map(tenNg).join(', '):'tự động'}`); luu(); ve(); toast('Đã lưu'); }
 function datVaiDV(dv,vai,g){ if(!quanLyLoaiDX()) return;
   if(g==='@nguoi'){ chonNguoiNhan([],ds=>{ const u=ds.find(x=>x.t==='u'); if(u) datVaiDV(dv,vai,'u:'+u.id); else ve(); },'Chọn người đảm nhận '+VAI_DX[vai]); return; }
   S.vaiDX=S.vaiDX||{}; const x={...(S.vaiDX[dv]||{})}; if(g) x[vai]=g; else delete x[vai]; S.vaiDX[dv]=x;
@@ -487,6 +506,7 @@ function loiTaoMuc(k,v,vc,u){ const luu=S.me; S.me=u; try{
     if(k==='tasks'&&v&&v.tuChat&&!vc&&!v.tkTu&&!duocChiDao(u)) return 'Chỉ trưởng / phó đơn vị, lãnh đạo mới gửi được chỉ đạo';
     if(k==='tasks'&&v&&v.tuChat&&!vc&&v.tkTu){ const l=typeof loiTaoTK==='function'?loiTaoTK(v,u):'Không kiểm được quyền triển khai'; if(l) return l; }   /* bản 179: triển khai theo chỉ đạo – phạm vi của người chỉ đạo gốc */
     else if(k==='tasks'&&v&&v.tuChat&&!vc&&typeof loiCapChiDao==='function'){ const l=loiCapChiDao([v.assignee?{t:'u',id:v.assignee}:{t:'o',id:v.assigneeOrg}].concat((v.phoiHop||[]).map(id=>({t:'u',id}))).filter(n=>n.id),u); if(l) return l; }   /* bản 131: cấp dưới không chỉ đạo cấp trên */
+    if((k==='dx'||k==='dntt')&&typeof loiKyChon==='function'){ const l=loiKyChon(k,v,vc,u); if(l) return l; }   /* bản 294 */
     if(k==='dx'&&v&&!vc&&v.nguoiTao===u&&!duocTaoDX(LDX(v.loai),u)) return 'Loại đề xuất này chỉ dành cho: '+(AI_TAO_DX[thuocLDX(LDX(v.loai),'aiTao')]||'nhóm được phép');
     return ''; } finally{ S.me=luu; } }
 

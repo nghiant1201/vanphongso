@@ -117,6 +117,44 @@
  },
  "ban": [
   {
+   "ban": 294,
+   "ngay": "16/12/2026",
+   "tom": "Người lập đề xuất / đề nghị thanh toán chọn lãnh đạo trình ký: Tổng giám đốc hoặc Phó TGĐ, Giám đốc hoặc Phó giám đốc.",
+   "muc": [
+    {
+     "l": "✍️ Chọn lãnh đạo trình ký",
+     "k": "dx",
+     "t": "Khi lập đề xuất (mọi loại có bước Giám đốc) và đề nghị thanh toán có ô “Trình ký”: Công ty chọn Tổng giám đốc hoặc một Phó TGĐ; đơn vị chọn Giám đốc hoặc Phó giám đốc. App gợi ý người lần trước mình chọn. Đã gửi thì khoá; bị trả lại thì chọn lại được.",
+     "anh": {
+      "dx": "Phó TGĐ / Phó GĐ duyệt thay khi được trình",
+      "tt": "Đề nghị thanh toán trình đúng lãnh đạo được uỷ quyền"
+     },
+     "dl": "d.kyChon trên đề xuất / đề nghị; S.vaiDX[dv].kyChon (danh sách), S.vaiDX._kyChon {dx,tt} (bật / tắt). Máy chủ kiểm loiKyChon.",
+     "kt": "Nhân viên Công ty lập Đề nghị đi công tác, chọn Phó TGĐ ⇒ bước 2 là Phó TGĐ đó; gửi tay người ngoài danh sách ⇒ máy chủ từ chối."
+    },
+    {
+     "l": "⚙️ Danh sách lãnh đạo được chọn",
+     "k": "qt",
+     "t": "Quản trị → 📝 Loại đề xuất → thẻ “✍️ Người lập chọn lãnh đạo trình ký”: bật / tắt cho đề xuất, đề nghị thanh toán; từng đơn vị ✏️ Chọn danh sách (mặc định tự lấy Ban giám đốc theo chức danh).",
+     "anh": {
+      "qt": "Quản trị đổi danh sách, không phải sửa mã"
+     },
+     "dl": "",
+     "kt": "Bỏ một Phó TGĐ khỏi danh sách ⇒ ô Trình ký không còn tên đó."
+    },
+    {
+     "l": "↺ Bỏ thay đổi bản 293",
+     "k": "sua",
+     "t": "Luồng đề xuất theo đơn vị trở lại 📐 Luồng văn bản → thẻ Đề xuất như bản 292.",
+     "anh": {
+      "qt": "Giữ cách cũ"
+     },
+     "dl": "",
+     "kt": ""
+    }
+   ]
+  },
+  {
    "ban": 293,
    "ngay": "16/12/2026",
    "tom": "Luồng duyệt đề xuất (không số công văn) chuyển sang Quản trị → Loại đề xuất; Luồng văn bản chỉ còn văn bản có số.",

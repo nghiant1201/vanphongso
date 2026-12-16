@@ -7,7 +7,7 @@
    Hoá đơn điện tử XML (NĐ123): tự đọc ký hiệu, số, ngày, MST + tên người bán, tổng tiền; báo TRÙNG với hoá đơn đã đề nghị.
    Tạm ứng đã chi phải hoàn ứng trong S.dnttHanHU ngày (mặc định 30) – quá hạn thì nhắc. Sổ đề nghị riêng từng đơn vị (S.soDV[dv].tt). */
 const LOAI_TT = {tt:['💵','Thanh toán'], tu:['💼','Tạm ứng'], hu:['↩️','Hoàn ứng']};
-const BUOC_TT = {nd:'Người đề nghị', tp:'Trưởng phòng', kt:'Kế toán kiểm tra chứng từ', ktt:'Kế toán trưởng', gd:'Giám đốc đơn vị', cap1:'Giám đốc đơn vị cấp 1', tct:'Ban Tổng giám đốc'};
+const BUOC_TT = {nd:'Người đề nghị', tp:'Trưởng phòng', kt:'Kế toán kiểm tra chứng từ', ktt:'Kế toán trưởng', gd:'Lãnh đạo duyệt', cap1:'Giám đốc đơn vị cấp 1', tct:'Ban Tổng giám đốc'};
 const DN = id => (S.dntt||[]).find(d=>d.id===id);
 
 const hanHU = () => S.dnttHanHU||30;
@@ -48,10 +48,32 @@ const MAU_CHO_PDF = () => '<div class="the" style="margin:24px;text-align:center
 function ketoanTruong(dv){ const p=S.org.find(o=>o.loai==='Phòng'&&/kế toán/i.test(o.name)&&soCua(o.id)===dv&&o.head);
   if(p) return p.head; return dv==='PT'?null:ketoanTruong('PT'); }
 const keToanTT = dv => S.users.find(u=>u.trangThai!=='khoa'&&coQuyen(u,'dnttKeToan')&&soCua(u.org)===dv);
+/* bản 294 (anh 16/12/2026 "làm sao để khi người tạo đề xuất chọn ai ký, có thể chọn TGD hoặc Phó tổng" – "cả đề nghị thanh toán, có thể phó giám đốc
+   duyệt hoặc phó tổng duyệt, nên áp dụng mọi loại đề xuất"): bước Giám đốc đơn vị (vai 'gd') do NGƯỜI LẬP CHỌN trong Ban giám đốc đơn vị
+   (Công ty: TGĐ + các Phó TGĐ; đơn vị: Giám đốc + các Phó GĐ = truongPho). Quản trị đổi danh sách từng đơn vị (S.vaiDX[dv].kyChon)
+   và bật / tắt cho đề xuất, đề nghị thanh toán (S.vaiDX._kyChon) ở Loại đề xuất → Người đảm nhận theo đơn vị. Máy chủ kiểm loiKyChon. */
+const cfgKyChon = () => Object.assign({dx:true, tt:true}, (S.vaiDX||{})._kyChon||{});
+const hdKyChon = u => !!u && !!U(u) && U(u).trangThai!=='khoa';
+/* tự động: người đứng đầu + phó của đơn vị (truongPho) + người trong sổ đơn vị có chức danh Tổng GĐ / Phó TGĐ (Công ty) hoặc Giám đốc / Phó GĐ (đơn vị) */
+function bgdMacDinh(dv){ const o=O(dv); if(!o) return []; const re=dv==='PT'?/^(Tổng Giám đốc|Phó Tổng|Phó TGĐ)/i:/^(Giám đốc|Phó Giám đốc|Phó GĐ)/i;
+  return [o.head, ...(typeof truongPho==='function'?truongPho(dv):[]), ...S.users.filter(u=>re.test(u.title||'')&&soCua(u.org)===dv).map(u=>u.id)]; }
+function dsKyChon(dv){ const g=((S.vaiDX||{})[dv]||{}).kyChon;
+  return [...new Set(Array.isArray(g)&&g.length ? g : bgdMacDinh(dv))].filter(hdKyChon); }
+/* người lập chọn hợp lệ ⇒ trả id; không ⇒ null (dùng Giám đốc đơn vị như cũ) */
+const kyHopLe = (k,d) => cfgKyChon()[k] && d && d.kyChon && dsKyChon(d.dv).includes(d.kyChon) ? d.kyChon : null;
+function kyMacDinh(k,dv,loai){ const ds=dsKyChon(dv).filter(x=>x!==S.me); if(!ds.length) return null;
+  const cu=(k==='dx'?S.dx:S.dntt||[])||[], m=cu.filter(x=>x.nguoiTao===S.me&&x.kyChon&&x.dv===dv&&(k!=='dx'||x.loai===loai)&&x.status!=='nhap').slice(-1)[0];
+  return m&&ds.includes(m.kyChon) ? m.kyChon : (ds.includes((O(dv)||{}).head) ? O(dv).head : ds[0]); }
+function oKyChon(id,dv,val,doi){ const ds=dsKyChon(dv).filter(x=>x!==S.me); if(ds.length<2) return '';
+  return `<label class="nhan-o" for="${id}">Trình ký <span class="bb">*</span> <span class="lb-ghi">– lãnh đạo duyệt hồ sơ này</span></label><select id="${id}" class="o-nhap" onchange="${doi}">${ds.map(u=>`<option value="${u}" ${u===val?'selected':''}>${esc((U(u)||{}).name||'')} – ${esc((U(u)||{}).title||'')}</option>`).join('')}</select>`; }
+/* máy chủ (loiTaoMuc): người trình ký phải thuộc danh sách của đơn vị; chỉ người lập được đổi */
+function loiKyChon(k,v,vc,u){ if(!v||typeof v!=='object'||!v.kyChon) return ''; if(vc&&typeof vc==='object'&&vc.kyChon===v.kyChon) return '';
+  if(vc&&typeof vc==='object'&&vc.nguoiTao&&vc.nguoiTao!==u) return 'Chỉ người lập được chọn người trình ký';
+  if(!dsKyChon(v.dv).includes(v.kyChon)) return 'Người trình ký không thuộc Ban giám đốc được chọn của đơn vị'; return ''; }
 function banTGD(dv){ const o=O(dv), p=o&&O(o.parent); return p&&p.loai==='Ngành'&&p.head?p.head:O('PT').head; }
 function luongTT(d){ const dv=d.dv, r=[]; const them=(vai,u)=>{ if(u&&U(u)&&!r.some(x=>x.u===u)) r.push({vai,u,ky:null}); };
   them('nd',d.nguoiTao); const o=O(d.org); if(o&&o.loai==='Phòng') them('tp',o.head);
-  them('kt',(keToanTT(dv)||{}).id); them('ktt',ketoanTruong(dv)); them('gd',O(dv).head);
+  them('kt',(keToanTT(dv)||{}).id); them('ktt',ketoanTruong(dv)); const kc=kyHopLe('tt',d); them('gd',kc||O(dv).head); if(kc){ const b=r.find(x=>x.u===kc&&x.vai==='gd'); if(b) b.chon=true; }   /* bản 294 */
   /* bản 188 (anh chốt 14/12/2026): CẤP NÀO DUYỆT CẤP ĐÓ – mặc định dừng ở Giám đốc đơn vị. Đơn vị nào cần trình thêm GĐ cấp 1 / Ban TGĐ (ngành)
      thì cài riêng: o.trinhTT={cap1:số tiền từ, tct:số tiền từ} (0 = mọi đề nghị; không có = không trình) – ⚙️ Luồng duyệt theo đơn vị. Không còn hạn mức 50 triệu chung. */
   const od=O(dv), c=(od&&od.trinhTT)||{}, st=+d.soTien||0, t=capTrenCua(od);
@@ -428,11 +450,12 @@ function lapHoanUng(id){ const tu=DN(id); dongNgan(); moLapTT({loai:'hu', tuUng:
 let LT={};
 function moLapTT(pre,id){ const cu=id?DN(id):null, me=toi();
   LT=cu?JSON.parse(JSON.stringify(cu)):Object.assign({id:null,loai:'tt',noiDung:'',soTien:null,ncc:'',hanTT:'',tuUng:null,org:me.org,dv:soToi(),nguoiTao:S.me,files:{deNghi:[],hoaDon:[],chungTu:[]},hoaDon:[]},pre||{});
+  if(cfgKyChon().tt&&!(LT.kyChon&&dsKyChon(LT.dv).includes(LT.kyChon))) LT.kyChon=kyMacDinh('tt',LT.dv);   /* bản 294 */
   veLapTT(); }
-function docLapTT(){ const g=k=>$('#lt-'+k); if(g('nd')) LT.noiDung=g('nd').value; if(g('dg')) LT.dienGiai=g('dg').value; if(g('tien')) LT.soTien=docSo(g('tien').value); if(g('ncc')) LT.ncc=g('ncc').value; if(g('han')) LT.hanTT=g('han').value; if(g('tu')) LT.tuUng=g('tu').value||null; }
+function docLapTT(){ const g=k=>$('#lt-'+k); if(g('nd')) LT.noiDung=g('nd').value; if(g('dg')) LT.dienGiai=g('dg').value; if(g('tien')) LT.soTien=docSo(g('tien').value); if(g('ncc')) LT.ncc=g('ncc').value; if(g('han')) LT.hanTT=g('han').value; if(g('tu')) LT.tuUng=g('tu').value||null; if(g('ky')) LT.kyChon=g('ky').value||null; }
 /* bản 118 (anh góp ý 08/12/2026: "chữ nhiều quá rối, thấy được luôn luồng duyệt"): hộp Lập gom 2 khối, luồng duyệt lên ĐẦU hộp (tự đổi khi gõ số tiền),
    chuỗi luồng dùng chung cho ngăn chi tiết (có ✓ đã ký / ⏳ đang chờ). Lời dặn rút còn 1 dòng ngắn. */
-const VAI_NGAN_TT = {nd:'Người đề nghị', tp:'Trưởng phòng', kt:'Kế toán', ktt:'KT trưởng', gd:'Giám đốc', cap1:'GĐ cấp 1', tct:'Ban TGĐ'};
+const VAI_NGAN_TT = {nd:'Người đề nghị', tp:'Trưởng phòng', kt:'Kế toán', ktt:'KT trưởng', gd:'Lãnh đạo', cap1:'GĐ cấp 1', tct:'Ban TGĐ'};
 const tenLB = u => { const n=(U(u)||{}).name||''; return n.split(' ').slice(-2).join(' '); };
 /* bản 119: chuỗi luồng dùng chung (tờ trình, đề xuất) – ds=[{c:'xong|dang|thieu|do',so,ten,vai,title}] */
 function chuoiLB(ds,ghi){ return `<div class="lb-dau"><b>🔀 Luồng duyệt</b>${ghi?` <span class="lb-ghi">· ${ghi}</span>`:''}</div><div class="lb-ds">${ds.map(x=>`<span class="lb ${x.c||''}" title="${esc(x.title||'')}"><span class="lb-so">${x.so}</span><span class="lb-chu"><b>${esc(x.ten)}</b><span>${esc(x.vai)}</span></span></span>`).join('<span class="lb-mui">›</span>')}</div>`; }
@@ -453,6 +476,7 @@ function veLapTT(){ const tuDS=(S.dntt||[]).filter(d=>d.nguoiTao===S.me&&choHU(d
     <div class="lt-luong" id="lt-luong">${chuoiLuongTT(l,LT)}</div>
     <div class="lt-khoi"><div class="lt-dau">Thông tin đề nghị</div>
     <div class="hang">${Object.entries(LOAI_TT).map(([k,[ic,t]])=>`<button class="nut ${LT.loai===k?'chinh':''}" onclick="docLapTT();LT.loai='${k}';veLapTT()">${ic} ${t}</button>`).join('')}</div>
+    ${cfgKyChon().tt?oKyChon('lt-ky',LT.dv,LT.kyChon,'docLapTT();veLapTT()'):''}
     ${LT.loai==='tu'&&tuDS.length?`<div class="kiem ${tuDS.some(quaHanHU)?'do':'cam'}">💼 Anh/chị đang còn nợ <b>${tien(tuDS.reduce((s,d)=>s+conNoTU(d),0))}</b> tạm ứng (${tuDS.length} khoản${tuDS.some(quaHanHU)?`, <b>${tuDS.filter(quaHanHU).length} quá hạn</b>`:''}) – nên hoàn ứng khoản cũ trước khi tạm ứng mới.</div>`:''}
     ${LT.loai==='hu'?`<label class="nhan-o">Hoàn ứng cho khoản tạm ứng</label>${tuDS.length||LT.tuUng?`<select id="lt-tu" class="o-nhap"><option value="">— chọn khoản tạm ứng —</option>${[...new Set([...tuDS.map(d=>d.id),LT.tuUng].filter(Boolean))].map(DN).filter(Boolean).map(d=>`<option value="${d.id}" ${LT.tuUng===d.id?'selected':''}>${esc(d.so)} – ${esc(d.noiDung.slice(0,60))} – còn nợ ${tien(conNoTU(d)||d.soTien)}</option>`).join('')}</select>`:'<div class="chu-do">Bạn không có khoản tạm ứng nào chờ hoàn ứng.</div>'}`:''}
     <label class="nhan-o">Nội dung <span class="bb">*</span></label><textarea id="lt-nd" class="o-nhap" rows="2" placeholder="VD: Thanh toán phí vận chuyển container T11/2026">${esc(LT.noiDung)}</textarea>
@@ -521,7 +545,7 @@ function diTruTT(){ S.dntt=S.dntt||[]; S.ttr=S.ttr||[];
   if(typeof diTruTTr==='function') diTruTTr(); }
 
 /* bản 41: đề nghị thanh toán đang ở bước nào */
-const NHAN_GD_TT = {tp:'Trưởng phòng', kt:'Kế toán kiểm tra', ktt:'Kế toán trưởng', gd:'Giám đốc', cap1:'GĐ cấp 1', tct:'Ban TGĐ'};
+const NHAN_GD_TT = {tp:'Trưởng phòng', kt:'Kế toán kiểm tra', ktt:'Kế toán trưởng', gd:'Lãnh đạo', cap1:'GĐ cấp 1', tct:'Ban TGĐ'};
 function gdTT(d){ if(d.status==='huy') return null; const L=(d.luong&&d.luong.length?d.luong:luongTT(d)).filter(b=>b.vai!=='nd');
   const chi=d.loai==='hu'?'Quyết toán':'Chi tiền', buoc=['Lập đề nghị',...L.map(b=>NHAN_GD_TT[b.vai]||b.vai),chi].concat(d.loai==='tu'?['Hoàn ứng']:[]), iChi=1+L.length;
   if(d.status==='nhap'||d.status==='tralai') return {buoc,i:0,ghi:d.status==='tralai'?(d.traLai&&d.traLai.giu?'bị trả lại – bổ sung hoá đơn / chứng từ':'bị trả lại – người đề nghị sửa'):'bản nháp',do:d.status==='tralai'};
