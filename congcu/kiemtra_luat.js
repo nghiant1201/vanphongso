@@ -22,6 +22,11 @@ const LUAT = [
   { ban: 268, noi: 'Máy chủ chặn thu hồi tin quá hạn theo cauHinhQT.gioThuHoiTin', tep: 'maychu', phai: [/gioThuHoiTin/] },
   { ban: 269, noi: 'Số trên biểu tượng app đếm theo người đăng nhập', tep: 'thongbao.js', ham: 'capHuyHieuTB', phai: [/soTBDN\(\)/] },
   { ban: 269, noi: 'Dọn thông báo hệ thống cũ, chỉ giữ đúng số chưa đọc', tep: 'sw.js', phai: [/getNotifications/, /d\.so/] },
+  { ban: 280, noi: 'LUÔN quay về trang đang xem: đóng hộp mở từ ngăn chi tiết / ký xong ⇒ mở lại đúng ngăn, không về màn hình chính', tep: 'app.js', phai: [/function veLaiNgan/, /function dongHop\(\)\{.*veLaiNgan\(fn\)/, /function dongNgan\(\)\{ if\(\$\('#ngan'\)/] },
+  { ban: 280, noi: 'Ngăn chi tiết nhớ cách mở lại', tep: 'totrinh.js', phai: [/nhoNgan\(\(\)=>moTTr\(id\)\)/] },
+  { ban: 280, noi: 'Ngăn công văn nhớ cách mở lại', tep: 'congvan.js', phai: [/nhoNgan\(\(\)=>moCV\(id\)\)/] },
+  { ban: 280, noi: 'Ngăn đề nghị nhớ cách mở lại', tep: 'thanhtoan.js', phai: [/nhoNgan\(\(\)=>moTT\(id\)\)/] },
+  { ban: 280, noi: 'Ký xong / huỷ ký mở lại ngăn', tep: 'kyso.js', phai: [/veLaiNgan\(fn\)/] },
   { ban: 279, noi: 'Bấm ký rồi ✕ đóng không ký ⇒ quay về ngăn chi tiết (màn ký chỉ ẩn ngăn, không đóng)', tep: 'kyso.js', phai: [/function anNganKy/, /function huyKy/, /onclick="huyKy\(\)" title="Đóng – không ký"/], cam: [/dongNgan\(\); veManKy\(\)/] },
   { ban: 276, noi: 'Màn ký: PDF không mở được / quá 20 giây ⇒ báo Không tải được + nút 🔄 Tải lại file từ máy chủ, không treo ở Đang mở file PDF', tep: 'kyso.js', phai: [/function choPdfKy/, /function thuLaiPdfKy/, /thuLaiPdfKy\(\)/] },
   { ban: 274, noi: 'Tờ trình có lựa chọn Trình Phó Tổng giám đốc – người soạn chọn Phó TGĐ duyệt', tep: 'totrinh.js', ham: 'luongTTr', phai: [/d\.loai==='pt'&&U\(d\.ptgd\)/] },
@@ -52,6 +57,7 @@ const LUAT = [
   { ban: 256, noi: 'Biểu tượng maskable được lưu cho chạy không mạng', tep: 'sw.js', phai: [/'icon-maskable-512\.png'/] },
   { ban: 275, noi: 'Đọc hết / Xoá số đỏ: đánh dấu cả thông báo loại ẩn (loại tắt, hội thoại tắt tiếng) để số trên biểu tượng không còn ảo', tep: 'thongbao.js', ham: 'docHetTB', phai: [/tbConChuaDocTB\(\)/, /xoaSoBieuTuongTB\(\)/] },
   { ban: 238, noi: 'Chặn báo xong khi còn việc con – chỉnh được ở cấu hình', tep: 'app.js', ham: 'chanViecConMo', phai: [/cauHinhQT/] },
+  { ban: 280, noi: 'Màn bị lỗi khi vẽ không làm treo app: vẫn vẽ menu + thanh dưới, báo lỗi + Tải lại, ghi nhật ký lỗi', tep: 'app.js', ham: 've', phai: [/try\{ veGocApp\(\); \}catch\(e\)/, /veLoiTrang\(e\)/] },
 ];
 
 let loi = 0;

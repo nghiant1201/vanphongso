@@ -131,9 +131,9 @@ function moKyChung(cfg){ KY={id:cfg.key, anh:cfg.anh||chuKyCua(S.me), pdf:null, 
   if(cfg.pdfKho&&KY.anh){ choPdfKy(KY); layTep(cfg.pdfKho).catch(()=>null).then(b=>{ if(!b){ if(KY&&KY.cfg===cfg&&!KY.pdf){ KY.chuaCoPdf='tai'; veManKy(); } return; } if(KY&&KY.cfg===cfg&&!KY.pdf) docPdfKy(new File([b],cfg.pdfTen||'van_ban.pdf',{type:'application/pdf'})); }); } }
 /* bản 279 (anh 16/12/2026: "khi bấm ký nhưng tắt ko ký thì không về màn hình [chi tiết] mà về màn hình chính"):
    mở màn ký chỉ ẨN ngăn chi tiết đang mở; bấm ✕ không ký (huyKy) ⇒ hiện lại đúng ngăn đó. Ký xong (dongKy) ⇒ bỏ ngăn cũ như trước, luồng ký tự vẽ lại. */
-function anNganKy(){ ['#man-ngan','#ngan'].forEach(s=>{ const e=$(s); if(e){ e.style.display='none'; e.dataset.anKy='1'; } }); }
-function dongKy(){ $('#ky-man')?.remove(); KY=null; document.querySelectorAll('[data-an-ky]').forEach(e=>e.remove()); }
-function huyKy(){ $('#ky-man')?.remove(); KY=null; document.querySelectorAll('[data-an-ky]').forEach(e=>{ e.style.display=''; delete e.dataset.anKy; }); }
+function anNganKy(){ if(KY&&$('#ngan')) KY.veNgan=NGAN_LAI; ['#man-ngan','#ngan'].forEach(s=>{ const e=$(s); if(e){ e.style.display='none'; e.dataset.anKy='1'; } }); }
+function dongKy(){ const fn=KY&&KY.veNgan; $('#ky-man')?.remove(); KY=null; document.querySelectorAll('[data-an-ky]').forEach(e=>e.remove()); veLaiNgan(fn); }
+function huyKy(){ const fn=KY&&KY.veNgan, an=document.querySelectorAll('[data-an-ky]'); $('#ky-man')?.remove(); KY=null; an.forEach(e=>{ e.style.display=''; delete e.dataset.anKy; }); if(!an.length) veLaiNgan(fn); }
 function veManKy(){ const c=KY.cfg?KY.cfg.vb:CVv(KY.id); $('#ky-man')?.remove(); const m=document.createElement('div'); m.id='ky-man'; m.className='ky-man';
   if(!KY.anh){ m.innerHTML=`<div class="ky-dau"><b style="flex:1">Bạn chưa có chữ ký</b><button class="nut" onclick="huyKy()">✕ Đóng</button></div>
     <div class="ky-cuon"><div class="the" style="max-width:640px;margin:0 auto"><div>Tạo chữ ký một lần, lần sau chỉ cần kéo vào văn bản.</div>

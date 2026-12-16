@@ -117,6 +117,26 @@
  },
  "ban": [
   {
+   "ban": 280,
+   "ngay": "16/12/2026",
+   "tom": "Luôn quay về trang đang xem: đóng hộp sửa / soạn / màn ký mở từ chi tiết ⇒ về lại đúng chi tiết đó, không về màn hình chính.",
+   "muc": [
+    {
+     "l": "↩ Luôn quay về trang đang xem",
+     "k": "chung",
+     "t": "Đang xem chi tiết công văn / tờ trình / đề nghị thanh toán / việc ⇒ bấm ✏️ Sửa, Trả lời, Soạn hoàn ứng, ✍️ Ký… ⇒ đóng (huỷ) hay lưu / ký xong đều quay về đúng chi tiết đó (đã cập nhật), không rơi về màn hình chính. Tự bấm ✕ đóng chi tiết thì về danh sách như thường.",
+     "anh": {
+      "cv": "Công văn",
+      "ttr": "Tờ trình",
+      "tt": "Đề nghị thanh toán",
+      "viec": "Việc"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Mở tờ trình nháp ⇒ ✏️ Sửa ⇒ ✕ ⇒ vẫn thấy chi tiết tờ trình."
+    }
+   ]
+  },
+  {
    "ban": 279,
    "ngay": "16/12/2026",
    "tom": "Bấm ký rồi đóng ✕ không ký ⇒ quay về đúng ngăn chi tiết đang xem, không về màn hình chính.",

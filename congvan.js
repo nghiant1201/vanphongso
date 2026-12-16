@@ -198,7 +198,7 @@ function trangCongVan(){
   <div>${dsTheoThang(ds)||`<div class="the">${tim?'Không tìm thấy công văn nào khớp “'+esc(tim)+'” trong sổ này.':(UI.cvNam||UI.cvThang||UI.cvHL||UI.cvLoai)?'Không có văn bản khớp bộ lọc loại / năm / tháng / hiệu lực.':UI.cvLoc==='cho'?'Không có công văn nào chờ bạn xử lý. <a onclick="UI.cvLoc=\'tatca\';ve()">Xem tất cả →</a>':'Sổ này chưa có công văn '+(den?'đến':'đi')+'.'}</div>`}</div>`; }
 
 /* ---------- XEM CHI TIẾT ---------- */
-function moCV(id){ const c=CVv(id); if(!c) return; docTBTheo(x=>x.k==='cv'&&x.id===id);
+function moCV(id){ const c=CVv(id); if(!c) return; nhoNgan(()=>moCV(id)); docTBTheo(x=>x.k==='cv'&&x.id===id);
   if(c.kind==='noibo'&&c.status==='phathanh'){ let doi=false; c.nhan.forEach(o=>{ const x=c.xl[o]=c.xl[o]||{buoc:'chuadoc'};
     if(O(o).head===S.me&&x.buoc==='chuadoc'){ x.buoc='dadoc'; x.doc={u:S.me,at:bayGio()}; ghiCV(c,`${tenNgan(O(o))}: đã đọc`); doi=true; } }); if(doi){ luu(); ve(); } }
   moNgan(`<div class="dau"><div style="flex:1;min-width:0"><div class="hang" style="gap:6px">${c.khan!=='thuong'?`<span class="nhan do">${KHAN[c.khan]}</span>`:''}<b>${c.kind==='den'?'Công văn đến':c.kind==='di'?'Công văn đi':laDenCua(c,soDangXem())&&soCua(c.tuOrg)!==soDangXem()?'Nội bộ – đến':'Nội bộ – đi'} · ${soCV(c)}</b>${nhanCV(c)}</div>

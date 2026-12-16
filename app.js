@@ -3,7 +3,7 @@ let KEY = 'vanphongso_banmau';   // bản máy chủ: dongbo.js đổi thành kh
 /* PB_APP = số phiên bản app (khớp tên bộ nhớ đệm trong sw.js: vps-banmau-<PB_APP>). Cập nhật app KHÔNG xoá dữ liệu đang thử:
    chỉ tạo dữ liệu mẫu khi máy CHƯA có dữ liệu; phần mới thêm bằng các bước bổ sung trong taiDuLieu();
    trước mỗi lần lên bản mới, giữ 1 bản dữ liệu cũ ở KEY+'_truoc_capnhat' để khôi phục nếu cần. */
-const PB_APP = 279, PB_DL = 8;
+const PB_APP = 280, PB_DL = 8;
 /* bản 56: lời chào theo giới tính — u.gt (nam / nu) ghi ở Sửa tài khoản; người mẫu có sẵn bảng dưới */
 const GT_MAU = {u1:'nam',u2:'nu',u3:'nam',u4:'nam',u5:'nu',u6:'nam',u7:'nu',u8:'nam',u9:'nu',u10:'nam',u11:'nam',u12:'nu',u13:'nam',u14:'nu',u15:'nam',u16:'nu',u17:'nam',u18:'nu',u19:'nam',u20:'nu',
                  u21:'nu',u22:'nu',u23:'nam',u24:'nam',u25:'nu',u26:'nu',u27:'nu',u28:'nu'};
@@ -243,12 +243,21 @@ const goiTuLuu = () => { try{ if(UI.tuLuu) UI.tuLuu(); }catch(e){ console.warn('
 document.addEventListener('input', e=>{ if(UI.tuLuu&&e.target.closest&&e.target.closest('#hop')){ clearTimeout(window._tuLuuT); window._tuLuuT=setTimeout(goiTuLuu,1500); } });
 window.addEventListener('pagehide', goiTuLuu);
 document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='hidden') goiTuLuu(); });
-function moHop(html, rong){ const cu=chupCuon($('#hop')); chayTuLuu(false); dongHop(); const m=document.createElement('div'); m.className='man tren'; m.id='man-hop'; m.onclick=()=>bamNgoai('hop',dongHop);
-  const h=document.createElement('div'); h.className='hopthoai'; h.id='hop'; if(rong) h.style.width=rong; h.innerHTML=html; document.body.append(m,h); themNutDong(h,'dongHop'); traCuon(h,cu); }
-function dongHop(){ chayTuLuu(true); $('#man-hop')?.remove(); $('#hop')?.remove(); }
+/* bản 280 (anh 16/12/2026: "luôn luôn như vậy, quay về trang đang xem đừng thoát hết quay về màn hình chính"):
+   ngăn chi tiết (công văn, tờ trình, đề nghị, việc) nhớ cách mở lại (NGAN_LAI). Nút trong ngăn đóng ngăn để mở hộp (✏️ Sửa, trả lời…)
+   ⇒ hộp nhớ ngăn đó; đóng hộp (huỷ hay lưu) / ký xong ⇒ mở lại đúng ngăn chi tiết (bản mới), không rơi về màn hình chính.
+   Người dùng tự bấm ✕ đóng ngăn ⇒ không mở lại. */
+let NGAN_LAI = null, NGAN_DONG = null;
+const nhoNgan = fn => { NGAN_LAI = fn; };
+function veLaiNgan(fn){ if(!fn) return; setTimeout(()=>{ if($('#ngan')) return;
+  if($('#ky-man')&&typeof KY!=='undefined'&&KY){ KY.veNgan=KY.veNgan||fn; return; }
+  const h=$('#hop'); if(h){ h._veNgan=h._veNgan||fn; return; } try{ fn(); }catch(e){ console.warn('veLaiNgan',e); } }, 60); }
+function moHop(html, rong){ const cu=chupCuon($('#hop')); chayTuLuu(false); const ve0=($('#hop')||{})._veNgan||(!$('#ngan')&&NGAN_DONG&&Date.now()-NGAN_DONG.at<600?NGAN_DONG.fn:null); dongHop(); const m=document.createElement('div'); m.className='man tren'; m.id='man-hop'; m.onclick=()=>bamNgoai('hop',dongHop);
+  const h=document.createElement('div'); h.className='hopthoai'; h.id='hop'; if(rong) h.style.width=rong; h.innerHTML=html; document.body.append(m,h); themNutDong(h,'dongHop'); traCuon(h,cu); if(ve0) h._veNgan=ve0; }
+function dongHop(){ chayTuLuu(true); const fn=($('#hop')||{})._veNgan; $('#man-hop')?.remove(); $('#hop')?.remove(); veLaiNgan(fn); }
 function moNgan(html){ const cu=chupCuon($('#ngan')); dongNgan(); const m=document.createElement('div'); m.className='man'; m.id='man-ngan'; m.onclick=()=>bamNgoai('ngan',dongNgan,true);
   const n=document.createElement('div'); n.className='ngan'; n.id='ngan'; n.innerHTML=html; document.body.append(m,n); themNutDong(n,'dongNgan'); traCuon(n,cu); }
-function dongNgan(){ $('#man-ngan')?.remove(); $('#ngan')?.remove(); }
+function dongNgan(){ if($('#ngan')&&!$('#ngan').dataset.anKy) NGAN_DONG={fn:NGAN_LAI, at:Date.now()}; $('#man-ngan')?.remove(); $('#ngan')?.remove(); }
 
 /* ---------- định tuyến ---------- */
 const TRANG = {
@@ -293,7 +302,29 @@ const laQT = t => QT_TAB.some(x=>x[0]===t);
 const tabQT = t => `<div class="tab tab-kpi tab-qt">${QT_TAB.map(([k,ic,ten])=>`<a href="#${k}" class="${t===k?'on':''}">${ic} ${ten}</a>`).join('')}</div>`;
 const tabKpi = t => `<div class="tab tab-kpi">${KPI_TAB.map(([k,ic,ten])=>`<a href="#${k}" class="${t===k?'on':''}">${ic} ${ten}</a>`).join('')}</div>`;
 const trangHienTai = () => (location.hash.replace(/^#\/?/,'')||'homnay').split('?')[0];
-function ve(){
+/* bản 280 (anh 16/12/2026 "lúc mình sử dụng thì đôi lúc bị treo luôn"): vẽ 1 màn bị lỗi (dữ liệu thật lạ) thì trước đây dừng giữa chừng ⇒
+   bấm Hôm nay / Chat / Việc / Văn bản không đổi gì, trông như treo. Nay: lỗi ⇒ vẫn vẽ menu + thanh dưới (bấm tiếp được), hiện thẻ báo lỗi
+   có nội dung + 🔄 Tải lại, ghi nhật ký lỗi trên máy (localStorage vps_loi, 20 lỗi gần nhất). */
+const LOI_KEY = 'vps_loi';
+function ghiLoiApp(e, noi){ try{ const ds = JSON.parse(localStorage.getItem(LOI_KEY) || '[]'), msg = String((e && (e.message || e.reason && e.reason.message || e.reason)) || e || '?').slice(0,300);
+    const st = String((e && (e.stack || e.error && e.error.stack || e.reason && e.reason.stack)) || '').split('\n').slice(0,4).join(' | ').slice(0,500);
+    ds.push({at:new Date().toISOString(), pb:PB_APP, trang:location.hash, noi, msg, st}); localStorage.setItem(LOI_KEY, JSON.stringify(ds.slice(-20))); return msg; }catch(x){ return String(e); } }
+addEventListener('error', e => { if(e && e.message) ghiLoiApp(e.error || e, 'window'); });
+addEventListener('unhandledrejection', e => ghiLoiApp(e && e.reason, 'promise'));
+function moNhatKyLoi(){ let ds = []; try{ ds = JSON.parse(localStorage.getItem(LOI_KEY) || '[]'); }catch(e){}
+  moHop(`<h3>📋 Nhật ký lỗi trên máy này</h3><div>Chụp màn hình gửi P.CNTT. Lỗi gần nhất ở trên.</div>
+    ${ds.length ? ds.slice().reverse().map(x => `<div class="the" style="margin-top:8px"><b>${esc(new Date(x.at).toLocaleString('vi-VN'))}</b> · bản ${esc(String(x.pb))} · ${esc(x.trang||'')} · ${esc(x.noi||'')}<div style="word-break:break-word"><b>${esc(x.msg||'')}</b></div><div style="word-break:break-word;font-size:13px">${esc(x.st||'')}</div></div>`).join('') : '<div class="the" style="margin-top:8px">Chưa có lỗi nào.</div>'}
+    <div class="hang" style="gap:8px;margin-top:12px"><button class="nut" onclick="localStorage.removeItem('${LOI_KEY}');dongHop();toast('Đã xoá nhật ký lỗi')">🗑 Xoá nhật ký</button><button class="nut chinh" onclick="dongHop()">Đóng</button></div>`); }
+function veLoiTrang(e){ const msg = ghiLoiApp(e, 've'); const t = TRANG[trangHienTai()] ? trangHienTai() : 'homnay';
+  try{ $('#menu').innerHTML = veMenu(t); }catch(x){}
+  try{ $('#thanh-duoi').innerHTML = veThanhDuoi(t); }catch(x){}
+  try{ $('#tieude').textContent = (TRANG[t]||{}).ten || 'Văn phòng số'; }catch(x){}
+  try{ $('#noidung').innerHTML = `<div class="the" style="border:2px solid #c62828;margin:12px 0"><b>⚠ Màn này gặp lỗi hiển thị</b>
+    <div style="margin-top:6px">App vẫn dùng được: chuyển sang màn khác hoặc bấm <b>🔄 Tải lại</b>. Nếu lặp lại, chụp màn hình này gửi P.CNTT.</div>
+    <div style="margin-top:6px;word-break:break-word"><b>Lỗi:</b> ${esc(msg)}</div>
+    <div class="hang" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="nut chinh" onclick="location.reload()">🔄 Tải lại</button><button class="nut" onclick="moNhatKyLoi()">📋 Nhật ký lỗi</button></div></div>`; }catch(x){} }
+function ve(){ try{ veGocApp(); }catch(e){ console.error('ve lỗi:', e); veLoiTrang(e); } }
+function veGocApp(){
   if(typeof nguoiDN==='function' && !nguoiDN()) return;
   { const dn=nguoiDN&&nguoiDN(); if(dn && S.me!==dn.id && !duocDoiVai()){ S.me=dn.id; UI.chatKenh=null; } }   // chế độ thử bị tắt (máy khác / máy chủ) ⇒ về đúng người đăng nhập
   document.body.classList.toggle('doi-vai', duocDoiVai());
@@ -340,7 +371,7 @@ function moTrangMayChu(){ if(!laQTMC()){ toast('Chỉ Quản trị hệ thống 
 function bamNutVai(){ if(matchMedia('(max-width:900px)').matches){ moThem(); return; } moMenuToi(); }
 function moMenuToi(){ const dn=nguoiDN(), u=toi(), o=O(u.org);
   hopNho(`<div class="hang" style="gap:12px;flex-wrap:nowrap;margin-bottom:14px">${anh(u,48)}<div style="min-width:0"><b style="font-size:18px">${esc(u.name)}</b><div>${esc(u.title||'')}${o?' · '+esc(tenNgan(o)):''}</div>${S.me!==dn.id?`<div><b>Đăng nhập: ${esc(dn.name)}</b> – đang xem với vai này</div>`:''}</div></div>
-    <div class="menu-toi"><a href="#chuky" onclick="dongHopNho()">👤 Hồ sơ & chữ ký của tôi</a><a onclick="dongHopNho();moDoiMK()">🔑 Đổi mật khẩu</a>${(typeof DB!=='undefined'&&DB.bat)?'<a onclick="dongHopNho();moTabDNKhac()">➕ Đăng nhập tài khoản khác (tab mới)</a>':''}<a href="#thungrac" onclick="dongHopNho()">🗑️ Thùng rác</a>${laQTMC()?'<a onclick="dongHopNho();moTrangMayChu()">🖥️ Tình trạng máy chủ ↗</a>':''}<a onclick="dongHopNho();dangXuat()">🚪 Đăng xuất</a></div>`); }
+    <div class="menu-toi"><a href="#chuky" onclick="dongHopNho()">👤 Hồ sơ & chữ ký của tôi</a><a onclick="dongHopNho();moDoiMK()">🔑 Đổi mật khẩu</a><a onclick="dongHopNho();moNhatKyLoi()">📋 Nhật ký lỗi máy này</a>${(typeof DB!=='undefined'&&DB.bat)?'<a onclick="dongHopNho();moTabDNKhac()">➕ Đăng nhập tài khoản khác (tab mới)</a>':''}<a href="#thungrac" onclick="dongHopNho()">🗑️ Thùng rác</a>${laQTMC()?'<a onclick="dongHopNho();moTrangMayChu()">🖥️ Tình trạng máy chủ ↗</a>':''}<a onclick="dongHopNho();dangXuat()">🚪 Đăng xuất</a></div>`); }
 function moThem(){ const l=(h,ic,ten)=>`<a href="${h}" onclick="dongHop()"><span>${ic}</span><span>${ten}</span></a>`;
   moHop(`<div class="dau"><h2 style="margin:0">Thêm</h2><button class="nut" style="margin-left:auto" onclick="dongHop()">Đóng</button></div><div class="than">
   <div class="the" style="margin-bottom:12px"><div>👤 Đăng nhập: <b>${esc(nguoiDN().name)}</b></div>${duocDoiVai()?`<b style="display:block;margin-top:8px">Xem với vai (chế độ kiểm thử):</b><select class="vaitro" style="width:100%;max-width:none;margin-top:6px;font-size:16px;padding:8px" onchange="dongHop();doiVaiTro(this.value)">${S.users.map(u=>`<option value="${u.id}" ${u.id===S.me?'selected':''}>${esc(u.name)} — ${esc(u.title)}${u.trangThai==='khoa'?' (đã khoá)':''}</option>`).join('')}</select>`:''}
@@ -812,7 +843,7 @@ function xongGiaoViec(){ const ten=(GV.ten||'').trim(); if(GV.han&&!ngayDuHN(GV.
 
 /* ngăn kéo chi tiết việc */
 let VC=null;   /* ô thêm việc con: tên, người làm, giao riêng / chung */
-function moViec(id){ const t=S.tasks.find(x=>x.id===id); if(!t) return; if(!VC||VC.cha!==id) VC={cha:id, ten:'', ds:t.assignee?[{t:'u',id:t.assignee}]:[], chung:false}; docTBTheo(x=>x.k==='viec'&&x.id===id);
+function moViec(id){ const t=S.tasks.find(x=>x.id===id); if(!t) return; nhoNgan(()=>moViec(id)); if(!VC||VC.cha!==id) VC={cha:id, ten:'', ds:t.assignee?[{t:'u',id:t.assignee}]:[], chung:false}; docTBTheo(x=>x.k==='viec'&&x.id===id);
   const khoa=khoaViec(t), laNhan=laNguoiLam(t)&&!khoa, laGiao=t.creator===S.me&&!khoa, sua=(t.creator===S.me||laQuanTri(toi()))&&!khoa;
   const conV=S.tasks.filter(x=>x.parent===id); const cha=t.parent?S.tasks.find(x=>x.id===t.parent):null;
   const theNhan=t.assignee?S.cards.filter(c=>c.ot==='u'&&c.oid===t.assignee&&c.rows.length):[];
@@ -1008,7 +1039,7 @@ function xuatJson(){ toast('Không cho xuất dữ liệu ra tệp'); }   // anh
 function nhapJson(inp){ if(typeof DB!=='undefined'&&DB.bat){ toast('Chỉ dùng ở bản mẫu – trên máy chủ không được thay cả bộ dữ liệu'); return; } const f=inp.files[0]; if(!f) return; f.text().then(t=>{ try{ const d=JSON.parse(t); if(!d||!Array.isArray(d.users)) throw 0; S=lamSachNhap(d); luu(); taiDuLieu(); if(!batDauPhien()) return; ve(); toast('Đã nhập dữ liệu (đã lọc nội dung không an toàn)'); }catch(e){ toast('Tệp không đúng định dạng bản mẫu.'); } }); }
 
 /* ---------- khởi động ---------- */
-window.addEventListener('hashchange', ()=>{ dongNgan(); ve(); });
+window.addEventListener('hashchange', ()=>{ dongNgan(); NGAN_DONG=null; ve(); });
 document.addEventListener('keydown', e=>{ if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='k'){ e.preventDefault(); moNhanToi(); } if(e.key==='Escape'){ if($('#hop-nho')) bamNgoai('hop-nho',dongHopNho); else if($('#hop')) bamNgoai('hop',dongHop); else if($('#ngan')) bamNgoai('ngan',dongNgan,true); } });
 /* mở app / tải lại trang / đăng nhập → luôn về trang Hôm nay */
 window.addEventListener('DOMContentLoaded', ()=>{ taiDuLieu(); const cb=$('.chan-ben'); if(cb) cb.innerHTML=`Phiên bản ${PB_APP} · bản mẫu – dữ liệu giả<br>Công ty CP Phú Tài`; if(!batDauPhien()) return; if(location.hash!=='#homnay') history.replaceState(null,'',location.pathname+location.search+'#homnay'); ve(); setTimeout(kiemNhacLich,1500); });

@@ -115,7 +115,7 @@ function trangToTrinh(){
 /* ---------- CHI TIẾT ---------- */
 function ghiTTr(d,t){ d.log.push({u:S.me,t,at:bayGio()}); d.capNhat=bayGio(); }
 function lamMoiTTr(id){ luu(); ve(); if(TR(id)&&thayTTr(TR(id))) moTTr(id); }
-function moTTr(id){ const d=TR(id); if(!d) return; if(!thayTTr(d)){ toast('Bạn không có quyền xem tờ trình này'); return; } docTBTheo(x=>x.k==='tr'&&x.id===id);
+function moTTr(id){ const d=TR(id); if(!d) return; nhoNgan(()=>moTTr(id)); if(!thayTTr(d)){ toast('Bạn không có quyền xem tờ trình này'); return; } docTBTheo(x=>x.k==='tr'&&x.id===id);
   const f=d.files||{}, r=(k,v)=>v?`<div>${k}</div><div><b>${v}</b></div>`:'', q=qdCua(d), b=buocTr(d);
   moNgan(`<div class="dau"><div style="flex:1;min-width:0"><div class="hang" style="gap:6px"><b>${LOAI_TR[d.loai][0]} Tờ trình · ${d.so?esc(d.so):'chưa có số'}</b>${nhanTTr(d)}</div>
       <h2 style="margin:6px 0 0;font-size:17px">${esc(d.trich)}</h2>${d.kinhPhi?`<div class="tt-tien lon">${tien(d.kinhPhi)}</div>`:''}</div><button class="nut" onclick="dongNgan()">✕</button></div>

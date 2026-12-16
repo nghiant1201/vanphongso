@@ -263,7 +263,7 @@ function luuCaiTT(){ const n=parseInt($('#tt-hu').value,10); if(!(n>0)){ toast('
 /* ---------- CHI TIẾT ---------- */
 function ghiTT(d,t){ d.log.push({u:S.me,t,at:bayGio()}); d.capNhat=bayGio(); }
 function lamMoiTT(id){ luu(); ve(); if(DN(id)) moTT(id); }
-function moTT(id){ const d=DN(id); if(!d) return; docTBTheo(x=>x.k==='tt'&&x.id===id);
+function moTT(id){ const d=DN(id); if(!d) return; nhoNgan(()=>moTT(id)); docTBTheo(x=>x.k==='tt'&&x.id===id);
   const f=d.files||{}, tu=d.tuUng&&DN(d.tuUng), hoan=d.daHoan&&DN(d.daHoan.id);
   const r=(k,v)=>v?`<div>${k}</div><div><b>${v}</b></div>`:'';
   moNgan(`<div class="dau"><div style="flex:1;min-width:0"><div class="hang" style="gap:6px"><b>${LOAI_TT[d.loai][0]} Đề nghị ${LOAI_TT[d.loai][1].toLowerCase()} · ${d.so?esc(d.so):'chưa có số'}</b>${nhanTT(d)}</div>
