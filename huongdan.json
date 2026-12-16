@@ -42,9 +42,11 @@
    "id": "moi-1512",
    "tab": "moi",
    "ic": "🆕",
-   "tieu": "Cập nhật ngày 15/12/2026 (bản 238 – 276)",
+   "tieu": "Cập nhật ngày 15/12/2026 (bản 238 – 277)",
    "tom": "Tóm tắt thay đổi trong ngày; chi tiết xem bài tương ứng.",
-   "buoc": ["**🔄 Tải lại file PDF khi ký (bản 276):** màn ký không mở được file PDF thì báo và có nút 🔄 Tải lại file từ máy chủ – không còn treo ở “Đang mở file PDF trình ký…”.", 
+   "buoc": [
+    "**Ảnh đại diện ngang tên trong chat (bản 277):** tin của người khác hiện ảnh đại diện **ngang dòng tên + chức danh**, tin dài cũng thấy ngay ai nhắn.",
+    "**🔄 Tải lại file PDF khi ký (bản 276):** màn ký không mở được file PDF thì báo và có nút 🔄 Tải lại file từ máy chủ – không còn treo ở “Đang mở file PDF trình ký…”.",
     "**Xoá số đỏ ảo trên biểu tượng (bản 275):** biểu tượng app còn số mà chuông không có gì ⇒ mở **🔔 Thông báo** (tab Chưa đọc hoặc Lịch sử) hoặc trang **Thông báo** → bấm **🧹 Xoá số đỏ** (còn thông báo chưa đọc thì nút là **✓ Đọc hết**). App đánh dấu đã đọc cả thông báo của **loại đã tắt / hội thoại đã tắt tiếng** (nguyên nhân số ảo), xoá số trên biểu tượng và đóng thông báo Windows / điện thoại còn treo. Xem bài **🔕 Không nhận được thông báo / số đỏ trên biểu tượng**.",
     "**🧑‍💼 Trình Phó Tổng giám đốc (bản 274):** soạn tờ trình chọn nút này rồi chọn Phó TGĐ duyệt – Phó TGĐ ký duyệt quyết định thay TGĐ, văn thư cấp số như cũ.",
     "**Mở app không còn báo bộ nhớ đầy (bản 273):** app chờ kết nối máy chủ xong mới lưu – không còn thông báo “Bộ nhớ bản mẫu đầy”, không mất tin chat.",

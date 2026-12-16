@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 277,
+   "ngay": "16/12/2026",
+   "tom": "Chat: ảnh đại diện nằm ngang tên người gửi.",
+   "muc": [
+    {
+     "l": "Ảnh đại diện ngang tên trong chat",
+     "k": "giaodien",
+     "t": "Tin của người khác: ảnh đại diện lên đầu, ngang dòng tên + chức danh (trước nằm dưới đáy tin, tin dài thì xa tên).",
+     "anh": {
+      "chat": "Dễ nhìn ai đang nhắn"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Mở kênh chat có tin dài của người khác → ảnh ngang tên."
+    }
+   ]
+  },
+  {
    "ban": 276,
    "ngay": "16/12/2026",
    "tom": "Màn ký không còn treo ở “Đang mở file PDF trình ký…” – mở không được thì báo và có nút 🔄 Tải lại file.",

@@ -297,7 +297,7 @@ table.bang{width:100%;border-collapse:collapse}
 
 /* ===== Chat kiểu Zalo ===== */
 .chat-tin{background:#e9eef2}
-.tin{display:flex;gap:8px;margin-bottom:10px;align-items:flex-end}
+.tin{display:flex;gap:8px;margin-bottom:10px;align-items:flex-start}   /* bản 277 (anh 16/12/2026): ảnh đại diện ngang tên người gửi */
 .tin.lien{margin-top:-6px}
 .tin .cho-anh{width:34px;flex:none}
 .tin-than{max-width:78%;min-width:0;flex:0 1 auto}
