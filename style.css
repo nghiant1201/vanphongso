@@ -1731,3 +1731,8 @@ a.da-xem{color:inherit;text-decoration:underline dotted;cursor:pointer}
 /* bản 240: ô chọn người thực hiện trong ô luồng đề xuất – không tràn khổ điện thoại */
 .lvb-nut select.lvb-them{margin-top:0;min-width:0;max-width:100%;width:auto} @media (max-width:700px){ .lvb-nut select.lvb-them{width:100%} }
 .td-noi{white-space:pre-wrap;word-break:break-word}
+/* bản 295: hộp kiểm hoá đơn PDF */
+.hd-bao{border:2px solid #c62828;border-radius:10px;padding:8px 10px;color:#000;margin-top:6px}
+.o-nhap.o-thieu{border-color:#c62828;border-width:2px}
+.hd-ghi{font-size:13px;color:#000;min-height:4px}
+.hd-tich{gap:6px;margin-top:10px;align-items:flex-start}

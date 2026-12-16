@@ -117,6 +117,47 @@
  },
  "ban": [
   {
+   "ban": 295,
+   "ngay": "16/12/2026",
+   "tom": "Hoá đơn PDF: app đọc thử và điền sẵn, người lập kiểm lại rồi xác nhận; ghi rõ XML được đối chiếu, PDF phải tự kiểm.",
+   "muc": [
+    {
+     "l": "tt",
+     "k": "moi",
+     "t": "Tải hoá đơn PDF ⇒ app đọc chữ trong PDF ngay trên máy (ký hiệu, số, ngày, MST người bán, tên, tổng tiền), mở hộp điền sẵn; ô không đọc được viền đỏ. Người lập so với hoá đơn (nút 👁 Xem hoá đơn), sửa, tích “Tôi đã đối chiếu” rồi Xác nhận. PDF scan / ảnh ⇒ nhập tay toàn bộ.",
+     "anh": {},
+     "dl": "Mỗi dòng hoá đơn thêm nguon (xml/pdf/tay), doc (giá trị đọc được), sua (ô đã sửa), xn {u,at}, chuaXN; PDF của chính hoá đơn XML ghép vào tepPdf. Cấu hình S.cfgHD {tich, tuDien}.",
+     "kt": "Tải 1 PDF hoá đơn điện tử thật: các ô điền đúng; tải XML + PDF cùng hoá đơn: chỉ 1 dòng XML có 2 tệp."
+    },
+    {
+     "l": "tt",
+     "k": "sua",
+     "t": "Chỗ tải hoá đơn ghi rõ: XML app tự đọc và đối chiếu (nên dùng); PDF app chỉ đọc thử, người lập phải kiểm và nhập đúng. Hộp kiểm tự cảnh báo MST người bán trùng người mua, ngày tương lai / quá 90 ngày, lệch số tiền, trùng hoá đơn.",
+     "anh": {},
+     "dl": "",
+     "kt": ""
+    },
+    {
+     "l": "tt",
+     "k": "sua",
+     "t": "Còn hoá đơn chưa xác nhận thì không trình ký được. Dòng hoá đơn ghi nguồn: XML · PDF – ai đã kiểm lúc nào (chưa có XML gốc) · Nhập tay; ô người lập sửa so với PDF có ✏️. Kế toán / KTT thấy tóm tắt nguồn hoá đơn khi kiểm chứng từ. Tự điền Số tiền / Người nhận tiền từ hoá đơn khi còn trống.",
+     "anh": {},
+     "dl": "",
+     "kt": "Đề nghị có hoá đơn PDF chưa xác nhận: bấm Ký & trình ⇒ app mở hộp xác nhận."
+    },
+    {
+     "l": "qt",
+     "k": "qt",
+     "t": "⚙️ Luồng duyệt đề nghị thanh toán thêm 2 ô: bắt buộc tích “đã đối chiếu”, tự điền số tiền từ hoá đơn (mặc định bật cả hai).",
+     "anh": {
+      "tt": "áp dụng cho hộp kiểm hoá đơn"
+     },
+     "dl": "S.cfgHD",
+     "kt": ""
+    }
+   ]
+  },
+  {
    "ban": 294,
    "ngay": "16/12/2026",
    "tom": "Người lập đề xuất / đề nghị thanh toán chọn lãnh đạo trình ký: Tổng giám đốc hoặc Phó TGĐ, Giám đốc hoặc Phó giám đốc.",

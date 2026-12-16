@@ -164,27 +164,126 @@ function docHoaDonXML(txt){ try{ const x=new DOMParser().parseFromString(txt,'ap
     const tienHD=Number(g('TgTTTBSo',tt)); return {kyHieu:(g('KHMSHDon')+g('KHHDon')).slice(0,20), so:soHD(so).slice(0,12), ngay:g('NLap').slice(0,10), mst:g('MST',nb).slice(0,14), ten:g('Ten',nb).slice(0,120), tien:isNaN(tienHD)?null:tienHD, xml:true}; }
   catch(e){ return null; } }
 const tongHD = d => (d.hoaDon||[]).reduce((s,h)=>s+(+h.tien||0),0);
-function bangHD(d, sua){ const ds=d.hoaDon||[]; if(!ds.length) return '<div>Chưa có hoá đơn.</div>';
+function bangHD(d, sua, xn){ const ds=d.hoaDon||[]; if(!ds.length) return '<div>Chưa có hoá đơn.</div>';
   const t=tongHD(d), lech=d.loai!=='tu'&&t&&Math.abs(t-(+d.soTien||0))>=1;
   return `<div class="bang-cuon"><table class="bang hd-bang"><thead><tr><th>Ký hiệu – Số</th><th>Ngày</th><th>Người bán</th><th style="text-align:right">Tổng tiền</th>${sua?'<th></th>':''}</tr></thead><tbody>
-    ${ds.map((h,i)=>{ const tr=trungHD(h,d.id); return `<tr><td><b>${esc(h.kyHieu||'')} – ${esc(h.so)}</b>${h.xml?' <span class="nhan xanh">XML</span>':''}${tr?`<div class="chu-do">⚠️ Trùng hoá đơn ở đề nghị ${esc(tr.so||'')} (${esc(tenNg(tr.nguoiTao))})</div>`:''}${h.tep?`<div><a onclick="moTep('${h.tep.kho}')">📎 ${esc(h.tep.ten)}</a></div>`:''}</td>
-      <td>${ngayVN(h.ngay)}</td><td>${esc(h.ten||'')}${h.mst?`<div>MST ${esc(h.mst)}</div>`:''}</td><td style="text-align:right"><b>${tien(h.tien)}</b></td>${sua?`<td><a onclick="${sua}(${i})">✕</a></td>`:''}</tr>`; }).join('')}</tbody></table></div>
+    ${ds.map((h,i)=>{ const tr=trungHD(h,d.id); return `<tr><td><b>${oSuaHD(h,'kyHieu',esc(h.kyHieu||''))} – ${oSuaHD(h,'so',esc(h.so||''))}</b>${nhanNguonHD(h)}${h.chuaXN&&xn?`<div><button class="nut nho chinh" onclick="${xn}(${i})">✔ Kiểm & xác nhận</button></div>`:''}${tr?`<div class="chu-do">⚠️ Trùng hoá đơn ở đề nghị ${esc(tr.so||'')} (${esc(tenNg(tr.nguoiTao))})</div>`:''}${h.tep?`<div><a onclick="moTep('${h.tep.kho}')">📎 ${esc(h.tep.ten)}</a></div>`:''}${h.tepPdf?`<div><a onclick="moTep('${h.tepPdf.kho}')">📎 ${esc(h.tepPdf.ten)}</a></div>`:''}</td>
+      <td>${oSuaHD(h,'ngay',ngayVN(h.ngay))}</td><td>${oSuaHD(h,'ten',esc(h.ten||''))}${h.mst?`<div>MST ${oSuaHD(h,'mst',esc(h.mst))}</div>`:''}</td><td style="text-align:right"><b>${oSuaHD(h,'tien',tien(h.tien))}</b></td>${sua?`<td><a onclick="${sua}(${i})">✕</a></td>`:''}</tr>`; }).join('')}</tbody></table></div>
     <div style="margin-top:4px">Tổng hoá đơn: <b>${tien(t)}</b>${lech?` · <b class="chu-do">lệch ${tien(Math.abs(t-(+d.soTien||0)))} so với số đề nghị</b>`:''}</div>`; }
-/* đọc tệp hoá đơn: XML thì tự đọc, tệp khác cất kèm (nhập tay thông tin nếu cần) */
-function themTepHD(files, d, xong){ let cho=files.length; if(!cho) return;
-  [...files].forEach(f=>{ const tep=ganTep(f);
+/* bản 295 (anh 16/12/2026 "có cách nào đọc file pdf và đưa lên các trường, sau đó người nhập kiểm tra" · "cảnh báo ntn để mọi người biết để kiểm tra lại"
+   · "ghi rõ luôn nếu file xml thì đối chiếu được, nếu pdf thì phải nhập" – "Làm đi"):
+   XML ⇒ tự đọc (h.nguon 'xml'). PDF có chữ ⇒ pdf.js đọc trên máy, điền sẵn, người lập KIỂM + XÁC NHẬN (h.nguon 'pdf', h.doc = giá trị đọc được,
+   h.sua = ô đã sửa, h.xn = {u,at}). PDF scan / ảnh ⇒ nhập tay toàn bộ (h.nguon 'tay'). Chưa xác nhận (h.chuaXN) ⇒ không trình ký được.
+   PDF + XML cùng hoá đơn ⇒ ghép 1 dòng (thông tin từ XML, h.tepPdf để xem). Cấu hình S.cfgHD {tich: bắt buộc tích "đã đối chiếu", tuDien: điền Số tiền / Người nhận} ở ⚙️. */
+const cfgHD = () => Object.assign({tich:true, tuDien:true}, S.cfgHD||{});
+const O_HD = [['kyHieu','Ký hiệu'],['so','Số hoá đơn'],['ngay','Ngày hoá đơn'],['mst','MST người bán'],['ten','Tên người bán'],['tien','Tổng tiền thanh toán (đ)']];
+async function chuPdfHD(f){ const lib=await napPdfJs(), pdf=await lib.getDocument({isEvalSupported:false, data:await f.arrayBuffer()}).promise, dong=[];
+  for(let p=1;p<=Math.min(pdf.numPages,3);p++){ const tc=await (await pdf.getPage(p)).getTextContent();
+    const its=tc.items.filter(x=>x.str&&x.str.trim()).map(x=>({s:x.str,x:x.transform[4],y:x.transform[5]})).sort((a,b)=>b.y-a.y||a.x-b.x); let cur=null;
+    its.forEach(x=>{ if(cur&&Math.abs(cur.y-x.y)<=3) cur.a.push(x); else { cur={y:x.y,a:[x]}; dong.push(cur); } }); }
+  return dong.map(l=>l.a.sort((a,b)=>a.x-b.x).map(x=>x.s).join(' ').replace(/\s+/g,' ').trim()).join('\n').normalize('NFC'); }
+const soTienHD = s => { s=String(s||'').replace(/\s/g,'').replace(/[.,]\d{1,2}$/,''); const n=+s.replace(/[.,]/g,''); return n>0?n:null; };
+/* đọc chữ hoá đơn PDF theo mẫu NĐ123 – chỉ là ĐỌC THỬ, người lập luôn phải kiểm */
+function docHoaDonPDF(txt){ const t=String(txt||'').replace(/：/g,':'), chu=t.replace(/\n/g,' '), r={};
+  const mau=(chu.match(/Mẫu số[^:\d]{0,30}:?\s*(\d)\b/i)||[])[1]||'';
+  const kh=chu.match(/(?:^|[^A-Z0-9])([126]?)([CK]\d{2}[TDLMNBGHX][A-Z0-9]{2})(?![A-Z0-9])/);
+  if(kh) r.kyHieu=((kh[1]||mau||'1')+kh[2]).slice(0,20);
+  const so=[...chu.matchAll(/(?:^|[\s(])Số(?:\s*hoá đơn|\s*hóa đơn)?\s*(?:\((?:Invoice\s*)?No\.?\))?\s*:\s*0*(\d{1,8})(?!\d)/gi)].find(m=>!/Mẫu\s*$/i.test(chu.slice(Math.max(0,m.index-6),m.index+1)));   /* bỏ "Mẫu số: 1" */
+  if(so) r.so=soHD(so[1]);
+  const ng=chu.match(/Ngày\s*(?:\(Date\))?\s*:?\s*(\d{1,2})\s*tháng\s*(?:\(Month\))?\s*(\d{1,2})\s*năm\s*(?:\(Year\))?\s*(\d{4})/i)||chu.match(/Ngày[^0-9]{0,25}(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})/i);
+  if(ng){ const d=`${ng[3]}-${String(ng[2]).padStart(2,'0')}-${String(ng[1]).padStart(2,'0')}`; if(!isNaN(Date.parse(d))) r.ngay=d; }
+  const iBan=chu.search(/Đơn vị bán|Người bán|Bên bán|Tên người bán/i), iMua=chu.search(/Đơn vị mua|Người mua|Bên mua|Tên người mua|Họ tên người mua/i);
+  const ms=[...chu.matchAll(/(?:Mã số thuế|MST)[^0-9]{0,40}((?:\d\s?){10}(?:\s?-\s?(?:\d\s?){3})?)/gi)].map(m=>({i:m.index, v:m[1].replace(/\s/g,'')}));
+  const ban=ms.find(m=>iBan>=0&&m.i>iBan&&(iMua<0||iMua<iBan||m.i<iMua))||ms.find(m=>iMua<0||m.i<iMua)||ms[0], mua=ms.find(m=>iMua>=0&&m.i>iMua&&m!==ban);
+  if(ban) r.mst=ban.v.slice(0,14); if(mua) r.mstMua=mua.v.slice(0,14);
+  const ten=t.match(/(?:Đơn vị bán(?: hàng)?|Tên người bán|Người bán(?: hàng)?|Bên bán)\s*(?:\([^)]*\))?\s*:\s*([^\n]+)/i);
+  if(ten) r.ten=ten[1]; else { const c=t.split('\n').find(l=>/C[ÔO]NG TY|DOANH NGHI[ỆE]P|CHI NHÁNH|HỘ KINH DOANH/i.test(l)&&(iMua<0||chu.indexOf(l)<iMua)); if(c) r.ten=c; }
+  if(r.ten){ r.ten=r.ten.replace(/\s*(Mã số thuế|MST)\b.*$/i,'').replace(/^\W+/,'').trim().slice(0,120); if(!r.ten) delete r.ten; }
+  const dongs=t.split('\n'), k=[...dongs.keys()].filter(x=>/Tổng (?:cộng )?(?:tiền )?thanh toán|Tổng cộng tiền/i.test(dongs[x])).pop();
+  if(k!=null){ const lay=s=>(s.replace(/.*?(Tổng (?:cộng )?(?:tiền )?thanh toán|Tổng cộng tiền[^:0-9]*)/i,'').match(/\d[\d.,]*\d|\d/g)||[]).map(soTienHD).filter(Boolean);
+    let a=lay(dongs[k]); if(!a.length&&dongs[k+1]) a=lay(dongs[k+1]); if(a.length) r.tien=Math.max(...a); }
+  return r; }
+/* đọc tệp hoá đơn: XML tự đọc; PDF đọc thử ⇒ hộp kiểm; scan / ảnh ⇒ nhập tay. Xong mọi tệp ⇒ ghép PDF với XML cùng hoá đơn ⇒ lần lượt mở hộp xác nhận */
+function themTepHD(files, d, xong){ files=[...files]; if(!files.length) return; const moi=[];
+  const docMot=f=>new Promise(ok=>{ const tep=ganTep(f);
     if(/xml$/i.test(f.type)||/\.xml$/i.test(f.name)){ const r=new FileReader(); r.onload=()=>{ const h=docHoaDonXML(r.result);
-        if(h){ h.tep=tep; d.hoaDon=(d.hoaDon||[]).concat([h]); const tr=trungHD(h,d.id); if(tr) toast('⚠️ Hoá đơn '+h.so+' đã có ở đề nghị '+(tr.so||'khác')); }
-        else { d.files.hoaDon=(d.files.hoaDon||[]).concat([tep]); toast('Không đọc được '+f.name+' – đã đính kèm, nhập tay thông tin hoá đơn'); }
-        if(--cho===0) xong(); }; r.readAsText(f); }
-    else { d.files.hoaDon=(d.files.hoaDon||[]).concat([tep]); if(--cho===0) xong(); } }); }
-function hopNhapHD(xong){ hopNho(`<div class="hoi-noi"><b>Nhập thông tin hoá đơn</b><div>Dùng khi hoá đơn là PDF / ảnh. Hoá đơn điện tử nên tải tệp <b>.xml</b> để app tự đọc.</div></div>
+        if(h){ h.tep=tep; h.nguon='xml'; moi.push(h); } else { moi.push({tep,nguon:'tay',doc:{},chuaXN:true}); toast('Không đọc được '+f.name+' – nhập tay thông tin hoá đơn'); } ok(); }; r.onerror=()=>ok(); r.readAsText(f); return; }
+    const laPdf=/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name);
+    (laPdf?chuPdfHD(f).catch(()=>''):Promise.resolve('')).then(txt=>{ const g=txt&&txt.replace(/\s/g,'').length>40?docHoaDonPDF(txt):{}, co=O_HD.some(([k])=>g[k]!=null);
+      moi.push(Object.assign({tep,nguon:co?'pdf':'tay',doc:co?Object.assign({},g):{},chuaXN:true},co?g:{})); ok(); }); });
+  if(files.some(f=>/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name))) toast('Đang đọc hoá đơn PDF…');
+  Promise.all(files.map(docMot)).then(()=>{
+    const xml=moi.filter(h=>h.nguon==='xml'), con=[];
+    moi.forEach(h=>{ if(h.nguon==='xml') return con.push(h); const ten=s=>String((s||{}).ten||'').replace(/\.[^.]+$/,'').toLowerCase();
+      const x=xml.find(x=>!x.tepPdf&&((h.so&&soHD(h.so)===soHD(x.so)&&(!h.kyHieu||h.kyHieu===x.kyHieu))||ten(h.tep)===ten(x.tep)));
+      if(x) x.tepPdf=h.tep; else con.push(h); });   /* PDF của chính hoá đơn XML ⇒ chỉ để xem */
+    d.hoaDon=(d.hoaDon||[]).concat(con);
+    con.filter(h=>h.nguon==='xml').forEach(h=>{ const tr=trungHD(h,d.id); if(tr) toast('⚠️ Hoá đơn '+h.so+' đã có ở đề nghị '+(tr.so||'khác')); });
+    if(d===LT) dienTuHD(con.find(h=>h.nguon==='xml'));
+    xong(); const can=con.filter(h=>h.chuaXN); let k=0;
+    const tiep=()=>{ const h=can[k++]; if(!h) return; const i=d.hoaDon.indexOf(h); if(i>=0) moXacNhanHD(d,i,()=>{ if(d===LT){ if($('#lt-nd')) docLapTT(); veLapTT(); } else lamMoiTT(d.id); tiep(); }); else tiep(); };
+    tiep(); }); }
+/* hộp kiểm + xác nhận 1 hoá đơn */
+let XHD=null;
+function moXacNhanHD(d,i,sau){ const h=(d.hoaDon||[])[i]; if(!h){ sau&&sau(); return; } XHD={d,i,sau}; const pdf=h.nguon==='pdf', dd=h.doc||{}, c=cfgHD(), tep=h.tep||h.tepPdf;
+  hopNho(`<div class="hoi-noi"><b>🧾 Kiểm thông tin hoá đơn</b>${tep?`<div>${esc(tep.ten)}</div>`:''}</div>
+    <div class="hd-bao">${pdf?'📄 <b>PDF – app chỉ đọc thử.</b> Kiểm từng ô và nhập lại cho đúng theo hoá đơn trước khi xác nhận. Chỉ file <b>XML</b> mới được app đối chiếu tự động.'
+      :'✍️ <b>Không đọc được chữ trong file này</b> (PDF scan / ảnh chụp) – nhập tay toàn bộ theo hoá đơn.'}</div>
+    ${tep?`<button class="nut" style="margin:8px 0" onclick="moTep('${tep.kho}')">👁 Xem hoá đơn</button>`:''}
+    <div class="luoi luoi-2" style="gap:8px">${O_HD.map(([k,ten])=>{ const v=h[k], co=dd[k]!=null&&dd[k]!=='';
+      return `<div ${k==='ten'||k==='tien'?'style="grid-column:1/-1"':''}><label class="nhan-o" for="xhd-${k}">${ten}${k==='so'?' <span class="bb">*</span>':''}</label><input id="xhd-${k}" class="o-nhap ${co?'':'o-thieu'}" ${k==='ngay'?'type="date"':''} ${['so','mst','tien'].includes(k)?'inputmode="decimal"':''} value="${esc(k==='tien'?(v?so(v):''):(v||''))}" oninput="veCanhHD()">
+        <div class="hd-ghi">${co?'đọc từ PDF – kiểm lại':pdf?'<b class="chu-do">Không đọc được – nhập theo hoá đơn</b>':''}</div></div>`; }).join('')}</div>
+    <div id="xhd-canh"></div>
+    ${c.tich?`<label class="hang hd-tich"><input type="checkbox" id="xhd-tich" onchange="$('#xhd-ok').disabled=!this.checked"> <b>Tôi đã đối chiếu từng ô với hoá đơn</b></label>`:''}
+    <div class="hang phai-hang"><button class="nut to" onclick="dongHopNho();const s=XHD&&XHD.sau;XHD=null;s&&s()">Để sau</button><button class="nut to chinh" id="xhd-ok" ${c.tich?'disabled':''} onclick="xongXacNhanHD()">✔ Xác nhận</button></div>`);
+  veCanhHD(); }
+function docXHD(){ const h={}; O_HD.forEach(([k])=>{ const e=$('#xhd-'+k); if(!e) return; const v=e.value.trim(); h[k]=k==='tien'?docSo(v):k==='so'?soHD(v).slice(0,12):k==='mst'?v.replace(/\s/g,'').slice(0,14):v.slice(0,k==='ten'?120:20); }); return h; }
+function canhBaoHD(h,d,goc){ const a=[], hn=homNay();
+  if(!h.so) a.push('Chưa có số hoá đơn');
+  if(h.mst&&!/^\d{10}(-\d{3})?$/.test(h.mst)) a.push('MST người bán không đúng dạng 10 số (hoặc 10 số - 3 số chi nhánh)');
+  if(h.mst&&goc&&goc.mstMua&&h.mst===goc.mstMua) a.push('MST người bán trùng MST người mua – có thể app đọc nhầm');
+  if(h.ngay&&h.ngay>hn) a.push('Ngày hoá đơn ở tương lai');
+  if(h.ngay&&h.ngay<congNgay(hn,-90)) a.push('Hoá đơn đã quá 90 ngày – kiểm lại');
+  if(d&&d.loai!=='tu'&&+d.soTien&&h.tien&&(d.hoaDon||[]).length<=1&&Math.abs(h.tien-(+d.soTien))>=1) a.push(`Tổng tiền hoá đơn ${tien(h.tien)} khác số tiền đề nghị ${tien(d.soTien)}`);
+  const tr=h.so&&trungHD(h,d&&d.id); if(tr) a.push(`Trùng hoá đơn ở đề nghị ${tr.so||''} (${tenNg(tr.nguoiTao)})`);
+  return a; }
+function veCanhHD(){ if(!XHD||!$('#xhd-canh')) return; const a=canhBaoHD(docXHD(),XHD.d,XHD.d.hoaDon[XHD.i]);
+  $('#xhd-canh').innerHTML=a.map(x=>`<div class="chu-do">⚠️ ${esc(x)}</div>`).join(''); }
+function xongXacNhanHD(){ if(!XHD) return; const {d,i,sau}=XHD, h=d.hoaDon[i], v=docXHD(), c=cfgHD();
+  if(!v.so){ toast('Nhập số hoá đơn'); $('#xhd-so')?.focus(); return; } if(c.tich&&!$('#xhd-tich')?.checked){ toast('Tích “Tôi đã đối chiếu” trước khi xác nhận'); return; }
+  const dd=h.doc||{}; Object.assign(h,v); h.sua=h.nguon==='pdf'?O_HD.map(([k])=>k).filter(k=>dd[k]!=null&&String(k==='tien'?+dd[k]:dd[k])!==String(k==='tien'?+v[k]:v[k])):[];
+  h.xn={u:S.me,at:bayGio()}; delete h.chuaXN;
+  const tr=trungHD(h,d.id); if(tr) toast('⚠️ Hoá đơn '+h.so+' đã có ở đề nghị '+(tr.so||'khác'));
+  if(d===LT) dienTuHD(h);
+  else { ghiTT(d,`Xác nhận hoá đơn số ${h.so} (${h.nguon==='pdf'?'đọc từ PDF':'nhập tay'})`); luu(); }
+  dongHopNho(); XHD=null; sau&&sau(); }
+/* tự điền Số tiền / Người nhận tiền của đề nghị đang lập khi còn trống (S.cfgHD.tuDien) */
+function dienTuHD(h){ if(!h||!LT) return; if($('#lt-nd')) docLapTT(); if(!cfgHD().tuDien) return;
+  if(LT.loai!=='tu'&&!(+LT.soTien)&&tongHD(LT)){ LT.soTien=tongHD(LT); const e=$('#lt-tien'); if(e) e.value=so(LT.soTien); }
+  if(!(LT.ncc||'').trim()&&h.ten){ LT.ncc=h.ten; const e=$('#lt-ncc'); if(e) e.value=h.ten; } }
+const xnHDLap = i => { docLapTT(); moXacNhanHD(LT,i,()=>{ if($('#lt-nd')) docLapTT(); veLapTT(); }); };
+const xnHDBS = (id,i) => { const d=DN(id); moXacNhanHD(d,i,()=>lamMoiTT(id)); };
+/* ai được kiểm & xác nhận hoá đơn của đề nghị: người lập, người đang tới lượt ký, kế toán chi – như quyền bổ sung hoá đơn */
+const duocXNHD = d => ['nhap','tralai','trinh','duyet'].includes(d.status)&&(d.nguoiTao===S.me||((buocHT(d)||{}).u===S.me)||(typeof laNguoiChi==='function'&&laNguoiChi(d)));
+/* tóm nguồn hoá đơn cho kế toán / KTT: bao nhiêu XML, PDF đã kiểm, nhập tay, chưa xác nhận */
+function nguonHDTT(ds){ if(!ds.length) return ''; const dem=f=>ds.filter(f).length, cx=dem(h=>h.chuaXN), x=dem(h=>h.xml), p=dem(h=>!h.xml&&!h.chuaXN&&h.nguon==='pdf'), ty=ds.length-cx-x-p;
+  return `<div>• Nguồn: ${[x&&`<b>${x} XML</b> (app đối chiếu)`, p&&`<b>${p} PDF</b> người lập tự kiểm – chưa có XML gốc`, ty&&`<b>${ty} nhập tay</b>`].filter(Boolean).join(' · ')||'—'}</div>${cx?`<div class="chu-do">• ${cx} hoá đơn CHƯA xác nhận thông tin</div>`:''}`; }
+const chuaXNHD = d => (d.hoaDon||[]).findIndex(h=>h.chuaXN);
+/* nhãn nguồn hoá đơn – kế toán / người duyệt biết dòng nào cần soát */
+function nhanNguonHD(h){ if(h.chuaXN) return '<div class="chu-do">⚠️ Chưa xác nhận thông tin hoá đơn</div>';
+  if(h.xml) return ' <span class="nhan xanh">XML</span>';
+  const ai=h.xn?` – ${esc(tenNg(h.xn.u))} đã kiểm ${gioVN(h.xn.at)}`:'';
+  return h.nguon==='pdf'?`<div><span class="nhan den">PDF${ai}</span> <b>chưa có XML gốc</b></div>`:`<div><span class="nhan den">Nhập tay${ai}</span></div>`; }
+const oSuaHD = (h,k,v) => (h.sua||[]).includes(k)?`<b title="Người lập đã sửa so với chữ đọc từ PDF">✏️ ${v}</b>`:v;
+function hopNhapHD(xong){ hopNho(`<div class="hoi-noi"><b>Nhập thông tin hoá đơn</b><div>Dùng khi không có file hoá đơn. Có file thì bấm <b>🧾 Tải hoá đơn</b>: <b>XML</b> app tự đọc và đối chiếu; <b>PDF</b> app đọc thử, người lập kiểm lại.</div></div>
     <div class="luoi luoi-2" style="gap:8px"><div><label class="nhan-o">Ký hiệu</label><input id="hd-kh" class="o-nhap" placeholder="1C26TAA"></div><div><label class="nhan-o">Số hoá đơn</label><input id="hd-so" class="o-nhap" inputmode="numeric"></div>
     <div><label class="nhan-o">Ngày</label><input id="hd-ngay" type="date" class="o-nhap" value="${homNay()}"></div><div><label class="nhan-o">MST người bán</label><input id="hd-mst" class="o-nhap" inputmode="numeric"></div></div>
     <label class="nhan-o">Tên người bán</label><input id="hd-ten" class="o-nhap"><label class="nhan-o">Tổng tiền thanh toán (đ)</label><input id="hd-tien" class="o-nhap" inputmode="decimal">
     <div class="hang phai-hang"><button class="nut to" onclick="dongHopNho()">Huỷ</button><button class="nut to chinh" id="hd-ok">Thêm</button></div>`);
   $('#hd-ok').onclick=()=>{ const h={kyHieu:$('#hd-kh').value.trim().slice(0,20), so:soHD($('#hd-so').value).slice(0,12), ngay:$('#hd-ngay').value, mst:$('#hd-mst').value.trim().slice(0,14), ten:$('#hd-ten').value.trim().slice(0,120), tien:docSo($('#hd-tien').value)};
-    if(!h.so){ toast('Nhập số hoá đơn'); return; } dongHopNho(); xong(h); }; }
+    if(!h.so){ toast('Nhập số hoá đơn'); return; } h.nguon='tay'; h.xn={u:S.me,at:bayGio()};   /* bản 295: ghi nguồn + người nhập */
+    const tr=trungHD(h,(XHD_LAP_ID()||null)); if(tr) toast('⚠️ Hoá đơn '+h.so+' đã có ở đề nghị '+(tr.so||'khác')); dongHopNho(); xong(h); }; }
+const XHD_LAP_ID = () => (typeof LT!=='undefined'&&LT&&LT.id)||null;
 
 /* ---------- nhãn, dòng ---------- */
 function nhanTT(d){ const b=buocHT(d);
@@ -273,13 +372,17 @@ function moCaiTT(){ const v=x=>x==null?'':so(x), oTT=(o,k,dis)=>`<input id="tt-$
     ${dvCaiTT().map(o=>{ const t=capTrenCua(o); return `<div class="the" style="margin-top:8px"><b>${esc(o.name)}</b>${typeof nhanLoaiDV==='function'?nhanLoaiDV(o):''}
       <div class="luoi-tk" style="margin-top:6px"><label>Trình GĐ cấp 1${t?' ('+esc(t.name)+')':''} khi từ (đ)${oTT(o,'cap1',!t)}</label>
       <label>Trình Ban TGĐ khi từ (đ)${oTT(o,'tct',false)}</label></div></div>`; }).join('')}
-    <label class="nhan-o" style="margin-top:12px">Hạn hoàn ứng sau khi chi tạm ứng (ngày)</label><input id="tt-hu" class="o-nhap" inputmode="numeric" value="${hanHU()}"></div>
+    <label class="nhan-o" style="margin-top:12px">Hạn hoàn ứng sau khi chi tạm ứng (ngày)</label><input id="tt-hu" class="o-nhap" inputmode="numeric" value="${hanHU()}">
+    <label class="nhan-o" style="margin-top:12px">Hoá đơn PDF (app đọc thử, người lập kiểm)</label>
+    <label class="hang" style="gap:6px"><input type="checkbox" id="tt-hdtich" ${cfgHD().tich?'checked':''}> Bắt buộc tích “Tôi đã đối chiếu từng ô với hoá đơn” mới xác nhận được</label>
+    <label class="hang" style="gap:6px"><input type="checkbox" id="tt-hddien" ${cfgHD().tuDien?'checked':''}> Tự điền Số tiền / Người nhận tiền của đề nghị từ hoá đơn (khi còn trống)</label></div>
     <div class="chan"><button class="nut" onclick="dongHop()">Huỷ</button><button class="nut chinh" onclick="luuCaiTT()">Lưu</button></div>`,'min(640px,96vw)'); }
 function luuCaiTT(){ const n=parseInt($('#tt-hu').value,10); if(!(n>0)){ toast('Nhập hạn hoàn ứng hợp lệ'); return; } const doc=id=>{ const e=$(id); if(!e||e.disabled) return null; const s=e.value.trim(); if(!s) return null; const x=docSo(s); return x>=0?x:NaN; }, ghi=[];
   for(const o of dvCaiTT()){ const c1=doc('#tt-cap1-'+o.id), tc=doc('#tt-tct-'+o.id); if(Number.isNaN(c1)||Number.isNaN(tc)){ toast('Số tiền không hợp lệ ở '+o.name); return; }
     const cu=JSON.stringify(o.trinhTT||{}), moi={}; if(c1!=null) moi.cap1=c1; if(tc!=null) moi.tct=tc;
     if(Object.keys(moi).length) o.trinhTT=moi; else delete o.trinhTT; if(JSON.stringify(o.trinhTT||{})!==cu) ghi.push(o.name+': '+ghiTrinhTT(o)); }
   if(S.dnttHanHU!==n) ghi.push('hạn hoàn ứng '+n+' ngày'); S.dnttHanHU=n;
+  const hd={tich:!!$('#tt-hdtich')?.checked, tuDien:!!$('#tt-hddien')?.checked}; if(JSON.stringify(hd)!==JSON.stringify(cfgHD())){ S.cfgHD=hd; ghi.push(`hoá đơn PDF: ${hd.tich?'bắt buộc':'không bắt buộc'} tích đã đối chiếu, ${hd.tuDien?'có':'không'} tự điền số tiền`); }
   if(ghi.length) (S.nkQT=S.nkQT||[]).push({at:bayGio(),u:S.me,t:'Luồng duyệt đề nghị thanh toán – '+ghi.join('; ')}); dongHop(); luu(); ve(); toast(ghi.length?'Đã lưu':'Không có thay đổi'); }
 
 /* ---------- CHI TIẾT ---------- */
@@ -299,7 +402,7 @@ function moTT(id){ const d=DN(id); if(!d) return; nhoNgan(()=>moTT(id)); docTBTh
         <br>${conNoTU(d)>0?`<b>Còn nợ Công ty: ${tien(conNoTU(d))}</b> · ${nhanHanHU(d)}`:'<b>✅ Đã hoàn ứng đủ</b>'}</div>`:''}
       <h3 id="tt-luong-ct" style="margin-top:14px">Luồng ký duyệt</h3>${luongHtml(d)}
       ${d.tepKy?`<div class="hang" style="margin-top:6px"><button class="nut" onclick="moTep('${d.tepKy.kho}')">📄 Bản PDF đã ký mới nhất</button></div>`:['trinh','tralai'].includes(d.status)&&!pdfTen(f.deNghi)?'<div class="kiem cam" style="margin-top:6px">⚠️ Đề nghị này <b>chưa có file PDF</b> nên không có chỗ ký – trả lại người lập để tải file PDF lên.</div>':''}
-      <h3 style="margin-top:14px">Hoá đơn</h3>${bangHD(d)}${(f.hoaDon||[]).length?`<div style="margin-top:6px"><b>Tệp hoá đơn (PDF / ảnh):</b></div>${f.hoaDon.map(tepHtml).join('')}`:''}
+      <h3 style="margin-top:14px">Hoá đơn</h3>${bangHD(d,null,duocXNHD(d)?`xnHDBS.bind(null,'${d.id}')`:null)}${(f.hoaDon||[]).length?`<div style="margin-top:6px"><b>Tệp hoá đơn (PDF / ảnh):</b></div>${f.hoaDon.map(tepHtml).join('')}`:''}
       <h3 style="margin-top:14px">File đề nghị</h3>${(f.deNghi||[]).map(tepHtml).join('')||'<div>Không có.</div>'}
       ${dsBanKy(f.daKy)}
       <h3 style="margin-top:14px">Chứng từ kèm</h3>${(f.chungTu||[]).map(tepHtml).join('')||'<div>Không có.</div>'}
@@ -326,7 +429,7 @@ function hanhDongTT(d){ const h=[], me=S.me, b=buocHT(d), laND=d.nguoiTao===me;
       ${d.daBoSung?`<div class="kiem xanh">✅ Người lập đã bổ sung theo yêu cầu trả lại (${gioVN(d.daBoSung.at)}): “${esc(d.daBoSung.ly)}”</div>`:''}${d.traLai&&d.status==='trinh'?`<div class="kiem do">↩ <b>${esc(tenNg(d.traLai.u))}</b> trả lại để anh/chị xem và ký lại: ${esc(d.traLai.ly)}</div>`:''}
       ${kt||b.vai==='ktt'?`<div class="kiem-tt">${d.loai==='tu'?'<div>• Tạm ứng: chưa cần hoá đơn.</div>':`<div>• Hoá đơn: <b>${ds.length+(d.files.hoaDon||[]).length}</b>${ds.length?' · tổng '+tien(t):''}</div>`}
         ${lech?`<div class="chu-do">• Tổng hoá đơn lệch ${tien(Math.abs(t-(+d.soTien||0)))} so với số đề nghị</div>`:''}${trung?`<div class="chu-do">• ${trung} hoá đơn TRÙNG với đề nghị khác</div>`:ds.length?'<div>• Không trùng hoá đơn đã đề nghị</div>':''}
-        ${d.loai!=='tu'&&!ds.length&&!(d.files.hoaDon||[]).length?'<div class="chu-do">• Chưa có hoá đơn</div>':''}</div>`:''}
+        ${d.loai!=='tu'&&!ds.length&&!(d.files.hoaDon||[]).length?'<div class="chu-do">• Chưa có hoá đơn</div>':''}${nguonHDTT(ds)}</div>`:''}
       <textarea id="tt-yk" class="o-lon" rows="2" placeholder="Ý kiến (không bắt buộc) – ví dụ: Đồng ý, thanh toán trong tuần"></textarea>
       <div class="hang"><button class="nut chinh to" onclick="kyTT('${d.id}')">✍️ ${kt?'Đã kiểm tra – ký':'Ký duyệt'}</button><button class="nut to" onclick="traLaiTT('${d.id}')">↩ ${kt?'Trả lại / yêu cầu bổ sung':'Trả lại'}</button></div>`); }
   else if(b&&laND) h.push(`<div>Đang chờ <b>${esc(tenNg(b.u))}</b> (${esc(BUOC_TT[b.vai])}).</div><button class="nut to" onclick="nhacTT('${d.id}')">🔔 Nhắc</button>`);
@@ -346,6 +449,7 @@ function loiPdfTrinhVB(k,v,vc){ if(!v||typeof v!=='object'||v.status!=='trinh') 
   if(k==='ttr'&&!(f.toTrinh||[]).some(laPdf)) return 'Cần đính kèm file PDF tờ trình trước khi trình ký';
   return ''; }
 function trinhTT(id){ const d=DN(id); if(!pdfTen(d.files.deNghi)){ toast('Cần tải file PDF giấy đề nghị'); return; }
+  if(chuaXNHD(d)>=0){ toast('Còn hoá đơn chưa kiểm & xác nhận – xác nhận xong mới trình được'); xnHDBS(id,chuaXNHD(d)); return; }   /* bản 295 */
   if(!d.so) d.so=`${soMoi(d.dv,'tt')}/ĐNTT-${d.dv}`; d.luong=luongTT(d); d.buoc=0; d.tepKy=null; kyTT(id); }
 async function kyTT(id){ const d=DN(id), b=d.luong[d.buoc]; if(!b||b.u!==S.me){ toast('Chưa tới lượt bạn ký'); return; }
   UI.ttYK=($('#tt-yk')?.value||'').trim().slice(0,300); let p=d.tepKy||pdfDau(d.files.deNghi)||pdfTen(d.files.deNghi);
@@ -398,7 +502,7 @@ function xongTraLaiTT(id,ly,o){ o=o||{}; const d=DN(id), at=bayGio(), tu=d.buoc;
 function hopBoSungTT(d){ const tl=d.traLai, t=d.luong[Math.min(tl.buocTra,d.luong.length-1)], f=d.files||{}, bo=(k,ds)=>ds.map((x,i)=>`<span class="nhan den">📎 ${esc(x.ten)} <a onclick="xoaTepBS('${d.id}','${k}',${i})" aria-label="Bỏ tệp">✕</a></span>`).join('');
   return `<div class="kiem do">↩ <b>${esc(tenNg(tl.u))}</b> trả lại: ${esc(tl.ly)}</div>
     <div>Chỉ cần <b>bổ sung / thay hoá đơn, chứng từ</b> – không phải làm lại đề nghị, chữ ký đã có được giữ nguyên. Xong bấm <b>Gửi lại</b>, đề nghị về thẳng <b>${esc(tenNg(t.u))}</b>.</div>
-    ${d.loai!=='tu'?`<div style="margin-top:6px"><b>Hoá đơn</b> (bấm ✕ để bỏ hoá đơn sai)</div>${bangHD(d,`xoaHDBS.bind(null,'${d.id}')`)}${(f.hoaDon||[]).length?`<div class="hang" style="margin-top:4px">${bo('hoaDon',f.hoaDon)}</div>`:''}`:''}
+    ${d.loai!=='tu'?`<div style="margin-top:6px"><b>Hoá đơn</b> (bấm ✕ để bỏ hoá đơn sai)</div>${bangHD(d,`xoaHDBS.bind(null,'${d.id}')`,`xnHDBS.bind(null,'${d.id}')`)}${(f.hoaDon||[]).length?`<div class="hang" style="margin-top:4px">${bo('hoaDon',f.hoaDon)}</div>`:''}`:''}
     ${(f.chungTu||[]).length?`<div style="margin-top:6px"><b>Chứng từ kèm</b></div><div class="hang">${bo('chungTu',f.chungTu)}</div>`:''}
     <div class="hang" style="margin-top:6px">${d.loai!=='tu'?`<label class="nut to">🧾 Thêm hoá đơn<input type="file" multiple accept=".xml,.pdf,image/*" class="an" onchange="boSungTT('${d.id}','hoaDon',this.files)"></label><button class="nut to" onclick="boSungHDTay('${d.id}')">⌨️ Nhập tay hoá đơn</button>`:''}<label class="nut to">📎 Thêm chứng từ<input type="file" multiple class="an" onchange="boSungTT('${d.id}','chungTu',this.files)"></label></div>
     <div class="hang" style="margin-top:6px"><button class="nut chinh to" onclick="guiLaiBSTT('${d.id}')">📤 Gửi lại ${esc(tenNg(t.u))}</button><button class="nut to" onclick="suaCaTT('${d.id}')">✏️ Sửa cả đề nghị (ký lại từ đầu)</button><button class="nut to" onclick="huyTT('${d.id}')">Huỷ đề nghị</button></div>`; }
@@ -488,8 +592,8 @@ function veLapTT(){ const tuDS=(S.dntt||[]).filter(d=>d.nguoiTao===S.me&&choHU(d
     <div class="lt-khoi"><div class="lt-dau">Hồ sơ đính kèm</div>
     <div class="lt-dong"><div class="lt-ten"><b>File đề nghị (PDF) <span class="bb">*</span></b><span>${pdf?`✅ Mọi người ký thẳng lên file này`:`Tải mẫu → hoàn chỉnh trong Word → Lưu thành PDF → tải lên`}</span></div>
       <div class="hang">${(LT.files.deNghi||[]).map((f,i)=>chip('deNghi',i,f)).join('')}<button class="nut" onclick="docLapTT();taiMauTT()" title="Tải ${esc(TEN_MAU_TT[LT.loai])} (Word, đã điền sẵn)">⬇ ${esc((TEN_MAU_TT[LT.loai].match(/Mẫu [\w-]+/)||['Mẫu Word'])[0])}</button><label class="nut ${pdf?'':'chinh'}">📎 Chọn PDF<input type="file" multiple accept="application/pdf,.pdf" class="an" onchange="docLapTT();LT.files.deNghi=LT.files.deNghi.concat(locPdf(this.files));veLapTT()"></label></div></div>
-    <div class="lt-dong"><div class="lt-ten"><b>Hoá đơn</b><span>${LT.loai==='tu'?'Tạm ứng: chưa cần. ':''}Tải .xml – app tự đọc số, MST, tiền và báo trùng</span></div>
-      ${hd?`<div style="margin-bottom:6px">${bangHD(LT,'xoaHDLap')}</div>`:''}
+    <div class="lt-dong"><div class="lt-ten"><b>Hoá đơn</b><span>${LT.loai==='tu'?'Tạm ứng: chưa cần. ':''}<b>File XML</b> (hoá đơn gốc): app tự đọc và đối chiếu số, MST, tiền, báo trùng – <b>nên dùng</b>. <b>File PDF</b>: app chỉ đọc thử để điền sẵn – <b>người lập phải kiểm và nhập cho đúng</b>. PDF scan / ảnh: nhập tay toàn bộ.</span></div>
+      ${hd?`<div style="margin-bottom:6px">${bangHD(LT,'xoaHDLap','xnHDLap')}</div>`:''}
       <div class="hang">${(LT.files.hoaDon||[]).map((f,i)=>chip('hoaDon',i,f)).join('')}<label class="nut">🧾 Tải hoá đơn<input type="file" multiple accept=".xml,.pdf,image/*" class="an" onchange="docLapTT();themTepHD(this.files,LT,veLapTT)"></label><button class="nut" onclick="docLapTT();hopNhapHD(h=>{LT.hoaDon.push(h);veLapTT()})">⌨️ Nhập tay</button></div></div>
     <div class="lt-dong"><div class="lt-ten"><b>Chứng từ kèm</b><span>Hợp đồng, biên bản nghiệm thu, báo giá…</span></div>
       <div class="hang">${(LT.files.chungTu||[]).map((f,i)=>chip('chungTu',i,f)).join('')}<label class="nut">📎 Chọn tệp<input type="file" multiple class="an" onchange="docLapTT();LT.files.chungTu=LT.files.chungTu.concat([...this.files].map(ganTep));veLapTT()"></label></div></div>
@@ -509,6 +613,7 @@ function bangNhap(ds,mo,xem,ten){ if(!ds.length) return ''; const m=ds.slice().s
 function xoaHDLap(i){ docLapTT(); LT.hoaDon.splice(i,1); veLapTT(); }
 function luuLapTT(trinh){ docLapTT(); LT.noiDung=(LT.noiDung||'').trim().slice(0,300); LT.dienGiai=(LT.dienGiai||'').trim().slice(0,2000); LT.ncc=(LT.ncc||'').trim().slice(0,150);
   if(!LT.noiDung){ toast('Nhập nội dung'); return; }
+  if(trinh&&chuaXNHD(LT)>=0){ toast('Còn hoá đơn chưa kiểm & xác nhận – xác nhận xong mới trình được'); xnHDLap(chuaXNHD(LT)); return; }   /* bản 295 */
   if(trinh){ if(!(LT.soTien>0)){ toast('Nhập số tiền'); return; } if(!pdfTen(LT.files.deNghi)){ toast('Tải file PDF giấy đề nghị (Word / Excel: Lưu thành PDF)'); return; } if(LT.loai==='hu'&&!LT.tuUng){ toast('Chọn khoản tạm ứng được hoàn'); return; } }
   UI.tuLuu=null; let d=LT.id?DN(LT.id):null;
   if(!d){ d=Object.assign({},LT,{id:uid('tt'),so:'',status:'nhap',luong:[],buoc:0,log:[],taoLuc:bayGio()}); S.dntt=S.dntt||[]; S.dntt.push(d); ghiTT(d,'Lập đề nghị'); }
