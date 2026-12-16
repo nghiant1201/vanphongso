@@ -117,6 +117,24 @@
  },
  "ban": [
   {
+   "ban": 293,
+   "ngay": "16/12/2026",
+   "tom": "Luồng duyệt đề xuất (không số công văn) chuyển sang Quản trị → Loại đề xuất; Luồng văn bản chỉ còn văn bản có số.",
+   "muc": [
+    {
+     "l": "📐 Luồng duyệt đề xuất ở Loại đề xuất",
+     "k": "dx",
+     "t": "Quản trị → 📝 Loại đề xuất: đầu trang có “📐 Luồng duyệt đề xuất theo đơn vị” – chọn đơn vị, bảng mọi loại với người duyệt cụ thể, ✏️ Sửa từng loại hoặc 🔁 Đổi một cấp duyệt cho mọi loại, người thực hiện, rồi 💾 Lưu luồng đề xuất. 📐 Luồng văn bản chỉ còn Văn bản / Tờ trình / Loại văn bản (văn bản có số). Đơn vị chỉ đặt luồng đề xuất thì văn bản vẫn theo Mẫu chung. Người có vai Cấu hình luồng văn bản thấy thêm tab Loại đề xuất.",
+     "anh": {
+      "dx": "Chỉnh người duyệt đề xuất ngay ở Loại đề xuất",
+      "qt": "Tách luồng văn bản có số và đề xuất không số"
+     },
+     "dl": "Vẫn lưu luongVB[sổ].dx / dxXL; đơn vị chưa có luồng văn bản riêng ⇒ bản ghi chiDX:true (cfgVB bỏ qua).",
+     "kt": "Loại đề xuất → chọn Công ty → Đổi Giám đốc đơn vị thành Phó TGĐ phụ trách → Lưu ⇒ đề xuất Đi công tác ở Công ty: bước 2 là Phó TGĐ; Luồng văn bản của Công ty không đổi."
+    }
+   ]
+  },
+  {
    "ban": 292,
    "ngay": "16/12/2026",
    "tom": "Luồng duyệt đề xuất theo đơn vị: một bảng xem và sửa mọi loại, đổi một cấp duyệt cho mọi loại một lần; Công ty cũng đặt được luồng riêng.",

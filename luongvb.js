@@ -20,7 +20,9 @@ const VAI_VB = {soan:'Người soạn (tự ký nháy khi trình)', tpSoan:'Trư
   tgd:'Tổng giám đốc Công ty', ct:'Chủ tịch HĐQT', hdqt:'Các thành viên HĐQT'};
 const VAI_KY_VB = ['gdDV','phoGD','tpSoan','ktt','hcns','phong','nguoi','tgd','ct'];
 const LVB = id => (S.luongVB||[]).find(x=>x&&x.id===id);
-const cfgVB = so => LVB(so) || LVB('_mau') || {};
+/* bản 293: bản ghi chiDX = đơn vị chỉ đặt luồng ĐỀ XUẤT (Quản trị → Loại đề xuất), văn bản vẫn theo Mẫu chung */
+const LVBvb = id => { const x=LVB(id); return x&&!x.chiDX?x:null; };
+const cfgVB = so => LVBvb(so) || LVB('_mau') || {};
 const tenSoVB = so => so==='_mau' ? 'Mẫu chung (đơn vị chưa cấu hình riêng dùng mẫu này)' : so==='PT' ? 'Công ty (Cơ quan Công ty)' : ((O(so)||{}).name||so);
 
 /* ---------- quyền ---------- */
@@ -217,18 +219,18 @@ function kyTTrCauHinh(dv,org){ const k=(cfgVB(dv)||{}).ttrKy; if(!k||!k.vai) ret
 /* đề xuất: chỉ luồng RIÊNG của đơn vị (không lấy mẫu chung – loại đề xuất đã có luồng chung ở Quản trị) */
 /* bản 240: người thực hiện đề xuất theo đơn vị – vai, 'u:<id>' hoặc '-' (không cần); không đặt = theo loại đề xuất */
 function xlCuaDVLVB(dv,id){ const x=LVB(dv); return (x&&x.dxXL&&x.dxXL[id])||null; }
-function datXLLVB(id,v){ const n=UI.lvb.nhap; n.dxXL=n.dxXL||{}; if(v) n.dxXL[id]=v; else delete n.dxXL[id]; doiLVB(); }
+function datXLLVB(id,v){ const n=UI.ldx.nhap; n.dxXL=n.dxXL||{}; if(v) n.dxXL[id]=v; else delete n.dxXL[id]; doiLDX(); }
 function dxCuaDVLVB(dv,id){ const x=LVB(dv); const a=x&&x.dx&&x.dx[id]; return Array.isArray(a)?a:null; }
 const tenVaiDXLVB = v => String(v).startsWith('u:') ? ((U(v.slice(2))||{}).name||'?')+' (chỉ định)' : (typeof VAI_DX!=='undefined'&&VAI_DX[v])||v;
-function dsDXLVB(id){ const n=UI.lvb.nhap; n.dx=n.dx||{}; return n.dx[id]; }
-function datDXLVB(id,bat){ const n=UI.lvb.nhap; n.dx=n.dx||{}; if(bat){ const l=LDX(id); n.dx[id]=((l.luongDV||{})[UI.lvb.so]||l.luong||[]).slice(); } else delete n.dx[id]; doiLVB(); }
-function themDXLVB(id,v){ if(!v) return; const a=dsDXLVB(id); if(a&&!a.includes(v)) a.push(v); doiLVB(); }
-function xoaDXLVB(id,i){ dsDXLVB(id).splice(i,1); doiLVB(); }
-function doiDXLVB(id,i,d){ const a=dsDXLVB(id), j=i+d; if(j<0||j>=a.length) return; [a[i],a[j]]=[a[j],a[i]]; doiLVB(); }
+function dsDXLVB(id){ const n=UI.ldx.nhap; n.dx=n.dx||{}; return n.dx[id]; }
+function datDXLVB(id,bat){ const n=UI.ldx.nhap; n.dx=n.dx||{}; if(bat){ const l=LDX(id); n.dx[id]=((l.luongDV||{})[UI.ldx.so]||l.luong||[]).slice(); } else delete n.dx[id]; doiLDX(); }
+function themDXLVB(id,v){ if(!v) return; const a=dsDXLVB(id); if(a&&!a.includes(v)) a.push(v); doiLDX(); }
+function xoaDXLVB(id,i){ dsDXLVB(id).splice(i,1); doiLDX(); }
+function doiDXLVB(id,i,d){ const a=dsDXLVB(id), j=i+d; if(j<0||j>=a.length) return; [a[i],a[j]]=[a[j],a[i]]; doiLDX(); }
 /* ---------- MÀN CẤU HÌNH ---------- */
 const sao = x => JSON.parse(JSON.stringify(x||{}));
 function moLVB(so,khongVe){ const ds=soSuaLVB(); if(!ds.length&&!xemHetLVB()){ toast('Bạn chưa được cấp quyền Cấu hình luồng văn bản'); return; }
-  so=so||(ds.includes(soCua(toi().org))?soCua(toi().org):ds[0]||'_mau'); const goc=LVB(so);
+  so=so||(ds.includes(soCua(toi().org))?soCua(toi().org):ds[0]||'_mau'); const goc=LVBvb(so);
   UI.lvb={so, rieng:!!goc||so==='_mau', nhap:sao(goc||LVB('_mau')||{}), tab:'*', thu:null, doi:false};
   ['loai','cv','ky'].forEach(k=>UI.lvb.nhap[k]=UI.lvb.nhap[k]||{}); ['ttrDV','ttrCty','ttrCT'].forEach(k=>UI.lvb.nhap[k]=UI.lvb.nhap[k]||[]);
   if(!goc&&so!=='_mau'){ delete UI.lvb.nhap.dx; delete UI.lvb.nhap.ttrKy; delete UI.lvb.nhap.dxXL; }   /* mẫu chung không mang luồng đề xuất / người ký riêng */
@@ -246,7 +248,8 @@ const phongSoVB = so => S.org.filter(o=>o.loai==='Phòng'&&o.head&&(so==='_mau'|
 /* ---------- bản 141 (anh: "phần điều chỉnh luồng làm sao để dễ sử dụng, hiện nhìn vào thấy rối"):
    màn chia 4 thẻ Công văn / Tờ trình / Đề xuất / Loại văn bản – mỗi lần 1 luồng, vẽ thành SƠ ĐỒ từ trên xuống,
    mỗi bước ghi tên người thật (theo người soạn mẫu), sửa bước trong hộp nhỏ. ---------- */
-const MANG_LVB = {cv:['📄','Văn bản'], ttr:['📑','Tờ trình'], dx:['📝','Đề xuất'], loai:['🗂️','Loại văn bản']};
+/* bản 293 (anh 16/12/2026): Luồng văn bản chỉ cho văn bản CÓ SỐ (công văn, tờ trình); luồng đề xuất (không số) chỉnh ở Quản trị → 📝 Loại đề xuất */
+const MANG_LVB = {cv:['📄','Văn bản'], ttr:['📑','Tờ trình'], loai:['🗂️','Loại văn bản']};
 const KY_TTR_LVB = ['gdDV','phoGD','ktt','hcns','phong','nguoi'];
 const tenNguoiLVB = ds => ds.map(u=>(U(u)||{}).name).filter(Boolean).join(', ');
 /* 1 ô trên sơ đồ */
@@ -326,24 +329,23 @@ function manTTrLVB(so,n,sua){ const thu=UI.lvb.thu, pt=so==='PT', cty=cfgVB('PT'
    (mỗi dòng: các cấp duyệt + người cụ thể, người thực hiện, nút Sửa) và "Đổi một cấp duyệt cho mọi loại" (VD Giám đốc đơn vị → Phó TGĐ phụ trách).
    Lưu vào luongVB[sổ].dx như cũ ⇒ quyền = Cấu hình luồng văn bản của sổ đó, máy chủ kiểm bằng loiGhiLVB. */
 const chuoiDXLVB = (l,so,n) => { const a=(n.dx||{})[l.id]; return Array.isArray(a)?a:((l.luongDV||{})[so]||l.luong||[]); };
-function bangDXLVB(so,n,sua){ if(typeof loaiDXds!=='function') return ''; const ds=loaiDXds().filter(l=>!l.tat), thu=UI.lvb.thu, d0={dv:so, org:(U(thu)||{}).org, nguoiTao:thu, f:{}};
+function bangDXLVB(so,n,sua){ if(typeof loaiDXds!=='function') return ''; const ds=loaiDXds().filter(l=>!l.tat), thu=UI.ldx.thu, d0={dv:so, org:(U(thu)||{}).org, nguoiTao:thu, f:{}};
   const dong=ds.map(l=>{ const rieng=Array.isArray((n.dx||{})[l.id]), ch=chuoiDXLVB(l,so,n);
     const buoc=ch.map((v,i)=>{ let u=nguoiVaiDX(v,d0); if((!u||!U(u))&&v==='hcns') u=nguoiVaiDX('gd',d0); return `<span class="nhan ${u&&U(u)?'den':'do'}">${i+1}. ${esc(tenVaiDXLVB(v))}${u&&U(u)?' – <b>'+esc(tenNg(u))+'</b>':' – chưa có người'}</span>`; }).join(' ')||'<span>Không qua duyệt</span>';
-    return `<tr class="${UI.lvb.dxLoai===l.id?'lvb-dx-on':''}"><td><b>${l.ic||'📝'} ${esc(l.ten)}</b><div>${rieng?'<b>Luồng riêng của đơn vị</b>':'Luồng chung'}</div></td><td><div class="hang" style="gap:4px">${buoc}</div></td>
-      <td><button class="nut nho" onclick="UI.lvb.dxLoai='${l.id}';ve();setTimeout(()=>document.getElementById('lvb-dx-sua')?.scrollIntoView({block:'start'}),60)">${sua?'✏️ Sửa':'👁 Xem'}</button></td></tr>`; }).join('');
+    return `<tr class="${UI.ldx.dxLoai===l.id?'lvb-dx-on':''}"><td><b>${l.ic||'📝'} ${esc(l.ten)}</b><div>${rieng?'<b>Luồng riêng của đơn vị</b>':'Luồng chung'}</div></td><td><div class="hang" style="gap:4px">${buoc}</div></td>
+      <td><button class="nut nho" onclick="UI.ldx.dxLoai='${l.id}';ve();setTimeout(()=>document.getElementById('lvb-dx-sua')?.scrollIntoView({block:'start'}),60)">${sua?'✏️ Sửa':'👁 Xem'}</button></td></tr>`; }).join('');
   const vaiOpt=(bo)=>Object.entries(VAI_DX).map(([k,t])=>`<option value="${k}">${esc(t)}</option>`).join('');
   return `<table class="bang lvb-dx-bang"><thead><tr><th>Loại đề xuất</th><th>Các cấp duyệt (người cụ thể theo người lập thử: ${esc((U(thu)||{}).name||'')})</th><th></th></tr></thead><tbody>${dong}</tbody></table>
     ${sua?`<div class="the" style="margin-top:10px;padding:10px"><b>🔁 Đổi một cấp duyệt cho mọi loại</b>
       <div class="hang" style="margin-top:6px;gap:6px"><span>Thay</span><select id="lvb-dx-tu" class="o-nhap" style="width:auto">${vaiOpt()}</select><span>bằng</span>
       <select id="lvb-dx-thanh" class="o-nhap" style="width:auto"><option value="">✕ Bỏ cấp này</option>${vaiOpt()}<optgroup label="Một người cụ thể">${nguoiSoVB(so).map(u=>`<option value="u:${u.id}">${esc(u.name)} – ${esc(u.title||'')}</option>`).join('')}</optgroup></select>
       <button class="nut chinh" onclick="doiHetDXLVB($('#lvb-dx-tu').value,$('#lvb-dx-thanh').value)">Áp cho mọi loại</button></div>
-      <div class="lvb-goi">Chỉ đổi các loại có cấp đó; loại đang dùng luồng chung sẽ thành luồng riêng của đơn vị. Bấm <b>💾 Lưu</b> để áp dụng – đề xuất đã gửi giữ nguyên luồng cũ.</div></div>`:''}`; }
-function doiHetDXLVB(tu,thanh){ if(!tu||tu===thanh) return; const n=UI.lvb.nhap, so=UI.lvb.so; n.dx=n.dx||{}; let dem=0;
+      <div class="lvb-goi">Chỉ đổi các loại có cấp đó; loại đang dùng luồng chung sẽ thành luồng riêng của đơn vị. Bấm <b>💾 Lưu luồng đề xuất</b> để áp dụng – đề xuất đã gửi giữ nguyên luồng cũ.</div></div>`:''}`; }
+function doiHetDXLVB(tu,thanh){ if(!tu||tu===thanh) return; const n=UI.ldx.nhap, so=UI.ldx.so; n.dx=n.dx||{}; let dem=0;
   loaiDXds().filter(l=>!l.tat).forEach(l=>{ const ch=chuoiDXLVB(l,so,n); if(!ch.includes(tu)) return; dem++;
     let m=ch.map(v=>v===tu?thanh:v).filter(Boolean); m=m.filter((v,i)=>m.indexOf(v)===i); n.dx[l.id]=m; });
-  if(!dem){ toast('Không loại nào có cấp “'+tenVaiDXLVB(tu)+'”'); return; } doiLVB(); toast(`Đã đổi ở ${dem} loại – bấm 💾 Lưu để áp dụng`); }
-function manDXLVB(so,n,sua){ if(so==='_mau') return '<div class="lvb-goi">Luồng đề xuất đặt riêng từng đơn vị – chọn một đơn vị ở trên. Luồng chung của từng loại do Quản trị đặt ở <b>Đề nghị, Đề xuất → Loại đề xuất</b>.</div>';
-  if(typeof loaiDXds!=='function') return ''; const L=UI.lvb, ds=loaiDXds().filter(l=>!l.tat);
+  if(!dem){ toast('Không loại nào có cấp “'+tenVaiDXLVB(tu)+'”'); return; } doiLDX(); toast(`Đã đổi ở ${dem} loại – bấm 💾 Lưu luồng đề xuất để áp dụng`); }
+function manDXLVB(so,n,sua){ if(typeof loaiDXds!=='function') return ''; const L=UI.ldx, ds=loaiDXds().filter(l=>!l.tat);
   if(!ds.some(l=>l.id===L.dxLoai)) L.dxLoai=(ds[0]||{}).id; const l=LDX(L.dxLoai), a=(n.dx||{})[l.id], rieng=Array.isArray(a), thu=L.thu;
   const chain=rieng?a:((l.luongDV||{})[so]||l.luong||[]), d0={dv:so, org:(U(thu)||{}).org, nguoiTao:thu, f:{}};
   const oB=chain.map((v,i)=>{ let u=nguoiVaiDX(v,d0), thay=''; if((!u||!U(u))&&v==='hcns'){ u=nguoiVaiDX('gd',d0); thay=' (Giám đốc duyệt thay – đơn vị không có phòng HC-NS)'; }
@@ -352,11 +354,37 @@ function manDXLVB(so,n,sua){ if(so==='_mau') return '<div class="lvb-goi">Luồn
   if(rieng&&sua) oB.push(`<select class="o-nhap lvb-them" onchange="themDXLVB('${l.id}',this.value)"><option value="">＋ Thêm cấp duyệt…</option>${Object.entries(VAI_DX).filter(([k])=>!a.includes(k)).map(([k,t])=>`<option value="${k}">${esc(t)}</option>`).join('')}<optgroup label="Một người cụ thể">${nguoiSoVB(so).filter(u=>!a.includes('u:'+u.id)).map(u=>`<option value="u:${u.id}">${esc(u.name)} – ${esc(u.title||'')}</option>`).join('')}</optgroup></select>`);
   const xlV=(n.dxXL||{})[l.id]||'', vXL=xlV==='-'?'':(xlV||l.xuLy||''), xl=vXL?nguoiVaiDX(vXL,Object.assign({loai:l.id},d0)):null;
   const chonXL=sua?`<select class="o-nhap lvb-them" title="Đổi người thực hiện cho đơn vị" onchange="datXLLVB('${l.id}',this.value)"><option value="">Theo loại đề xuất – ${esc(l.xuLy?tenVaiDXLVB(l.xuLy):'không cần')}</option><option value="-" ${xlV==='-'?'selected':''}>Không cần – duyệt xong là hoàn tất</option>${Object.entries(VAI_DX).map(([k,t])=>`<option value="${k}" ${xlV===k?'selected':''}>${esc(t)}</option>`).join('')}<optgroup label="Một người cụ thể">${nguoiSoVB(so).map(u=>`<option value="u:${u.id}" ${xlV==='u:'+u.id?'selected':''}>${esc(u.name)} – ${esc(u.title||'')}</option>`).join('')}${xlV.startsWith('u:')&&!nguoiSoVB(so).some(u=>'u:'+u.id===xlV)?`<option value="${esc(xlV)}" selected>${esc(tenVaiDXLVB(xlV))}</option>`:''}</optgroup></select>`:'';
-  return bangDXLVB(so,n,sua)+`<h3 id="lvb-dx-sua" style="margin:14px 0 6px">${sua?'✏️ Sửa':'👁 Xem'} chi tiết một loại</h3><div class="hang lvb-chon"><span>Loại đề xuất:</span><select class="o-nhap" onchange="UI.lvb.dxLoai=this.value;ve()">${ds.map(x=>`<option value="${x.id}" ${x.id===l.id?'selected':''}>${x.ic} ${esc(x.ten)}${(n.dx||{})[x.id]?' – luồng riêng':''}</option>`).join('')}</select>
+  return bangDXLVB(so,n,sua)+`<h3 id="lvb-dx-sua" style="margin:14px 0 6px">${sua?'✏️ Sửa':'👁 Xem'} chi tiết một loại</h3><div class="hang lvb-chon"><span>Loại đề xuất:</span><select class="o-nhap" onchange="UI.ldx.dxLoai=this.value;ve()">${ds.map(x=>`<option value="${x.id}" ${x.id===l.id?'selected':''}>${x.ic} ${esc(x.ten)}${(n.dx||{})[x.id]?' – luồng riêng':''}</option>`).join('')}</select>
     ${sua?(rieng?`<button class="nut" onclick="datDXLVB('${l.id}',false)">↺ Dùng luồng chung</button>`:`<button class="nut chinh" onclick="datDXLVB('${l.id}',true)">✏️ Đặt luồng riêng cho đơn vị</button>`):''}</div>
     ${rieng?'':`<div class="lvb-goi">Đang dùng <b>luồng chung</b>${(l.luongDV||{})[so]?' (Quản trị đặt riêng cho đơn vị)':''}. Bấm “Đặt luồng riêng” để sửa cho đơn vị mình.</div>`}
     <div class="lvb-tl">${ghepLVB([oLVB(l.ic||'📝','Người lập đề xuất',(U(thu)||{}).name||''), ...(oB.length?oB:[oLVB('➡️','Không qua duyệt – gửi thẳng người thực hiện',null)]), oLVB('🛠️','Người thực hiện',vXL?(xl&&U(xl)?tenNg(xl):''):'Không cần',{phu:xlV?(xlV==='-'?'đơn vị đặt: không cần':'đơn vị đặt: '+esc(tenVaiDXLVB(xlV))):'theo loại đề xuất'+(vXL?' – '+esc(tenVaiDXLVB(vXL)):''), thieu:!!vXL&&!(xl&&U(xl)), sua:!!sua, nut:chonXL?`<span class="lvb-nut">${chonXL}</span>`:''})])}</div>
     ${sua?'<div class="lvb-goi">🛠️ <b>Người thực hiện</b>: chọn vai hoặc đích danh người (VD người đi mua thiết bị) – áp cho đề xuất của đơn vị này gửi từ lúc lưu. Người đang thực hiện vẫn bấm <b>↪ Giao người thực hiện</b> trong đề xuất để chuyển cho người khác.</div>':''}`; }
+/* ---------- bản 293: MÀN LUỒNG DUYỆT ĐỀ XUẤT THEO ĐƠN VỊ (ở Quản trị → Loại đề xuất) ----------
+   anh 16/12/2026: "tách những văn bản có số công văn thì làm trong luồng văn bản, loại đề xuất để chỉnh cho những đề xuất ko có số cv".
+   Dữ liệu vẫn ở luongVB[sổ].dx / dxXL ⇒ quyền = Cấu hình luồng văn bản của đơn vị đó (Quản trị: mọi đơn vị), máy chủ kiểm bằng loiGhiLVB.
+   Đơn vị chưa có luồng văn bản riêng ⇒ lưu bản ghi chiDX (văn bản vẫn theo Mẫu chung). */
+const dvXemLDX = () => (xemHetLVB()||(typeof quanLyLoaiDX==='function'&&quanLyLoaiDX())) ? dsSo().map(o=>o.id) : soSuaLVB().filter(s=>s!=='_mau');
+const suaDuocLDX = () => !!UI.ldx && soSuaLVB().includes(UI.ldx.so);
+function doiLDX(){ UI.ldx.doi=true; ve(); }
+function moLDX(so){ const ds=dvXemLDX(), cua=soCua(toi().org); so=so||(ds.includes(cua)?cua:ds[0]); const x=LVB(so);
+  UI.ldx={so, nhap:{dx:sao((x&&x.dx)||{}), dxXL:sao((x&&x.dxXL)||{})}, thu:null, dxLoai:(UI.ldx||{}).dxLoai, doi:false}; }
+function theLuongDXDV(){ const ds=dvXemLDX(); if(!ds.length) return '';
+  if(!UI.ldx||!ds.includes(UI.ldx.so)) moLDX(null); const L=UI.ldx, so=L.so, n=L.nhap, sua=suaDuocLDX(), x=LVB(so), sua1=soSuaLVB();
+  const dsU=nguoiSoVB(so); if(!L.thu||!dsU.some(u=>u.id===L.thu)) L.thu=(dsU.find(u=>u.role==='nv')||dsU[0]||{}).id||null;
+  const nRieng=Object.keys(n.dx||{}).length;
+  return `<div class="the lvb" id="ldx-dau"><div class="hang lvb-dau"><h2 style="margin:0">📐 Luồng duyệt đề xuất theo đơn vị</h2>
+      <select class="o-nhap" onchange="if(!UI.ldx.doi||confirm('Bỏ các thay đổi chưa lưu?')){ moLDX(this.value); ve(); } else this.value=UI.ldx.so">${ds.map(s=>`<option value="${s}" ${s===so?'selected':''}>📒 ${esc(tenSoVB(s))}${sua1.includes(s)?'':' (chỉ xem)'}</option>`).join('')}</select></div>
+    <div style="margin-top:6px">Cho đề xuất <b>không có số công văn</b> (văn bản có số chỉnh ở <a href="#luongvb">📐 Luồng văn bản</a>). ${nRieng?`Đơn vị có <b>${nRieng} loại luồng riêng</b>`:'Đơn vị <b>đang dùng luồng chung</b> cho mọi loại'}${x&&x.dx&&x.u?` – sửa lần cuối: <b>${esc((U(x.u)||{}).name||'')}</b>, ${gioVN(x.at)}`:''}.${sua?'':' <b>Chỉ xem</b> – cần vai Cấu hình luồng văn bản của đơn vị này.'}</div>
+    <div class="hang lvb-chon" style="margin-top:8px"><span>Xem tên người duyệt khi người lập là:</span><select class="o-nhap" onchange="UI.ldx.thu=this.value;ve()">${dsU.map(u=>`<option value="${u.id}" ${u.id===L.thu?'selected':''}>${esc(u.name)} – ${esc(u.title||'')}</option>`).join('')}</select></div>
+    ${manDXLVB(so,n,sua)}
+    ${sua?`<div class="lvb-luu">${L.doi?'<span class="lvb-doi">● Có thay đổi chưa lưu</span>':''}<button class="nut to" onclick="if(!UI.ldx.doi||confirm('Bỏ các thay đổi chưa lưu?')){ moLDX(UI.ldx.so); ve(); }">Huỷ thay đổi</button><button class="nut chinh to" ${L.doi?'':'disabled'} onclick="luuLDX()">💾 Lưu luồng đề xuất</button></div>`:''}</div>`; }
+function luuLDX(){ if(!suaDuocLDX()) return; const L=UI.ldx, so=L.so, n=sao(L.nhap), cu=LVB(so);
+  const dx=n.dx||{}, xl=Object.keys(n.dxXL||{}).length?n.dxXL:null;
+  const moi=cu?Object.assign(sao(cu),{dx,u:S.me,at:bayGio()}):{id:so,chiDX:true,dx,u:S.me,at:bayGio()};
+  if(xl) moi.dxXL=xl; else delete moi.dxXL;
+  if(cu&&!cu.chiDX) moi.ls=[{u:cu.u,at:cu.at,cfg:{loai:cu.loai,cv:cu.cv,ky:cu.ky,ttrDV:cu.ttrDV,ttrCty:cu.ttrCty,ttrCT:cu.ttrCT||[],ttrKy:cu.ttrKy||null,dx:cu.dx||{},dxXL:cu.dxXL||{}}}].concat(cu.ls||[]).slice(0,10);
+  S.luongVB=(S.luongVB||[]).filter(x=>x.id!==so).concat([moi]); ghiNK(`Sửa luồng đề xuất – ${tenSoVB(so)}`); L.doi=false; luu(); ve();
+  toast('Đã lưu luồng đề xuất – áp dụng cho đề xuất gửi từ bây giờ (đề xuất đã gửi giữ luồng cũ)'); }
 /* --- thẻ Loại văn bản --- */
 function manLoaiLVB(so,n,sua,loaiDs){ return `<div class="hang" style="gap:8px;flex-wrap:wrap">${loaiDs.map(k=>{ const x=(S.loaiVB||[]).find(l=>l.id===k), on=loaiBatVB(so,k,n);
       return `<label class="lvb-loai ${on?'on':''}"><input type="checkbox" ${on?'checked':''} ${sua?'':'disabled'} onchange="UI.lvb.nhap.loai['${k}']=this.checked;doiLVB()"> ${esc(LOAI_CV[k]||k)} <span>(${esc(k)})</span>${x&&sua&&soSuaLVB().includes(x.chu==='*'?'_mau':x.chu)?` <a title="Sửa tên" onclick="event.preventDefault();moLoaiVB('${k}')">✏️</a>`:''}</label>`; }).join('')}</div>
@@ -364,12 +392,11 @@ function manLoaiLVB(so,n,sua,loaiDs){ return `<div class="hang" style="gap:8px;f
     <div class="lvb-goi">Bỏ tích = nút loại đó không hiện ở màn Soạn văn bản của đơn vị. Ký hiệu số của loại mới sửa ở ⚙️ Quy tắc số (mặc định <b>${esc(KH_MAC_DINH)}</b>, ví dụ 12/NQPT).</div>`; }
 const GOI_LVB = {cv:'Các bước từ lúc người soạn bấm Trình ký tới khi văn thư cấp số. Bấm ✏️ để sửa, ＋ để thêm bước.',
   ttr:'Đường đi của tờ trình từ đơn vị lên Công ty. Các ô viền xanh là phần đơn vị tự chỉnh.',
-  dx:'Bảng dưới là luồng duyệt của mọi loại đề xuất ở đơn vị này. Bấm ✏️ Sửa từng loại, hoặc đổi một cấp duyệt cho mọi loại. Loại chưa đặt riêng thì dùng luồng chung.', loai:'Loại văn bản hiện ở màn Soạn văn bản của đơn vị.'};
+  loai:'Loại văn bản hiện ở màn Soạn văn bản của đơn vị.'};
 function trangLuongVB(){ const ds=soSuaLVB(), xh=xemHetLVB();
   if(!ds.length&&!xh) return '<div class="the">Bạn chưa được cấp quyền <b>Cấu hình luồng văn bản</b>. Nhờ Quản trị hệ thống gán vai này trong Tài khoản & phân quyền.</div>';
   if(!UI.lvb||(!ds.includes(UI.lvb.so)&&!xh)) moLVB(null,true);
-  if(UI.lvbMangMo){ UI.lvb.mang=UI.lvbMangMo; delete UI.lvbMangMo; }   /* bản 292: đi từ Loại đề xuất ⇒ mở thẳng thẻ Đề xuất */
-  napLoaiVB(); const L=UI.lvb, so=L.so, n=L.nhap, sua=suaDuocLVB(), goc=LVB(so); L.mang=L.mang||'cv';
+  napLoaiVB(); const L=UI.lvb, so=L.so, n=L.nhap, sua=suaDuocLVB(), goc=LVBvb(so); if(!MANG_LVB[L.mang]) L.mang='cv';
   const soXem=xh?['_mau',...dsSo().map(o=>o.id)]:ds, loaiDs=loaiCuaSoVB(so), bat=loaiDs.filter(k=>loaiBatVB(so,k,n));
   if(L.tab!=='*'&&!bat.includes(L.tab)) L.tab='*';
   const dsU=so==='_mau'?[]:nguoiSoVB(so); if(so!=='_mau'&&(!L.thu||!dsU.some(u=>u.id===L.thu))) L.thu=(dsU.find(u=>u.role==='nv')||dsU[0]||{}).id||null;
@@ -384,6 +411,7 @@ function trangLuongVB(){ const ds=soSuaLVB(), xh=xemHetLVB();
       ${xh?`<button class="nut nho" onclick="UI.lvb.tong=!UI.lvb.tong;ve()">📊 ${L.tong?'Ẩn':'Xem'} tổng hợp các đơn vị</button>`:''}</div>
   </div>
   ${xh&&L.tong?bangTongLVB():''}
+  <div class="lvb-goi" style="margin:0 0 6px">📝 Luồng duyệt <b>đề xuất</b> (không có số công văn) chỉnh ở <a href="#loaidx">Quản trị → Loại đề xuất</a>.</div>
   <div class="lvb-the">${Object.entries(MANG_LVB).map(([k,[ic,t]])=>`<button class="${L.mang===k?'chon':''}" onclick="UI.lvb.mang='${k}';ve()">${ic} ${t}</button>`).join('')}</div>
   <div class="the lvb">
     <div class="lvb-goi" style="margin-top:0">${GOI_LVB[L.mang]}</div>
@@ -397,7 +425,8 @@ function luuLVB(){ if(!suaDuocLVB()) return; const L=UI.lvb, so=L.so, n=sao(L.nh
   Object.values(n.ky||{}).forEach(k=>{ if((k.vai==='phong'&&!k.org)||(k.vai==='nguoi'&&!k.u)) k.vai=''; }); Object.keys(n.ky||{}).forEach(k=>{ if(!n.ky[k].vai) delete n.ky[k]; });
   if(so!=='PT'){ n.ttrCty=[]; n.ttrCT=[]; } if(so==='PT'||so==='_mau'){ delete n.ttrKy; } if(so==='_mau') delete n.dx;   /* bản 292: Công ty (PT) cũng đặt luồng đề xuất riêng – trước đây lưu là mất */ if(so==='_mau') delete n.dxXL;
   if(n.ttrKy&&((n.ttrKy.vai==='phong'&&!n.ttrKy.org)||(n.ttrKy.vai==='nguoi'&&!n.ttrKy.u))){ toast('Người ký tờ trình: chưa chọn phòng / người'); return; }
-  const ls=cu?[{u:cu.u,at:cu.at,cfg:{loai:cu.loai,cv:cu.cv,ky:cu.ky,ttrDV:cu.ttrDV,ttrCty:cu.ttrCty,ttrCT:cu.ttrCT||[],ttrKy:cu.ttrKy||null,dx:cu.dx||{},dxXL:cu.dxXL||{}}}].concat(cu.ls||[]).slice(0,10):[];
+  n.dx=(cu&&cu.dx)||{}; if(cu&&cu.dxXL&&Object.keys(cu.dxXL).length) n.dxXL=cu.dxXL; else delete n.dxXL;   /* bản 293 */
+  const ls=cu&&!cu.chiDX?[{u:cu.u,at:cu.at,cfg:{loai:cu.loai,cv:cu.cv,ky:cu.ky,ttrDV:cu.ttrDV,ttrCty:cu.ttrCty,ttrCT:cu.ttrCT||[],ttrKy:cu.ttrKy||null,dx:cu.dx||{},dxXL:cu.dxXL||{}}}].concat(cu.ls||[]).slice(0,10):[];
   const moi=Object.assign({id:so},{loai:n.loai||{},cv:n.cv||{},ky:n.ky||{},ttrDV:n.ttrDV||[],ttrCty:n.ttrCty||[],ttrCT:n.ttrCT||[],dx:n.dx||{}},n.ttrKy?{ttrKy:n.ttrKy}:{},n.dxXL&&Object.keys(n.dxXL).length?{dxXL:n.dxXL}:{},{u:S.me,at:bayGio(),ls});
   S.luongVB=(S.luongVB||[]).filter(x=>x.id!==so).concat([moi]); ghiNK(`Sửa luồng văn bản – ${tenSoVB(so)}`); L.doi=false; luu(); ve();
   toast('Đã lưu luồng – áp dụng cho văn bản trình từ bây giờ (văn bản đang trình giữ luồng cũ)'); }
@@ -409,8 +438,10 @@ function chepLVB(tu){ const x=LVB(tu); if(!x) return; const n=sao(x); delete n.i
   [...Object.values(n.cv).flat(),...n.ttrDV,...n.ttrCty,...n.ttrCT,...Object.values(n.ky),...(n.ttrKy?[n.ttrKy]:[])].forEach(lam);
   UI.lvb.nhap=n; doiLVB(); toast('Đã chép luồng của '+tenSoVB(tu)+' – xem lại rồi bấm Lưu'); }
 function veMauLVB(){ hoi('Bỏ luồng riêng của đơn vị này và dùng lại Mẫu chung? (bản hiện tại vẫn lấy lại được ở Thùng rác)',()=>{ const so=UI.lvb.so, cu=LVB(so); if(!cu) return;
-  if(typeof boThungRac==='function') boThungRac('luongVB',cu); if(typeof xoaChuDong==='function') xoaChuDong('luongVB',so); S.luongVB=S.luongVB.filter(x=>x.id!==so); ghiNK(`Bỏ luồng riêng – ${tenSoVB(so)}, dùng Mẫu chung`); luu(); moLVB(so); toast('Đơn vị dùng lại Mẫu chung'); }); }
-function moLichSuLVB(){ const cu=LVB(UI.lvb.so); if(!cu) return;
+  if(typeof boThungRac==='function') boThungRac('luongVB',cu);
+  if(Object.keys(cu.dx||{}).length||Object.keys(cu.dxXL||{}).length){ const g=Object.assign({id:so,chiDX:true,dx:cu.dx||{}},cu.dxXL?{dxXL:cu.dxXL}:{},{u:S.me,at:bayGio()}); S.luongVB=S.luongVB.filter(x=>x.id!==so).concat([g]); }   /* bản 293: giữ luồng đề xuất */
+  else { if(typeof xoaChuDong==='function') xoaChuDong('luongVB',so); S.luongVB=S.luongVB.filter(x=>x.id!==so); } ghiNK(`Bỏ luồng riêng – ${tenSoVB(so)}, dùng Mẫu chung`); luu(); moLVB(so); toast('Đơn vị dùng lại Mẫu chung'); }); }
+function moLichSuLVB(){ const cu=LVBvb(UI.lvb.so); if(!cu) return;
   hopNho(`<div class="hoi-noi"><b>🕘 Các bản trước – ${esc(tenSoVB(UI.lvb.so))}</b></div>${(cu.ls||[]).map((x,i)=>`<div class="hang" style="justify-content:space-between;border-bottom:1px solid var(--vien);padding:6px 0"><span>${gioVN(x.at)} – <b>${esc((U(x.u)||{}).name||'')}</b></span><button class="nut nho" onclick="layBanLVB(${i})">Lấy lại bản này</button></div>`).join('')}
     <div class="hang phai-hang"><button class="nut to" onclick="dongHopNho()">Đóng</button></div>`); }
 function layBanLVB(i){ const x=(LVB(UI.lvb.so).ls||[])[i]; if(!x) return; dongHopNho(); UI.lvb.nhap=Object.assign({loai:{},cv:{},ky:{},ttrDV:[],ttrCty:[],ttrCT:[],dx:{}},sao(x.cfg)); if(!UI.lvb.nhap.ttrKy) delete UI.lvb.nhap.ttrKy; doiLVB(); toast('Đã lấy lại bản '+gioVN(x.at)+' – bấm Lưu để áp dụng'); }
@@ -432,7 +463,7 @@ function luuLoaiVB(k){ const ten=$('#lv-ten').value.trim(), id=k||$('#lv-kh').va
   ghiNK(`${k?'Sửa':'Thêm'} loại văn bản ${ten} (${id})`); luu(); dongHopNho(); napLoaiVB(); ve(); toast(k?'Đã sửa':'Đã thêm '+ten+(k?'':' – bấm Lưu luồng để bật cho đơn vị')); }
 /* bảng tổng hợp mọi đơn vị (Công ty / quản trị) */
 function bangTongLVB(){ const so=dsSo();
-  const hang=so.map(o=>{ const x=LVB(o.id), cf=cfgVB(o.id), cv=(cf.cv||{})['*']||[], riengLoai=Object.keys(cf.cv||{}).filter(k=>k!=='*');
+  const hang=so.map(o=>{ const x=LVBvb(o.id), cf=cfgVB(o.id), cv=(cf.cv||{})['*']||[], riengLoai=Object.keys(cf.cv||{}).filter(k=>k!=='*');
     const ky=(cf.ky||{})['*'], nv=nguoiSoVB(o.id).find(u=>u.role==='nv')||{};
     const thieu=[...cv,...(cf.ttrDV||[])].filter(b=>b.vai!=='tpSoan'&&!nguoiVaiVB(b,nv.id,o.id).length).length;
     const nLoai=loaiCuaSoVB(o.id).filter(k=>loaiBatVB(o.id,k,cf)).length;
