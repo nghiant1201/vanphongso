@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 299,
+   "ngay": "16/12/2026",
+   "tom": "Lập đề nghị thanh toán: ghi chú mục Hoá đơn không còn xuống hàng lung tung – chia 3 dòng gọn.",
+   "muc": [
+    {
+     "l": "Ghi chú Hoá đơn xuống hàng gọn",
+     "k": "giaodien",
+     "t": "Anh báo phần Hoá đơn trong hộp lập đề nghị xuống hàng lung tung: chữ đậm giữa câu (File XML, nên dùng, File PDF…) bị tách thành dòng riêng. Nay chữ đậm nằm liền trong câu, ghi chú chia 3 dòng có dấu •: File XML / File PDF / PDF scan – ảnh.",
+     "anh": {
+      "tt": "Hộp lập đề nghị thanh toán – mục Hoá đơn"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Mở Lập đề nghị thanh toán ⇒ mục Hoá đơn hiện 3 dòng gọn (máy tính, iPad, điện thoại)."
+    }
+   ]
+  },
+  {
    "ban": 298,
    "ngay": "16/12/2026",
    "tom": "Chat: nhóm đã giải tán bấm “Bỏ khỏi danh sách của tôi” thì ẩn hẳn phía mình, không hiện lại.",

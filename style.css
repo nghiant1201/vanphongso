@@ -1473,7 +1473,9 @@ img.anh-dd{display:inline-block;border-radius:50%;object-fit:cover;flex:none;bac
 .lt-dong{padding:10px 0;border-top:1px solid #eef1f4}
 .lt-dong:first-of-type{border-top:0}
 .lt-ten{margin-bottom:6px}
-.lt-ten b{display:block;font-size:15px}
+.lt-ten>b{display:block;font-size:15px}
+.lt-ten>span b{display:inline;font-size:inherit}   /* bản 299: chữ đậm GIỮA câu ghi chú không tách thành dòng riêng */
+.lt-ten>span .lt-y{display:block;padding-left:14px;text-indent:-14px;margin-top:2px}
 .lt-ten>span{display:block;font-size:13.5px}
 @media (max-width:700px){
   .lt-luong{padding:8px 10px}
