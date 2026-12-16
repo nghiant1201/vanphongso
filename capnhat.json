@@ -117,6 +117,25 @@
  },
  "ban": [
   {
+   "ban": 284,
+   "ngay": "16/12/2026",
+   "tom": "🔄 Thử lại khi PDF không mở được: bỏ bản tệp lưu trên máy rồi lấy lại từ máy chủ.",
+   "muc": [
+    {
+     "l": "Thử lại xem PDF lấy lại tệp từ máy chủ",
+     "k": "loi",
+     "t": "Kiểm trên máy chủ tệp tờ trình đã ký anh báo không lên: tệp đủ, đúng định dạng, bộ đọc PDF mở trong 260 ms ⇒ chỗ hỏng nằm ở trình duyệt (bản tệp lưu trên máy). Nay nút 🔄 Thử lại bỏ bản lưu trên máy rồi lấy lại từ máy chủ. Chỉ bỏ khi tệp đã lên máy chủ (không còn chờ gửi); bản mẫu không bỏ.",
+     "anh": {
+      "cv": "Xem tệp văn bản",
+      "tt": "Xem tệp đề nghị / tờ trình",
+      "chat": "Xem tệp PDF trong chat"
+     },
+     "dl": "Chỉ xoá bản lưu tạm trên máy của tệp đang mở; tệp trên máy chủ giữ nguyên.",
+     "kt": "Đang chạy máy chủ, mở PDF lỗi ⇒ 🔄 Thử lại ⇒ tệp được tải lại từ máy chủ. Tệp còn chờ gửi ⇒ không bị xoá."
+    }
+   ]
+  },
+  {
    "ban": 283,
    "ngay": "16/12/2026",
    "tom": "Lỗi app tự gửi về P.CNTT; Quản trị xem lỗi mọi máy.",

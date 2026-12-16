@@ -92,10 +92,15 @@ async function moTepTai(id){ boXemPdf(); const m=document.createElement('div'); 
     catch(e){ try{ task&&task.destroy(); }catch(x){} if(cuon.isConnected) pdfLoiXemKho(cuon,m,url,id,e); } }
   else cuon.innerHTML=`<div class="the" style="max-width:560px;margin:0 auto;text-align:center"><div style="font-size:48px">${bieuTuongTep(f)}</div><b>${esc(f.ten)}</b><div style="margin-top:6px">Loại tệp này không xem trước được – bấm <b>⬇ Tải về</b> để mở bằng Word / Excel trên máy.</div></div>`;
   cuon.oncontextmenu=e=>{ if(m.querySelector('.dau-mh')) e.preventDefault(); }; }
+/* bản 284 (phiên máy chủ kiểm 16/12/2026: tệp trên máy chủ tốt, pdf.js mở 260 ms ⇒ chỗ hỏng ở trình duyệt – bản lưu trên máy / bộ đọc PDF):
+   🔄 Thử lại = bỏ bản tệp lưu trên máy rồi lấy lại từ máy chủ. Chỉ bỏ khi đang chạy máy chủ VÀ tệp đã lên máy chủ (không còn trong hàng chờ gửi),
+   bản mẫu (dữ liệu chỉ ở trình duyệt) không bỏ – kẻo mất tệp. */
+async function thuLaiTepKho(id){ try{ if(typeof DB!=='undefined'&&DB.bat&&DB.token&&typeof hangTepDB==='function'&&!hangTepDB().includes(id)&&typeof boTepMayTai==='function') await boTepMayTai(id); }catch(e){}
+  moTepTai(id); }
 function pdfLoiXemKho(cuon,m,url,id,e){ console.warn('moTepTai pdf',e); const baoMat=!!m.querySelector('.dau-mh');
   /* máy chủ có CSP default-src 'self' ⇒ không nhúng iframe blob được: mở trình xem PDF của máy ở cửa sổ riêng (tệp bảo mật thì không) */
   cuon.innerHTML=`<div class="the" style="max-width:560px;margin:0 auto">Trình xem trong app chưa mở được PDF này (${esc(e&&e.message||'lỗi')}).
-    <div class="hang" style="margin-top:10px;gap:8px;flex-wrap:wrap"><button class="nut chinh" onclick="moTepTai('${esc(id)}')">🔄 Thử lại</button>
+    <div class="hang" style="margin-top:10px;gap:8px;flex-wrap:wrap"><button class="nut chinh" onclick="thuLaiTepKho('${esc(id)}')">🔄 Thử lại</button>
     ${baoMat?'':`<button class="nut" onclick="window.open('${url}','_blank')">📄 Mở bằng trình xem PDF của máy</button>`}</div>
     <div class="ghi-chu" style="margin-top:8px">Vẫn không được thì bấm <b>⬇ Tải về</b> và báo quản trị tên văn bản.</div></div>`; }
 /* bản 83: xem PDF trên điện thoại / iPad – vẽ trang khi cuộn tới (nhẹ máy, không sập Safari khi PDF nhiều trang), nét theo mật độ điểm ảnh,
