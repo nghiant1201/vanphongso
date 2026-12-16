@@ -44,7 +44,12 @@
    "ic": "🆕",
    "tieu": "Cập nhật ngày 15/12/2026 (bản 238 – 288)",
    "tom": "Tóm tắt thay đổi trong ngày; chi tiết xem bài tương ứng.",
-   "buoc": ["**⚡ Chuyển trang mượt hơn (bản 288):** ảnh đại diện và ảnh trong chat chỉ tải / giải mã một lần, bấm qua lại các tab dưới cùng trên điện thoại không còn khựng.", "**🔒 Quản trị hệ thống (bản 287):** người không có quyền bấm vào thấy thông báo “Bạn không có quyền quản trị hệ thống” và nút sang phần mình được dùng; cần quyền thì liên hệ P.CNTT.", "**🔒 Không chỉ đạo / giao việc cho cấp trên (bản 286):** màn chọn người nhận khoá ô tick của cấp trên, BGĐ / HĐQT và người ngoài phạm vi (ghi lý do 🔒). Cần báo cấp trên thì nhắn tin hoặc trình tờ trình. Tài khoản quản trị cũng không chỉ đạo BGĐ / HĐQT (đổi ở Quản trị → 💬 Kênh chat).", "**🗑 Huỷ tờ trình – giữ số / không giữ số (bản 285):** Quản trị hệ thống hoặc văn thư huỷ (bắt buộc ghi lý do) tờ trình chưa ban hành. Giữ số ⇒ tờ trình mới cùng sổ chọn “Thay thế số” để dùng lại số đó; không giữ số ⇒ số đánh dấu đã huỷ.", 
+   "buoc": [
+    "**⚡ Chuyển trang mượt hơn (bản 288):** ảnh đại diện và ảnh trong chat chỉ tải / giải mã một lần, bấm qua lại các tab dưới cùng trên điện thoại không còn khựng.",
+    "**Chat: bấm vào là mất số chưa đọc (bản 288):** chọn nhóm / chat riêng / kênh đơn vị thì số đỏ ở dòng đó và ở tiêu đề nhóm mất ngay như Zalo.",
+    "**🔒 Quản trị hệ thống (bản 287):** người không có quyền bấm vào thấy thông báo “Bạn không có quyền quản trị hệ thống” và nút sang phần mình được dùng; cần quyền thì liên hệ P.CNTT.",
+    "**🔒 Không chỉ đạo / giao việc cho cấp trên (bản 286):** màn chọn người nhận khoá ô tick của cấp trên, BGĐ / HĐQT và người ngoài phạm vi (ghi lý do 🔒). Cần báo cấp trên thì nhắn tin hoặc trình tờ trình. Tài khoản quản trị cũng không chỉ đạo BGĐ / HĐQT (đổi ở Quản trị → 💬 Kênh chat).",
+    "**🗑 Huỷ tờ trình – giữ số / không giữ số (bản 285):** Quản trị hệ thống hoặc văn thư huỷ (bắt buộc ghi lý do) tờ trình chưa ban hành. Giữ số ⇒ tờ trình mới cùng sổ chọn “Thay thế số” để dùng lại số đó; không giữ số ⇒ số đánh dấu đã huỷ.",
     "**🔄 Thử lại khi PDF không mở được (bản 284):** nút này nay bỏ bản tệp lưu trên máy rồi lấy lại từ máy chủ – gỡ được trường hợp bản lưu trên máy bị hỏng.",
     "**Lỗi tự gửi về P.CNTT (bản 283):** lỗi trên máy anh/chị tự gửi về máy chủ, không cần chụp màn hình. Quản trị hệ thống xem: ảnh đại diện → **📋 Nhật ký lỗi máy này** → **🌐 Lỗi mọi máy**.",
     "**Mở PDF không còn đứng nền xám (bản 282):** bấm mở tệp PDF (văn bản, tờ trình, đề nghị, chat) thì hiện **⏳ Đang mở PDF…**; quá 20 giây hoặc trình xem trong app không đọc được ⇒ hiện lý do kèm **🔄 Thử lại** và **📄 Mở bằng trình xem PDF của máy**. Xem bài **Tệp không mở được**.",
@@ -549,7 +554,8 @@
    "man": [
     "totrinh"
    ],
-   "buoc": ["**Huỷ tờ trình (Quản trị hệ thống hoặc văn thư, bắt buộc ghi lý do):** mở tờ trình ⇒ 🗑 Huỷ tờ trình ⇒ 📌 Giữ số (tờ trình thay thế dùng lại số – khi soạn chọn “Thay thế số của tờ trình đã huỷ”) hoặc ✖ Không giữ số (số đánh dấu đã huỷ). Tờ trình không bị xoá, vẫn xem được kèm lý do.", 
+   "buoc": [
+    "**Huỷ tờ trình (Quản trị hệ thống hoặc văn thư, bắt buộc ghi lý do):** mở tờ trình ⇒ 🗑 Huỷ tờ trình ⇒ 📌 Giữ số (tờ trình thay thế dùng lại số – khi soạn chọn “Thay thế số của tờ trình đã huỷ”) hoặc ✖ Không giữ số (số đánh dấu đã huỷ). Tờ trình không bị xoá, vẫn xem được kèm lý do.",
     "**Trình ai duyệt:** 🏢 Tổng giám đốc · 🧑‍💼 Phó Tổng giám đốc (chọn Phó TGĐ ở ô ngay dưới) · 👔 Chủ tịch HĐQT (qua TGĐ). Người được trình ký duyệt quyết định, văn thư Công ty cấp số, ban hành.",
     "**Ký sai?** Khi người kế tiếp chưa xử lý, mở văn bản bấm **✍️ Huỷ để ký lại** – luồng quay về bước của bạn.",
     "**💬 Trao đổi:** cuối mỗi tờ trình có mục Trao đổi – người trong luồng nhắn với nhau ngay trong tờ trình, ai cũng được báo.",

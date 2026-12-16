@@ -62,6 +62,8 @@ const LUAT = [
   { ban: 256, noi: 'Biểu tượng app nền trắng bo góc mềm, có bản maskable cho Android', tep: 'manifest.json', phai: [/"background_color": "#ffffff"/, /icon-maskable-512\.png[^\n]*"purpose": "maskable"/] },
   { ban: 256, noi: 'Biểu tượng maskable được lưu cho chạy không mạng', tep: 'sw.js', phai: [/'icon-maskable-512\.png'/] },
   { ban: 275, noi: 'Đọc hết / Xoá số đỏ: đánh dấu cả thông báo loại ẩn (loại tắt, hội thoại tắt tiếng) để số trên biểu tượng không còn ảo', tep: 'thongbao.js', ham: 'docHetTB', phai: [/tbConChuaDocTB\(\)/, /xoaSoBieuTuongTB\(\)/] },
+  { ban: 288, noi: 'Chat: bấm vào kênh là mất số chưa đọc – đánh dấu đọc TRƯỚC khi vẽ danh sách', tep: 'chat.js', ham: 'trangChat', phai: [/docKenhCT\(UI\.chatKenh\)/] },
+  { ban: 288, noi: 'docKenhCT ghi daDoc + seen', tep: 'chat.js', ham: 'docKenhCT', phai: [/S\.daDoc\[S\.me\]/, /m\.seen\.push\(S\.me\)/] },
   { ban: 284, noi: 'Thử lại xem PDF chỉ bỏ bản lưu trên máy khi có máy chủ và tệp không còn chờ gửi', tep: 'kho.js', ham: 'thuLaiTepKho', phai: [/DB\.bat&&DB\.token/, /!hangTepDB\(\)\.includes\(id\)/, /boTepMayTai\(id\)/] },
   { ban: 282, noi: 'Mở PDF không được treo nền xám: có hẹn giờ, báo lỗi rõ, nút Thử lại', tep: 'kho.js', ham: 'moTepTai', phai: [/Đang mở PDF/, /Promise\.race\(\[task\.promise,hen\]\)/, /pdfLoiXemKho\(/] },
   { ban: 238, noi: 'Chặn báo xong khi còn việc con – chỉnh được ở cấu hình', tep: 'app.js', ham: 'chanViecConMo', phai: [/cauHinhQT/] },

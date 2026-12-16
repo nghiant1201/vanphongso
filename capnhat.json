@@ -119,7 +119,7 @@
   {
    "ban": 288,
    "ngay": "16/12/2026",
-   "tom": "Điện thoại chuyển trang nhanh hơn: ảnh đại diện và ảnh trong chat chỉ giải mã một lần rồi dùng lại (trang Chat nhẹ từ ~840 KB xuống ~60 KB mỗi lần vẽ).",
+   "tom": "Điện thoại chuyển trang nhanh hơn: ảnh đại diện và ảnh trong chat chỉ giải mã một lần rồi dùng lại (trang Chat nhẹ từ ~840 KB xuống ~60 KB mỗi lần vẽ); bấm vào nhóm chat là số đỏ chưa đọc mất ngay như Zalo.",
    "muc": [
     {
      "l": "⚡ Chuyển trang mượt hơn trên điện thoại",
@@ -131,6 +131,16 @@
      },
      "dl": "Không đổi dữ liệu (chỉ cách hiển thị ảnh).",
      "kt": "Điện thoại: bấm qua lại Hôm nay – Chat – Việc – Văn bản liên tục ⇒ không khựng; ảnh đại diện, ảnh trong tin vẫn hiện và bấm mở xem được."
+    },
+    {
+     "l": "Bấm vào nhóm là mất số chưa đọc",
+     "k": "chat",
+     "t": "Anh báo: chọn vào nhóm Phòng CNTT mà số 2 vẫn còn, nên làm giống Zalo. Trước đây danh sách bên trái được vẽ rồi mới đánh dấu đã đọc ⇒ số còn tới lần vẽ sau. Nay đánh dấu đã đọc trước khi vẽ (docKenhCT): bấm vào là số ở dòng nhóm + tiêu đề “Nhóm” mất ngay; tin mới tới khi đang mở cũng không hiện số.",
+     "anh": {
+      "chat": "Số đỏ trên nhóm / chat riêng / kênh đơn vị"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Nhóm có 2 tin chưa đọc ⇒ bấm vào ⇒ số mất ngay (máy tính, điện thoại)."
     }
    ]
   },
