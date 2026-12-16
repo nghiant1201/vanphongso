@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 291,
+   "ngay": "16/12/2026",
+   "tom": "Chat: tin gửi ngay sau dòng “… đã thu hồi một tin nhắn” không còn mất ảnh đại diện và tên người gửi.",
+   "muc": [
+    {
+     "l": "🛠 Tin sau dòng thu hồi vẫn có ảnh + tên",
+     "k": "chat",
+     "t": "Trước đây tin gửi trong 5 phút sau khi cùng người thu hồi một tin bị gộp như tin nối tiếp nên mất ảnh đại diện và tên. Nay dòng thu hồi (và thẻ chỉ đạo) ngắt chuỗi: tin kế tiếp hiện đủ ảnh + tên.",
+     "anh": {
+      "chat": "Tin sau dòng thu hồi hiện ảnh + tên"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Gửi 1 tin, thu hồi, gửi tiếp 1 tin trong 5 phút ⇒ người khác thấy tin mới có ảnh đại diện + tên."
+    }
+   ]
+  },
+  {
    "ban": 290,
    "ngay": "16/12/2026",
    "tom": "Hết số ảo trên biểu tượng app ở thanh tác vụ Windows.",
