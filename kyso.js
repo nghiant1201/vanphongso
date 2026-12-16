@@ -106,21 +106,29 @@ const canPdfKy = () => !!KY && (!KY.cfg || !!KY.cfg.canPdf);
 function trangChoPdfKy(){ const ma=KY.chuaCoPdf;
   if(!ma) return '<div class="ky-trong">⏳ Đang mở file PDF trình ký…</div>';
   return `<div class="ky-trong"><div class="ky-trong-t">📄 ${ma==='tai'?'Không tải được file PDF trình ký':'Chưa có file trình ký'}</div>
-    <div>${ma==='tai'?'File PDF đính kèm không mở được trên máy này (mạng chập chờn hoặc file lỗi). Thử đóng rồi mở lại, hoặc bấm <b>📄 Mở PDF</b> chọn file trên máy.':'Văn bản chưa đính kèm bản PDF để ký. <b>Trả lại</b> người soạn để đính kèm PDF, hoặc bấm <b>📄 Mở PDF</b> nếu anh/chị có file trên máy.'}</div></div>`; }
+    <div>${ma==='tai'?'File PDF đính kèm không mở được trên máy này (mạng chập chờn hoặc file lỗi). Thử đóng rồi mở lại, hoặc bấm <b>📄 Mở PDF</b> chọn file trên máy.<div style="margin-top:10px"><button class="nut chinh" onclick="thuLaiPdfKy()">🔄 Tải lại file từ máy chủ</button></div>':'Văn bản chưa đính kèm bản PDF để ký. <b>Trả lại</b> người soạn để đính kèm PDF, hoặc bấm <b>📄 Mở PDF</b> nếu anh/chị có file trên máy.'}</div></div>`; }
+/* bản 276 (anh 16/12/2026 "khi huỷ ký lại, giống như ko tìm thấy file ký" – màn ký treo ở "Đang mở file PDF trình ký…"):
+   PDF không mở được (bản lưu trên máy hỏng, mạng treo, đang đổi bản app) trước đây chỉ hiện thông báo thoáng qua rồi treo mãi.
+   Nay: lỗi ⇒ hiện "Không tải được" + nút 🔄 Tải lại (bỏ bản lưu trên máy, lấy lại từ máy chủ); quá 20 giây chưa mở được cũng vậy. */
+function choPdfKy(k){ setTimeout(()=>{ if(KY===k&&!KY.pdf&&!KY.chuaCoPdf&&KY.anh){ KY.chuaCoPdf='tai'; veManKy(); } }, 20000); }
+async function thuLaiPdfKy(){ if(!KY) return; const c=KY.cfg, kid=KY.id, ds=c?[c.pdfKho]:((CVv(kid)||{}).files||[]).filter(f=>f.kho&&laPdf(f)).map(f=>f.kho);
+  for(const k of ds.filter(Boolean)){ try{ KHO_MEM.delete(k); }catch(e){} if(typeof boTepMayTai==='function') await boTepMayTai(k); }
+  if(!c&&PDF_TAM[kid]) delete PDF_TAM[kid];
+  if(c) moKyChung(c); else moKySo(kid); }
 /* ---------- màn ký ---------- */
 function moKySo(id){ const c=CVv(id); if(!c) return;
   KY={id, anh:chuKyCua(S.me), pdf:null, so:0, trang:0, x:null, y:null, w:.22, vao:false, tl:1};
   dongNgan(); veManKy(); if(PDF_TAM[id]&&!(c.files||[]).some(f=>/_nhay\.pdf$/i.test(f.ten))){ docPdfKy(PDF_TAM[id]); return; }   /* bản 175: đã có bản ký nháy ⇒ ký tiếp trên bản đó */
   const p=(c.files||[]).filter(f=>f.kho&&laPdf(f)&&!/_daky\.pdf$/i.test(f.ten)&&!(c.boTep||[]).includes(f.kho)).pop();   // dự thảo PDF đã đính kèm trước đó
   if(!p){ KY.chuaCoPdf=true; if(KY.anh) veManKy(); return; }
-  if(KY.anh) layTep(p.kho).then(b=>{ if(!KY||KY.id!==id||KY.pdf) return; if(b) docPdfKy(new File([b],p.ten,{type:'application/pdf'})); else { KY.chuaCoPdf='tai'; veManKy(); } }); }
+  if(KY.anh){ choPdfKy(KY); layTep(p.kho).then(b=>{ if(!KY||KY.id!==id||KY.pdf) return; if(b) docPdfKy(new File([b],p.ten,{type:'application/pdf'})); else { KY.chuaCoPdf='tai'; veManKy(); } }).catch(()=>{ if(KY&&KY.id===id&&!KY.pdf){ KY.chuaCoPdf='tai'; veManKy(); } }); } }
 /* Ký dùng chung cho hồ sơ khác công văn (đề nghị thanh toán, tờ trình):
    cfg = {key, vb:{trich}, mau:()=>html trang mẫu có #o-ky, nut:'Ký duyệt', pdfKho: id tệp PDF trong kho (bản mới nhất), xong:(dat)=>{}}.
    Có PDF ⇒ đóng chữ ký vào PDF, dat.tep = tệp PDF đã ký mới (cất kho); không PDF ⇒ ký trên phiếu mẫu. */
 function moKyChung(cfg){ KY={id:cfg.key, anh:cfg.anh||chuKyCua(S.me), pdf:null, so:0, trang:0, x:null, y:null, w:cfg.w||.22, vao:false, tl:1, cfg};
   dongNgan(); veManKy();
   if(!cfg.pdfKho&&cfg.canPdf){ KY.chuaCoPdf=true; if(KY.anh) veManKy(); }
-  if(cfg.pdfKho&&KY.anh) layTep(cfg.pdfKho).then(b=>{ if(!b){ if(KY&&KY.cfg===cfg&&!KY.pdf){ KY.chuaCoPdf='tai'; veManKy(); } return; } if(KY&&KY.cfg===cfg&&!KY.pdf) docPdfKy(new File([b],cfg.pdfTen||'van_ban.pdf',{type:'application/pdf'})); }); }
+  if(cfg.pdfKho&&KY.anh){ choPdfKy(KY); layTep(cfg.pdfKho).catch(()=>null).then(b=>{ if(!b){ if(KY&&KY.cfg===cfg&&!KY.pdf){ KY.chuaCoPdf='tai'; veManKy(); } return; } if(KY&&KY.cfg===cfg&&!KY.pdf) docPdfKy(new File([b],cfg.pdfTen||'van_ban.pdf',{type:'application/pdf'})); }); } }
 function dongKy(){ $('#ky-man')?.remove(); KY=null; }
 function veManKy(){ const c=KY.cfg?KY.cfg.vb:CVv(KY.id); $('#ky-man')?.remove(); const m=document.createElement('div'); m.id='ky-man'; m.className='ky-man';
   if(!KY.anh){ m.innerHTML=`<div class="ky-dau"><b style="flex:1">Bạn chưa có chữ ký</b><button class="nut" onclick="dongKy()">✕ Đóng</button></div>
@@ -178,7 +186,7 @@ async function docPdfKy(f){ if(!f) return; if(!/pdf$/i.test(f.type)&&!/\.pdf$/i.
     PDF_TAM[KY.id]=f; Object.assign(KY,{pdf:{doc,buf,ten:f.name},so:doc.numPages,trang:KY.cfg&&KY.cfg.trangDau?0:doc.numPages-1,x:null,vao:false,ds:[],nhay:false,w0:KY.w0||KY.w});
     const k0=KY; if(KY.cfg&&KY.cfg.doPdf){ try{ await KY.cfg.doPdf(doc); }catch(e){ console.warn('doPdf',e); } if(KY!==k0) return; }   /* bản 47: đọc PDF trước khi vẽ (dò ngày có sẵn…) */
     veManKy(); }
-  catch(e){ toast('Không mở được PDF: '+e.message); } }
+  catch(e){ toast('Không mở được PDF: '+e.message); if(KY&&!KY.pdf&&canPdfKy()){ KY.chuaCoPdf='tai'; veManKy(); } } }
 async function veTrangPdf(){ const p=await KY.pdf.doc.getPage(KY.trang+1), cv=$('#ky-canvas'); if(!cv) return; const t=$('#ky-trang');
   const vp1=p.getViewport({scale:1}); KY.bw=vp1.width; const rong=t.clientWidth||600, sc=rong/vp1.width*Math.min(2,(window.devicePixelRatio||1)*1.5), vp=p.getViewport({scale:sc});
   cv.width=vp.width; cv.height=vp.height; t.style.aspectRatio=vp1.width+'/'+vp1.height; await p.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;

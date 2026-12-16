@@ -117,6 +117,25 @@
  },
  "ban": [
   {
+   "ban": 276,
+   "ngay": "16/12/2026",
+   "tom": "Màn ký không còn treo ở “Đang mở file PDF trình ký…” – mở không được thì báo và có nút 🔄 Tải lại file.",
+   "muc": [
+    {
+     "l": "🔄 Tải lại file PDF khi ký",
+     "k": "ttr",
+     "t": "Huỷ để ký lại rồi ký tiếp mà file PDF không mở được (bản lưu trên máy hỏng, mạng chập chờn, đang đổi bản app) trước đây treo mãi ở “Đang mở file PDF trình ký…”. Nay báo “Không tải được file PDF trình ký” kèm nút 🔄 Tải lại file từ máy chủ (bỏ bản lưu trên máy, lấy lại). Quá 20 giây chưa mở được cũng báo như vậy. Áp dụng mọi màn ký: công văn, tờ trình, đề nghị thanh toán.",
+     "anh": {
+      "ttr": "Ký lại tờ trình không bị kẹt",
+      "cv": "Ký công văn",
+      "tt": "Ký đề nghị thanh toán"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Tờ trình ⇒ Huỷ để ký lại ⇒ ✍️ Ký ⇒ PDF hiện ra; nếu không ⇒ thấy nút 🔄 Tải lại."
+    }
+   ]
+  },
+  {
    "ban": 275,
    "ngay": "16/12/2026",
    "tom": "Nút 🧹 Xoá số đỏ / ✓ Đọc hết trong Thông báo: xoá hẳn số ảo trên biểu tượng app, kể cả thông báo của loại / hội thoại đã tắt.",
