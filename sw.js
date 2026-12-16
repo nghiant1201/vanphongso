@@ -1,5 +1,5 @@
 /* Lưu sẵn giao diện để mở nhanh, mở được khi mạng chập chờn. */
-const BAN = 'vps-banmau-268';
+const BAN = 'vps-banmau-269';
 const TEP = ['./','index.html','style.css','data.js','app.js','kpi.js','chat.js','congvan.js','thongbao.js','kyso.js','kho.js','taikhoan.js','hieuluc.js','bangtin.js','lich.js','thuky.js','nghi.js','dexuat.js','maudenghi.js','taitep.js','thanhtoan.js','totrinh.js','luongvb.js','capnhat.js','capnhat.json','dangnhap.js','trolyai.js','ptb.js','ptb.svg','anhdaidien.js','huongdan.js','huongdan.json','thungrac.js','dongbo.js','manifest.json','icon-192.png','icon-512.png','icon-180.png','icon-maskable-512.png','logo-phutai.png','logo-phutai-toi.png','xem.html'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(BAN).then(c => c.addAll(TEP))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== BAN).map(k => caches.delete(k))))); self.clients.claim(); });
@@ -15,7 +15,10 @@ self.addEventListener('push', e => { let d = {}; try{ d = e.data ? e.data.json()
     mo.forEach(w => { try{ w.postMessage({demTB: 1}); }catch(x){} });
     return Promise.all([
       self.registration.showNotification(d.tieu || 'Văn phòng số', {body: d.noi || 'Bạn có thông báo mới', icon: 'icon-192.png', badge: 'icon-192.png', tag, renotify: true, data: {di: d.di || null}}),
-      (!mo.length && d.so != null && self.navigator && self.navigator.setAppBadge) ? self.navigator.setAppBadge(d.so).catch(() => {}) : null ]); })); });
+      (!mo.length && d.so != null && self.navigator && self.navigator.setAppBadge) ? self.navigator.setAppBadge(d.so).catch(() => {}) : null ])
+      /* bản 269: thông báo cũ đã đọc ở máy khác còn nằm trong trung tâm thông báo cũng làm hiện số ⇒ chỉ giữ đúng d.so thông báo mới nhất */
+      .then(() => (!mo.length && typeof d.so === 'number' && d.so >= 0 && self.registration.getNotifications) ? self.registration.getNotifications().then(ds =>
+        ds.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0)).slice(Math.max(1, d.so)).forEach(x => { try{ x.close(); }catch(y){} })) : null).catch(() => {}); })); });
 /* bấm thông báo ⇒ mở app đúng mục (công văn, đề xuất, tin chat…) */
 self.addEventListener('notificationclick', e => { e.notification.close(); const di = e.notification.data && e.notification.data.di;
   e.waitUntil(clients.matchAll({type:'window', includeUncontrolled:true}).then(ws => {

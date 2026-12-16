@@ -137,10 +137,16 @@ function xinQuyenTB(){ try{ Promise.resolve(Notification.requestPermission()).th
 /* bản 252 (anh 15/12/2026: "ko có thông báo nào sao trên này cứ hiện"): số đỏ trên biểu tượng app luôn theo đúng số trên quả chuông –
    cập nhật mỗi lần vẽ lại chuông / đọc thông báo; đang dùng app (cửa sổ được chọn) thì đóng luôn thông báo hệ thống cũ còn treo
    trong trung tâm thông báo Windows / điện thoại (chúng cũng làm hiện số trên thanh tác vụ). */
+/* bản 269 (anh 16/12/2026 "thông báo app ghim ở taskbar cứ lên số ảo"): máy chủ ghi anh đã đọc hết nhưng biểu tượng vẫn có số –
+   (1) số đếm theo NGƯỜI ĐĂNG NHẬP, không theo vai đang "Xem với vai"; (2) thông báo hệ thống cũ còn nằm trong trung tâm thông báo Windows /
+   điện thoại cũng làm hiện số ⇒ mỗi lần đếm lại, đóng bớt thông báo hệ thống cũ chỉ giữ đúng n cái mới nhất (n = số chưa đọc; đang dùng app thì đóng hết). */
+const soTBDN = () => { const dn=typeof nguoiDN==='function'&&nguoiDN(); if(!dn||dn.id===S.me) return soTB(); return (S.tb||[]).filter(x=>x.u===dn.id&&!x.doc).length; };
 function capHuyHieuTB(){ try{ if(typeof navigator==='undefined'||typeof nguoiDN!=='function'||!nguoiDN()) return;
-  if(navigator.setAppBadge){ const n=soTB(); (n?navigator.setAppBadge(n):navigator.clearAppBadge?navigator.clearAppBadge():Promise.resolve()).catch(()=>{}); }
-  const dangDung=document.visibilityState==='visible'&&(typeof document.hasFocus!=='function'||document.hasFocus());
-  if(dangDung&&navigator.serviceWorker&&navigator.serviceWorker.getRegistration) navigator.serviceWorker.getRegistration().then(r=>r&&r.getNotifications?r.getNotifications():[]).then(ds=>(ds||[]).forEach(x=>{ try{ x.close(); }catch(e){} })).catch(()=>{}); }catch(e){} }
+  const n=soTBDN();
+  if(navigator.setAppBadge) (n?navigator.setAppBadge(n):navigator.clearAppBadge?navigator.clearAppBadge():Promise.resolve()).catch(()=>{});
+  const dangDung=document.visibilityState==='visible'&&(typeof document.hasFocus!=='function'||document.hasFocus()), giu=dangDung?0:n;
+  if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration) navigator.serviceWorker.getRegistration().then(r=>r&&r.getNotifications?r.getNotifications():[])
+    .then(ds=>(ds||[]).slice().sort((a,b)=>(b.timestamp||0)-(a.timestamp||0)).slice(giu).forEach(x=>{ try{ x.close(); }catch(e){} })).catch(()=>{}); }catch(e){} }
 function baoHeThong(){ capHuyHieuTB(); if(document.getElementById("ky-man")) return; const moi=tbCuaToi().filter(x=>!x.doc&&!x.bao); if(!moi.length) return; moi.forEach(x=>x.bao=true); luu(); hienPopTB(moi);
   if(DAY.bat) return;   /* bản 104: máy này đã nhận thông báo đẩy từ máy chủ ⇒ chỉ hiện khung nổi trong app, không báo đôi */
   try{ if('Notification' in window && Notification.permission==='granted'){

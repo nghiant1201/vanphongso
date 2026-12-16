@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 269,
+   "ngay": "16/12/2026",
+   "tom": "Số đỏ trên biểu tượng app ở thanh tác vụ không còn số ảo: đếm theo người đăng nhập và dọn thông báo hệ thống cũ đã đọc.",
+   "muc": [
+    {
+     "l": "Hết số ảo trên biểu tượng app",
+     "k": "tb",
+     "t": "Số trên biểu tượng app (taskbar / điện thoại) đếm theo đúng người đăng nhập kể cả khi đang Xem với vai; mỗi lần đếm lại, thông báo hệ thống cũ còn treo trong trung tâm thông báo Windows / điện thoại được đóng bớt, chỉ giữ đúng số chưa đọc.",
+     "anh": {
+      "tb": "Số trên biểu tượng khớp quả chuông"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Đọc hết thông báo ở điện thoại ⇒ máy tính nhận thông báo kế tiếp ⇒ chỉ còn 1 thông báo, số = 1."
+    }
+   ]
+  },
+  {
    "ban": 268,
    "ngay": "16/12/2026",
    "tom": "Số giờ được thu hồi tin nhắn chat do Quản trị hệ thống chỉnh (mặc định 24 giờ); máy chủ chặn thu hồi quá hạn.",
