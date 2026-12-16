@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 287,
+   "ngay": "16/12/2026",
+   "tom": "Quản trị hệ thống: người không có quyền bấm vào thấy thông báo “Bạn không có quyền quản trị hệ thống”, không còn màn lỗi.",
+   "muc": [
+    {
+     "l": "🔒 Thông báo không có quyền quản trị",
+     "k": "qt",
+     "t": "Bấm Quản trị hệ thống mà không có quyền ⇒ hiện “🔒 Bạn không có quyền quản trị hệ thống”, kèm nút sang các tab mình được dùng (Tài khoản & phân quyền cho quản trị đơn vị, Luồng văn bản cho người cấu hình) và nút Về Hôm nay. Trước đây màn này báo lỗi “Cannot read properties of undefined (reading 'map')”.",
+     "anh": {
+      "qt": "Người không có quyền thấy thông báo thay vì lỗi"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Đăng nhập nhân viên ⇒ Quản trị hệ thống ⇒ thấy thông báo 🔒; đăng nhập quản trị ⇒ vào bình thường."
+    }
+   ]
+  },
+  {
    "ban": 286,
    "ngay": "16/12/2026",
    "tom": "Không chỉ đạo / giao việc ngược lên cấp trên: màn chọn khoá ô tick của cấp trên, BGĐ / HĐQT; tài khoản quản trị cũng không chỉ đạo BGĐ / HĐQT.",

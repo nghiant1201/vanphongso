@@ -3,7 +3,7 @@ let KEY = 'vanphongso_banmau';   // bản máy chủ: dongbo.js đổi thành kh
 /* PB_APP = số phiên bản app (khớp tên bộ nhớ đệm trong sw.js: vps-banmau-<PB_APP>). Cập nhật app KHÔNG xoá dữ liệu đang thử:
    chỉ tạo dữ liệu mẫu khi máy CHƯA có dữ liệu; phần mới thêm bằng các bước bổ sung trong taiDuLieu();
    trước mỗi lần lên bản mới, giữ 1 bản dữ liệu cũ ở KEY+'_truoc_capnhat' để khôi phục nếu cần. */
-const PB_APP = 286, PB_DL = 8;
+const PB_APP = 287, PB_DL = 8;
 /* bản 56: lời chào theo giới tính — u.gt (nam / nu) ghi ở Sửa tài khoản; người mẫu có sẵn bảng dưới */
 const GT_MAU = {u1:'nam',u2:'nu',u3:'nam',u4:'nam',u5:'nu',u6:'nam',u7:'nu',u8:'nam',u9:'nu',u10:'nam',u11:'nam',u12:'nu',u13:'nam',u14:'nu',u15:'nam',u16:'nu',u17:'nam',u18:'nu',u19:'nam',u20:'nu',
                  u21:'nu',u22:'nu',u23:'nam',u24:'nam',u25:'nu',u26:'nu',u27:'nu',u28:'nu'};
@@ -1050,11 +1050,23 @@ function cayHtml(id, onClickFn, sel, hienNguoi, dem){ const o=O(id); const cs=co
   return h; }
 
 /* ---------- TRANG: Công văn (sắp có) ---------- */
-function trangQuanTri(){ const qt=coQuyen(toi(),'saoLuu');
+/* bản 287 (anh 16/12/2026 "nên để những ai không có quyền nhấn vào có thông báo bạn ko có quyền quản trị"): tab Hệ thống chỉ cho
+   Quản trị hệ thống / quyền xem tất cả / sao lưu; người khác thấy thông báo + các tab quản trị mình được dùng (vps_loi 44–48: S.saoluu chưa có ⇒ lỗi 'map'). */
+const duocQTHeThong = (u=toi()) => !!u && (laQuanTri(u) || coQuyen(u,'taiKhoan') || coQuyen(u,'saoLuu'));
+function tabQTDuoc(u=toi()){ const r=[];
+  if(typeof quanLyDuocTK==='function'&&quanLyDuocTK(u)||coQuyen(u,'toChuc')) r.push('taikhoan');
+  if(typeof soSuaLVB==='function'&&(soSuaLVB(u.id).length||xemHetLVB(u.id))) r.push('luongvb');
+  return QT_TAB.filter(x=>r.includes(x[0])); }
+function khongQuyenQT(){ const ds=tabQTDuoc();
+  return `<div class="the" style="max-width:720px"><h2 style="margin-top:0">🔒 Bạn không có quyền quản trị hệ thống</h2>
+    <div>Phần <b>Hệ thống</b> (đăng nhập, quy tắc, sao lưu, đồng bộ) chỉ dành cho <b>Quản trị hệ thống</b> (P.CNTT). Cần cấp quyền thì liên hệ P.CNTT.</div>
+    ${ds.length?`<div style="margin-top:10px">Bạn được dùng: ${ds.map(([k,ic,ten])=>`<a class="nut" href="#${k}" style="margin:4px 6px 0 0">${ic} ${ten}</a>`).join('')}</div>`:''}
+    <div style="margin-top:10px"><a class="nut chinh" href="#homnay">🏠 Về Hôm nay</a></div></div>`; }
+function trangQuanTri(){ if(!duocQTHeThong()) return khongQuyenQT(); const qt=coQuyen(toi(),'saoLuu');
   return theDangNhap() + theQuyTacViec() + theQuyTacChat() + `<div class="luoi luoi-2"><div class="luoi">
   <div class="the"><div class="dau-the"><h2>Sao lưu & khôi phục</h2><div class="phai"><button class="nut chinh" ${qt?'':'disabled'} onclick="saoLuuNgay()">Sao lưu ngay</button></div></div>
     <div class="ghi-chu" style="margin-bottom:8px">Tự sao lưu <b>23:00 mỗi đêm</b>, giữ <b>30 bản</b> gần nhất, có bản sao đẩy lên OneDrive / Google Drive của công ty.</div>
-    <table class="bang"><tr><th>Bản sao lưu</th><th>Dung lượng</th><th></th></tr>${S.saoluu.map(b=>`<tr><td>${esc(b.ten)}</td><td>${b.co}</td><td><button class="nut nho" ${qt?'':'disabled'} onclick="hoi('Khôi phục về ${esc(b.ten)}? Dữ liệu hiện tại sẽ được sao lưu trước.',()=>toast('Bản thật: tự sao lưu hiện trạng rồi khôi phục'))">Khôi phục</button></td></tr>`).join('')}</table></div>
+    <table class="bang"><tr><th>Bản sao lưu</th><th>Dung lượng</th><th></th></tr>${(S.saoluu||[]).map(b=>`<tr><td>${esc(b.ten)}</td><td>${b.co}</td><td><button class="nut nho" ${qt?'':'disabled'} onclick="hoi('Khôi phục về ${esc(b.ten)}? Dữ liệu hiện tại sẽ được sao lưu trước.',()=>toast('Bản thật: tự sao lưu hiện trạng rồi khôi phục'))">Khôi phục</button></td></tr>`).join('')}</table></div>
   ${theCapNhat()}
   <div class="the chi-mau"><h2>Dữ liệu của bản mẫu</h2><div class="ghi-chu">Bản mẫu lưu trong trình duyệt của máy này (chỉ để thử luồng).</div><div class="cach"></div>
     <div class="hang"><a class="nut" href="#thungrac">🗑️ Thùng rác (${(S.thungRac||[]).length})</a><label class="nut">⬆ Nhập dữ liệu<input type="file" accept=".json" class="an" onchange="nhapJson(this)"></label>${localStorage.getItem(KEY+'_truoc_capnhat')?'<button class="nut" onclick="khoiPhucTruocCapNhat()">↩ Khôi phục dữ liệu trước lần cập nhật</button>':''}<button class="nut do" onclick="if(typeof DB!=='undefined'&&DB.bat){ toast('Chỉ dùng ở bản mẫu'); return; } hoi('Đặt lại toàn bộ dữ liệu mẫu ban đầu?',()=>{S=DU_LIEU_MAU();luu();ve();toast('Đã đặt lại dữ liệu mẫu')})">Đặt lại dữ liệu mẫu</button></div></div>

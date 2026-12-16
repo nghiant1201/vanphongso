@@ -453,7 +453,7 @@ khoiPhucTruocCapNhat = function(){ if(DB.bat){ toast('Bản đồng bộ: lấy 
 
 /* ---------- Quản trị → Hệ thống: thẻ đồng bộ; bỏ nút "Đặt lại dữ liệu mẫu" ---------- */
 (function(){ const T = TRANG.quantri, goc = T.fn;
-  T.fn = () => { let h = goc(); if(!DB.bat) return h;
+  T.fn = () => { let h = goc(); if(!DB.bat || !duocQTHeThong()) return h;
     h = h.replace(/<button class="nut do" onclick="hoi\('Đặt lại toàn bộ dữ liệu mẫu[\s\S]*?<\/button>/, '');
     h = h.replace(/<div class="the"><div class="dau-the"><h2>Sao lưu & khôi phục<\/h2>[\s\S]*?<\/table><\/div>/, '');   // thẻ minh hoạ của bản mẫu – bản máy chủ dùng phần ở Thùng rác
     return theDongBoDB() + h; }; })();
