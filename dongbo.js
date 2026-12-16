@@ -288,7 +288,10 @@ layTep = async function(id){
 
 /* ---------- lưu: không bỏ tin khi bộ nhớ đầy, hẹn gửi lên máy chủ ---------- */
 const _luuGocDB = luu;
-luu = function(){ if(!DB.bat) return _luuGocDB(); luuCucBoDB(); henDB(); return true; };
+/* bản 273 (anh 16/12/2026 ảnh "Bộ nhớ bản mẫu đầy – tệp quá lớn" + màn trắng trên app VPS): lúc mở app, taiDuLieu() lưu khi CHƯA biết có máy chủ
+   (DB.bat còn false) ⇒ chạy lưu kiểu bản mẫu: ghi cả S kèm tin chat vào localStorage ⇒ tràn bộ nhớ, còn bỏ mất 1 tin (S.msgs.pop).
+   Chưa kiểm xong máy chủ thì KHÔNG lưu – đồng bộ (luuCucBoDB) hoặc bản mẫu sẽ lưu ở lần kế. */
+luu = function(){ if(!DB.bat){ if(!DB.daKiem) return true; return _luuGocDB(); } luuCucBoDB(); henDB(); return true; };
 
 /* ---------- khởi động: kiểm có máy chủ không ---------- */
 const _batDauGocDB = batDauPhien;

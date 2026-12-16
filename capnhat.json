@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 273,
+   "ngay": "16/12/2026",
+   "tom": "Mở app không còn báo “Bộ nhớ bản mẫu đầy” và không mất tin chat lúc khởi động.",
+   "muc": [
+    {
+     "l": "Hết báo “Bộ nhớ bản mẫu đầy”",
+     "k": "chat",
+     "t": "Lúc mở app (nhất là ngay sau khi app lên bản mới), app lưu dữ liệu trước khi kịp nhận ra đang chạy với máy chủ ⇒ ghi cả tin chat vào bộ nhớ máy, tràn bộ nhớ, báo “Bộ nhớ bản mẫu đầy” và bỏ mất 1 tin khỏi màn hình. Nay chờ kết nối máy chủ xong mới lưu.",
+     "anh": {
+      "chat": "Không mất tin lúc mở app"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Mở app sau khi lên bản mới ⇒ không còn thông báo bộ nhớ đầy."
+    }
+   ]
+  },
+  {
    "ban": 272,
    "ngay": "16/12/2026",
    "tom": "Mở app ở nhiều nơi trên cùng máy: chỉ cửa sổ dùng gần nhất đặt số trên biểu tượng, hết đè nhau.",
