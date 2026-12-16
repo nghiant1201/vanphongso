@@ -41,7 +41,7 @@ const kinhGui = dv => dv==='PT' ? 'Tổng Giám đốc Công ty CP Phú Tài' : 
 const TEN_MAU_TT = {tt:'giấy đề nghị thanh toán (Mẫu 05-TT)', tu:'giấy đề nghị tạm ứng (Mẫu 03-TT)', hu:'giấy thanh toán tiền tạm ứng (Mẫu 04-TT)'};
 function taiMauTT(){ const d=LT, nd=U(d.nguoiTao), l=luongTT(d), so=d.soTien, tu=d.tuUng&&DN(d.tuUng);
   const NH={nd:d.loai==='tu'?'Người đề nghị tạm ứng':'Người đề nghị thanh toán', tp:'Trưởng phòng', kt:'Kế toán kiểm tra', ktt:'Kế toán trưởng', gd:'Giám đốc', tct:'Ban TGĐ'};
-  const ky=l.map(b=>[NH[b.vai]||BUOC_TT[b.vai], tenNg(b.u)]);
+  const ky=l.filter(b=>b.vai!=='goc').map(b=>[NH[b.vai]||BUOC_TT[b.vai], tenNg(b.u)]);   /* bản 297: bước gửi hồ sơ gốc không có chỗ ký */
   const kem=(d.hoaDon||[]).length+(d.files.hoaDon||[]).length+(d.files.chungTu||[]).length;
   let than;
   if(d.loai==='tu') than=`${dauCT(d.dv,d.org,'03')}<p class="ten">GIẤY ĐỀ NGHỊ TẠM ỨNG</p><p class="c"><i>${ngayChu()}</i></p><p class="c">Số: ${cham(d.so,12)}</p><br>

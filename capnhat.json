@@ -117,6 +117,39 @@
  },
  "ban": [
   {
+   "ban": 297,
+   "ngay": "16/12/2026",
+   "tom": "Đề nghị thanh toán: người lập xác nhận đã gửi hồ sơ gốc cho phòng kế toán rồi mới chuyển kế toán kiểm tra.",
+   "muc": [
+    {
+     "l": "tt",
+     "k": "moi",
+     "t": "Luồng đề nghị (Thanh toán / Tạm ứng / Hoàn ứng) thêm bước 📦 Gửi hồ sơ gốc của người lập, ngay trước kế toán: người lập scan chứng từ, lập và trình; trưởng phòng duyệt xong (hoặc ngay sau khi trình nếu không có trưởng phòng) người lập nộp bộ giấy cho phòng kế toán và bấm “📦 Đã gửi hồ sơ gốc cho phòng kế toán” – lúc đó đề nghị mới chuyển kế toán.",
+     "anh": {},
+     "dl": "d.luong có thêm bước {vai:\"goc\", u: người lập}; đề nghị đang trình giữ luồng cũ.",
+     "kt": "Lập đề nghị ở đơn vị có trưởng phòng: sau trưởng phòng là bước Gửi hồ sơ gốc của người lập; bấm xong mới tới kế toán."
+    },
+    {
+     "l": "tt",
+     "k": "sua",
+     "t": "Kế toán thấy “… đã gửi hồ sơ gốc lúc …”; chưa nhận được giấy thì Trả lại, chọn lý do mới “📦 Chưa nhận hồ sơ gốc” – người lập gửi lại, chữ ký giữ nguyên. Không đặt hạn cho bước kế toán.",
+     "anh": {},
+     "dl": "",
+     "kt": ""
+    },
+    {
+     "l": "qt",
+     "k": "qt",
+     "t": "⚙️ Luồng duyệt đề nghị thanh toán: mỗi đơn vị có ô bật / tắt bước gửi hồ sơ gốc (mặc định bật).",
+     "anh": {
+      "tt": "luồng đề nghị của đơn vị"
+     },
+     "dl": "o.guiGocTT=false khi tắt",
+     "kt": ""
+    }
+   ]
+  },
+  {
    "ban": 296,
    "ngay": "16/12/2026",
    "tom": "Thống kê đọc hoá đơn PDF theo nhà cung cấp – biết mẫu nào app hay đọc sai để chỉnh.",
