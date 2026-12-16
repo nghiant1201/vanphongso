@@ -56,6 +56,7 @@ const LUAT = [
   { ban: 256, noi: 'Biểu tượng app nền trắng bo góc mềm, có bản maskable cho Android', tep: 'manifest.json', phai: [/"background_color": "#ffffff"/, /icon-maskable-512\.png[^\n]*"purpose": "maskable"/] },
   { ban: 256, noi: 'Biểu tượng maskable được lưu cho chạy không mạng', tep: 'sw.js', phai: [/'icon-maskable-512\.png'/] },
   { ban: 275, noi: 'Đọc hết / Xoá số đỏ: đánh dấu cả thông báo loại ẩn (loại tắt, hội thoại tắt tiếng) để số trên biểu tượng không còn ảo', tep: 'thongbao.js', ham: 'docHetTB', phai: [/tbConChuaDocTB\(\)/, /xoaSoBieuTuongTB\(\)/] },
+  { ban: 282, noi: 'Mở PDF không được treo nền xám: có hẹn giờ, báo lỗi rõ, nút Thử lại', tep: 'kho.js', ham: 'moTepTai', phai: [/Đang mở PDF/, /Promise\.race\(\[task\.promise,hen\]\)/, /pdfLoiXemKho\(/] },
   { ban: 238, noi: 'Chặn báo xong khi còn việc con – chỉnh được ở cấu hình', tep: 'app.js', ham: 'chanViecConMo', phai: [/cauHinhQT/] },
   { ban: 280, noi: 'Màn bị lỗi khi vẽ không làm treo app: vẫn vẽ menu + thanh dưới, báo lỗi + Tải lại, ghi nhật ký lỗi', tep: 'app.js', ham: 've', phai: [/try\{ veGocApp\(\); \}catch\(e\)/, /veLoiTrang\(e\)/] },
 ];

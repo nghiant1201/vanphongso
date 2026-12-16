@@ -42,9 +42,10 @@
    "id": "moi-1512",
    "tab": "moi",
    "ic": "🆕",
-   "tieu": "Cập nhật ngày 15/12/2026 (bản 238 – 281)",
+   "tieu": "Cập nhật ngày 15/12/2026 (bản 238 – 282)",
    "tom": "Tóm tắt thay đổi trong ngày; chi tiết xem bài tương ứng.",
    "buoc": [
+    "**Mở PDF không còn đứng nền xám (bản 282):** bấm mở tệp PDF (văn bản, tờ trình, đề nghị, chat) thì hiện **⏳ Đang mở PDF…**; quá 20 giây hoặc trình xem trong app không đọc được ⇒ hiện lý do kèm **🔄 Thử lại** và **📄 Mở bằng trình xem PDF của máy**. Xem bài **Tệp không mở được**.",
     "**Màn bị lỗi không làm treo app (bản 280–281):** nếu 1 màn gặp lỗi, menu và thanh nút dưới vẫn bấm được; màn đó hiện khung **⚠ Màn này gặp lỗi hiển thị** + **🔄 Tải lại**. Xem lại lỗi: bấm ảnh đại diện → **📋 Nhật ký lỗi máy này**, chụp gửi P.CNTT.",
     "**↩ Luôn quay về trang đang xem (bản 280):** từ chi tiết công văn / tờ trình / đề nghị / việc bấm Sửa, Trả lời, Ký… rồi đóng hay lưu xong đều quay về đúng chi tiết đó, không về màn hình chính.",
     "**✕ Đóng màn ký quay về chi tiết (bản 279):** bấm ✍️ Ký rồi đổi ý bấm ✕ thì quay về đúng ngăn chi tiết đang xem, không về màn hình chính.",
@@ -821,6 +822,7 @@
    "tieu": "Tệp không mở được",
    "tom": "Điện thoại / iPad xem PDF ngay trong app.",
    "buoc": [
+    "**Mở PDF chỉ thấy nền xám / báo “chưa mở được PDF này” (từ bản 282):** bấm **🔄 Thử lại** (app lấy lại tệp); vẫn không được ⇒ **📄 Mở bằng trình xem PDF của máy** (mở cửa sổ riêng – tệp bảo mật không có nút này) hoặc **⬇ Tải về**. Báo quản trị **tên văn bản + tên tệp** để kiểm tệp trên máy chủ.",
     "Điện thoại / iPad: bấm tệp ⇒ xem tại chỗ, dùng **− / ＋** để phóng to, **Quay lại** để đóng.",
     "Word / Excel: tải về rồi mở bằng ứng dụng Office trên máy.",
     "Bản đã ký bị gạch **🚫 Đã huỷ** (do hồ sơ bị trả lại) thì không mở được — xem bản ký mới nhất."

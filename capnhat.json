@@ -117,6 +117,25 @@
  },
  "ban": [
   {
+   "ban": 282,
+   "ngay": "16/12/2026",
+   "tom": "Mở PDF không còn đứng nền xám: hiện “Đang mở PDF…”, quá 20 giây / lỗi thì báo rõ kèm 🔄 Thử lại và 📄 Mở bằng trình xem PDF của máy.",
+   "muc": [
+    {
+     "l": "Xem PDF không treo nền xám",
+     "k": "loi",
+     "t": "Anh báo: ký xong mở bản PDF đã ký của tờ trình chỉ thấy nền xám, không lên gì. Màn xem tệp chờ bộ đọc PDF không giới hạn ⇒ có lúc treo im. Nay: hiện “⏳ Đang mở PDF…”; quá 20 giây hoặc bộ đọc báo lỗi ⇒ thẻ báo lỗi ghi rõ lý do + nút 🔄 Thử lại + 📄 Mở bằng trình xem PDF của máy (cửa sổ riêng; tệp bảo mật không có nút này) + nhắc ⬇ Tải về.",
+     "anh": {
+      "cv": "Xem tệp công văn dùng chung màn này",
+      "tt": "Xem tệp đề nghị thanh toán / tờ trình dùng chung màn này",
+      "chat": "Xem tệp PDF gửi trong chat dùng chung màn này"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Mở 1 PDF bình thường ⇒ hiện trang như cũ. Mở PDF hỏng ⇒ thẻ báo lỗi + 2 nút, không nền xám."
+    }
+   ]
+  },
+  {
    "ban": 281,
    "ngay": "16/12/2026",
    "tom": "Màn bị lỗi không làm treo app; có Nhật ký lỗi trên máy.",
