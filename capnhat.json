@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 285,
+   "ngay": "16/12/2026",
+   "tom": "Quản trị hệ thống hoặc văn thư huỷ được tờ trình (bắt buộc ghi lý do) theo 2 cách: giữ số (tờ trình khác thay thế dùng lại số) hoặc không giữ số (số đánh dấu đã huỷ).",
+   "muc": [
+    {
+     "l": "🗑 Huỷ tờ trình – giữ số / không giữ số",
+     "k": "ttr",
+     "t": "Quản trị hệ thống hoặc văn thư của sổ đó mở tờ trình chưa ban hành (nháp, đang trình, bị trả lại) ⇒ Việc của bạn ⇒ 🗑 Huỷ tờ trình ⇒ chọn 📌 Huỷ – giữ số hoặc ✖ Huỷ – không giữ số, bắt buộc ghi lý do. Tờ trình KHÔNG bị xoá: vẫn xem được, nhãn Đã huỷ kèm lý do; người soạn, người đã ký nhận thông báo. Giữ số ⇒ soạn tờ trình mới cùng sổ, ô “Thay thế số của tờ trình đã huỷ” chọn số đó ⇒ lúc ký cấp số dùng lại đúng số. Không giữ số ⇒ số ghi đã huỷ, không cấp lại. Lọc “Đã huỷ” trong trang Tờ trình.",
+     "anh": {
+      "ttr": "Huỷ tờ trình giữ / không giữ số, tờ trình thay thế dùng lại số"
+     },
+     "dl": "Tờ trình thêm d.huy {u, at, ly, so, giuSo, truoc} và d.thaySo (id tờ trình đã huỷ được thay thế).",
+     "kt": "Quản trị huỷ 1 tờ trình có số chọn giữ số ⇒ soạn tờ trình mới cùng đơn vị, chọn Thay thế số ⇒ ký ⇒ tờ trình mới mang đúng số cũ; tờ trình cũ hiện “Đã huỷ – số đã dùng lại”."
+    }
+   ]
+  },
+  {
    "ban": 284,
    "ngay": "16/12/2026",
    "tom": "🔄 Thử lại khi PDF không mở được: bỏ bản tệp lưu trên máy rồi lấy lại từ máy chủ.",
