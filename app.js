@@ -3,7 +3,7 @@ let KEY = 'vanphongso_banmau';   // bản máy chủ: dongbo.js đổi thành kh
 /* PB_APP = số phiên bản app (khớp tên bộ nhớ đệm trong sw.js: vps-banmau-<PB_APP>). Cập nhật app KHÔNG xoá dữ liệu đang thử:
    chỉ tạo dữ liệu mẫu khi máy CHƯA có dữ liệu; phần mới thêm bằng các bước bổ sung trong taiDuLieu();
    trước mỗi lần lên bản mới, giữ 1 bản dữ liệu cũ ở KEY+'_truoc_capnhat' để khôi phục nếu cần. */
-const PB_APP = 288, PB_DL = 8;
+const PB_APP = 289, PB_DL = 8;
 /* bản 56: lời chào theo giới tính — u.gt (nam / nu) ghi ở Sửa tài khoản; người mẫu có sẵn bảng dưới */
 const GT_MAU = {u1:'nam',u2:'nu',u3:'nam',u4:'nam',u5:'nu',u6:'nam',u7:'nu',u8:'nam',u9:'nu',u10:'nam',u11:'nam',u12:'nu',u13:'nam',u14:'nu',u15:'nam',u16:'nu',u17:'nam',u18:'nu',u19:'nam',u20:'nu',
                  u21:'nu',u22:'nu',u23:'nam',u24:'nam',u25:'nu',u26:'nu',u27:'nu',u28:'nu'};
@@ -175,8 +175,18 @@ function anhNhe(url){ url=String(url||''); if(!url.startsWith('data:image/')||ur
   const c=ANH_NHE.get(url); if(c) return c; const a=urlAnToan(url); if(!a||!/;base64,/.test(a)) return a;
   try{ const i=a.indexOf(','), bin=atob(a.slice(i+1)), b=new Uint8Array(bin.length); for(let k=0;k<bin.length;k++) b[k]=bin.charCodeAt(k);
     const o=URL.createObjectURL(new Blob([b],{type:a.slice(5,a.indexOf(';'))})); if(ANH_NHE.size>400) ANH_NHE.clear(); ANH_NHE.set(url,o); return o; }catch(e){ return a; } }
+/* bản 289 (anh 16/12/2026 "có cho xem avatar ko, chọn vào thấy hình to hơn, nhưng … ko ảnh hưởng tới dung lượng"): bấm ảnh đại diện
+   ⇒ xem to. Dùng lại đúng ảnh đã lưu (256×256, ~18 KB, đã giải mã qua anhNhe) – KHÔNG lưu thêm bản lớn, không tải thêm gì.
+   Bấm được ở: ảnh trong tin chat, và ảnh không nằm trong nút / dòng bấm được khác (danh bạ, hồ sơ…); ở dòng chọn người, danh sách kênh… bấm vẫn như cũ. */
+function xemAnhDD(uid){ const u=U(uid); const a=u&&anhNhe(u.anhDD); if(!a) return; const o=O(u.org);
+  hopNho(`<div style="text-align:center"><img src="${a}" alt="${esc(u.name)}" style="display:block;width:min(256px,72vw);height:min(256px,72vw);border-radius:16px;margin:0 auto 10px;object-fit:cover">
+    <b style="font-size:18px">${esc(u.name)}</b><div>${esc(u.title||'')}${o?' · '+esc(tenNgan(o)):''}</div></div>
+    <div class="hang phai-hang" style="margin-top:12px">${u.id!==S.me&&typeof moChatRieng==='function'&&typeof nhanDuoc==='function'&&nhanDuoc(S.me,u.id)?`<button class="nut" onclick="dongHopNho();moChatRieng('${u.id}')">💬 Nhắn</button>`:''}<button class="nut to chinh" onclick="dongHopNho()">Đóng</button></div>`); }
+document.addEventListener('click', e=>{ const i=e.target&&e.target.closest&&e.target.closest('img.anh-dd[data-u]'); if(!i||!i.dataset.u) return;
+  if(!i.closest('.tin') && i.parentElement.closest('[onclick],[onmousedown],a,button,label,select,.muc,.nut-cay,#nut-vai')) return;
+  e.preventDefault(); e.stopPropagation(); xemAnhDD(i.dataset.u); }, true);
 function anh(u,size=26){ const mau='#0b6e99'; u=u||{name:'?'};
-  const a=u&&anhNhe(u.anhDD); if(a) return `<img class="anh-dd" src="${a}" alt="" title="${esc(u.name)}" style="width:${size}px;height:${size}px">`;   /* bản 86: ảnh khuôn mặt */
+  const a=u&&anhNhe(u.anhDD); if(a) return `<img class="anh-dd" src="${a}" alt="" title="${esc(u.name)}" data-u="${esc(u.id||'')}" style="width:${size}px;height:${size}px">`;   /* bản 86: ảnh khuôn mặt */
   return `<span title="${esc(u.name)}" style="display:inline-grid;place-items:center;width:${size}px;height:${size}px;border-radius:50%;background:${mau};color:#fff;font-weight:700;font-size:${Math.round(size*.45)}px;flex:none">${chuCai(u.name)}</span>`; }
 
 /* ---------- hộp thoại / ngăn kéo ---------- */

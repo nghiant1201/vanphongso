@@ -22,6 +22,7 @@ const LUAT = [
   { ban: 268, noi: 'Máy chủ chặn thu hồi tin quá hạn theo cauHinhQT.gioThuHoiTin', tep: 'maychu', phai: [/gioThuHoiTin/] },
   { ban: 269, noi: 'Số trên biểu tượng app đếm theo người đăng nhập', tep: 'thongbao.js', ham: 'capHuyHieuTB', phai: [/soTBDN\(\)/] },
   { ban: 269, noi: 'Dọn thông báo hệ thống cũ, chỉ giữ đúng số chưa đọc', tep: 'sw.js', phai: [/getNotifications/, /d\.so/] },
+  { ban: 289, noi: 'Bấm ảnh đại diện ⇒ xem to bằng CHÍNH ảnh đã lưu (anhNhe), không lưu thêm bản lớn; dòng chọn người / danh sách kênh bấm như cũ', tep: 'app.js', phai: [/function xemAnhDD\(uid\)\{ const u=U\(uid\); const a=u&&anhNhe\(u\.anhDD\)/, /data-u="\$\{esc\(u\.id\|\|''\)\}"/, /closest\('img\.anh-dd\[data-u\]'\)/] },
   { ban: 288, noi: 'Ảnh đại diện hiển thị qua anhNhe (data:image → blob: một lần, dùng lại) – trang không nhúng lại hàng trăm KB base64 mỗi lần chuyển', tep: 'app.js', phai: [/const ANH_NHE = new Map\(\);/, /const a=u&&anhNhe\(u\.anhDD\);/] },
   { ban: 288, noi: 'Ảnh trong tin chat / kho ảnh hiển thị qua anhNhe', tep: 'chat.js', phai: [/<img class="anh-tin" src="\$\{anhNhe\(f\.url\)\}"/, /<img src="\$\{anhNhe\(x\.f\.url\)\}"/] },
   { ban: 287, noi: 'Quản trị → Hệ thống: người không có quyền quản trị thấy thông báo 🔒 (không lỗi map); S.saoluu có thể chưa có', tep: 'app.js', phai: [/function trangQuanTri\(\)\{ if\(!duocQTHeThong\(\)\) return khongQuyenQT\(\);/, /\(S\.saoluu\|\|\[\]\)\.map/] },

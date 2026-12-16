@@ -117,6 +117,24 @@
  },
  "ban": [
   {
+   "ban": 289,
+   "ngay": "16/12/2026",
+   "tom": "Bấm vào ảnh đại diện để xem ảnh to (kèm tên, chức vụ, nút Nhắn) – dùng lại ảnh đã có, không tốn thêm dung lượng.",
+   "muc": [
+    {
+     "l": "🖼 Xem ảnh đại diện phóng to",
+     "k": "chat",
+     "t": "Bấm ảnh đại diện trong tin chat, danh bạ, hồ sơ… ⇒ hiện ảnh to (tối đa 256 điểm ảnh), tên, chức vụ, đơn vị và nút 💬 Nhắn. Dùng lại đúng ảnh đã lưu (256×256, khoảng 18 KB) – không lưu thêm bản lớn, không tải thêm. Ở dòng chọn người nhận, danh sách kênh chat… bấm vẫn như cũ.",
+     "anh": {
+      "chat": "Bấm ảnh người gửi để xem to",
+      "giaodien": "Danh bạ bấm ảnh xem to"
+     },
+     "dl": "Không đổi dữ liệu, không tăng dung lượng.",
+     "kt": "Chat ⇒ bấm ảnh người gửi một tin ⇒ hộp ảnh to + tên + nút Nhắn; Đóng ⇒ về đúng chỗ cũ."
+    }
+   ]
+  },
+  {
    "ban": 288,
    "ngay": "16/12/2026",
    "tom": "Điện thoại chuyển trang nhanh hơn: ảnh đại diện và ảnh trong chat chỉ giải mã một lần rồi dùng lại (trang Chat nhẹ từ ~840 KB xuống ~60 KB mỗi lần vẽ); bấm vào nhóm chat là số đỏ chưa đọc mất ngay như Zalo.",
