@@ -22,6 +22,7 @@ const LUAT = [
   { ban: 268, noi: 'Máy chủ chặn thu hồi tin quá hạn theo cauHinhQT.gioThuHoiTin', tep: 'maychu', phai: [/gioThuHoiTin/] },
   { ban: 269, noi: 'Số trên biểu tượng app đếm theo người đăng nhập', tep: 'thongbao.js', ham: 'capHuyHieuTB', phai: [/soTBDN\(\)/] },
   { ban: 269, noi: 'Dọn thông báo hệ thống cũ, chỉ giữ đúng số chưa đọc', tep: 'sw.js', phai: [/getNotifications/, /d\.so/] },
+  { ban: 279, noi: 'Bấm ký rồi ✕ đóng không ký ⇒ quay về ngăn chi tiết (màn ký chỉ ẩn ngăn, không đóng)', tep: 'kyso.js', phai: [/function anNganKy/, /function huyKy/, /onclick="huyKy\(\)" title="Đóng – không ký"/], cam: [/dongNgan\(\); veManKy\(\)/] },
   { ban: 276, noi: 'Màn ký: PDF không mở được / quá 20 giây ⇒ báo Không tải được + nút 🔄 Tải lại file từ máy chủ, không treo ở Đang mở file PDF', tep: 'kyso.js', phai: [/function choPdfKy/, /function thuLaiPdfKy/, /thuLaiPdfKy\(\)/] },
   { ban: 274, noi: 'Tờ trình có lựa chọn Trình Phó Tổng giám đốc – người soạn chọn Phó TGĐ duyệt', tep: 'totrinh.js', ham: 'luongTTr', phai: [/d\.loai==='pt'&&U\(d\.ptgd\)/] },
   { ban: 273, noi: 'Chưa kiểm xong máy chủ thì không lưu kiểu bản mẫu (tràn bộ nhớ, mất tin)', tep: 'dongbo.js', phai: [/if\(!DB\.bat\)\{ if\(!DB\.daKiem\) return true;/] },

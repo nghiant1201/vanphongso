@@ -117,6 +117,25 @@
  },
  "ban": [
   {
+   "ban": 279,
+   "ngay": "16/12/2026",
+   "tom": "Bấm ký rồi đóng ✕ không ký ⇒ quay về đúng ngăn chi tiết đang xem, không về màn hình chính.",
+   "muc": [
+    {
+     "l": "✕ Đóng màn ký quay về chi tiết",
+     "k": "ttr",
+     "t": "Mở tờ trình / công văn / đề nghị ⇒ bấm ✍️ Ký ⇒ đổi ý bấm ✕ không ký: trước đây về màn hình chính, phải mở lại hồ sơ. Nay quay về đúng ngăn chi tiết vừa xem. Ký xong vẫn như cũ.",
+     "anh": {
+      "ttr": "Tờ trình",
+      "cv": "Công văn",
+      "tt": "Đề nghị thanh toán"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Mở tờ trình chờ mình ký ⇒ ✍️ Ký ⇒ ✕ ⇒ vẫn thấy ngăn chi tiết tờ trình."
+    }
+   ]
+  },
+  {
    "ban": 277,
    "ngay": "16/12/2026",
    "tom": "Chat: ảnh đại diện nằm ngang tên người gửi.",
