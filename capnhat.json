@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 267,
+   "ngay": "16/12/2026",
+   "tom": "Công văn đưa vào chat / gửi phản hồi chỉ kèm đúng bản đã ký (đã cấp số), không kèm bản dự thảo.",
+   "muc": [
+    {
+     "l": "Chỉ gửi bản đã ký",
+     "k": "cv",
+     "t": "📣 Phổ biến vào chat đơn vị và trả lời bằng công văn: văn bản đã có bản ký / cấp số thì chỉ gửi đúng tệp đó; các bản dự thảo, bản ký nháy, tệp khác không gửi theo.",
+     "anh": {
+      "cv": "Tin chat chỉ còn 1 tệp đã ký"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Công văn có 4 tệp PDF ⇒ ban hành ⇒ Phổ biến vào chat ⇒ tin chỉ có tệp _daky / _coso."
+    }
+   ]
+  },
+  {
    "ban": 266,
    "ngay": "15/12/2026",
    "tom": "Ai đã ký mà người kế tiếp chưa xử lý thì tự ✍️ Huỷ để ký lại; văn thư đang cấp số mà người ký huỷ thì app báo, không cấp số.",

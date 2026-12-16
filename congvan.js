@@ -404,8 +404,9 @@ function tinKenh2(ch,t,tag,files){ if(typeof kenhKhoa==='function'&&kenhKhoa(ch)
 /* bản 162 (anh 11/12/2026: "gửi file cuối cùng đã ký duyệt thôi, không gửi 3 file"): công văn đưa ra ngoài (chat, phản hồi) chỉ kèm
    BẢN CUỐI đã ký / đã cấp số (coPdfKy) – bỏ dự thảo + bản _daky trung gian cùng gốc tên; phụ lục / tệp khác vẫn giữ. Hồ sơ công văn vẫn lưu đủ các bản. */
 const gocTenCV = t => String(t||'').replace(/\.pdf$/i,'').replace(/(_daky|_coso)+$/i,'');
-function tepGuiCV(c){ const ds=c.files||[], cuoi=coPdfKy(c); if(!cuoi) return ds;
-  const g=gocTenCV(cuoi.ten); return ds.filter(f=>f===cuoi||!(laPdf(f)&&gocTenCV(f.ten)===g)); }
+/* bản 267 (anh 16/12/2026: "khi gửi lên thì chỉ đưa file ký thôi"): đã có bản ký / cấp số ⇒ CHỈ gửi đúng tệp đó,
+   không kèm bản dự thảo / bản nháy / tệp khác. Chưa có bản ký (văn bản không ký PDF) ⇒ gửi tệp chưa bị bỏ. */
+function tepGuiCV(c){ const bo=c.boTep||[], ds=(c.files||[]).filter(f=>!bo.includes(f.kho)), cuoi=coPdfKy(c); return cuoi?[cuoi]:ds; }
 function phoBien(id,o){ const c=CVv(id); tinKenh2('k:'+o,`📄 Công văn ${c.so} – ${c.trich}`,[],tepGuiCV(c)); ghiCV(c,`Phổ biến vào kênh chat ${tenNgan(O(o))}`); lamMoiCV(id); toast('Đã đưa vào kênh chat '+tenNgan(O(o))); }
 function nhacDV(id,o){ const c=CVv(id), head=O(o).head; baoTin([head],'cv',`${tenNg(S.me)} nhắc phản hồi CV ${c.so} – hạn ${ngayVN(c.hanPH)}`,{k:'cv',id}); tinKenh2('k:'+o,`@${tenDauDV(head)} nhắc phản hồi công văn ${c.so} (${c.trich}) – hạn ${ngayVN(c.hanPH)}.`,[head]); ghiCV(c,`Nhắc ${tenNgan(O(o))}`); lamMoiCV(id); toast('Đã nhắc trong kênh chat '+tenNgan(O(o))); }
 
