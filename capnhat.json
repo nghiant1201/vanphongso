@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 281,
+   "ngay": "16/12/2026",
+   "tom": "Màn bị lỗi không làm treo app; có Nhật ký lỗi trên máy.",
+   "muc": [
+    {
+     "l": "Chống treo khi vẽ màn lỗi + nhật ký lỗi",
+     "k": "loi",
+     "t": "Vẽ 1 màn gặp lỗi (dữ liệu thật lạ) không còn làm app đứng: menu + thanh 5 nút dưới vẫn dùng được, màn đó hiện khung ⚠ có nội dung lỗi + 🔄 Tải lại. Máy lưu 20 lỗi gần nhất: bấm ảnh đại diện → 📋 Nhật ký lỗi máy này. (Mã đã chạy từ bản 280, bản này thêm ghi chú.)",
+     "anh": {
+      "chung": "Hết cảnh bấm Hôm nay / Chat / Việc / Văn bản không đổi gì"
+     },
+     "dl": "localStorage vps_loi (chỉ trên máy).",
+     "kt": "Khi app báo lỗi màn: chụp khung ⚠ hoặc Nhật ký lỗi gửi P.CNTT."
+    }
+   ]
+  },
+  {
    "ban": 280,
    "ngay": "16/12/2026",
    "tom": "Luôn quay về trang đang xem: đóng hộp sửa / soạn / màn ký mở từ chi tiết ⇒ về lại đúng chi tiết đó, không về màn hình chính.",
