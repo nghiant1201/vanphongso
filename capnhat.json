@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 290,
+   "ngay": "16/12/2026",
+   "tom": "Hết số ảo trên biểu tượng app ở thanh tác vụ Windows.",
+   "muc": [
+    {
+     "l": "Thông báo hệ thống không xếp chồng",
+     "k": "loi",
+     "t": "Số ảo trên biểu tượng là các thông báo cũ xếp chồng trong khung thông báo Windows (Win+N) – Windows tự đếm thành số. Nay mọi thông báo của app dùng chung 1 khung: cái mới thay cái cũ, ghi kèm 'N thông báo chưa đọc – mở app để xem'; thông báo cũ còn sót được đóng.",
+     "anh": {
+      "tb": "Số trên biểu tượng không còn ảo"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Máy đang có số ảo: Win+N → Xoá tất cả một lần; sau đó thu nhỏ app không còn số."
+    }
+   ]
+  },
+  {
    "ban": 289,
    "ngay": "16/12/2026",
    "tom": "Bấm vào ảnh đại diện để xem ảnh to (kèm tên, chức vụ, nút Nhắn) – dùng lại ảnh đã có, không tốn thêm dung lượng.",

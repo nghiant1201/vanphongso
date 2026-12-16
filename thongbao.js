@@ -165,15 +165,15 @@ function capHuyHieuTB(){ try{ if(typeof navigator==='undefined'||typeof nguoiDN!
   if(!chuHHTB()) return;
   const n=soTBDN();
   if(navigator.setAppBadge) (n?navigator.setAppBadge(n):navigator.clearAppBadge?navigator.clearAppBadge():Promise.resolve()).catch(()=>{});
-  const dangDung=document.visibilityState==='visible'&&(typeof document.hasFocus!=='function'||document.hasFocus()), giu=dangDung?0:n;
+  const dangDung=document.visibilityState==='visible'&&(typeof document.hasFocus!=='function'||document.hasFocus()), giu=dangDung?0:Math.min(n,1);   /* bản 290: chỉ giữ 1 thông báo hệ thống (tag 'vps') */
   if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration) navigator.serviceWorker.getRegistration().then(r=>r&&r.getNotifications?r.getNotifications():[])
     .then(ds=>(ds||[]).slice().sort((a,b)=>(b.timestamp||0)-(a.timestamp||0)).slice(giu).forEach(x=>{ try{ x.close(); }catch(e){} })).catch(()=>{}); }catch(e){} }
 function baoHeThong(){ capHuyHieuTB(); if(document.getElementById("ky-man")) return; const moi=tbCuaToi().filter(x=>!x.doc&&!x.bao); if(!moi.length) return; moi.forEach(x=>x.bao=true); luu(); hienPopTB(moi);
   if(DAY.bat) return;   /* bản 104: máy này đã nhận thông báo đẩy từ máy chủ ⇒ chỉ hiện khung nổi trong app, không báo đôi */
   try{ if('Notification' in window && Notification.permission==='granted'){
     const tieu=moi.length===1?'Văn phòng số – '+LOAI_TB[moi[0].loai][1]:`Văn phòng số – ${moi.length} thông báo mới`, noi=moi.slice(-3).map(x=>x.t).join('\n');
-    const thuong=()=>{ try{ const n=new Notification(tieu,{body:noi,icon:'icon-192.png'}); n.onclick=()=>{ window.focus(); moHopTB(); }; }catch(e){} };
-    if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration) navigator.serviceWorker.getRegistration().then(r=>r?r.showNotification(tieu,{body:noi,icon:'icon-192.png',tag:'vps'}):thuong()).catch(thuong); else thuong(); } }catch(e){} }
+    const thuong=()=>{ try{ const n=new Notification(tieu,{body:noi,icon:'icon-192.png',tag:'vps',renotify:true}); n.onclick=()=>{ window.focus(); moHopTB(); }; }catch(e){} };
+    if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration) navigator.serviceWorker.getRegistration().then(r=>r?r.showNotification(tieu,{body:noi,icon:'icon-192.png',tag:'vps',renotify:true}):thuong()).catch(thuong); else thuong(); } }catch(e){} }
 function hienPopTB(moi){ $('#pop-tb')?.remove(); const d=document.createElement('div'); d.id='pop-tb'; d.className='pop-tb';
   d.innerHTML=`<b>🔔 ${moi.length} thông báo mới</b>${moi.slice(-3).reverse().map(x=>`<div class="pop-dong">${LOAI_TB[x.loai][0]} ${esc(x.t)}</div>`).join('')}<div class="hang" style="margin-top:8px;justify-content:flex-end"><button class="nut nho">Để sau</button><button class="nut nho chinh">Xem</button></div>`;
   const [sau,xem]=d.querySelectorAll('button'); sau.onclick=()=>d.remove(); xem.onclick=()=>{ d.remove(); moHopTB(); };
