@@ -117,6 +117,25 @@
  },
  "ban": [
   {
+   "ban": 286,
+   "ngay": "16/12/2026",
+   "tom": "Không chỉ đạo / giao việc ngược lên cấp trên: màn chọn khoá ô tick của cấp trên, BGĐ / HĐQT; tài khoản quản trị cũng không chỉ đạo BGĐ / HĐQT.",
+   "muc": [
+    {
+     "l": "🔒 Khoá chọn cấp trên khi chỉ đạo / giao việc",
+     "k": "chat",
+     "t": "Màn “Chỉ đạo cho ai?”, “Giao cho ai?”, “Việc con giao cho ai?”: người / đơn vị ngoài phạm vi của bạn (cấp trên, BGĐ / HĐQT, đơn vị khác) vẫn hiện để tra cứu nhưng ô tick bị khoá, ghi lý do 🔒 (nhắn tin hoặc trình tờ trình). Tài khoản quản trị không giữ chức không chỉ đạo được Chủ tịch HĐQT, TGĐ, Phó TGĐ – mở lại được ở Quản trị → Tài khoản & phân quyền → 💬 Kênh chat (mặc định tắt). Máy chủ kiểm lại.",
+     "anh": {
+      "chat": "Chỉ đạo không chọn được cấp trên",
+      "viec": "Giao việc không chọn được cấp trên",
+      "qt": "Cấu hình quản trị chỉ đạo BGĐ / HĐQT"
+     },
+     "dl": "S.cauHinhCD.qtLD (mặc định false).",
+     "kt": "Đăng nhập trưởng phòng ⇒ Chat ⇒ Chỉ đạo ⇒ Chỉ đạo cho ai? ⇒ ô của TGĐ, Phó TGĐ bị khoá kèm lý do; người trong phòng tick được."
+    }
+   ]
+  },
+  {
    "ban": 285,
    "ngay": "16/12/2026",
    "tom": "Quản trị hệ thống hoặc văn thư huỷ được tờ trình (bắt buộc ghi lý do) theo 2 cách: giữ số (tờ trình khác thay thế dùng lại số) hoặc không giữ số (số đánh dấu đã huỷ).",

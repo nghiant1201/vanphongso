@@ -393,9 +393,11 @@ function theTKMoRong(){ const c=cfgCD(), sua=laQTHT(), dvOpt=S.org.filter(o=>!o.
     <div class="ghi-chu">Trưởng / phó các phòng thuộc đơn vị dưới đây, khi <b>triển khai một chỉ đạo do BGĐ hoặc Chủ tịch HĐQT giao</b>, được giao cho người ở <b>mọi đơn vị</b> (trừ BGĐ, HĐQT và cấp trên của mình). Không có chỉ đạo của BGĐ / Chủ tịch thì chỉ giao cho cấp dưới như cũ.</div>
     <div class="hang" style="margin-top:8px;flex-wrap:wrap"><label><input type="checkbox" ${c.bat?'checked':''} ${sua?'':'disabled'} onchange="doiCfgCD('bat',this.checked)"> <b>Bật</b></label>
       <span>Đơn vị:</span><select class="o-nhap" ${sua?'':'disabled'} onchange="doiCfgCD('dv',this.value)">${dvOpt}</select></div>
+    <div class="hang" style="margin-top:10px;flex-wrap:wrap"><label><input type="checkbox" ${c.qtLD?'checked':''} ${sua?'':'disabled'} onchange="doiCfgCD('qtLD',this.checked)"> Tài khoản <b>quản trị không giữ chức</b> được chỉ đạo BGĐ / HĐQT</label></div>
+    <div class="ghi-chu">Mặc định <b>tắt</b> (bản 286): tài khoản quản trị chỉ đạo được mọi người <b>trừ</b> Chủ tịch HĐQT, TGĐ, Phó TGĐ. Không ai chỉ đạo được cấp trên của mình.</div>
     ${sua?'':'<div class="ghi-chu">Chỉ quản trị hệ thống chỉnh được.</div>'}</div>`; }
 function doiCfgCD(k,v){ if(!laQTHT()){ toast('Chỉ quản trị hệ thống chỉnh được'); return; } S.cauHinhCD=Object.assign({},cfgCD(),{[k]:v});
-  ghiNK(`Triển khai mở rộng theo chỉ đạo BGĐ / CT: ${k==='bat'?(v?'bật':'tắt'):'đơn vị '+((O(v)||{}).name||v)}`); luu(); ve(); toast('Đã lưu'); }
+  ghiNK(k==='qtLD'?`Quản trị không giữ chức chỉ đạo BGĐ / HĐQT: ${v?'cho phép':'chặn'}`:`Triển khai mở rộng theo chỉ đạo BGĐ / CT: ${k==='bat'?(v?'bật':'tắt'):'đơn vị '+((O(v)||{}).name||v)}`); luu(); ve(); toast('Đã lưu'); }
 function doiCheKenh(id,che){ if(!coQuyen(toi(),'toChuc')||!phamViQT().includes(id)) return; const o=O(id);
   if(!che){ delete o.kenh; delete o.kenhDen; } else { o.kenh=che; if(che==='dh') o.kenhDen=o.kenhDen||cheMacDinh(o).den||'truc'; else delete o.kenhDen; }
   ghiNK(`Kênh chat ${o.name}: ${che?CHE_KENH[che][1]:'trả về mặc định ('+CHE_KENH[cheMacDinh(o).che][1]+')'}`); luu(); ve(); toast('Đã lưu: '+moTaKenh(o)); }

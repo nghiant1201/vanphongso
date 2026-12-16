@@ -22,6 +22,8 @@ const LUAT = [
   { ban: 268, noi: 'Máy chủ chặn thu hồi tin quá hạn theo cauHinhQT.gioThuHoiTin', tep: 'maychu', phai: [/gioThuHoiTin/] },
   { ban: 269, noi: 'Số trên biểu tượng app đếm theo người đăng nhập', tep: 'thongbao.js', ham: 'capHuyHieuTB', phai: [/soTBDN\(\)/] },
   { ban: 269, noi: 'Dọn thông báo hệ thống cũ, chỉ giữ đúng số chưa đọc', tep: 'sw.js', phai: [/getNotifications/, /d\.so/] },
+  { ban: 286, noi: 'Màn chọn người nhận khoá ô tick người / đơn vị ngoài phạm vi (cấp trên, BGĐ / HĐQT) kèm lý do', tep: 'app.js', phai: [/function chonNguoiNhan\(dsBanDau, cb, tieuDe, chan\)/, /lyChanChon\('u',u\.id\)/, /'Giao cho ai\?',chanGiaoGV/] },
+  { ban: 286, noi: 'Chỉ đạo: khoá ô tick ngoài phạm vi; tài khoản quản trị không giữ chức KHÔNG chỉ đạo BGĐ / HĐQT trừ khi bật cfgCD().qtLD', tep: 'chat.js', phai: [/'Chỉ đạo cho ai\?',chanChiDaoCD/, /laQuanTri\(U\(uidv\)\)&&cfgCD\(\)\.qtLD===true/, /qtLD:false/] },
   { ban: 285, noi: 'Quản trị hệ thống hoặc văn thư sổ đó huỷ tờ trình chưa ban hành, bắt buộc lý do: giữ số (tờ trình khác thay thế dùng lại số) hoặc không giữ số (số đánh dấu đã huỷ); không xoá tờ trình', tep: 'totrinh.js', phai: [/laVTSo\(toi\(\), d\.dv\)/, /ly\.length<5/, /giuSo:giu/, /d\.thaySo&&soGiuTTr\(d\.dv,d\.id\)/, /id="lr-thayso"/] },
   { ban: 280, noi: 'LUÔN quay về trang đang xem: đóng hộp mở từ ngăn chi tiết / ký xong ⇒ mở lại đúng ngăn, không về màn hình chính', tep: 'app.js', phai: [/function veLaiNgan/, /function dongHop\(\)\{.*veLaiNgan\(fn\)/, /function dongNgan\(\)\{ if\(\$\('#ngan'\)/] },
   { ban: 280, noi: 'Ngăn chi tiết nhớ cách mở lại', tep: 'totrinh.js', phai: [/nhoNgan\(\(\)=>moTTr\(id\)\)/] },

@@ -3,7 +3,7 @@ let KEY = 'vanphongso_banmau';   // bản máy chủ: dongbo.js đổi thành kh
 /* PB_APP = số phiên bản app (khớp tên bộ nhớ đệm trong sw.js: vps-banmau-<PB_APP>). Cập nhật app KHÔNG xoá dữ liệu đang thử:
    chỉ tạo dữ liệu mẫu khi máy CHƯA có dữ liệu; phần mới thêm bằng các bước bổ sung trong taiDuLieu();
    trước mỗi lần lên bản mới, giữ 1 bản dữ liệu cũ ở KEY+'_truoc_capnhat' để khôi phục nếu cần. */
-const PB_APP = 285, PB_DL = 8;
+const PB_APP = 286, PB_DL = 8;
 /* bản 56: lời chào theo giới tính — u.gt (nam / nu) ghi ở Sửa tài khoản; người mẫu có sẵn bảng dưới */
 const GT_MAU = {u1:'nam',u2:'nu',u3:'nam',u4:'nam',u5:'nu',u6:'nam',u7:'nu',u8:'nam',u9:'nu',u10:'nam',u11:'nam',u12:'nu',u13:'nam',u14:'nu',u15:'nam',u16:'nu',u17:'nam',u18:'nu',u19:'nam',u20:'nu',
                  u21:'nu',u22:'nu',u23:'nam',u24:'nam',u25:'nu',u26:'nu',u27:'nu',u28:'nu'};
@@ -551,7 +551,11 @@ function veLai(){ const giu=$('#ngan')?.dataset.viec; ve(); if(giu) moViec(giu);
 
 /* ---------- chọn người nhận (dùng chung cho giao việc & chỉ đạo) ---------- */
 let _chonCb=null, _chonDs=[];
-function chonNguoiNhan(dsBanDau, cb, tieuDe){ _chonCb=cb; _chonDs=dsBanDau.slice(); moHop(`<div class="dau"><h2 style="margin:0">${tieuDe||'Chọn người nhận'}</h2><span class="phai" style="margin-left:auto"></span><button class="nut" onclick="dongHop()">Đóng</button></div>
+/* bản 286 (anh 16/12/2026 "tôi chỉ đạo được các sếp à, có nên chặn phần này ko" – "Làm cả hai"): chan(n) trả lý do ⇒ ô tick bị khoá,
+   ghi chú cạnh tên (cấp trên / ngang cấp – nhắn tin hoặc trình tờ trình). Không bỏ khỏi danh sách để vẫn tra được người. */
+let _chonChan = null;
+const lyChanChon = (t,id) => { try{ return _chonChan ? (_chonChan({t,id})||'') : ''; }catch(e){ return ''; } };
+function chonNguoiNhan(dsBanDau, cb, tieuDe, chan){ _chonCb=cb; _chonChan=typeof chan==='function'?chan:null; _chonDs=dsBanDau.slice(); moHop(`<div class="dau"><h2 style="margin:0">${tieuDe||'Chọn người nhận'}</h2><span class="phai" style="margin-left:auto"></span><button class="nut" onclick="dongHop()">Đóng</button></div>
   <div class="than"><input class="tim" id="chon-tim" placeholder="Gõ tên người, phòng, đơn vị… (ví dụ: thắng lợi kế toán)" oninput="veChon()" style="width:100%;border:1px solid var(--vien);border-radius:6px;padding:8px">
   <div id="chon-da" class="hang" style="margin:8px 0"></div>
   <div class="ghi-chu" style="margin-bottom:6px"><b>Mẹo:</b> tick ô đơn vị = giao cho cả đơn vị, trưởng đơn vị nhận và phân tiếp. Bấm <b>"+ từng người"</b> = mỗi thành viên nhận một việc riêng.</div>
@@ -562,16 +566,17 @@ function khopTim(txt, q){ if(!q) return true; const bo=s=>s.normalize('NFD').rep
 function veChon(){ const q=$('#chon-tim')?.value||''; const co=(t,id)=>_chonDs.some(x=>x.t===t&&x.id===id);
   let h=''; const duyet=(id,cap)=>{ const o=O(id); const ten=o.name+' '+(O(o.parent)?O(o.parent).name:'');
     const mem=xepCD(thanhVien(id),id); const hienDv=khopTim(ten,q); const memHien=mem.filter(u=>khopTim(u.name+' '+u.title+' '+ten,q));
-    if(hienDv||memHien.length){ h+=`<div class="muc dv" style="padding-left:${6+cap*16}px"><input type="checkbox" ${co('o',id)?'checked':''} onchange="batChon('o','${id}')"> 🏢 ${esc(o.name)} <span class="loai nhan trang">${o.loai}</span>
-      ${mem.length?`<button class="nut-chu" style="margin-left:auto" onclick="chonTungNguoi('${id}')">+ từng người</button>`:''}</div>`;
-      (q?memHien:mem).forEach(u=>{ h+=`<div class="muc" style="padding-left:${30+cap*16}px"><input type="checkbox" ${co('u',u.id)?'checked':''} onchange="batChon('u','${u.id}')"> ${anh(u,20)} ${esc(u.name)} <span>– ${esc(u.title)}</span></div>`; }); }
+    if(hienDv||memHien.length){ const lo=lyChanChon('o',id), coNg=mem.some(u=>!lyChanChon('u',u.id));
+      h+=`<div class="muc dv" style="padding-left:${6+cap*16}px"><input type="checkbox" ${co('o',id)?'checked':''} ${lo&&!co('o',id)?'disabled':''} onchange="batChon('o','${id}')"> 🏢 ${esc(o.name)} <span class="loai nhan trang">${o.loai}</span>${lo?` <span style="font-size:13px;font-weight:600;margin-left:4px">🔒 ${esc(lo)}</span>`:''}
+      ${mem.length&&coNg?`<button class="nut-chu" style="margin-left:auto" onclick="chonTungNguoi('${id}')">+ từng người</button>`:''}</div>`;
+      (q?memHien:mem).forEach(u=>{ const lu=lyChanChon('u',u.id); h+=`<div class="muc" style="padding-left:${30+cap*16}px"><input type="checkbox" ${co('u',u.id)?'checked':''} ${lu&&!co('u',u.id)?'disabled':''} onchange="batChon('u','${u.id}')"> ${anh(u,20)} ${esc(u.name)} <span>– ${esc(u.title)}</span>${lu?` <span style="font-size:13px;font-weight:600;margin-left:4px">🔒 ${esc(lu)}</span>`:''}</div>`; }); }
     con(id).forEach(c=>duyet(c.id,cap+1)); };
   duyet('PT',0); $('#chon-ds').innerHTML=h||'<div>Không tìm thấy.</div>';
   $('#chon-da').innerHTML=_chonDs.map(x=>`<span class="nhan lam">${x.t==='o'?'🏢 '+esc(tenNgan(O(x.id))):esc(tenNg(x.id))} <a onclick="batChon('${x.t}','${x.id}')">✕</a></span>`).join('');
   $('#chon-dem').textContent=_chonDs.length?`Đã chọn ${_chonDs.length} nơi nhận — mỗi nơi một việc riêng`:'Chưa chọn ai (để trống = giao cho chính mình)'; }
-function batChon(t,id){ const i=_chonDs.findIndex(x=>x.t===t&&x.id===id); if(i>=0) _chonDs.splice(i,1); else _chonDs.push({t,id}); veChon(); }
-function chonTungNguoi(oid){ thanhVien(oid).forEach(u=>{ if(!_chonDs.some(x=>x.t==='u'&&x.id===u.id)) _chonDs.push({t:'u',id:u.id}); }); veChon(); }
-function xongChon(){ const cb=_chonCb; dongHop(); cb && cb(_chonDs.slice()); }
+function batChon(t,id){ const i=_chonDs.findIndex(x=>x.t===t&&x.id===id); if(i>=0) _chonDs.splice(i,1); else { const l=lyChanChon(t,id); if(l){ toast('Không chọn được: '+l); veChon(); return; } _chonDs.push({t,id}); } veChon(); }
+function chonTungNguoi(oid){ thanhVien(oid).forEach(u=>{ if(!_chonDs.some(x=>x.t==='u'&&x.id===u.id)&&!lyChanChon('u',u.id)) _chonDs.push({t:'u',id:u.id}); }); veChon(); }
+function xongChon(){ const cb=_chonCb; _chonChan=null; dongHop(); cb && cb(_chonDs.slice()); }
 function tenDsNhan(ds){ if(!ds.length) return 'Chính tôi'; if(ds.length===1){ const x=ds[0]; return x.t==='o'?'🏢 '+tenNgan(O(x.id)):tenNg(x.id); } return ds.every(x=>x.t==='u')?ds.length+' người: '+ds.map(x=>tenNg(x.id).split(' ').slice(-1)[0]).join(', '):ds.length+' nơi nhận'; }
 
 /* Nơi nhận là cả 1 phòng/đơn vị = việc chung, TRƯỞNG đơn vị nhận rồi phân công lại.
@@ -583,6 +588,7 @@ function capTrenDVGV(uidv=S.me){ const s=new Set(), u=U(uidv); let o=u&&O(u.org)
   while(o&&o.parent&&n++<20){ o=O(o.parent); if(!o||!o.id) break; s.add(o.id); } return s; }
 function giaoDuocGV(n,uidv=S.me){ const tren=capTrenDVGV(uidv); if(n.t==='o') return !tren.has(n.id);
   const x=U(n.id); if(!x||!x.id) return false; if(typeof chuoiCapTrenCD==='function'&&chuoiCapTrenCD(uidv).has(n.id)) return false; return !tren.has(x.org); }
+const chanGiaoGV = n => (n.t==='u'&&n.id===S.me)||giaoDuocGV(n) ? '' : 'cấp trên – nhắn tin hoặc trình tờ trình';
 function loiCapTrenGV(ds){ const sai=(ds||[]).filter(n=>!(n.t==='u'&&n.id===S.me)&&!giaoDuocGV(n));
   return sai.length?'Không giao việc cho cấp trên: '+sai.map(n=>n.t==='u'?(tenNg(n.id)||''):tenNgan(O(n.id))).join(', ')+'. Cần báo / xin ý kiến thì nhắn tin hoặc trình qua tờ trình.':''; }
 function loiNoiNhan(ds){ const o=ds.find(n=>n.t==='o'&&O(n.id).head===S.me);
@@ -828,7 +834,7 @@ function veGiaoViec(){ const ngayN=n=>{ const d=new Date(); d.setDate(d.getDate(
     <div class="buoc-lon"><i>1</i>Việc gì?</div><input id="gv-ten" class="o-nhap" value="${esc(GV.ten)}" placeholder="Ví dụ: Gửi báo cáo tồn kho tháng 11" oninput="GV.ten=this.value">
     <textarea id="gv-mota" class="o-nhap gv-mota" rows="3" placeholder="Mô tả chi tiết (nếu có): yêu cầu, cách làm, kết quả cần nộp, lưu ý…" oninput="GV.mota=this.value">${esc(GV.mota||'')}</textarea>
     <div class="buoc-lon"><i>2</i>Giao cho ai?</div>
-    <div class="chon-nhanh"><button class="nut to ${GV.ds.length?'chinh':''}" onclick="GV.ten=$('#gv-ten').value;chonNguoiNhan(GV.ds,ds=>{GV.ds=ds;veGiaoViec()},'Giao cho ai?')">👤 ${esc(GV.ds.length?tenDsNhan(GV.ds):'Chọn người / phòng / đơn vị')}</button></div>${htmlCachGiao('GV')}
+    <div class="chon-nhanh"><button class="nut to ${GV.ds.length?'chinh':''}" onclick="GV.ten=$('#gv-ten').value;chonNguoiNhan(GV.ds,ds=>{GV.ds=ds;veGiaoViec()},'Giao cho ai?',chanGiaoGV)">👤 ${esc(GV.ds.length?tenDsNhan(GV.ds):'Chọn người / phòng / đơn vị')}</button></div>${htmlCachGiao('GV')}
     ${goiY.length?`<div class="chon-nhanh">${goiY.map(u=>`<button class="nut ${GV.ds.length===1&&GV.ds[0].id===u?'chinh':''}" onclick="GV.ten=$('#gv-ten').value;GV.ds=[{t:'u',id:'${u}'}];veGiaoViec()">${anh(U(u),22)} ${esc(tenNg(u))}</button>`).join('')}</div>`:''}
     <div class="buoc-lon"><i>3</i>Hạn khi nào?</div>
     <div class="chon-nhanh">${[[0,'Hôm nay'],[1,'Ngày mai'],[3,'3 ngày'],[7,'1 tuần']].map(([n,l])=>`<button class="nut to ${GV.han===ngayN(n)?'chinh':''}" onclick="GV.ten=$('#gv-ten').value;GV.han='${ngayN(n)}';veGiaoViec()">${l}</button>`).join('')}</div>
@@ -898,7 +904,7 @@ function moViec(id){ const t=S.tasks.find(x=>x.id===id); if(!t) return; nhoNgan(
     <h3>Việc con (${conV.length})</h3>
     ${conV.map(c=>`<div class="hang" style="padding:4px 0"><span class="hop ${c.status==='xong'?'on':''}" onclick="bamHop(event,'${c.id}')">${c.status==='xong'?'✓':''}</span><a onclick="moViec('${c.id}')" style="flex:1;min-width:0">${esc(c.title)}</a><span>${c.assignee?esc(tenNg(c.assignee))+((c.phoiHop||[]).length?` <span class="nhan trang">+${c.phoiHop.length}</span>`:''):c.assigneeOrg?'🏢 '+esc(tenNgan(O(c.assigneeOrg))):''}</span> ${hanHtml(c)}</div>`).join('')}
     ${sua||laNhan||laTruongNhan?`<div class="viec-con-moi"><input id="viec-con" value="${esc(VC.ten)}" placeholder="Thêm việc con…" oninput="VC.ten=this.value" onkeydown="if(event.key==='Enter')themViecCon('${id}')">
-      <button class="nut nho" onclick="VC.ten=$('#viec-con').value;chonNguoiNhan(VC.ds,ds=>{VC.ds=ds;veLai()},'Việc con giao cho ai?')">👤 ${esc(VC.ds.length?tenDsNhan(VC.ds):'Chọn người làm')}</button>
+      <button class="nut nho" onclick="VC.ten=$('#viec-con').value;chonNguoiNhan(VC.ds,ds=>{VC.ds=ds;veLai()},'Việc con giao cho ai?',chanGiaoGV)">👤 ${esc(VC.ds.length?tenDsNhan(VC.ds):'Chọn người làm')}</button>
       <button class="nut chinh nho" onclick="themViecCon('${id}')">＋ Thêm</button></div>${htmlCachGiao('VC')}<div style="margin-bottom:14px"></div>`:''}
     <h3>Trao đổi (${t.comments.length})</h3>
     ${t.comments.map(c=>`<div class="binh-luan"><span class="ai">${esc(tenNg(c.u))}</span> · ${gioVN(c.at)}<div>${blHtml(c)}</div></div>`).join('')||'<div>Chưa có trao đổi.</div>'}

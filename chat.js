@@ -407,9 +407,12 @@ function capDuoiCD(uidv=S.me){ const s=new Set();
   donViDungDau(uidv).concat(phuTrachCua(uidv)).forEach(o=>cayDuoi(o.id).forEach(id=>thanhVien(id).forEach(u=>s.add(u.id))));
   S.org.filter(o=>o.head!==uidv&&truongPho(o.id).includes(uidv)).forEach(o=>{ const ngang=new Set(truongPho(o.id));
     cayDuoi(o.id).forEach(id=>thanhVien(id).forEach(u=>{ if(id!==o.id||!ngang.has(u.id)) s.add(u.id); })); });
-  if(!s.size&&(laQuanTri(U(uidv))||(typeof laLanhDao==='function'&&laLanhDao(U(uidv))))) S.users.forEach(u=>{ if(!(typeof laLanhDao==='function'&&laLanhDao(u))||laQuanTri(U(uidv))) s.add(u.id); });
+  /* bản 286: tài khoản quản trị không giữ chức KHÔNG chỉ đạo BGĐ / HĐQT (Chủ tịch, TGĐ, Phó TGĐ) – trừ khi bật cfgCD().qtLD (Quản trị → 💬 Kênh chat) */
+  if(!s.size&&(laQuanTri(U(uidv))||(typeof laLanhDao==='function'&&laLanhDao(U(uidv))))) S.users.forEach(u=>{ if(!(typeof laLanhDao==='function'&&laLanhDao(u))||(laQuanTri(U(uidv))&&cfgCD().qtLD===true)) s.add(u.id); });
   chuoiCapTrenCD(uidv).forEach(id=>s.delete(id)); s.delete(uidv); return s; }
 function nhanCDDuoc(id,uidv=S.me){ return capDuoiCD(uidv).has(id); }
+const chanChiDaoCD = n => n.t==='u' ? (n.id===S.me ? 'chính mình' : nhanCDDuoc(n.id) ? '' : (typeof laLanhDao==='function'&&laLanhDao(U(n.id)) ? 'BGĐ / HĐQT – nhắn tin hoặc trình tờ trình' : chuoiCapTrenCD(S.me).has(n.id) ? 'cấp trên – nhắn tin hoặc trình tờ trình' : 'ngoài phạm vi chỉ đạo của bạn – nhắn tin'))
+  : (nhanCDOrgDuoc(n.id) ? '' : (O(n.id)||{}).head===S.me ? 'đơn vị bạn đứng đầu – chọn người cụ thể' : 'ngoài phạm vi chỉ đạo của bạn');
 function nhanCDOrgDuoc(oid,uidv=S.me){ const o=O(oid); if(!o) return false; return o.head?nhanCDDuoc(o.head,uidv):thanhVien(oid).some(u=>nhanCDDuoc(u.id,uidv)); }
 /* '' = được; chuỗi = lý do (dùng chung giao diện + máy chủ) */
 function loiCapChiDao(ds,uidv=S.me){ const sai=ds.filter(n=>n.t==='u'?!nhanCDDuoc(n.id,uidv):!nhanCDOrgDuoc(n.id,uidv));
@@ -421,7 +424,7 @@ function moChiDao(tuTin){ if(!duocChiDao()){ toast('Chỉ đạo dành cho trư�
 function veChiDao(){ moHop(`<div class="dau"><h2 style="margin:0">📌 Gửi chỉ đạo</h2><button class="nut" style="margin-left:auto" onclick="dongHop()">Đóng</button></div>
   <div class="than chu-to-hop">
     <label class="nhan-o">1. Nội dung chỉ đạo</label><textarea id="cd-noi" rows="3" style="width:100%" oninput="CD.noi=this.value">${esc(CD.noi)}</textarea>
-    <label class="nhan-o">2. Giao cho</label><div class="hang"><button class="nut to ${CD.ds.length?'':'chinh'}" onclick="chonNguoiNhan(CD.ds,ds=>{CD.ds=ds;veChiDao()},'Chỉ đạo cho ai?')">👤 ${CD.ds.length?esc(tenDsNhan(CD.ds))+' — bấm để đổi':'Chưa chọn — bấm để chọn người nhận'}</button>
+    <label class="nhan-o">2. Giao cho</label><div class="hang"><button class="nut to ${CD.ds.length?'':'chinh'}" onclick="chonNguoiNhan(CD.ds,ds=>{CD.ds=ds;veChiDao()},'Chỉ đạo cho ai?',chanChiDaoCD)">👤 ${CD.ds.length?esc(tenDsNhan(CD.ds))+' — bấm để đổi':'Chưa chọn — bấm để chọn người nhận'}</button>
       ${CD.ds.length>1?`<span class="nhan tim">Mỗi nơi nhận một việc riêng, theo dõi được từng nơi</span>`:''}</div>
     ${htmlCachGiao('CD')}
     ${UI.chatKenh.startsWith('n:')?'<div class="ghi-chu">👥 Đây là nhóm chat: <b>chỉ người giao và người được giao</b> thấy chỉ đạo này, người khác trong nhóm không thấy.</div>'
@@ -470,7 +473,7 @@ function duocTrienKhai(t,uidv=S.me){ return !!t&&!khoaViec(t)&&t.status!=='duyet
    trưởng / phó các phòng thuộc đơn vị cấu hình (mặc định Cơ quan Công ty 'CQ') đang TRIỂN KHAI chỉ đạo mà người chỉ đạo gốc là BGĐ / Chủ tịch
    (laLanhDao: Chủ tịch HĐQT, TGĐ, Phó TGĐ) ⇒ được giao cho người ở mọi đơn vị, trừ BGĐ / HĐQT, cấp trên của mình.
    Không có chỉ đạo gốc của BGĐ / CT ⇒ luật cũ. Chỉnh ở Quản trị → Tài khoản & phân quyền → 💬 Kênh chat (S.cauHinhCD, chỉ quản trị hệ thống). */
-const cfgCD = () => Object.assign({bat:true, dv:'CQ'}, S.cauHinhCD||{});
+const cfgCD = () => Object.assign({bat:true, dv:'CQ', qtLD:false}, S.cauHinhCD||{});
 function moRongTK(uidv,G){ const c=cfgCD(); if(!c.bat||!c.dv||!O(c.dv)) return false; const g=U(G); if(!g||!(typeof laLanhDao==='function'&&laLanhDao(g))) return false;
   const cay=new Set(cayDuoi(c.dv)); return S.org.some(o=>cay.has(o.id)&&(o.head===uidv||truongPho(o.id).includes(uidv))); }
 function capTK(uidv,G){ const s=capDuoiCD(G);
