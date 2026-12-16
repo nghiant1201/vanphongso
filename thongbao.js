@@ -141,7 +141,18 @@ function xinQuyenTB(){ try{ Promise.resolve(Notification.requestPermission()).th
    (1) số đếm theo NGƯỜI ĐĂNG NHẬP, không theo vai đang "Xem với vai"; (2) thông báo hệ thống cũ còn nằm trong trung tâm thông báo Windows /
    điện thoại cũng làm hiện số ⇒ mỗi lần đếm lại, đóng bớt thông báo hệ thống cũ chỉ giữ đúng n cái mới nhất (n = số chưa đọc; đang dùng app thì đóng hết). */
 const soTBDN = () => { const dn=typeof nguoiDN==='function'&&nguoiDN(); if(!dn||dn.id===S.me) return soTB(); return (S.tb||[]).filter(x=>x.u===dn.id&&!x.doc).length; };
+/* bản 272: MỘT CHỦ giữ số trên biểu tượng – mở app ở nhiều nơi (app cài + tab trình duyệt, tab đăng nhập tài khoản khác) mỗi nơi tự đặt số
+   theo dữ liệu của nó ⇒ đè nhau, số chập chờn. Cửa sổ được chọn gần nhất ghi mã của mình vào localStorage; chỉ nó đặt / xoá số và dọn thông báo
+   hệ thống (kể cả lúc thu nhỏ – để đọc ở điện thoại xong thì số trên máy tính vẫn tự về đúng). */
+const MA_TAB_TB = Math.random().toString(36).slice(2,10), KHOA_HH_TB = 'vanphongso_huyhieu';
+function nhanChuHHTB(){ try{ localStorage.setItem(KHOA_HH_TB, MA_TAB_TB); }catch(e){} }
+const chuHHTB = () => { try{ const c=localStorage.getItem(KHOA_HH_TB); if(!c){ nhanChuHHTB(); return true; } return c===MA_TAB_TB; }catch(e){ return true; } };
+if(typeof window!=='undefined'&&window.addEventListener){ window.addEventListener('focus',()=>{ nhanChuHHTB(); capHuyHieuTB(); });
+  document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&(typeof document.hasFocus!=='function'||document.hasFocus())){ nhanChuHHTB(); capHuyHieuTB(); } });
+  window.addEventListener('pagehide',()=>{ try{ if(localStorage.getItem(KHOA_HH_TB)===MA_TAB_TB) localStorage.removeItem(KHOA_HH_TB); }catch(e){} });   /* chủ đóng ⇒ nơi còn mở nhận thay ở lần đếm kế */
+  if(typeof document.hasFocus!=='function'||document.hasFocus()) nhanChuHHTB(); }
 function capHuyHieuTB(){ try{ if(typeof navigator==='undefined'||typeof nguoiDN!=='function'||!nguoiDN()) return;
+  if(!chuHHTB()) return;
   const n=soTBDN();
   if(navigator.setAppBadge) (n?navigator.setAppBadge(n):navigator.clearAppBadge?navigator.clearAppBadge():Promise.resolve()).catch(()=>{});
   const dangDung=document.visibilityState==='visible'&&(typeof document.hasFocus!=='function'||document.hasFocus()), giu=dangDung?0:n;

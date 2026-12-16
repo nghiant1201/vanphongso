@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 272,
+   "ngay": "16/12/2026",
+   "tom": "Mở app ở nhiều nơi trên cùng máy: chỉ cửa sổ dùng gần nhất đặt số trên biểu tượng, hết đè nhau.",
+   "muc": [
+    {
+     "l": "Một cửa sổ giữ số trên biểu tượng",
+     "k": "tb",
+     "t": "App cài + tab trình duyệt, hoặc tab đăng nhập tài khoản khác cùng mở: trước mỗi nơi tự đặt số theo dữ liệu của nó nên số chập chờn. Nay chỉ cửa sổ được chọn gần nhất đặt / xoá số (kể cả lúc thu nhỏ); đóng cửa sổ đó thì nơi còn mở nhận thay.",
+     "anh": {
+      "tb": "Số trên biểu tượng ổn định"
+     },
+     "dl": "localStorage vanphongso_huyhieu (mã cửa sổ giữ số).",
+     "kt": "Mở app + 1 tab, đọc hết thông báo ở app ⇒ số về 0 và không nhảy lại."
+    }
+   ]
+  },
+  {
    "ban": 271,
    "ngay": "16/12/2026",
    "tom": "Cửa sổ app chạy ngầm cũng tự lên bản mới – hết cảnh số trên biểu tượng lúc mất lúc hiện.",
