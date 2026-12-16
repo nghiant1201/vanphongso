@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 283,
+   "ngay": "16/12/2026",
+   "tom": "Lỗi app tự gửi về P.CNTT; Quản trị xem lỗi mọi máy.",
+   "muc": [
+    {
+     "l": "Nhật ký lỗi gửi về máy chủ",
+     "k": "moi",
+     "t": "Lỗi trên máy người dùng (màn lỗi, lỗi mã) tự gửi về máy chủ – mất mạng thì gửi sau, cùng lỗi trong 60 giây chỉ gửi 1 lần, máy chủ giới hạn 30 lỗi / giờ / người. Quản trị hệ thống: ảnh đại diện → 📋 Nhật ký lỗi máy này → 🌐 Lỗi mọi máy (200 lỗi gần nhất + lỗi gặp nhiều nhất).",
+     "anh": {
+      "qt": "Biết máy nào lỗi gì mà không cần người dùng chụp màn hình"
+     },
+     "dl": "Máy chủ: bảng loiapp (5000 dòng mới nhất).",
+     "kt": "Quản trị mở 🌐 Lỗi mọi máy."
+    }
+   ]
+  },
+  {
    "ban": 282,
    "ngay": "16/12/2026",
    "tom": "Mở PDF không còn đứng nền xám: hiện “Đang mở PDF…”, quá 20 giây / lỗi thì báo rõ kèm 🔄 Thử lại và 📄 Mở bằng trình xem PDF của máy.",

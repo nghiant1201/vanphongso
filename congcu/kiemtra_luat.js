@@ -59,6 +59,7 @@ const LUAT = [
   { ban: 282, noi: 'Mở PDF không được treo nền xám: có hẹn giờ, báo lỗi rõ, nút Thử lại', tep: 'kho.js', ham: 'moTepTai', phai: [/Đang mở PDF/, /Promise\.race\(\[task\.promise,hen\]\)/, /pdfLoiXemKho\(/] },
   { ban: 238, noi: 'Chặn báo xong khi còn việc con – chỉnh được ở cấu hình', tep: 'app.js', ham: 'chanViecConMo', phai: [/cauHinhQT/] },
   { ban: 280, noi: 'Màn bị lỗi khi vẽ không làm treo app: vẫn vẽ menu + thanh dưới, báo lỗi + Tải lại, ghi nhật ký lỗi', tep: 'app.js', ham: 've', phai: [/try\{ veGocApp\(\); \}catch\(e\)/, /veLoiTrang\(e\)/] },
+  { ban: 283, noi: 'Lỗi app gửi về máy chủ (POST /api/loi), Quản trị hệ thống xem lỗi mọi máy', tep: 'app.js', phai: [/apiDB\('\/api\/loi'/, /function moLoiMayChuApp/] },
 ];
 
 let loi = 0;

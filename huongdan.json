@@ -42,9 +42,10 @@
    "id": "moi-1512",
    "tab": "moi",
    "ic": "🆕",
-   "tieu": "Cập nhật ngày 15/12/2026 (bản 238 – 282)",
+   "tieu": "Cập nhật ngày 15/12/2026 (bản 238 – 283)",
    "tom": "Tóm tắt thay đổi trong ngày; chi tiết xem bài tương ứng.",
    "buoc": [
+    "**Lỗi tự gửi về P.CNTT (bản 283):** lỗi trên máy anh/chị tự gửi về máy chủ, không cần chụp màn hình. Quản trị hệ thống xem: ảnh đại diện → **📋 Nhật ký lỗi máy này** → **🌐 Lỗi mọi máy**.",
     "**Mở PDF không còn đứng nền xám (bản 282):** bấm mở tệp PDF (văn bản, tờ trình, đề nghị, chat) thì hiện **⏳ Đang mở PDF…**; quá 20 giây hoặc trình xem trong app không đọc được ⇒ hiện lý do kèm **🔄 Thử lại** và **📄 Mở bằng trình xem PDF của máy**. Xem bài **Tệp không mở được**.",
     "**Màn bị lỗi không làm treo app (bản 280–281):** nếu 1 màn gặp lỗi, menu và thanh nút dưới vẫn bấm được; màn đó hiện khung **⚠ Màn này gặp lỗi hiển thị** + **🔄 Tải lại**. Xem lại lỗi: bấm ảnh đại diện → **📋 Nhật ký lỗi máy này**, chụp gửi P.CNTT.",
     "**↩ Luôn quay về trang đang xem (bản 280):** từ chi tiết công văn / tờ trình / đề nghị / việc bấm Sửa, Trả lời, Ký… rồi đóng hay lưu xong đều quay về đúng chi tiết đó, không về màn hình chính.",

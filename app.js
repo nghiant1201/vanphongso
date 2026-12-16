@@ -3,7 +3,7 @@ let KEY = 'vanphongso_banmau';   // bản máy chủ: dongbo.js đổi thành kh
 /* PB_APP = số phiên bản app (khớp tên bộ nhớ đệm trong sw.js: vps-banmau-<PB_APP>). Cập nhật app KHÔNG xoá dữ liệu đang thử:
    chỉ tạo dữ liệu mẫu khi máy CHƯA có dữ liệu; phần mới thêm bằng các bước bổ sung trong taiDuLieu();
    trước mỗi lần lên bản mới, giữ 1 bản dữ liệu cũ ở KEY+'_truoc_capnhat' để khôi phục nếu cần. */
-const PB_APP = 282, PB_DL = 8;
+const PB_APP = 283, PB_DL = 8;
 /* bản 56: lời chào theo giới tính — u.gt (nam / nu) ghi ở Sửa tài khoản; người mẫu có sẵn bảng dưới */
 const GT_MAU = {u1:'nam',u2:'nu',u3:'nam',u4:'nam',u5:'nu',u6:'nam',u7:'nu',u8:'nam',u9:'nu',u10:'nam',u11:'nam',u12:'nu',u13:'nam',u14:'nu',u15:'nam',u16:'nu',u17:'nam',u18:'nu',u19:'nam',u20:'nu',
                  u21:'nu',u22:'nu',u23:'nam',u24:'nam',u25:'nu',u26:'nu',u27:'nu',u28:'nu'};
@@ -308,13 +308,35 @@ const trangHienTai = () => (location.hash.replace(/^#\/?/,'')||'homnay').split('
 const LOI_KEY = 'vps_loi';
 function ghiLoiApp(e, noi){ try{ const ds = JSON.parse(localStorage.getItem(LOI_KEY) || '[]'), msg = String((e && (e.message || e.reason && e.reason.message || e.reason)) || e || '?').slice(0,300);
     const st = String((e && (e.stack || e.error && e.error.stack || e.reason && e.reason.stack)) || '').split('\n').slice(0,4).join(' | ').slice(0,500);
-    ds.push({at:new Date().toISOString(), pb:PB_APP, trang:location.hash, noi, msg, st}); localStorage.setItem(LOI_KEY, JSON.stringify(ds.slice(-20))); return msg; }catch(x){ return String(e); } }
+    ds.push({at:new Date().toISOString(), pb:PB_APP, trang:location.hash, noi, msg, st, gui:0}); localStorage.setItem(LOI_KEY, JSON.stringify(ds.slice(-20)));
+    clearTimeout(ghiLoiApp._h); ghiLoiApp._h = setTimeout(guiLoiMayChuApp, 2000); return msg; }catch(x){ return String(e); } }
+/* bản 283: gửi nhật ký lỗi về máy chủ (POST /api/loi – máy chủ giới hạn 30 lỗi / giờ / người, Quản trị hệ thống xem chung).
+   Chưa gửi được (mất mạng / chưa đăng nhập) thì để lại gui:0, lần sau gửi tiếp; cùng nội dung trong 60 giây chỉ gửi 1 lần. */
+let DANG_GUI_LOI = false;
+async function guiLoiMayChuApp(){ if(DANG_GUI_LOI || typeof DB==='undefined' || !DB.bat || !DB.token || typeof apiDB!=='function') return; DANG_GUI_LOI = true;
+  try{ const ds = JSON.parse(localStorage.getItem(LOI_KEY) || '[]'); let doi = false; const vua = {};
+    for(const x of ds){ if(x.gui) continue; const k = x.msg + '|' + x.trang, t = new Date(x.at).getTime();
+      if(vua[k] && t - vua[k] < 60000){ x.gui = 2; doi = true; continue; } vua[k] = t;
+      try{ const r = await apiDB('/api/loi', {json:{pb:String(x.pb), trang:x.trang||'', loi:(x.noi?x.noi+': ':'')+(x.msg||''), ngan:x.st||'', may:navigator.userAgent}}); if(r && r.ok){ x.gui = 1; doi = true; } else break; }catch(e){ break; } }
+    if(doi){ const moi = JSON.parse(localStorage.getItem(LOI_KEY) || '[]'); moi.forEach(m => { const c = ds.find(x => x.at===m.at && x.msg===m.msg); if(c && c.gui) m.gui = c.gui; }); localStorage.setItem(LOI_KEY, JSON.stringify(moi)); } }
+  catch(e){} finally{ DANG_GUI_LOI = false; } }
+setTimeout(guiLoiMayChuApp, 8000);
+async function moLoiMayChuApp(){ if(!(typeof DB!=='undefined' && DB.bat && laQTHT())){ toast('Chỉ Quản trị hệ thống xem được'); return; }
+  let r; try{ r = await apiDB('/api/loi?n=200'); }catch(e){ r = {ok:false, loi:e.message}; }
+  if(!r || !r.ok || !Array.isArray(r.loi)){ toast('Không tải được nhật ký lỗi máy chủ' + (r && typeof r.loi==='string' ? ': ' + r.loi : '')); return; }
+  const dem = {}; r.loi.forEach(x => { const k = x.loi || '?'; dem[k] = (dem[k]||0) + 1; });
+  const top = Object.entries(dem).sort((a,b) => b[1]-a[1]).slice(0,5);
+  moHop(`<h3>🌐 Lỗi app trên mọi máy (${r.loi.length} gần nhất)</h3>
+    ${top.length ? `<div class="the" style="margin-top:6px"><b>Lỗi gặp nhiều nhất</b>${top.map(([k,n]) => `<div style="word-break:break-word">• <b>${n}×</b> ${esc(k)}</div>`).join('')}</div>` : ''}
+    ${r.loi.length ? r.loi.map(x => `<div class="the" style="margin-top:8px"><b>${esc(new Date(x.at).toLocaleString('vi-VN'))}</b> · ${esc(tenNg ? tenNg(x.uid) : x.uid)} · bản ${esc(String(x.pb||''))} · ${esc(x.trang||'')}
+      <div style="word-break:break-word"><b>${esc(x.loi||'')}</b></div><div style="word-break:break-word;font-size:13px">${esc((x.ngan||'').slice(0,400))}</div><div style="word-break:break-word;font-size:12px">${esc(x.may||'')}</div></div>`).join('') : '<div class="the" style="margin-top:8px">Chưa có lỗi nào.</div>'}
+    <div class="hang" style="gap:8px;margin-top:12px"><button class="nut chinh" onclick="dongHop()">Đóng</button></div>`); }
 addEventListener('error', e => { if(e && e.message) ghiLoiApp(e.error || e, 'window'); });
 addEventListener('unhandledrejection', e => ghiLoiApp(e && e.reason, 'promise'));
 function moNhatKyLoi(){ let ds = []; try{ ds = JSON.parse(localStorage.getItem(LOI_KEY) || '[]'); }catch(e){}
   moHop(`<h3>📋 Nhật ký lỗi trên máy này</h3><div>Chụp màn hình gửi P.CNTT. Lỗi gần nhất ở trên.</div>
-    ${ds.length ? ds.slice().reverse().map(x => `<div class="the" style="margin-top:8px"><b>${esc(new Date(x.at).toLocaleString('vi-VN'))}</b> · bản ${esc(String(x.pb))} · ${esc(x.trang||'')} · ${esc(x.noi||'')}<div style="word-break:break-word"><b>${esc(x.msg||'')}</b></div><div style="word-break:break-word;font-size:13px">${esc(x.st||'')}</div></div>`).join('') : '<div class="the" style="margin-top:8px">Chưa có lỗi nào.</div>'}
-    <div class="hang" style="gap:8px;margin-top:12px"><button class="nut" onclick="localStorage.removeItem('${LOI_KEY}');dongHop();toast('Đã xoá nhật ký lỗi')">🗑 Xoá nhật ký</button><button class="nut chinh" onclick="dongHop()">Đóng</button></div>`); }
+    ${ds.length ? ds.slice().reverse().map(x => `<div class="the" style="margin-top:8px"><b>${esc(new Date(x.at).toLocaleString('vi-VN'))}</b> · bản ${esc(String(x.pb))} · ${esc(x.trang||'')} · ${esc(x.noi||'')}${x.gui===1?' · ☁️ đã gửi P.CNTT':''}<div style="word-break:break-word"><b>${esc(x.msg||'')}</b></div><div style="word-break:break-word;font-size:13px">${esc(x.st||'')}</div></div>`).join('') : '<div class="the" style="margin-top:8px">Chưa có lỗi nào.</div>'}
+    <div class="hang" style="gap:8px;margin-top:12px;flex-wrap:wrap">${(typeof DB!=='undefined'&&DB.bat&&laQTHT())?'<button class="nut" onclick="moLoiMayChuApp()">🌐 Lỗi mọi máy</button>':''}<button class="nut" onclick="localStorage.removeItem('${LOI_KEY}');dongHop();toast('Đã xoá nhật ký lỗi')">🗑 Xoá nhật ký</button><button class="nut chinh" onclick="dongHop()">Đóng</button></div>`); }
 function veLoiTrang(e){ const msg = ghiLoiApp(e, 've'); const t = TRANG[trangHienTai()] ? trangHienTai() : 'homnay';
   try{ $('#menu').innerHTML = veMenu(t); }catch(x){}
   try{ $('#thanh-duoi').innerHTML = veThanhDuoi(t); }catch(x){}
