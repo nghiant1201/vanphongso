@@ -68,7 +68,7 @@ const so_ = n => so(n);
 /* ---------- 2) Tờ trình (dùng LR đang soạn) ---------- */
 function taiMauTTr(){ const d=LR, ky=U(d.nguoiKy)||U(d.nguoiTao), ct=d.loai==='ct';
   const than=`${dauVB(d.dv,d.org,'TTr-'+(d.dv==='PT'?String(d.org).split('-').pop():d.dv))}<p class="ten">TỜ TRÌNH</p><p class="c"><b>${cham((d.trich||'').replace(/^V\/v\s*$/,''),50)}</b></p><br>
-    <p class="c">Kính gửi: <b>${ct?'Chủ tịch Hội đồng quản trị Công ty CP Phú Tài':'Tổng Giám đốc Công ty CP Phú Tài'}</b></p><br>
+    <p class="c">Kính gửi: <b>${ct?'Chủ tịch Hội đồng quản trị Công ty CP Phú Tài':d.loai==='pt'&&U(d.ptgd)?'Ông/Bà '+esc(U(d.ptgd).name)+' – Phó Tổng Giám đốc Công ty CP Phú Tài':'Tổng Giám đốc Công ty CP Phú Tài'}</b></p><br>
     <p style="text-indent:1.27cm">Căn cứ ${'.'.repeat(80)}</p>
     <p style="text-indent:1.27cm">${d.noiDung?esc(d.noiDung).replace(/\n/g,'</p><p style="text-indent:1.27cm">'):'Nội dung trình (lý do, phương án, đề xuất): '+'.'.repeat(120)}</p>
     ${d.kinhPhi?`<p style="text-indent:1.27cm">Kinh phí đề xuất: <b>${so(d.kinhPhi)} đồng</b> (${docSoChu(d.kinhPhi).toLowerCase()}).</p>`:''}

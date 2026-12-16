@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 274,
+   "ngay": "16/12/2026",
+   "tom": "Soạn tờ trình có thêm lựa chọn 🧑‍💼 Trình Phó Tổng giám đốc – chọn Phó TGĐ nào duyệt.",
+   "muc": [
+    {
+     "l": "🧑‍💼 Trình Phó Tổng giám đốc",
+     "k": "ttr",
+     "t": "Màn Soạn tờ trình có nút 🧑‍💼 Trình Phó Tổng giám đốc ⇒ chọn Phó TGĐ duyệt (danh sách = tài khoản có chức danh Phó Tổng giám đốc). Phó TGĐ đã chọn ký duyệt quyết định thay TGĐ, rồi văn thư Công ty cấp số, ban hành như cũ. Mẫu Word tự ghi Kính gửi Phó TGĐ.",
+     "anh": {
+      "ttr": "Luồng: Người soạn → Trưởng phòng / LĐ đơn vị → (Phòng tham mưu) → Phó TGĐ đã chọn → Văn thư"
+     },
+     "dl": "Tờ trình thêm d.ptgd (Phó TGĐ duyệt), d.loai = 'pt'.",
+     "kt": "Soạn tờ trình ⇒ 🧑‍💼 Trình Phó Tổng giám đốc ⇒ chọn Phó TGĐ ⇒ luồng hiện Phó TGĐ duyệt ⇒ trình ⇒ Phó TGĐ thấy “Chờ bạn ký duyệt quyết định”."
+    }
+   ]
+  },
+  {
    "ban": 273,
    "ngay": "16/12/2026",
    "tom": "Mở app không còn báo “Bộ nhớ bản mẫu đầy” và không mất tin chat lúc khởi động.",
