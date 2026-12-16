@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 271,
+   "ngay": "16/12/2026",
+   "tom": "Cửa sổ app chạy ngầm cũng tự lên bản mới – hết cảnh số trên biểu tượng lúc mất lúc hiện.",
+   "muc": [
+    {
+     "l": "App chạy ngầm tự lên bản mới",
+     "k": "tb",
+     "t": "Cửa sổ / tab app để ngầm trước đây không tự cập nhật, cứ chạy mã cũ và đặt lại số cũ lên biểu tượng (lúc mất lúc hiện). Nay app ẩn cũng dò bản mới và tự tải lại; bản mới vừa về thì các cửa sổ đang ẩn được tải lại ngay (trừ iPhone / iPad).",
+     "anh": {
+      "tb": "Số trên biểu tượng không còn nhảy qua lại"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Mở app ở 2 cửa sổ, để 1 cửa sổ ngầm ⇒ phát hành bản mới ⇒ cửa sổ ngầm tự lên bản mới."
+    }
+   ]
+  },
+  {
    "ban": 270,
    "ngay": "16/12/2026",
    "tom": "Huỷ để ký lại: bản ký cũ hiện gạch xoá “Đã huỷ”, không mở được (tờ trình, công văn, đề nghị thanh toán).",

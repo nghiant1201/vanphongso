@@ -1,8 +1,12 @@
 /* Lưu sẵn giao diện để mở nhanh, mở được khi mạng chập chờn. */
-const BAN = 'vps-banmau-270';
+const BAN = 'vps-banmau-271';
 const TEP = ['./','index.html','style.css','data.js','app.js','kpi.js','chat.js','congvan.js','thongbao.js','kyso.js','kho.js','taikhoan.js','hieuluc.js','bangtin.js','lich.js','thuky.js','nghi.js','dexuat.js','maudenghi.js','taitep.js','thanhtoan.js','totrinh.js','luongvb.js','capnhat.js','capnhat.json','dangnhap.js','trolyai.js','ptb.js','ptb.svg','anhdaidien.js','huongdan.js','huongdan.json','thungrac.js','dongbo.js','manifest.json','icon-192.png','icon-512.png','icon-180.png','icon-maskable-512.png','logo-phutai.png','logo-phutai-toi.png','xem.html'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(BAN).then(c => c.addAll(TEP))); self.skipWaiting(); });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== BAN).map(k => caches.delete(k))))); self.clients.claim(); });
+/* bản 271 (anh 16/12/2026 số trên biểu tượng "lúc mất lúc hiện"): cửa sổ app cũ đang chạy NGẦM (ẩn) không tự lên bản ⇒ bản mới vừa nhận thì
+   tải lại các cửa sổ đang ẩn (không ai đang dùng); cửa sổ đang hiện để app tự tải lại khi an toàn. iPhone / iPad bỏ qua (tải lại lúc ẩn gây màn trắng). */
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== BAN).map(k => caches.delete(k))))
+  .then(() => self.clients.claim()).then(() => /iP(hone|ad|od)|Macintosh/.test((self.navigator && self.navigator.userAgent) || '') ? null
+    : clients.matchAll({type: 'window'}).then(ws => Promise.all(ws.filter(w => w.visibilityState === 'hidden' && w.navigate).map(w => w.navigate(w.url).catch(() => {}))))).catch(() => {})); });
 self.addEventListener('fetch', e => { if(new URL(e.request.url).pathname.includes('/api/')) return;   /* bản 89: dữ liệu máy chủ không cất vào bộ nhớ đệm */
   e.respondWith(fetch(e.request,{cache:'no-cache'}).then(r => { const c = r.clone(); caches.open(BAN).then(x => x.put(e.request, c)); return r; }).catch(() => caches.match(e.request))); });
 

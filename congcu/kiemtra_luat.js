@@ -22,6 +22,8 @@ const LUAT = [
   { ban: 268, noi: 'Máy chủ chặn thu hồi tin quá hạn theo cauHinhQT.gioThuHoiTin', tep: 'maychu', phai: [/gioThuHoiTin/] },
   { ban: 269, noi: 'Số trên biểu tượng app đếm theo người đăng nhập', tep: 'thongbao.js', ham: 'capHuyHieuTB', phai: [/soTBDN\(\)/] },
   { ban: 269, noi: 'Dọn thông báo hệ thống cũ, chỉ giữ đúng số chưa đọc', tep: 'sw.js', phai: [/getNotifications/, /d\.so/] },
+  { ban: 271, noi: 'App chạy ngầm cũng dò bản mới (không chạy mã cũ cả ngày, giành số trên biểu tượng)', tep: 'capnhat.js', phai: [/demAnCN/] },
+  { ban: 271, noi: 'Bản mới vừa nhận thì tải lại các cửa sổ app cũ đang ẩn (trừ iPhone / iPad)', tep: 'sw.js', phai: [/visibilityState === 'hidden'/, /navigate\(w\.url\)/] },
   { ban: 264, noi: 'App đang mở thì không lấy số máy chủ gửi kèm push', tep: 'sw.js', phai: [/demTB/] },
   { ban: 265, noi: 'Trao đổi trong văn bản: chỉ thêm, không sửa / xoá', tep: 'maychu', phai: [/Không sửa \/ xoá được trao đổi đã gửi/] },
   { ban: 262, noi: 'Bước ký nháy (kn) giữ người soạn trong luồng', tep: 'luongvb.js', phai: [/kieu\s*===\s*'kn'/] },

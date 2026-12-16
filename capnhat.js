@@ -52,5 +52,8 @@ function kiemBanMoiCN(){ if(typeof fetch!=='function'||location.protocol==='file
     if(b&&b>PB_APP){ CN_MOI=b; taiLaiBanMoiCN(); } }).catch(()=>{}); }
 if(typeof document!=='undefined'&&document.addEventListener&&typeof setInterval!=='undefined'){
   document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') kiemBanMoiCN(); else taiLaiBanMoiCN(); });
-  setInterval(()=>{ if(CN_MOI) taiLaiBanMoiCN(); else if(document.visibilityState==='visible') kiemBanMoiCN(); }, 120000);
+  /* bản 271 (anh 16/12/2026 số trên biểu tượng "lúc mất lúc hiện"): cửa sổ / tab app chạy NGẦM trước đây không bao giờ dò bản mới ⇒ chạy mã cũ cả ngày,
+     cứ đồng bộ là đặt lại số cũ lên biểu tượng, giành với cửa sổ bản mới. Nay app ẩn cũng dò (10 phút / lần) và tự tải lại khi ẩn (trừ iPhone / iPad). */
+  let demAnCN=0;
+  setInterval(()=>{ if(CN_MOI) taiLaiBanMoiCN(); else if(document.visibilityState==='visible') kiemBanMoiCN(); else if(++demAnCN%5===0) kiemBanMoiCN(); }, 120000);
   setTimeout(kiemBanMoiCN, 20000); }
