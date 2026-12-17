@@ -3,7 +3,7 @@ let KEY = 'vanphongso_banmau';   // bản máy chủ: dongbo.js đổi thành kh
 /* PB_APP = số phiên bản app (khớp tên bộ nhớ đệm trong sw.js: vps-banmau-<PB_APP>). Cập nhật app KHÔNG xoá dữ liệu đang thử:
    chỉ tạo dữ liệu mẫu khi máy CHƯA có dữ liệu; phần mới thêm bằng các bước bổ sung trong taiDuLieu();
    trước mỗi lần lên bản mới, giữ 1 bản dữ liệu cũ ở KEY+'_truoc_capnhat' để khôi phục nếu cần. */
-const PB_APP = 299, PB_DL = 8;
+const PB_APP=300, PB_DL = 8;
 /* bản 56: lời chào theo giới tính — u.gt (nam / nu) ghi ở Sửa tài khoản; người mẫu có sẵn bảng dưới */
 const GT_MAU = {u1:'nam',u2:'nu',u3:'nam',u4:'nam',u5:'nu',u6:'nam',u7:'nu',u8:'nam',u9:'nu',u10:'nam',u11:'nam',u12:'nu',u13:'nam',u14:'nu',u15:'nam',u16:'nu',u17:'nam',u18:'nu',u19:'nam',u20:'nu',
                  u21:'nu',u22:'nu',u23:'nam',u24:'nam',u25:'nu',u26:'nu',u27:'nu',u28:'nu'};
@@ -383,7 +383,7 @@ function veGocApp(){
   $('#thanh-duoi').innerHTML = veThanhDuoi(t);
   $('#nut-vai').innerHTML = `${anh(toi(),28)} <span class="chi-dt">${esc(toi().name.split(' ').slice(-1)[0])}</span><span class="an-dt nv-ten"><b>${esc(toi().name)}</b><small>${esc(toi().title||'')}</small></span> ▾`;
   if(typeof nutHDTrang==='function') nutHDTrang(t);
-  if(t==='chat'){ traViTriDS(); sauKhiVeChat(); }
+  if(t==='chat'){ traViTriDS(); sauKhiVeChat(); nhoKenhKD(); }
   const n=soTB(); $('#nut-tb').innerHTML='🔔'+(n?`<span class="so-tb">${n}</span>`:''); setTimeout(baoHeThong,400);
 }
 /* thanh 5 nút dưới cùng cho điện thoại */
@@ -1099,8 +1099,13 @@ function nhapJson(inp){ if(typeof DB!=='undefined'&&DB.bat){ toast('Chỉ dùng 
 /* ---------- khởi động ---------- */
 window.addEventListener('hashchange', ()=>{ dongNgan(); NGAN_DONG=null; ve(); });
 document.addEventListener('keydown', e=>{ if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='k'){ e.preventDefault(); moNhanToi(); } if(e.key==='Escape'){ if($('#hop-nho')) bamNgoai('hop-nho',dongHopNho); else if($('#hop')) bamNgoai('hop',dongHop); else if($('#ngan')) bamNgoai('ngan',dongNgan,true); } });
-/* mở app / tải lại trang / đăng nhập → luôn về trang Hôm nay */
-window.addEventListener('DOMContentLoaded', ()=>{ taiDuLieu(); const cb=$('.chan-ben'); if(cb) cb.innerHTML=`Phiên bản ${PB_APP} · bản mẫu – dữ liệu giả<br>Công ty CP Phú Tài`; if(!batDauPhien()) return; if(location.hash!=='#homnay') history.replaceState(null,'',location.pathname+location.search+'#homnay'); ve(); setTimeout(kiemNhacLich,1500); });
+/* bản 300 (anh 17/12/2026: điện thoại kéo xuống bị thoát ra màn hình chính): tải lại trang (kéo xuống, lên bản mới, mạng chập chờn) ⇒ Ở LẠI trang đang xem, kể cả kênh chat đang mở.
+   Chỉ đăng nhập mới (vaoApp) / đổi "Xem với vai" / trang không tồn tại mới về Hôm nay; trang không có quyền thì chính trang đó báo như cũ. */
+const KD_KENH='vps_kenh_dang_xem';
+function nhoKenhKD(){ try{ if(UI.chatKenh) sessionStorage.setItem(KD_KENH, JSON.stringify({u:S.me, ch:UI.chatKenh, xem:UI.chatXem||''})); }catch(e){} }
+function giuTrangKD(){ const t=trangHienTai(); if(!TRANG[t]){ history.replaceState(null,'',location.pathname+location.search+'#homnay'); return; }
+  if(t==='chat' && !UI.chatKenh) try{ const k=JSON.parse(sessionStorage.getItem(KD_KENH)||'null'); if(k && k.u===S.me && k.ch){ UI.chatKenh=k.ch; if(k.xem) UI.chatXem=k.xem; } }catch(e){} }
+window.addEventListener('DOMContentLoaded', ()=>{ taiDuLieu(); const cb=$('.chan-ben'); if(cb) cb.innerHTML=`Phiên bản ${PB_APP} · bản mẫu – dữ liệu giả<br>Công ty CP Phú Tài`; if(!batDauPhien()) return; giuTrangKD(); ve(); setTimeout(kiemNhacLich,1500); });
 
 /* tệp của việc: người giao đính kèm, người nhận nộp kết quả; nội dung nằm trong kho tệp (kho.js) */
 function themTepViec(id, files){ const t=S.tasks.find(x=>x.id===id); if(!t||khoaViec(t)){ toast(t?loiDoiTT(t,'dang'):'Không thấy việc'); return; } const ds=[...files].map(f=>({...ganTep(f), u:S.me, at:new Date().toISOString()}));

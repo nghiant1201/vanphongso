@@ -42,9 +42,10 @@
    "id": "moi-1512",
    "tab": "moi",
    "ic": "🆕",
-   "tieu": "Cập nhật ngày 15/12/2026 (bản 238 – 299)",
+   "tieu": "Cập nhật ngày 15/12/2026 (bản 238 – 300)",
    "tom": "Tóm tắt thay đổi trong ngày; chi tiết xem bài tương ứng.",
    "buoc": [
+    "**Điện thoại không còn tự tải lại khi kéo xuống (bản 300):** cuộn tin chat lên tới đầu không bị thoát về Hôm nay nữa. Nếu trang có tải lại (app lên bản mới, mạng chập chờn) thì vẫn ở đúng trang và kênh chat đang xem.",
     "**Lập đề nghị thanh toán – mục Hoá đơn gọn hơn (bản 299):** ghi chú chia 3 dòng (File XML · File PDF · PDF scan / ảnh), không còn xuống hàng lung tung.",
     "**Chat: bỏ nhóm đã giải tán khỏi danh sách (bản 298):** mở nhóm đã giải tán ⇒ **🚪 Bỏ khỏi danh sách của tôi** ⇒ nhóm ẩn hẳn phía anh/chị, không hiện lại (kể cả khi tìm hay bấm thông báo cũ). Người khác không bị ảnh hưởng.",
     "**📦 Gửi hồ sơ gốc (bản 297):** lập đề nghị thanh toán: **scan hết chứng từ** tải lên rồi trình. Trưởng phòng duyệt xong (không có trưởng phòng thì ngay sau khi trình), **mang bộ hồ sơ gốc nộp phòng kế toán** và bấm **📦 Đã gửi hồ sơ gốc cho phòng kế toán** – đề nghị mới chuyển kế toán kiểm tra. Kế toán chưa nhận được giấy sẽ trả lại với lý do **Chưa nhận hồ sơ gốc**: nộp lại rồi bấm Gửi lại.",

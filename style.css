@@ -6,7 +6,7 @@
   --tim:#111111; --tim-nhat:#f1f3f5; --bo:8px;
 }
 *{box-sizing:border-box}
-html,body{margin:0;height:100%}
+html,body{margin:0;height:100%;overscroll-behavior-y:none}   /* bản 300: tắt "kéo xuống để tải lại" của trình duyệt điện thoại (cuộn tin chat lên đầu bị tải lại, về Hôm nay) */
 body{font-family:"Segoe UI",Roboto,Arial,sans-serif;font-size:16px;line-height:1.45;color:var(--chu);background:var(--nen)}
 a{color:var(--chinh);text-decoration:none;cursor:pointer}
 button{font:inherit;color:var(--chu);cursor:pointer}

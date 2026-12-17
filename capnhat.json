@@ -117,6 +117,35 @@
  },
  "ban": [
   {
+   "ban": 300,
+   "ngay": "17/12/2026",
+   "tom": "Điện thoại: cuộn tin chat lên đầu không còn bị tải lại và thoát về Hôm nay; tải lại trang thì ở lại đúng trang đang xem.",
+   "muc": [
+    {
+     "l": "📱 Kéo xuống không còn thoát về Hôm nay",
+     "k": "loi",
+     "t": "Anh báo: trên điện thoại kéo xuống bị thoát ra màn hình chính. Trên điện thoại, kéo xuống xem tin cũ tới đầu kênh không còn kích hoạt “kéo xuống để tải lại” của trình duyệt (trước đây trang tải lại rồi về Hôm nay). Áp dụng mọi trang dài.",
+     "anh": {
+      "chat": "Cuộn tin cũ trong kênh",
+      "chung": "Mọi trang dài trên điện thoại"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Điện thoại Android: mở kênh chat, kéo xuống liên tục tới tin cũ nhất ⇒ trang không tải lại."
+    },
+    {
+     "l": "↩ Tải lại vẫn ở trang đang xem",
+     "k": "sua",
+     "t": "Khi trang tải lại (app lên bản mới, mạng chập chờn, bấm tải lại) ⇒ ở lại trang đang xem, đang ở Chat thì mở lại đúng kênh đó. Đăng nhập mới / đổi “Xem với vai” vẫn về Hôm nay.",
+     "anh": {
+      "chung": "Mở lại / tải lại app",
+      "chat": "Mở lại đúng kênh đang xem"
+     },
+     "dl": "Kênh chat đang mở nhớ trong sessionStorage (vps_kenh_dang_xem) của tab, theo người đăng nhập.",
+     "kt": "Đang ở Chat kênh X, tải lại trang ⇒ vẫn ở kênh X."
+    }
+   ]
+  },
+  {
    "ban": 299,
    "ngay": "16/12/2026",
    "tom": "Lập đề nghị thanh toán: ghi chú mục Hoá đơn không còn xuống hàng lung tung – chia 3 dòng gọn.",

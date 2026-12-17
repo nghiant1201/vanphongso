@@ -298,7 +298,7 @@ const _batDauGocDB = batDauPhien;
 batDauPhien = function(){ if(!DB.daKiem){ khoiDongDB(); return false; }
   if(DB.bat && !DB.token){ xoaPhien(); veDN(); return false; }
   return _batDauGocDB(); };
-function chayAppDB(){ if(!batDauPhien()) return; if(location.hash!=='#homnay') history.replaceState(null,'',location.pathname+location.search+'#homnay'); ve(); setTimeout(kiemNhacLich,1500); }
+function chayAppDB(){ if(!batDauPhien()) return; giuTrangKD(); ve(); setTimeout(kiemNhacLich,1500); }   /* bản 300: tải lại ⇒ ở lại trang đang xem */
 /* bản 180 (anh 12/12/2026: "trên server, thu hồi ông thành cũng ko thấy"): tab mở đúng lúc máy chủ khởi động lại từng rơi IM LẶNG về bản mẫu
    ngay trên địa chỉ máy chủ ⇒ mọi thao tác chỉ ghi vào máy. Nay chế độ bản mẫu quyết theo ĐỊA CHỈ: chỉ file:, *.github.io, claude, localhost / 127.0.0.1.
    Địa chỉ máy chủ thật mà chưa gọi được /api/trangthai ⇒ màn "Đang kết nối máy chủ…", tự thử lại giãn dần, KHÔNG BAO GIỜ chạy bản mẫu. */
