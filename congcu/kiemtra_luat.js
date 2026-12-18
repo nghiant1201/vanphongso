@@ -87,6 +87,9 @@ const LUAT = [
   { ban: 295, noi: 'Hoá đơn PDF: app đọc thử, điền sẵn, người lập phải kiểm + xác nhận (tích đã đối chiếu theo cấu hình); XML tự đối chiếu; PDF scan nhập tay', tep: 'thanhtoan.js', phai: [/function docHoaDonPDF\(txt\)/, /function moXacNhanHD\(d,i,sau\)/, /PDF – app chỉ đọc thử/, /const cfgHD = \(\) => Object\.assign\(\{tich:true, tuDien:true\}/] },
   { ban: 295, noi: 'Còn hoá đơn chưa xác nhận thì không trình ký được (lập mới + trình lại); dòng hoá đơn ghi nguồn XML / PDF – ai kiểm / Nhập tay, ô đã sửa có ✏️', tep: 'thanhtoan.js', phai: [/if\(trinh&&chuaXNHD\(LT\)>=0\)/, /if\(chuaXNHD\(d\)>=0\)\{ toast\('Còn hoá đơn chưa kiểm/, /function nhanNguonHD\(h\)/, /chưa có XML gốc/] },
   { ban: 290, noi: 'Thông báo hệ thống dùng chung 1 tag – cái mới thay cái cũ, khung thông báo Windows không xếp chồng thành số ảo', tep: 'sw.js', phai: [/const tag = 'vps'/], cam: [/JSON\.stringify\(d\.di\)\.slice/] },
+  { ban: 301, noi: 'Nút trong Thông báo luôn ghi ✓ Đọc hết cho mọi tài khoản', tep: 'thongbao.js', phai: [/✓ Đọc hết<\/button>/], cam: [/🧹 Xoá số đỏ<\/button>/] },
+  { ban: 301, noi: 'Trang Đề nghị, Đề xuất gọn trên điện thoại / iPad dọc: 1 hàng Tìm · Lọc · Tạo, dòng đỏ khi bị trả lại', tep: 'dexuat.js', ham: 'trangDeXuat', phai: [/dx-trang/, /dx-an-dt/, /dx-chi-dt/, /dx-bitra/] },
+  { ban: 301, noi: 'CSS ẩn phần thừa của trang Đề xuất ở màn ≤ 900px', tep: 'style.css', phai: [/\.dx-an-dt\{display:none!important\}/] },
 ];
 
 let loi = 0;

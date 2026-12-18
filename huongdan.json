@@ -42,9 +42,10 @@
    "id": "moi-1512",
    "tab": "moi",
    "ic": "🆕",
-   "tieu": "Cập nhật ngày 15/12/2026 (bản 238 – 300)",
+   "tieu": "Cập nhật ngày 15 – 18/12/2026 (bản 238 – 301)",
    "tom": "Tóm tắt thay đổi trong ngày; chi tiết xem bài tương ứng.",
    "buoc": [
+    "**Trang Đề nghị, Đề xuất gọn trên điện thoại (bản 301):** hàng đầu có ô tìm, nút **Lọc** (chọn loại đề xuất) và **＋ Tạo** (ra đủ các loại, kể cả đề nghị thanh toán), ngay dưới là danh sách cần xử lý. Có đề xuất bị trả lại thì hiện **dòng đỏ**, bấm để xem. Nút trong **🔔 Thông báo** nay luôn là **✓ Đọc hết**.",
     "**Điện thoại không còn tự tải lại khi kéo xuống (bản 300):** cuộn tin chat lên tới đầu không bị thoát về Hôm nay nữa. Nếu trang có tải lại (app lên bản mới, mạng chập chờn) thì vẫn ở đúng trang và kênh chat đang xem.",
     "**Lập đề nghị thanh toán – mục Hoá đơn gọn hơn (bản 299):** ghi chú chia 3 dòng (File XML · File PDF · PDF scan / ảnh), không còn xuống hàng lung tung.",
     "**Chat: bỏ nhóm đã giải tán khỏi danh sách (bản 298):** mở nhóm đã giải tán ⇒ **🚪 Bỏ khỏi danh sách của tôi** ⇒ nhóm ẩn hẳn phía anh/chị, không hiện lại (kể cả khi tìm hay bấm thông báo cũ). Người khác không bị ảnh hưởng.",
@@ -69,7 +70,7 @@
     "**✕ Đóng màn ký quay về chi tiết (bản 279):** bấm ✍️ Ký rồi đổi ý bấm ✕ thì quay về đúng ngăn chi tiết đang xem, không về màn hình chính.",
     "**Ảnh đại diện ngang tên trong chat (bản 277):** tin của người khác hiện ảnh đại diện **ngang dòng tên + chức danh**, tin dài cũng thấy ngay ai nhắn.",
     "**🔄 Tải lại file PDF khi ký (bản 276):** màn ký không mở được file PDF thì báo và có nút 🔄 Tải lại file từ máy chủ – không còn treo ở “Đang mở file PDF trình ký…”.",
-    "**Xoá số đỏ ảo trên biểu tượng (bản 275):** biểu tượng app còn số mà chuông không có gì ⇒ mở **🔔 Thông báo** (tab Chưa đọc hoặc Lịch sử) hoặc trang **Thông báo** → bấm **🧹 Xoá số đỏ** (còn thông báo chưa đọc thì nút là **✓ Đọc hết**). App đánh dấu đã đọc cả thông báo của **loại đã tắt / hội thoại đã tắt tiếng** (nguyên nhân số ảo), xoá số trên biểu tượng và đóng thông báo Windows / điện thoại còn treo. Xem bài **🔕 Không nhận được thông báo / số đỏ trên biểu tượng**.",
+    "**Xoá số đỏ ảo trên biểu tượng (bản 275):** biểu tượng app còn số mà chuông không có gì ⇒ mở **🔔 Thông báo** (tab Chưa đọc hoặc Lịch sử) hoặc trang **Thông báo** → bấm **✓ Đọc hết**. App đánh dấu đã đọc cả thông báo của **loại đã tắt / hội thoại đã tắt tiếng** (nguyên nhân số ảo), xoá số trên biểu tượng và đóng thông báo Windows / điện thoại còn treo. Xem bài **🔕 Không nhận được thông báo / số đỏ trên biểu tượng**.",
     "**🧑‍💼 Trình Phó Tổng giám đốc (bản 274):** soạn tờ trình chọn nút này rồi chọn Phó TGĐ duyệt – Phó TGĐ ký duyệt quyết định thay TGĐ, văn thư cấp số như cũ.",
     "**Mở app không còn báo bộ nhớ đầy (bản 273):** app chờ kết nối máy chủ xong mới lưu – không còn thông báo “Bộ nhớ bản mẫu đầy”, không mất tin chat.",
     "**Số trên biểu tượng ổn định (bản 272):** mở app ở nhiều nơi trên cùng máy thì chỉ cửa sổ dùng gần nhất đặt số – không còn nhảy qua lại.",
@@ -778,7 +779,7 @@
     "iPhone: phải mở app từ **biểu tượng trên màn hình chính**, không mở bằng Safari.",
     "Kiểm tra chế độ **Không làm phiền / Tập trung** của điện thoại.",
     "**Máy tính:** khi đang ở cửa sổ app thì thông báo hiện **trong app**; chuyển sang cửa sổ khác hoặc thu nhỏ trình duyệt thì có **thông báo hệ thống** ngay (bản 224).",
-    "**Biểu tượng app hiện số đỏ mà chuông không có gì:** thường do còn thông báo chưa đọc thuộc **loại đã tắt** (⚙️ Cài đặt) hoặc **hội thoại đã tắt tiếng** – app ẩn chúng nên không đọc được. Mở **🔔 → 🧹 Xoá số đỏ** (tab Chưa đọc hoặc Lịch sử; trang Thông báo cũng có nút) ⇒ đánh dấu đã đọc hết kể cả loại ẩn, số mất ngay và không quay lại. Còn thông báo chưa đọc thì nút là **✓ Đọc hết** (làm cùng việc). Nếu vẫn còn: mở **trung tâm thông báo Windows** (bấm ngày giờ góc phải dưới) → **Xoá tất cả**."
+    "**Biểu tượng app hiện số đỏ mà chuông không có gì:** thường do còn thông báo chưa đọc thuộc **loại đã tắt** (⚙️ Cài đặt) hoặc **hội thoại đã tắt tiếng** – app ẩn chúng nên không đọc được. Mở **🔔 → ✓ Đọc hết** (tab Chưa đọc hoặc Lịch sử; trang Thông báo cũng có nút) ⇒ đánh dấu đã đọc hết kể cả loại ẩn, số mất ngay và không quay lại. Nếu vẫn còn: mở **trung tâm thông báo Windows** (bấm ngày giờ góc phải dưới) → **Xoá tất cả**."
    ]
   },
   {

@@ -117,6 +117,33 @@
  },
  "ban": [
   {
+   "ban": 301,
+   "ngay": "18/12/2026",
+   "tom": "Trang Đề nghị, Đề xuất gọn trên điện thoại; nút thông báo luôn là ✓ Đọc hết.",
+   "muc": [
+    {
+     "l": "Đề nghị, Đề xuất gọn trên điện thoại",
+     "k": "giaodien",
+     "t": "Điện thoại và iPad dọc: còn 1 hàng Tìm · Lọc · ＋ Tạo, hàng nút lọc có số đếm, rồi tới danh sách. Bỏ câu giới thiệu, các nút loại và 4 ô số; có đề xuất bị trả lại thì hiện 1 dòng đỏ. Máy tính giữ như cũ.",
+     "anh": {
+      "dx": "Thấy ngay đề xuất cần xử lý"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Mở trang trên điện thoại: danh sách nằm ngay dưới hàng nút lọc; ＋ Tạo vẫn ra đủ các loại."
+    },
+    {
+     "l": "Nút Đọc hết",
+     "k": "giaodien",
+     "t": "Trong Thông báo, nút luôn ghi ✓ Đọc hết cho mọi tài khoản (trước đây hết thông báo chưa đọc thì đổi thành Xoá số đỏ). Bấm vẫn xoá số trên biểu tượng app.",
+     "anh": {
+      "tb": "Một tên nút duy nhất"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Mở 🔔 khi còn và khi hết thông báo chưa đọc: nút đều là ✓ Đọc hết."
+    }
+   ]
+  },
+  {
    "ban": 300,
    "ngay": "17/12/2026",
    "tom": "Điện thoại: cuộn tin chat lên đầu không còn bị tải lại và thoát về Hôm nay; tải lại trang thì ở lại đúng trang đang xem.",

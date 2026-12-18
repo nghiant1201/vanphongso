@@ -1738,3 +1738,21 @@ a.da-xem{color:inherit;text-decoration:underline dotted;cursor:pointer}
 .o-nhap.o-thieu{border-color:#c62828;border-width:2px}
 .hd-ghi{font-size:13px;color:#000;min-height:4px}
 .hd-tich{gap:6px;margin-top:10px;align-items:flex-start}
+/* bản 301: trang Đề nghị, Đề xuất gọn trên điện thoại + iPad dọc – thấy ngay danh sách cần xử lý */
+.dx-chi-dt{display:none}
+@media (max-width:900px){
+  .dx-an-dt{display:none!important}
+  .dx-trang{display:flex;flex-direction:column}
+  .dx-trang>*{order:3}
+  .dx-trang>.dx-tim{order:0;flex-wrap:wrap}
+  .dx-trang>.dx-loc{order:1;margin:0 0 8px!important}
+  .dx-trang>.dx-bitra{order:2}
+  .dx-chi-dt{display:inline-flex;align-items:center;white-space:nowrap}
+  .dx-tim>input{order:0;flex:1 1 0!important;width:0;margin-left:0!important;max-width:none!important;min-height:40px}
+  .dx-tim>.nut{order:1;flex:none;min-height:40px}
+  .dx-tim>select{order:2;display:none;flex:1 1 100%!important;max-width:none!important}
+  .dx-tim.mo>select{display:block}
+  .dx-bitra{color:#c62828;border-color:#c62828;font-weight:700;margin-bottom:8px;text-align:left}
+  .dx-bitra.on{background:#c62828;color:#fff}
+  .dx-trang{padding-bottom:70px}
+}

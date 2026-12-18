@@ -135,9 +135,9 @@ function xoaSoBieuTuongTB(){ try{ if(navigator.clearAppBadge) navigator.clearApp
   if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration) navigator.serviceWorker.getRegistration().then(r=>r&&r.getNotifications?r.getNotifications():[]).then(ds=>(ds||[]).forEach(x=>{ try{ x.close(); }catch(e){} })).catch(()=>{}); }catch(e){} }
 function docHetTB(trang){ const ds=tbConChuaDocTB(); ds.forEach(x=>x.doc=true); if(ds.length) luu(); xoaSoBieuTuongTB(); ve(); if(!trang) veHopTB();
   toast(ds.length?(trang?'Đã đánh dấu đọc hết – đã xoá số trên biểu tượng app':'Đã đánh dấu đọc hết, xoá số trên biểu tượng app – xem lại ở tab Lịch sử'):'Đã xoá số trên biểu tượng app'); }
+/* bản 301 (anh 18/12/2026: "chỉnh thành đọc hết"): mọi tài khoản, còn hay hết thông báo chưa đọc, nút luôn ghi "✓ Đọc hết"; việc làm vẫn như docHetTB. */
 const nutDocHetTB = (n,trang) => { const an=tbConChuaDocTB().length-n;
-  return n?`<button class="nut nho" onclick="docHetTB(${trang?1:''})" title="Đánh dấu đã đọc hết, xoá số trên biểu tượng app">✓ Đọc hết</button>`
-    :`<button class="nut nho" onclick="docHetTB(${trang?1:''})" title="Xoá số đỏ còn hiện trên biểu tượng app ở thanh tác vụ / màn hình chính${an>0?` (còn ${an} thông báo chưa đọc thuộc loại / hội thoại đã tắt)`:''}">🧹 Xoá số đỏ</button>`; };
+  return `<button class="nut nho" onclick="docHetTB(${trang?1:''})" title="Đánh dấu đã đọc hết, xoá số đỏ trên biểu tượng app${an>0?` (gồm ${an} thông báo thuộc loại / hội thoại đã tắt)`:''}">✓ Đọc hết</button>`; };
 function quyenTB(){ if(!('Notification' in window)) return '<div class="ghi-chu">Trình duyệt này chưa cho hiện thông báo ra màn hình. Bản thật: cài app lên màn hình chính điện thoại để nhận.</div>';
   if(Notification.permission==='granted') return '✅ <b>Đã bật thông báo ra màn hình trên máy này.</b>';
   if(Notification.permission==='denied') return '<b>Máy này đang chặn thông báo.</b> Vào cài đặt trình duyệt → Thông báo → cho phép trang này.';
