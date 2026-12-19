@@ -4,7 +4,7 @@
      người hỏi ĐANG được xem trong app (bản máy chủ: máy chủ đã lọc trước khi gửi xuống) + lọc lại bằng thayCV / thayTTr / thayTT / thayDX.
    • PTB KHÔNG thao tác thay (không ký, duyệt, giao, gửi) – chỉ trả lời + liên kết mở đúng hồ sơ.
    • Trong artifact claude.ai có quyền gọi Claude ⇒ trolyai.js dùng AI thật (TL_AI.s); nơi khác ⇒ guiTL gọi traLoiPTB ở đây.
-   • Cấp 2 (chưa làm): nối dịch vụ AI qua máy chủ /api/ai theo 6 lớp bảo mật – xem skill van-phong-so mục 8. */
+   • Có AI (bản 302): ptb_ai.js – máy chủ /api/ai đổi câu hỏi thành lệnh, tra cứu vẫn bằng các hàm ở đây. */
 const PTB_GOI_Y = ['Công việc hôm nay của tôi', 'Tôi có việc nào quá hạn?', 'Văn bản chờ tôi xử lý', 'Tờ trình của tôi đang ở đâu?', 'Việc tôi đã giao', 'Lịch tuần này', 'Tin chat chưa đọc', 'Ai nhắc tôi hôm nay?', 'Cách trình ký văn bản'];
 const bdPTB = s => String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase().replace(/\s+/g,' ').trim();
 const coPTB = (q, ...ds) => ds.some(x=>q.includes(x));
@@ -117,14 +117,14 @@ function tinPTB(q){ const me=S.me, ng=ngayPTB(q), dsAll=tinThayPTB(), theoNgay=m
   const tieu=[ai?'của '+ai.name:'', w.length?`có "${w.join(' ')}"`:'', ng?tenNgayPTB(ng):''].filter(Boolean).join(' ');
   if(!ds.length) return `Không thấy tin chat nào ${tieu}.`+cuoi(1);
   return `**💬 Tin chat ${tieu} (${ds.length})**\n**Tóm tắt:** bấm từng dòng để nhảy tới đúng tin.\n`+dongPTB(ds.slice(0,10).map(dongTinPTB))+(ds.length>10?`\n… và ${ds.length-10} tin nữa – thêm từ khoá để lọc gọn.`:'')+cuoi(1); }
-const KHONG_HIEU_PTB = () => 'PTB chưa hiểu câu này. Ở **cấp độ 1**, PTB trả lời được:\n'+dongPTB(['Công việc hôm nay / ngày mai / ngày 15/12 của tôi','Việc quá hạn, việc tôi đã giao','Văn bản / tờ trình chờ tôi xử lý, tờ trình của tôi đang ở đâu','Lịch tuần này','Tin chat: tin chưa đọc, ai nhắc tôi, chỉ đạo chưa nhận, tìm tin (vd "anh Nam nhắn gì về giá gỗ")','Tìm văn bản, tờ trình, việc theo từ khoá hoặc số (vd: "tìm lò sấy", "534/CVPT")','Cách dùng app (vd: "cách trình ký văn bản")']);
+const KHONG_HIEU_PTB = () => 'PTB chưa hiểu câu này. PTB trả lời được:\n'+dongPTB(['Công việc hôm nay / ngày mai / ngày 15/12 của tôi','Việc quá hạn, việc tôi đã giao','Văn bản / tờ trình chờ tôi xử lý, tờ trình của tôi đang ở đâu','Lịch tuần này','Tin chat: tin chưa đọc, ai nhắc tôi, chỉ đạo chưa nhận, tìm tin (vd "anh Nam nhắn gì về giá gỗ")','Tìm văn bản, tờ trình, việc theo từ khoá hoặc số (vd: "tìm lò sấy", "534/CVPT")','Cách dùng app (vd: "cách trình ký văn bản")']);
 
 /* ---- bộ hiểu câu hỏi ---- */
 function traLoiPTB(cau){ const q=bdPTB(cau);
   if(!q) return KHONG_HIEU_PTB();
   if(/^(chao|xin chao|hello|hi)\b/.test(q)) return `Chào ${tlTen(S.me)}. PTB có thể giúp xem việc hôm nay, việc quá hạn, văn bản / tờ trình chờ xử lý, lịch, hoặc tìm hồ sơ. Anh/chị hỏi nhé.`;
   if(coPTB(q,'luat','bao hiem','bhxh','bhyt','thue tncn','nghi dinh','thong tu','che do','quy che','dinh muc'))
-    return 'Câu hỏi về **pháp luật, BHXH, quy chế** thuộc **cấp độ 2** của PTB (tra kho văn bản chính thống) – chưa mở. Hiện anh/chị hỏi phòng Nhân sự / Pháp chế, hoặc xem mục 📘 Hướng dẫn – quy định.';
+    return 'Câu hỏi về **pháp luật, BHXH, quy chế** chỉ tra được khi **AI của PTB đang bật** và còn lượt. Hiện anh/chị hỏi phòng Nhân sự / Pháp chế, hoặc xem mục 📘 Hướng dẫn – quy định.';
   if(coPTB(q,'lam sao','cach ','the nao','huong dan','o dau de','bam dau')){ const h=hdPTB(q); if(h) return h; }
   if(coPTB(q,'tin nhan','nhan tin','tin chat','chat','nhac toi','nhac den toi','nhac ten toi','ai nhac','tag toi','chua doc','tin moi','nhan gi','noi gi','tim tin','da nhan gi')||(coPTB(q,'chi dao')&&coPTB(q,'chua nhan','chua bam','chua xac nhan'))) return tinPTB(q);   /* bản 161 */
   const ng=ngayPTB(q);

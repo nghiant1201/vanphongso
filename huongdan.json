@@ -42,9 +42,10 @@
    "id": "moi-1512",
    "tab": "moi",
    "ic": "🆕",
-   "tieu": "Cập nhật ngày 15 – 18/12/2026 (bản 238 – 301)",
+   "tieu": "Cập nhật ngày 15 – 19/12/2026 (bản 238 – 302)",
    "tom": "Tóm tắt thay đổi trong ngày; chi tiết xem bài tương ứng.",
    "buoc": [
+    "**Trợ lý PTB có AI (bản 302):** khi quản trị bật, hỏi PTB bằng câu nói tự nhiên về việc, lịch, văn bản; tra cứu **thông tư, chính sách, thuế** có kèm nguồn. Câu ngoài công việc PTB không trả lời. Không nhập thông tin mật vào câu hỏi.",
     "**Trang Đề nghị, Đề xuất gọn trên điện thoại (bản 301):** hàng đầu có ô tìm, nút **Lọc** (chọn loại đề xuất) và **＋ Tạo** (ra đủ các loại, kể cả đề nghị thanh toán), ngay dưới là danh sách cần xử lý. Có đề xuất bị trả lại thì hiện **dòng đỏ**, bấm để xem. Nút trong **🔔 Thông báo** nay luôn là **✓ Đọc hết**.",
     "**Điện thoại không còn tự tải lại khi kéo xuống (bản 300):** cuộn tin chat lên tới đầu không bị thoát về Hôm nay nữa. Nếu trang có tải lại (app lên bản mới, mạng chập chờn) thì vẫn ở đúng trang và kênh chat đang xem.",
     "**Lập đề nghị thanh toán – mục Hoá đơn gọn hơn (bản 299):** ghi chú chia 3 dòng (File XML · File PDF · PDF scan / ảnh), không còn xuống hàng lung tung.",
@@ -613,11 +614,15 @@
     "Bấm nút **🤖 Hỏi PTB** ở góc dưới bên phải (có ở mọi trang, máy tính và điện thoại).",
     "Bấm một câu gợi ý hoặc gõ câu hỏi tiếng Việt (gõ không dấu cũng hiểu), vd: **Công việc hôm nay của tôi**, **Văn bản chờ tôi xử lý**, **Tờ trình của tôi đang ở đâu?**, **Lịch tuần này**, **tìm lò sấy**, **Cách trình ký văn bản**.",
     "PTB trả lời kèm **liên kết xanh**: bấm vào là mở đúng hồ sơ để ký, duyệt.",
-    "**↺ Mới** để hỏi lại từ đầu, **✕** để đóng."
+    "**↺ Mới** để hỏi lại từ đầu, **✕** để đóng.",
+    "Khi quản trị **bật AI**, hỏi được bằng câu tự nhiên, vd: **anh em tôi có ai trễ việc không**, **tuần sau họp gì**. Dòng **Đang tìm** cho biết PTB hiểu câu hỏi thế nào; hiểu sai thì hỏi lại rõ hơn.",
+    "Hỏi về **thông tư, chính sách, thuế**: PTB chỉ tìm trên trang của Nhà nước và ghi **Nguồn**. Bấm nguồn kiểm tra văn bản gốc trước khi áp dụng."
    ],
    "luu": [
     "PTB **chỉ đọc** dữ liệu anh/chị được quyền xem, **không gửi ra ngoài** và **không ký, duyệt, giao thay** – thao tác vẫn do người dùng bấm.",
-    "Câu PTB chưa hiểu sẽ được gợi ý các câu hỏi được."
+    "Câu PTB chưa hiểu sẽ được gợi ý các câu hỏi được.",
+    "PTB **không trả lời** câu ngoài công việc, câu tục, hỏi lương / thông tin riêng của người khác, nhờ ký duyệt thay. Hỏi không phù hợp nhiều lần thì phần AI khoá tới hết ngày.",
+    "Câu hỏi được gửi tới AI Claude để hiểu ý: **không nhập thông tin mật**. Mỗi người có số câu giới hạn mỗi ngày, hết lượt thì PTB trả lời theo cách cũ."
    ]
   },
   {

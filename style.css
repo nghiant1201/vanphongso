@@ -1756,3 +1756,13 @@ a.da-xem{color:inherit;text-decoration:underline dotted;cursor:pointer}
   .dx-bitra.on{background:#c62828;color:#fff}
   .dx-trang{padding-bottom:70px}
 }
+/* bản 302: PTB có AI – nguồn tra cứu + thẻ quản trị AI */
+.tl-nguon{margin-top:8px;padding-top:8px;border-top:1px solid #c9d3d9;display:grid;gap:5px;overflow-wrap:anywhere}
+.tl-canh{color:#c62828}
+.ai-thanh{height:10px;border-radius:5px;background:#dfe7eb;overflow:hidden;margin-top:4px}.ai-thanh i{display:block;height:100%;background:#0b6e99}.ai-thanh i.do{background:#c62828}
+.ai-luoi{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:12px 0}
+.ai-so span{display:flex;align-items:center;gap:6px;margin-top:3px}.ai-so input{width:90px;flex:none}
+.ai-o{display:block;margin-bottom:10px}.ai-o textarea{width:100%;margin-top:3px;box-sizing:border-box}
+#the-ai details{margin-top:12px;border-top:1px solid #c9d3d9;padding-top:10px}#the-ai summary{cursor:pointer}
+.ai-ds{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:8px;margin:8px 0}
+.ai-ng{display:flex;gap:8px;align-items:flex-start;overflow-wrap:anywhere}.ai-ng input{margin-top:4px;flex:none}

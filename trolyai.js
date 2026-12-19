@@ -28,11 +28,11 @@ function keoNutTL(b){ let x0=null, y0, r0, d0, keo=false;
   b.addEventListener('pointerup',tha); b.addEventListener('pointercancel',tha);
   addEventListener('resize',()=>{ if(b.style.right) datViTriTL(b,parseFloat(b.style.right),parseFloat(b.style.bottom)); }); }
 function moTL(){ if(TL_AI.u!==S.me){ TL_AI.ds=[]; TL_AI.u=S.me; } $('#tl-hop')?.remove(); const m=document.createElement('div'); m.id='tl-hop'; m.className='tl-hop';
-  m.innerHTML=`<div class="tl-dau"><img class="ptb-anh to" src="ptb.svg" alt=""><div style="flex:1;min-width:0"><b>PTB – Trợ lý Phú Tài</b><div class="tl-phu">${TL_AI.s?'Có AI hỗ trợ – trả lời có thể sai, bấm vào hồ sơ để kiểm tra lại.':'Cấp độ 1 · chỉ đọc dữ liệu anh/chị được xem · không gửi ra ngoài'}</div></div>
+  m.innerHTML=`<div class="tl-dau"><img class="ptb-anh to" src="ptb.svg" alt=""><div style="flex:1;min-width:0"><b>PTB – Trợ lý Phú Tài</b><div class="tl-phu" id="tl-phu">${TL_AI.s?'Có AI hỗ trợ – trả lời có thể sai, bấm vào hồ sơ để kiểm tra lại.':dongDauPTB()}</div></div>
       <button class="nut" onclick="lamMoiTL()" title="Hỏi lại từ đầu">↺ Mới</button><button class="nut" onclick="dongTL()" aria-label="Đóng">✕</button></div>
     <div class="tl-ds" id="tl-ds"></div>
     <div class="tl-duoi"><textarea id="tl-o" rows="1" placeholder="Nhập câu hỏi…" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();guiTL()}"></textarea><button class="nut chinh" id="tl-gui" onclick="guiTL()">${TL_AI.dang?'■ Dừng':'Gửi'}</button></div>`;
-  document.body.appendChild(m); $('#tl-nut')?.classList.add('an'); veDsTL(); setTimeout(()=>$('#tl-o')?.focus(),50); }
+  document.body.appendChild(m); $('#tl-nut')?.classList.add('an'); veDsTL(); if(!TL_AI.s) napAIPTB(); setTimeout(()=>$('#tl-o')?.focus(),50); }
 function dongTL(){ $('#tl-hop')?.remove(); $('#tl-nut')?.classList.remove('an'); }
 function lamMoiTL(){ if(TL_AI.ab) TL_AI.ab.abort(); TL_AI.ds=[]; TL_AI.dang=false; moTL(); }
 
@@ -50,9 +50,9 @@ function nhomGoiYTL(){ const co=new Set(NHOM_GOI_Y_TL.flatMap(n=>n[2])), khac=(t
   const ds=NHOM_GOI_Y_TL.map(n=>[n[0],n[1],n[2].filter(g=>typeof PTB_GOI_Y==='undefined'||PTB_GOI_Y.includes(g))]).concat(khac.length?[['💡','Khác',khac]]:[]).filter(n=>n[2].length);
   return `<div class="tl-nhom">${ds.map(([ic,ten,cs])=>`<div class="tl-nhom-dong"><div class="tl-nhom-ten">${ic} ${ten}</div><div class="tl-goiy">${cs.map(nutGoiYTL).join('')}</div></div>`).join('')}</div>`; }
 function veDsTL(){ const ds=$('#tl-ds'); if(!ds) return; const me=U(S.me);
-  ds.innerHTML = TL_AI.ds.length ? TL_AI.ds.map(x=>(x.role==='user'?`<div class="tl-tin toi">${esc(x.content)}</div>`:`<div class="tl-hang"><img class="ptb-anh" src="ptb.svg" alt=""><div class="tl-tin">${dinhDangTL(x.content||'…')}</div></div>`)).join('')
+  ds.innerHTML = TL_AI.ds.length ? TL_AI.ds.map(x=>(x.role==='user'?`<div class="tl-tin toi">${esc(x.content)}</div>`:`<div class="tl-hang"><img class="ptb-anh" src="ptb.svg" alt=""><div class="tl-tin">${dinhDangTL(x.content||'…')}${nguonTL(x)}</div></div>`)).join('')
       + (!TL_AI.s&&typeof PTB_GOI_Y!=='undefined' ? `<div class="tl-goiy">${PTB_GOI_Y.filter(g=>g!==(TL_AI.ds[TL_AI.ds.length-2]||{}).content).slice(0,4).map(g=>`<button class="nut" onclick="guiTL(${esc(JSON.stringify(g))})">${esc(g)}</button>`).join('')}</div>` : '')   /* bản 145: câu hỏi nhanh sau mỗi trả lời */
-    : `<div class="tl-chao"><img class="ptb-anh lon" src="ptb.svg" alt="">Chào <b>${esc(me?me.name:'')}</b>. Hỏi PTB về việc, văn bản, lịch, chat – chỉ trong phạm vi anh/chị <b>được quyền xem</b>. Bấm một câu hoặc gõ câu hỏi.</div>
+    : `<div class="tl-chao"><img class="ptb-anh lon" src="ptb.svg" alt="">Chào <b>${esc(me?me.name:'')}</b>. Hỏi PTB về việc, văn bản, lịch, chat – chỉ trong phạm vi anh/chị <b>được quyền xem</b>${AI_PTB.bat&&AI_PTB.traLuat?'; tra cứu <b>thông tư, chính sách, thuế</b>':''}. Bấm một câu hoặc gõ câu hỏi.</div>
        ${TL_AI.s?`<div class="tl-goiy">${TL_GOI_Y.map(nutGoiYTL).join('')}</div>`:nhomGoiYTL()}`;
   ds.scrollTop=ds.scrollHeight; const g=$('#tl-gui'); if(g) g.textContent=TL_AI.dang?'■ Dừng':'Gửi'; }
 function moHoSoTL(k,id){
@@ -115,8 +115,9 @@ Quy tắc:
 - Số tiền viết kiểu 38.500.000 đ. Ngày viết dd/mm/yyyy. Dùng **đậm** cho ý chính; danh sách thì mỗi ý một dòng bắt đầu bằng "• ".
 - Câu hỏi về quy chế, chế độ, định mức, văn bản pháp luật: nói rõ bản trình diễn CHƯA tra được kho quy chế (sẽ có khi lên máy chủ), không tự đoán.
 - Không làm thay thao tác (ký, duyệt, gửi…): chỉ hướng dẫn bấm ở đâu.`; }
-async function guiTL(cau){ if(TL_AI.dang){ if(TL_AI.ab) TL_AI.ab.abort(); return; }
+async function guiTL(cau){ if(TL_AI.dang){ if(TL_AI.ab) TL_AI.ab.abort(); if(!TL_AI.s){ const c=TL_AI.ds[TL_AI.ds.length-1]; if(c) c.content='(đã dừng)'; TL_AI.dang=false; TL_AI.ab=null; veDsTL(); } return; }
   const o=$('#tl-o'), q=String(cau||(o&&o.value)||'').trim().slice(0,1000); if(!q) return; if(o) o.value='';
+  if(!TL_AI.s&&AI_PTB.bat&&!quenPTB(q)) return hoiAIPTB(q);   /* bản 302: câu chưa quen ⇒ AI trên máy chủ đổi thành lệnh tra cứu */
   if(!TL_AI.s){ let tra; try{ tra=typeof traLoiPTB==='function'?traLoiPTB(q):'PTB chưa sẵn sàng – tải lại trang.'; }catch(e){ tra='PTB gặp lỗi khi tra cứu – anh/chị thử lại hoặc báo Phòng CNTT.'; }
     TL_AI.ds.push({role:'user',content:q},{role:'assistant',content:tra}); if(TL_AI.ds.length>40) TL_AI.ds.splice(0,TL_AI.ds.length-40); veDsTL(); return; }
   TL_AI.ds.push({role:'user',content:q}); const tra={role:'assistant',content:''}; TL_AI.ds.push(tra); TL_AI.dang=true; TL_AI.ab=new AbortController(); veDsTL();

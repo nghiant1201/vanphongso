@@ -117,6 +117,43 @@
  },
  "ban": [
   {
+   "ban": 302,
+   "ngay": "19/12/2026",
+   "tom": "Trợ lý PTB có AI: hiểu câu hỏi tự nhiên, tra cứu thông tư – chính sách – thuế, chặn câu hỏi ngoài công việc.",
+   "muc": [
+    {
+     "l": "PTB hiểu câu hỏi tự nhiên",
+     "k": "moi",
+     "t": "Khi quản trị bật AI, PTB hiểu câu hỏi nói tự nhiên về việc, lịch, văn bản, tờ trình, tin chat và ghi rõ đang tìm gì. Chỉ câu hỏi được gửi tới AI (số cá nhân đã che); danh sách việc, văn bản không gửi ra ngoài.",
+     "anh": {
+      "chat": "Hỏi tự nhiên hơn"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Bật AI ở Quản trị hệ thống, hỏi PTB: anh em tôi có ai trễ việc không."
+    },
+    {
+     "l": "Tra cứu thông tư, chính sách, thuế",
+     "k": "moi",
+     "t": "PTB chỉ tìm trên trang của Nhà nước và luôn kèm nguồn để mở văn bản gốc. Không có căn cứ thì PTB không trả lời.",
+     "anh": {
+      "chat": "Có thêm tra cứu quy định"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Hỏi một câu về thuế: có mục Nguồn bấm mở được."
+    },
+    {
+     "l": "Chặn nội dung và hạn mức AI",
+     "k": "baomat",
+     "t": "Câu tục, câu ngoài công việc, hỏi thông tin mật, nhờ ký / duyệt thay, hỏi cách lách luật đều bị từ chối bằng câu viết sẵn; hỏi bậy nhiều lần thì khoá AI tới hết ngày. Số câu, trần chi, từ cấm, trang được tra chỉnh ở Quản trị hệ thống. Mặc định AI đang tắt.",
+     "anh": {
+      "qt": "Có thẻ AI cho trợ lý PTB"
+     },
+     "dl": "Thêm bảng ai_nhatky trên máy chủ.",
+     "kt": "Quản trị hệ thống → Hệ thống → AI cho trợ lý PTB."
+    }
+   ]
+  },
+  {
    "ban": 301,
    "ngay": "18/12/2026",
    "tom": "Trang Đề nghị, Đề xuất gọn trên điện thoại; nút thông báo luôn là ✓ Đọc hết.",

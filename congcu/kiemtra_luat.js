@@ -90,6 +90,11 @@ const LUAT = [
   { ban: 301, noi: 'Nút trong Thông báo luôn ghi ✓ Đọc hết cho mọi tài khoản', tep: 'thongbao.js', phai: [/✓ Đọc hết<\/button>/], cam: [/🧹 Xoá số đỏ<\/button>/] },
   { ban: 301, noi: 'Trang Đề nghị, Đề xuất gọn trên điện thoại / iPad dọc: 1 hàng Tìm · Lọc · Tạo, dòng đỏ khi bị trả lại', tep: 'dexuat.js', ham: 'trangDeXuat', phai: [/dx-trang/, /dx-an-dt/, /dx-chi-dt/, /dx-bitra/] },
   { ban: 301, noi: 'CSS ẩn phần thừa của trang Đề xuất ở màn ≤ 900px', tep: 'style.css', phai: [/\.dx-an-dt\{display:none!important\}/] },
+  { ban: 302, noi: 'PTB có AI: chỉ gọi khi máy chủ bật; câu quen PTB tự trả lời, không gọi AI', tep: 'trolyai.js', phai: [/AI_PTB\.bat&&!quenPTB\(q\)\) return hoiAIPTB\(q\)/, /\$\{nguonTL\(x\)\}/] },
+  { ban: 302, noi: 'PTB chỉ gửi câu hỏi lên máy chủ – không gửi danh sách việc / văn bản / tin chat', tep: 'ptb_ai.js', ham: 'hoiAIPTB', phai: [/apiDB\('\/api\/ai\/hoi',\{json:\{cau:q\}/], cam: [/json:\{[^}]*S\./] },
+  { ban: 302, noi: 'Câu trả lời tra cứu quy định luôn kèm nguồn + nhắc kiểm tra văn bản gốc', tep: 'ptb_ai.js', ham: 'nguonTL', phai: [/linkAnToan\(n\.url\)/, /AI tóm tắt, có thể sai/] },
+  { ban: 302, noi: 'Quản trị chỉnh được AI: bật tắt, số câu, trần chi, từ cấm, trang được tra, từng người', tep: 'ptb_ai.js', phai: [/moiNguoi/, /tranThang/, /tuCam/, /nguonLuat/, /function tatNguoiAI\(/] },
+  { ban: 302, noi: 'Máy chủ chặn nội dung trước khi gọi AI, AI mặc định TẮT, 50 câu / ngày, trần 20 USD', tep: '../TrienKhai_Server/maychu/ai_ptb.js', phai: [/bat: false, moiNguoi: 50, tranThang: 20/, /const cam = locTai\(cau, c\)/, /const TU_CHOI = \{/, /allowed_domains: nguon/] },
 ];
 
 let loi = 0;

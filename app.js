@@ -3,7 +3,7 @@ let KEY = 'vanphongso_banmau';   // bản máy chủ: dongbo.js đổi thành kh
 /* PB_APP = số phiên bản app (khớp tên bộ nhớ đệm trong sw.js: vps-banmau-<PB_APP>). Cập nhật app KHÔNG xoá dữ liệu đang thử:
    chỉ tạo dữ liệu mẫu khi máy CHƯA có dữ liệu; phần mới thêm bằng các bước bổ sung trong taiDuLieu();
    trước mỗi lần lên bản mới, giữ 1 bản dữ liệu cũ ở KEY+'_truoc_capnhat' để khôi phục nếu cần. */
-const PB_APP=301, PB_DL = 8;
+const PB_APP=302, PB_DL = 8;
 /* bản 56: lời chào theo giới tính — u.gt (nam / nu) ghi ở Sửa tài khoản; người mẫu có sẵn bảng dưới */
 const GT_MAU = {u1:'nam',u2:'nu',u3:'nam',u4:'nam',u5:'nu',u6:'nam',u7:'nu',u8:'nam',u9:'nu',u10:'nam',u11:'nam',u12:'nu',u13:'nam',u14:'nu',u15:'nam',u16:'nu',u17:'nam',u18:'nu',u19:'nam',u20:'nu',
                  u21:'nu',u22:'nu',u23:'nam',u24:'nam',u25:'nu',u26:'nu',u27:'nu',u28:'nu'};
@@ -1081,7 +1081,7 @@ function khongQuyenQT(){ const ds=tabQTDuoc();
     ${ds.length?`<div style="margin-top:10px">Bạn được dùng: ${ds.map(([k,ic,ten])=>`<a class="nut" href="#${k}" style="margin:4px 6px 0 0">${ic} ${ten}</a>`).join('')}</div>`:''}
     <div style="margin-top:10px"><a class="nut chinh" href="#homnay">🏠 Về Hôm nay</a></div></div>`; }
 function trangQuanTri(){ if(!duocQTHeThong()) return khongQuyenQT(); const qt=coQuyen(toi(),'saoLuu');
-  return theDangNhap() + theQuyTacViec() + theQuyTacChat() + `<div class="luoi luoi-2"><div class="luoi">
+  return theDangNhap() + theAIPTB() + theQuyTacViec() + theQuyTacChat() + `<div class="luoi luoi-2"><div class="luoi">
   <div class="the"><div class="dau-the"><h2>Sao lưu & khôi phục</h2><div class="phai"><button class="nut chinh" ${qt?'':'disabled'} onclick="saoLuuNgay()">Sao lưu ngay</button></div></div>
     <div class="ghi-chu" style="margin-bottom:8px">Tự sao lưu <b>23:00 mỗi đêm</b>, giữ <b>30 bản</b> gần nhất, có bản sao đẩy lên OneDrive / Google Drive của công ty.</div>
     <table class="bang"><tr><th>Bản sao lưu</th><th>Dung lượng</th><th></th></tr>${(S.saoluu||[]).map(b=>`<tr><td>${esc(b.ten)}</td><td>${b.co}</td><td><button class="nut nho" ${qt?'':'disabled'} onclick="hoi('Khôi phục về ${esc(b.ten)}? Dữ liệu hiện tại sẽ được sao lưu trước.',()=>toast('Bản thật: tự sao lưu hiện trạng rồi khôi phục'))">Khôi phục</button></td></tr>`).join('')}</table></div>
