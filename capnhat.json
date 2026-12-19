@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 309,
+   "ngay": "19/12/2026",
+   "tom": "Hỏi PTB “bạn trả lời được những gì”, PTB giới thiệu rõ việc mình làm được; câu mẫu gom nhóm xổ xuống cho gọn.",
+   "muc": [
+    {
+     "l": "PTB tự giới thiệu",
+     "k": "moi",
+     "t": "Hỏi “bạn trả lời được những gì”, “bạn là ai”, “giúp được gì”… PTB nêu các nội dung tra được trong Văn phòng số, quy định bên ngoài và điều không làm, kèm 4 câu mẫu bấm hỏi ngay. Trả lời tại app, không gọi AI, không trừ lượt. Người chưa được bật AI không thấy phần quy định bên ngoài. Câu hỏi mẫu gom thành 4 dòng, bấm mới xổ xuống.",
+     "anh": {
+      "chung": "Mọi tài khoản dùng Hỏi PTB"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Hỏi PTB: bạn có thể trả lời những gì ⇒ hiện phần giới thiệu và 4 nút."
+    }
+   ]
+  },
+  {
    "ban": 308,
    "ngay": "19/12/2026",
    "tom": "PTB tra được thuế quan Mỹ từ trang chính thức, trả lời tiếng Việt kèm câu gốc.",

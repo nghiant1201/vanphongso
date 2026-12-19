@@ -4,16 +4,16 @@
    • Không phải hỏi gì cũng trả lời: ngoài phạm vi ⇒ câu từ chối viết sẵn ở máy chủ.
    • Tra thông tư, chính sách, thuế: chỉ tìm trên trang Nhà nước, luôn kèm nguồn.
    • AI tắt / hết lượt / lỗi ⇒ PTB trả lời như cấp độ 1 (ptb.js). */
-const AI_PTB = {bat:false, con:0, moiNguoi:0, traLuat:false, hoi:0};
+const AI_PTB = {bat:false, con:0, moiNguoi:0, traLuat:false, traNgoai:false, hoi:0};
 async function napAIPTB(){ if(typeof DB==='undefined'||!DB.bat||!DB.token) return; const lan=++AI_PTB.hoi;
-  try{ const r=await apiDB('/api/ai/toi'); if(lan===AI_PTB.hoi&&r&&r.ok){ Object.assign(AI_PTB,{bat:!!r.bat,con:r.con||0,moiNguoi:r.moiNguoi||0,traLuat:!!r.traLuat}); dauAIPTB(); if(!TL_AI.ds.length) veDsTL(); } }catch(e){} }
+  try{ const r=await apiDB('/api/ai/toi'); if(lan===AI_PTB.hoi&&r&&r.ok){ Object.assign(AI_PTB,{bat:!!r.bat,con:r.con||0,moiNguoi:r.moiNguoi||0,traLuat:!!r.traLuat,traNgoai:!!r.traNgoai}); dauAIPTB(); if(!TL_AI.ds.length) veDsTL(); } }catch(e){} }
 /* bản 306 (anh 19/12/2026: "2 màn hình thông báo… kỳ vậy"): lời chào 1 câu, bỏ số câu "50/50" (người dùng hiểu sai) – còn 5 câu trở xuống mới báo, nhắc không nhập thông tin mật nằm sát ô nhập */
 const dongDauPTB = () => AI_PTB.bat ? (AI_PTB.con>5 ? '' : AI_PTB.con>0 ? `Hôm nay còn hỏi AI được <b>${AI_PTB.con} câu</b>` : 'Hôm nay đã hết lượt hỏi AI') : 'Chỉ đọc dữ liệu anh/chị được xem';
 const nhacMatPTB = () => AI_PTB.bat&&!TL_AI.s ? '🔒 Câu hỏi gửi tới AI Claude – <b>không nhập thông tin mật</b>' : '';
 const moiHoiPTB = () => 'Hỏi việc, văn bản, lịch'+(AI_PTB.bat&&AI_PTB.traLuat?', thuế…':', chat…');
 function dauAIPTB(){ if(TL_AI.s) return; const e=$('#tl-phu'), n=$('#tl-mat'), o=$('#tl-o'); if(e) e.innerHTML=dongDauPTB(); if(n) n.innerHTML=nhacMatPTB(); if(o) o.placeholder=moiHoiPTB(); }
 /* câu quen: đúng nút gợi ý hoặc lời chào ⇒ không cần AI */
-const quenPTB = cau => { const q=bdPTB(cau).replace(/[?.!]+$/,'').trim(); return !q||/^(chao|xin chao|hello|hi)( ptb| em| ban)?$/.test(q)||PTB_GOI_Y.some(g=>bdPTB(g).replace(/[?.!]+$/,'')===q); };
+const quenPTB = cau => { const q=bdPTB(cau).replace(/[?.!]+$/,'').trim(); return !q||laHoiGTPTB(cau)||/^(chao|xin chao|hello|hi)( ptb| em| ban)?$/.test(q)||PTB_GOI_Y.some(g=>bdPTB(g).replace(/[?.!]+$/,'')===q); };
 
 /* ---- tìm người, đơn vị được nhắc trong câu ---- */
 function nguoiAIPTB(ten){ const w=bdPTB(ten).split(' ').filter(x=>x&&!['anh','chi','ong','ba','em','co','chu','bac','sep'].includes(x)); if(!w.length) return [];

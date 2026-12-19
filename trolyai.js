@@ -14,7 +14,7 @@ if(window.claude&&typeof claude.use==='function') claude.use('sample').then(s=>{
    dongBoPTB() gọi mỗi lần vẽ trang (veGocApp): chưa đăng nhập / chưa nhận xong dữ liệu ⇒ không có nút; đổi người ⇒ xoá hội thoại, chào lại.
    anPTB() gọi khi hiện màn đăng nhập (đăng xuất, hết phiên, đổi mật khẩu lần đầu) ⇒ đóng khung, xoá hội thoại, bỏ nút. */
 const sanSangPTB = () => typeof nguoiDN==='function' && !!nguoiDN() && !document.body.classList.contains('chua-dn');
-function xoaHoiThoaiTL(u){ if(TL_AI.ab) TL_AI.ab.abort(); TL_AI.ab=null; TL_AI.dang=false; TL_AI.ds=[]; TL_AI.u=u||null; if(typeof AI_PTB!=='undefined'){ AI_PTB.hoi++; Object.assign(AI_PTB,{bat:false,con:0,moiNguoi:0,traLuat:false}); } }
+function xoaHoiThoaiTL(u){ if(TL_AI.ab) TL_AI.ab.abort(); TL_AI.ab=null; TL_AI.dang=false; TL_AI.ds=[]; TL_AI.u=u||null; if(typeof AI_PTB!=='undefined'){ AI_PTB.hoi++; Object.assign(AI_PTB,{bat:false,con:0,moiNguoi:0,traLuat:false,traNgoai:false}); } }
 function anPTB(){ xoaHoiThoaiTL(null); $('#tl-hop')?.remove(); $('#tl-nut')?.remove(); }
 function dongBoPTB(){ if(!sanSangPTB()){ anPTB(); return; }
   if(TL_AI.u!==S.me){ xoaHoiThoaiTL(S.me); if($('#tl-hop')){ const o=$('#tl-o'); if(o) o.value=''; dauAIPTB(); veDsTL(); if(!TL_AI.s) napAIPTB(); } }
@@ -58,13 +58,14 @@ const NHOM_GOI_Y_TL = [['✅','Công việc',['Công việc hôm nay của tôi'
 const nutGoiYTL = g => `<button class="nut" onclick="guiTL(${esc(JSON.stringify(g))})">${esc(g)}</button>`;
 function nhomGoiYTL(){ const co=new Set(NHOM_GOI_Y_TL.flatMap(n=>n[2])), khac=(typeof PTB_GOI_Y!=='undefined'?PTB_GOI_Y:[]).filter(g=>!co.has(g));
   const ds=NHOM_GOI_Y_TL.map(n=>[n[0],n[1],n[2].filter(g=>typeof PTB_GOI_Y==='undefined'||PTB_GOI_Y.includes(g))]).concat(khac.length?[['💡','Khác',khac]]:[]).filter(n=>n[2].length);
-  return `<div class="tl-nhom">${ds.map(([ic,ten,cs])=>`<div class="tl-nhom-dong"><div class="tl-nhom-ten">${ic} ${ten}</div><div class="tl-goiy">${cs.map(nutGoiYTL).join('')}</div></div>`).join('')}</div>`; }
-function veDsTL(){ const ds=$('#tl-ds'); if(!ds) return; const me=U(S.me);
+  /* bản 309 (anh 19/12/2026: "chọn xổ xuống được ko… hiện tại thấy nhiều quá"): mỗi nhóm 1 dòng, bấm mới xổ, mở nhóm này thì nhóm kia gập lại */
+  return `<div class="tl-nhom">${nutGoiYTL(HOI_GT_PTB).replace('class="nut"','class="nut tl-gt"')}${ds.map(([ic,ten,cs])=>`<details class="tl-xo" name="tl-nhom"><summary>${ic} <b>${ten}</b></summary><div class="tl-goiy">${cs.map(nutGoiYTL).join('')}</div></details>`).join('')}</div>`; }
+function veDsTL(){ const ds=$('#tl-ds'); if(!ds) return; const me=U(S.me), cuoi=(TL_AI.ds[TL_AI.ds.length-2]||{}).content, gt=!TL_AI.s&&!TL_AI.dang&&TL_AI.ds.length>1&&typeof laHoiGTPTB==='function'&&laHoiGTPTB(cuoi);   /* bản 309: vừa tự giới thiệu ⇒ 4 câu mẫu riêng, cuộn về đầu câu trả lời */
   ds.innerHTML = TL_AI.ds.length ? TL_AI.ds.map(x=>(x.role==='user'?`<div class="tl-tin toi">${esc(x.content)}</div>`:`<div class="tl-hang"><img class="ptb-anh" src="ptb.svg" alt=""><div class="tl-tin">${dinhDangTL(x.content||'…')}${nguonTL(x)}</div></div>`)).join('')
-      + (!TL_AI.s&&typeof PTB_GOI_Y!=='undefined' ? `<div class="tl-goiy">${PTB_GOI_Y.filter(g=>g!==(TL_AI.ds[TL_AI.ds.length-2]||{}).content).slice(0,4).map(g=>`<button class="nut" onclick="guiTL(${esc(JSON.stringify(g))})">${esc(g)}</button>`).join('')}</div>` : '')   /* bản 145: câu hỏi nhanh sau mỗi trả lời */
+      + (!TL_AI.s&&typeof PTB_GOI_Y!=='undefined' ? `<div class="tl-goiy">${(gt?goiYGTPTB():PTB_GOI_Y.filter(g=>g!==cuoi).slice(0,4)).map(g=>`<button class="nut" onclick="guiTL(${esc(JSON.stringify(g))})">${esc(g)}</button>`).join('')}</div>` : '')   /* bản 145: câu hỏi nhanh sau mỗi trả lời */
     : `<div class="tl-chao">Chào <b>${esc(me?me.name:'')}</b>, anh/chị cần tra gì?</div>
        ${TL_AI.s?`<div class="tl-goiy">${TL_GOI_Y.map(nutGoiYTL).join('')}</div>`:nhomGoiYTL()}`;
-  ds.scrollTop=ds.scrollHeight; const g=$('#tl-gui'); if(g) g.textContent=TL_AI.dang?'■ Dừng':'Gửi'; }
+  const hoi=gt&&[...ds.querySelectorAll('.tl-tin.toi')].pop(); ds.scrollTop=hoi?ds.scrollTop+hoi.getBoundingClientRect().top-ds.getBoundingClientRect().top-8:ds.scrollHeight; const g=$('#tl-gui'); if(g) g.textContent=TL_AI.dang?'■ Dừng':'Gửi'; }
 function moHoSoTL(k,id){
   if(k==='viec'){ if(!S.tasks.some(t=>t.id===id)){ toast('Không tìm thấy việc này'); return; } if(innerWidth<768) dongTL(); moViec(id); return; }
   if(k==='hd'){ if(innerWidth<768) dongTL(); if(typeof moHD==='function') moHD(id); return; }

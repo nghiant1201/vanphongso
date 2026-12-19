@@ -119,9 +119,28 @@ function tinPTB(q){ const me=S.me, ng=ngayPTB(q), dsAll=tinThayPTB(), theoNgay=m
   return `**💬 Tin chat ${tieu} (${ds.length})**\n**Tóm tắt:** bấm từng dòng để nhảy tới đúng tin.\n`+dongPTB(ds.slice(0,10).map(dongTinPTB))+(ds.length>10?`\n… và ${ds.length-10} tin nữa – thêm từ khoá để lọc gọn.`:'')+cuoi(1); }
 const KHONG_HIEU_PTB = () => 'PTB chưa hiểu câu này. PTB trả lời được:\n'+dongPTB(['Công việc hôm nay / ngày mai / ngày 15/12 của tôi','Việc quá hạn, việc tôi đã giao','Văn bản / tờ trình chờ tôi xử lý, tờ trình của tôi đang ở đâu','Lịch tuần này','Tin chat: tin chưa đọc, ai nhắc tôi, chỉ đạo chưa nhận, tìm tin (vd "anh Nam nhắn gì về giá gỗ")','Tìm văn bản, tờ trình, việc theo từ khoá hoặc số (vd: "tìm lò sấy", "534/CVPT")','Cách dùng app (vd: "cách trình ký văn bản")']);
 
+/* ---- PTB tự giới thiệu (bản 309, anh duyệt lời 19/12/2026): hỏi "bạn trả lời được những gì" ⇒ app trả lời ngay, không gọi AI, không trừ lượt.
+   Chỉ nhận khi CẢ CÂU là hỏi về PTB – "em làm gì hôm nay", "ban KPI làm gì" vẫn đi tra việc. ---- */
+const MAU_GT_PTB = (()=>{ const ai='(ban|ptb|tro ly|chatbot|bot|may)( ptb| oi)?( nay)?', dau='((chao|vay|the|a|ua|xin hoi|cho hoi|cho toi hoi)( ban| ptb| em)? )?', cuoi='( cho)?( toi| minh| em| anh| chi)?( duoc)?( vay| the| a| nhi| ha| ban| ptb| nua| di| nao)*',
+  gi='(gi|nhung gi|cai gi|duoc gi|duoc nhung gi|viec gi|nhung viec gi|nhung viec nao|cau gi|cau nao|nhung cau gi|nhung cau nao|cau hoi nao|cau hoi gi|nhung cau hoi nao|nhung cau hoi gi|ve gi|ve nhung gi|nhung noi dung gi|nhung noi dung nao|noi dung gi)',
+  lam='(tra loi|giup|ho tro|lam|biet|tra cuu|tra|tim)( duoc)?( cho)?( toi| minh| em| anh| chi)?( duoc)?( lam| tra loi)?', kha='( co the| co| thi| dang| se)?( the)?';
+  return [`${dau}${ai}${kha} ${lam} ${gi}`, `${dau}em co the ${lam} ${gi}`, `${dau}(toi |minh |em )?(co the |co )?(duoc )?hoi( duoc)?( ban| ptb| em)?( duoc)? ${gi}`, `${dau}(giup|tra loi|ho tro) duoc ${gi}`,
+    `${dau}(ban|ptb|tro ly( ptb)?|em) (la ai|la gi|ten gi|ten la gi)`, `${dau}(hay |ban |ptb |em )*(tu )?gioi thieu( ve)?( ban than| ban| ptb| tro ly| minh)*`, `(cac |nhung )?chuc nang( cua)? (ban|ptb|tro ly)( la gi| gom gi)?`, `(ban|ptb|tro ly) co (nhung |cac )?(chuc nang|kha nang)( gi| nao)?`,
+    `(cach|huong dan|huong dan cach) (dung|su dung|hoi) (ptb|tro ly|ban)`, `(help|tro giup|menu)`].map(x=>new RegExp('^'+x+cuoi+'$')); })();
+const HOI_GT_PTB = 'Bạn có thể trả lời những gì?';
+const laHoiGTPTB = cau => { const q=bdPTB(cau).replace(/[?.!,:;…]+/g,' ').replace(/\s+/g,' ').trim(); return MAU_GT_PTB.some(r=>r.test(q)); };
+const coAIPTB = () => typeof AI_PTB!=='undefined'&&AI_PTB.bat;
+const goiYGTPTB = () => coAIPTB() ? ['Việc quá hạn của phòng tôi','Tuần sau tôi họp gì','Tờ trình của tôi đang ở đâu?',...(AI_PTB.traLuat?['Mức giảm trừ gia cảnh hiện nay']:['Tin chat chưa đọc'])] : ['Tôi có việc nào quá hạn?','Lịch tuần này','Tờ trình của tôi đang ở đâu?','Tin chat chưa đọc'];
+function gioiThieuPTB(){ const ai=coAIPTB(), luat=ai&&AI_PTB.traLuat, p=[`**Chào ${sachPTB(tlTen(S.me))}, em là PTB, trợ lý của Phú Tài.** ${ai?'Anh/chị hỏi bằng câu bình thường, em hiểu và tìm giúp.':'Anh/chị hỏi câu ngắn gọn, em tìm giúp.'}`];
+  p.push('**📂 Trong Văn phòng số**\n'+dongPTB([`**Việc:** việc hôm nay, việc quá hạn, việc đã giao${ai?', việc của từng phòng':''}`,'**Chờ xử lý:** hồ sơ đang đợi anh/chị ký, duyệt hoặc trả lời','**Văn bản, tờ trình:** tìm theo số, nội dung; xem đang ở bước nào',`**Lịch:** ${ai?'hôm nay, ngày mai, tuần sau có họp gì':'hôm nay, ngày mai, tuần này'}`,'**Tin chat:** tin chưa đọc, ai nhắc tới anh/chị, tìm tin cũ','**Cách dùng app:** trình ký, giao việc, xin nghỉ phép…']));
+  if(luat) p.push('**⚖️ Quy định bên ngoài**\n'+dongPTB(['Luật, nghị định, thông tư, chính sách','Thuế, kế toán, hoá đơn, bảo hiểm xã hội, lao động',...(AI_PTB.traNgoai?['Thuế quan khi xuất khẩu đá, gỗ, viên nén sang Mỹ']:[])])+'\nEm chỉ tra trên trang chính thức và luôn kèm nguồn để anh/chị kiểm tra lại.');
+  p.push('**🔒 Anh/chị yên tâm:** em chỉ tìm trong phần anh/chị được xem. Em không ký, duyệt, gửi thay anh/chị, và không trả lời về lương hay thông tin riêng của người khác.');
+  p.push('**Thử hỏi em:**'); return p.join('\n\n'); }
+
 /* ---- bộ hiểu câu hỏi ---- */
 function traLoiPTB(cau){ const q=bdPTB(cau);
   if(!q) return KHONG_HIEU_PTB();
+  if(laHoiGTPTB(cau)) return gioiThieuPTB();
   if(/^(chao|xin chao|hello|hi)\b/.test(q)) return `Chào ${tlTen(S.me)}. PTB có thể giúp xem việc hôm nay, việc quá hạn, văn bản / tờ trình chờ xử lý, lịch, hoặc tìm hồ sơ. Anh/chị hỏi nhé.`;
   if(coPTB(q,'luat','bao hiem','bhxh','bhyt','thue tncn','nghi dinh','thong tu','che do','quy che','dinh muc'))
     return 'Câu hỏi về **pháp luật, BHXH, quy chế** chỉ tra được khi **AI của PTB đang bật** và còn lượt. Hiện anh/chị hỏi phòng Nhân sự / Pháp chế, hoặc xem mục 📘 Hướng dẫn – quy định.';

@@ -42,9 +42,10 @@
    "id": "moi-1512",
    "tab": "moi",
    "ic": "🆕",
-   "tieu": "Cập nhật ngày 15 – 19/12/2026 (bản 238 – 308)",
+   "tieu": "Cập nhật ngày 15 – 19/12/2026 (bản 238 – 309)",
    "tom": "Tóm tắt thay đổi trong ngày; chi tiết xem bài tương ứng.",
    "buoc": [
+    "**PTB tự giới thiệu (bản 309):** bấm **Hỏi PTB**, gõ “bạn trả lời được những gì” để xem PTB tra được nội dung nào, rồi bấm một câu mẫu để hỏi ngay.",
     "**PTB tra được thuế quan Mỹ (bản 308):** hỏi bằng tiếng Việt, vd **Mỹ đang áp thuế bao nhiêu cho ghế bọc nệm**. PTB tìm trên trang chính thức, trả lời tiếng Việt kèm **câu gốc** và đường dẫn. Mức thuế cho từng lô hàng vẫn phải tra theo **mã HS**.",
     "**PTB theo đúng người đăng nhập (bản 307):** đăng xuất hoặc đổi tài khoản thì PTB tự đóng và **xoá hội thoại**; người sau dùng chung máy không thấy câu hỏi của người trước.",
     "**Khung Hỏi PTB gọn hơn (bản 306):** chỉ còn một phần giới thiệu ở đầu khung. Còn **5 câu AI** trở xuống trong ngày thì PTB mới báo. Dòng nhắc **không nhập thông tin mật** nằm ngay trên ô nhập câu hỏi.",

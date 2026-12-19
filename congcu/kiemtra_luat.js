@@ -108,6 +108,9 @@ const LUAT = [
   { ban: 308, noi: 'Trả lời thuế nước ngoài luôn kèm câu gốc và nhắc đối chiếu mức thuế chưa thấy trong câu gốc', tep: 'ptb_ai.js', ham: 'nguonTL', phai: [/Câu gốc:/, /mucChuaDoi/] },
   { ban: 308, noi: 'PTB không đọc mức thuế từ biểu thuế hts.usitc.gov (từng nhầm cột) và không nêu thuế cơ bản theo mã HS', tep: '../TrienKhai_Server/maychu/ai_ptb.js', phai: [/x !== 'hts\.usitc\.gov'/, /KHÔNG nêu thuế suất cơ bản/, /HOI_HS\.test\(cau\)/] },
   { ban: 308, noi: 'PTB tra quy định ưu tiên các ngành của Tổng công ty: đá, gỗ, viên nén, bất động sản, Toyota', tep: '../TrienKhai_Server/maychu/ai_ptb.js', phai: [/const NGANH = '[^']*đá[^']*gỗ[^']*viên nén[^']*bất động sản[^']*Toyota/, /Các ngành của Công ty: \$\{NGANH\}/] },
+  { ban: 309, noi: 'Hỏi PTB làm được gì ⇒ app tự giới thiệu, không gọi AI; chưa bật AI thì không hứa tra quy định', tep: 'ptb.js', phai: [/if\(laHoiGTPTB\(cau\)\) return gioiThieuPTB\(\)/, /if\(luat\) p\.push/] },
+  { ban: 309, noi: 'Câu mẫu PTB gom nhóm xổ xuống, trên cùng là nút Bạn có thể trả lời những gì', tep: 'trolyai.js', ham: 'nhomGoiYTL', phai: [/<details class="tl-xo"/, /HOI_GT_PTB/] },
+  { ban: 309, noi: 'Câu hỏi về PTB không tính lượt AI', tep: 'ptb_ai.js', phai: [/return !q\|\|laHoiGTPTB\(cau\)/] },
 ];
 
 let loi = 0;

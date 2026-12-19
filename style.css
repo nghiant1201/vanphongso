@@ -1783,3 +1783,12 @@ a.da-xem{color:inherit;text-decoration:underline dotted;cursor:pointer}
 #the-ai details{margin-top:12px;border-top:1px solid #c9d3d9;padding-top:10px}#the-ai summary{cursor:pointer}
 .ai-ds{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:8px;margin:8px 0}
 .ai-ng{display:flex;gap:8px;align-items:flex-start;overflow-wrap:anywhere}.ai-ng input{margin-top:4px;flex:none}
+/* bản 309: gợi ý PTB xổ xuống theo nhóm */
+.tl-nhom .tl-gt{display:block;width:100%;text-align:left;font-weight:700;border-color:var(--chinh);color:var(--chinh);background:#fff;padding:10px 12px}
+.tl-nhom .tl-gt::before{content:"💡 "}
+.tl-xo{border:1px solid #cfd8de;border-radius:10px;background:#fff;color:#000}
+.tl-xo>summary{display:flex;align-items:center;gap:8px;padding:10px 12px;cursor:pointer;list-style:none;min-height:24px}
+.tl-xo>summary::-webkit-details-marker{display:none}
+.tl-xo>summary::after{content:"▾";margin-left:auto;font-size:16px}
+.tl-xo[open]>summary::after{content:"▴"}
+.tl-xo>.tl-goiy{padding:2px 12px 12px}
