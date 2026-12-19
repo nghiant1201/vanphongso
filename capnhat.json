@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 305,
+   "ngay": "19/12/2026",
+   "tom": "Nút tim và like mới, đẹp hơn và giống nhau trên mọi máy.",
+   "muc": [
+    {
+     "l": "Nút tim và like mới",
+     "k": "giaodien",
+     "t": "Tim đỏ, like vàng vẽ riêng, có bóng. Hai nút tròn ở góc dưới tin: máy tính rê chuột thì hiện, điện thoại và iPad chạm vào tin. Số lượt thả dính mép dưới tin, bấm vào xem ai đã thả.",
+     "anh": {
+      "bt": "Nút Thích ở Bảng tin dùng cùng hình like"
+     },
+     "dl": "Không đổi dữ liệu, các lượt thả cũ vẫn còn.",
+     "kt": "Chat: thả tim, like, bỏ thả trên máy tính và điện thoại; bấm số lượt xem danh sách."
+    }
+   ]
+  },
+  {
    "ban": 304,
    "ngay": "19/12/2026",
    "tom": "Luồng duyệt tờ trình hiện đúng việc của bước tự thêm (Ký nháy, Góp ý, Thẩm định…), không còn chữ “th”.",

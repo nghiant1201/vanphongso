@@ -1665,9 +1665,24 @@ body:has(#chat-o) .tl-nut{bottom:calc(170px + env(safe-area-inset-bottom))}
 .hn-trong{padding:4px 0;font-weight:600}
 
 /* bản 209: cảm xúc, đã xem, nhắc hẹn trong chat */
-.tin-cx{display:inline-flex;gap:8px;margin:2px 4px 0;padding:2px 8px;border:1px solid #d0d7de;border-radius:12px;background:#fff;font-size:13.5px;cursor:pointer;color:#000}
-.tin.cua-toi .tin-cx{align-self:flex-end}
-.cx-nut{opacity:.55}.cx-nut.on{opacity:1}
+.cx-h{display:inline-block;width:18px;height:17px;background:center/contain no-repeat;vertical-align:-3px;flex:none}
+.cx-tim{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-1 0 26 24'%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ff7b7b'/%3E%3Cstop offset='1' stop-color='%23c62828'/%3E%3C/linearGradient%3E%3Cpath fill='url(%23g)' d='M12 21C7 17 2.5 13.2 2.5 8.6 2.5 5.6 4.8 3.5 7.4 3.5c1.9 0 3.6 1 4.6 2.7 1-1.7 2.7-2.7 4.6-2.7 2.6 0 4.9 2.1 4.9 5.1 0 4.6-4.5 8.4-9.5 12.4z'/%3E%3Cellipse cx='7.4' cy='7.6' rx='2.4' ry='1.5' fill='%23fff' opacity='.6' transform='rotate(-35 7.4 7.6)'/%3E%3C/svg%3E")}
+.cx-like{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-1 0 26 24'%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffd84d'/%3E%3Cstop offset='1' stop-color='%23f5a300'/%3E%3C/linearGradient%3E%3Cpath fill='url(%23g)' stroke='%23c77700' stroke-width='.9' stroke-linejoin='round' d='M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z'/%3E%3Cpath d='M9 9.2 13 5' stroke='%23fff' stroke-width='1.5' stroke-linecap='round' opacity='.75'/%3E%3C/svg%3E")}
+.bong-ngoai{position:relative;width:fit-content;max-width:100%}
+.bong-ngoai>.bong{display:block;min-width:92px;box-sizing:border-box}
+.bong-ngoai.co-cx>.bong{min-width:206px;padding-bottom:14px}
+.tin-cx{position:absolute;left:10px;bottom:-12px;display:inline-flex;gap:9px;padding:2px 9px;border:1px solid #cfd8de;border-radius:13px;background:#fff;font-size:13px;line-height:19px;font-weight:700;cursor:pointer;color:#000;white-space:nowrap}
+.cx-noi{position:absolute;right:8px;bottom:-11px;display:flex;gap:6px;opacity:0;pointer-events:none;transition:opacity .15s}
+.tin:hover .cx-noi,.tin:focus-within .cx-noi{opacity:1;pointer-events:auto}
+.cx-noi button{width:32px;height:32px;padding:0;border-radius:50%;border:1px solid #cfd8de;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.14);display:grid;place-items:center;cursor:pointer}
+.cx-noi button.on{border:2px solid var(--chinh)}
+.cx-noi .cx-h{width:21px;height:20px}
+.cx-noi button:hover .cx-h{transform:scale(1.15)}
+@keyframes cxNay{0%{transform:scale(1)}40%{transform:scale(1.5) rotate(-10deg)}70%{transform:scale(.9)}100%{transform:scale(1)}}
+.cx-noi button.nay .cx-h{animation:cxNay .35s ease-out var(--tre,0ms)}
+@media (min-width:901px){ .tin{margin-bottom:2px} .tin.lien{margin-top:-2px} .tin-nut{margin-top:13px} }
+@media (max-width:900px){ .co-cx{margin-bottom:15px} .tin:not(.mo) .cx-noi{opacity:0;pointer-events:none} .tin.mo .cx-noi{opacity:1;pointer-events:auto} .tin.mo .bong-ngoai{margin-bottom:0} .tin.mo .tin-nut{margin-top:20px} .cx-noi button{width:36px;height:36px} .cx-noi{bottom:-18px} }
+@media (prefers-reduced-motion:reduce){ .cx-noi button.nay .cx-h{animation:none} }
 a.da-xem{color:inherit;text-decoration:underline dotted;cursor:pointer}
 .the-hen{margin-top:6px;padding:8px 10px;border:1px solid var(--chinh);border-left:4px solid var(--chinh);border-radius:10px;background:#fff;color:#000;cursor:pointer;max-width:420px;line-height:1.45}
 .the-hen.huy{border-color:#999;border-left-color:#999;cursor:default}

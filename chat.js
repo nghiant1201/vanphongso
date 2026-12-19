@@ -147,10 +147,14 @@ function trangChat(){
    Ai đã đọc: bấm "Đã xem N" ⇒ danh sách đã xem / chưa xem (theo thành viên cuộc trò chuyện).
    Nhắc hẹn (như Zalo): ⏰ trong khung soạn ⇒ tạo lịch hẹn (S.lichHen, e.tuChat = cuộc trò chuyện) mời mọi thành viên, tin thẻ hẹn trong chat;
    mọi người bấm Tham gia / Không; đến giờ nhắc như lịch (thông báo + đẩy), hiện trong Lịch của tôi. */
-const CX_CT = {tim:'❤️', like:'👍'};
+/* bản 305 (anh chốt 19/12/2026, mẫu B): tim đỏ, like vàng vẽ riêng (hình trong style.css .cx-h) – mọi máy hiện giống nhau, 2 nút tròn ở góc dưới tin */
+const CX_CT = {tim:'<i class="cx-h cx-tim"></i>', like:'<i class="cx-h cx-like"></i>'};
+/* vẽ lại giữa chừng (máy chủ trả lời) vẫn chạy tiếp hiệu ứng nảy, không chạy lại từ đầu */
+const nayCxCT = k => UI.cxNay&&UI.cxNay.k===k&&Date.now()-UI.cxNay.at<350;
+const nutCxCT = m => `<div class="cx-noi">${[['tim','Thả tim'],['like','Thích']].map(([k,t])=>`<button class="${cxCua(m)===k?'on':''} ${nayCxCT(m.id+k)?'nay':''}" style="--tre:${nayCxCT(m.id+k)?UI.cxNay.at-Date.now():0}ms" title="${t}" aria-label="${t}" aria-pressed="${cxCua(m)===k}" onclick="event.stopPropagation();thaCxCT('${m.id}','${k}')">${CX_CT[k]}</button>`).join('')}</div>`;
 const cxCua = (m,u=S.me) => (m.cx||{})[u]||'';
 function thaCxCT(id,loai){ const m=S.msgs.find(x=>x.id===id); if(!m||!thayKenh(m.ch)) return; m.cx=Object.assign({},m.cx||{});
-  if(m.cx[S.me]===loai) delete m.cx[S.me]; else m.cx[S.me]=loai; if(!Object.keys(m.cx).length) delete m.cx; luu(); ve(); }
+  if(m.cx[S.me]===loai) delete m.cx[S.me]; else { m.cx[S.me]=loai; UI.cxNay={k:id+loai,at:Date.now()}; } if(!Object.keys(m.cx).length) delete m.cx; luu(); ve(); }
 function dongCxCT(m){ const ds=Object.entries(m.cx||{}); if(!ds.length) return '';
   return `<div class="tin-cx" onclick="moCxCT('${m.id}')" title="Xem ai đã thả">${Object.entries(CX_CT).map(([k,ic])=>{ const n=ds.filter(x=>x[1]===k).length; return n?`<span>${ic} ${n}</span>`:''; }).join('')}</div>`; }
 if(typeof document!=='undefined'&&document.addEventListener) document.addEventListener('click',e=>{ if(!e.target.closest('.nk-them')) document.querySelectorAll('.chat-dau .phai.mo-them').forEach(x=>x.classList.remove('mo-them')); });
@@ -199,12 +203,12 @@ function tinHtml(m, truoc){ if(m.thuHoiKho&&m.thuHoiKho.some(id=>!DA_DON_TH.has(
   const goc=m.reply?S.msgs.find(x=>x.id===m.reply):null;
   return `<div class="tin ${laToi?'cua-toi':''} ${lienTiep?'lien':''} ${UI.chatNhay===m.id?'nhay':''} ${UI.tinMo===m.id?'mo':''}" id="tin-${m.id}">${laToi?'':(lienTiep?'<span class="cho-anh"></span>':anh(u,34))}<div class="tin-than">
     ${lienTiep||laToi?'':`<div class="tin-dau"><b>${esc(u.name)}</b> <span class="an-dt">· ${esc(u.title)}</span></div>`}
-    <div class="bong" onclick="chamTin('${m.id}',event)">${goc?`<div class="trich" onclick="nhayTin('${goc.id}')"><b>${esc(tenNg(goc.u))}</b><div>${esc(goc.t.slice(0,90))}${goc.t.length>90?'…':''}</div></div>`:''}
+    <div class="bong-ngoai ${Object.keys(m.cx||{}).length?'co-cx':''}"><div class="bong" onclick="chamTin('${m.id}',event)">${goc?`<div class="trich" onclick="nhayTin('${goc.id}')"><b>${esc(tenNg(goc.u))}</b><div>${esc(goc.t.slice(0,90))}${goc.t.length>90?'…':''}</div></div>`:''}
       ${m.t?`<div class="tin-noi">${noiDungTin(m)}</div>`:''}${(m.files||[]).map(f=>tepHtml(f)).join('')}
-      <div class="tin-gio">${gioVN(m.at)}${m.pin?' · 📍':''}${laToi?` · ${choMayChuCT(m)?'<b>⏳ Đang gửi…</b>':m.seen.length?`<a class="da-xem" onclick="event.stopPropagation();moDaXemCT('${m.id}')" title="Xem ai đã đọc">Đã xem ${m.seen.length}</a>`:'Đã gửi'}`:''}</div></div>
-    ${m.hen?theHenCT(m):''}${dongCxCT(m)}
+      <div class="tin-gio">${gioVN(m.at)}${m.pin?' · 📍':''}${laToi?` · ${choMayChuCT(m)?'<b>⏳ Đang gửi…</b>':m.seen.length?`<a class="da-xem" onclick="event.stopPropagation();moDaXemCT('${m.id}')" title="Xem ai đã đọc">Đã xem ${m.seen.length}</a>`:'Đã gửi'}`:''}</div></div>${dongCxCT(m)}${nutCxCT(m)}</div>
+    ${m.hen?theHenCT(m):''}
     ${m.chidao?theChiDao(m):''}
-    <div class="tin-nut"><a class="cx-nut ${cxCua(m)==='tim'?'on':''}" onclick="thaCxCT('${m.id}','tim')" title="Thả tim">❤️</a><a class="cx-nut ${cxCua(m)==='like'?'on':''}" onclick="thaCxCT('${m.id}','like')" title="Thích">👍</a><a onclick="UI.chatTraLoi='${m.id}';ve();setTimeout(()=>$('#chat-o').focus(),30)">↪ Trả lời</a><a onclick="ghimTin('${m.id}')">${m.pin?'Bỏ ghim':'📍 Ghim'}</a>${m.chidao||!duocChiDao()?'':`<a onclick="moChiDao('${m.id}')">📌 Chỉ đạo</a>`}${thuHoiDuocTin(m)?`<a class="cd-bo" onclick="thuHoiTin('${m.id}')">↩ Thu hồi</a>`:''}</div>
+    <div class="tin-nut"><a onclick="UI.chatTraLoi='${m.id}';ve();setTimeout(()=>$('#chat-o').focus(),30)">↪ Trả lời</a><a onclick="ghimTin('${m.id}')">${m.pin?'Bỏ ghim':'📍 Ghim'}</a>${m.chidao||!duocChiDao()?'':`<a onclick="moChiDao('${m.id}')">📌 Chỉ đạo</a>`}${thuHoiDuocTin(m)?`<a class="cd-bo" onclick="thuHoiTin('${m.id}')">↩ Thu hồi</a>`:''}</div>
   </div></div>`; }
 /* điện thoại / iPad: nút Trả lời · Ghim · Chỉ đạo ẩn, chạm vào tin mới hiện (bản 101) */
 function chamTin(id,e){ if(e&&e.target.closest('a,button,img,video,audio,input,textarea,.trich,.tep')) return;
