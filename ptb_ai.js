@@ -84,11 +84,21 @@ function veQTAI(){ const e=$('#the-ai'); if(e) e.innerHTML=ruotAIPTB(); }
 const usdAI = n => (+n||0).toLocaleString('vi-VN',{minimumFractionDigits:2,maximumFractionDigits:(+n||0)<0.1?4:2});
 const LENH_AIPTB = {ngay:'Việc trong ngày',viec:'Việc',lich:'Lịch',cho_xu_ly:'Chờ xử lý',van_ban:'Văn bản',to_trinh:'Tờ trình',tin_chat:'Tin chat',tim:'Tìm hồ sơ',huong_dan:'Hướng dẫn',phap_luat:'Quy định (không tra)',chua_ro:'Chưa rõ ý',co_nguon:'Tra quy định',khong_nguon:'Tra quy định – không có căn cứ',
   ngoai_pham_vi:'Từ chối: ngoài phạm vi',thong_tin_mat:'Chặn: hỏi thông tin mật',khong_phu_hop:'Chặn: không phù hợp',thao_tac:'Từ chối: nhờ làm thay',lach_luat:'Chặn: lách quy định'};
+/* bản 303 (anh chốt 19/12/2026): 3 mức Tắt / Chỉ tôi / Mọi người. "Chỉ tôi" = tắt riêng mọi tài khoản khác; máy chủ kiểm danh sách này */
+const idToiAI = () => ((typeof nguoiDN==='function'&&nguoiDN())||toi()).id;
+const khacToiAI = () => S.users.filter(u=>u.id!==idToiAI()).map(u=>u.id);
+function cheDoAI(c){ if(!c.bat) return 'tat'; const t=new Set(c.tat), kh=S.users.filter(u=>u.id!==idToiAI()&&u.trangThai!=='khoa'); return kh.length&&!t.has(idToiAI())&&kh.every(u=>t.has(u.id))?'toi':'het'; }
+function datCheDoAI(k){ const c=QT_AI.d.cfg; if(cheDoAI(c)===k) return;
+  if(k==='tat') return luuQTAI({bat:false});
+  if(k==='toi') return luuQTAI({bat:true, tat:khacToiAI()});
+  const n=S.users.filter(u=>u.trangThai!=='khoa').length, cu=cheDoAI({...c,bat:true})==='toi'; if(!hoi(`Bật AI cho mọi người (${n} tài khoản)? Trần chi ${c.tranThang} USD mỗi tháng.`,()=>datCheDoAI('het'))) return;
+  luuQTAI(cu?{bat:true, tat:[]}:{bat:true}); }
 function ruotAIPTB(){ const d=QT_AI.d; if(!d) return `<h2>🤖 AI cho trợ lý PTB</h2><div>${QT_AI.loi?esc(QT_AI.loi)+' <button class="nut nho" onclick="napQTAI()">Thử lại</button>':'Đang tải…'}</div>`;
-  const c=d.cfg, pt=c.tranThang>0?Math.min(100,Math.round(d.tien/c.tranThang*100)):100, so=(id,ten,v,sau,max)=>`<label class="ai-so"><b>${ten}</b><span><input type="number" id="ai-${id}" min="0" max="${max}" value="${v}"> ${sau}</span></label>`;
+  const c=d.cfg, cd=cheDoAI(c), pt=c.tranThang>0?Math.min(100,Math.round(d.tien/c.tranThang*100)):100, so=(id,ten,v,sau,max)=>`<label class="ai-so"><b>${ten}</b><span><input type="number" id="ai-${id}" min="0" max="${max}" value="${v}"> ${sau}</span></label>`;
   const dl=new Map(d.nguoi.map(x=>[x.uid,x])), q=bdPTB(QT_AI.tim||''), ds=S.users.filter(u=>u.trangThai!=='khoa'&&(!q||bdPTB(u.name+' '+(u.tk||'')).includes(q))).sort((a,b)=>((dl.get(b.id)||{}).thang||0)-((dl.get(a.id)||{}).thang||0)||a.name.localeCompare(b.name,'vi'));
   return `<div class="dau-the"><h2>🤖 AI cho trợ lý PTB</h2><div class="phai"><button class="nut" onclick="napQTAI()">↻ Tải lại</button></div></div>
-  <label class="hang" style="flex-wrap:nowrap;align-items:flex-start;gap:8px"><input type="checkbox" ${c.bat?'checked':''} onchange="luuQTAI({bat:this.checked})" style="margin-top:4px"><span><b>Bật AI cho mọi tài khoản</b> – ${!c.bat?'đang <b>TẮT</b>, PTB trả lời như cũ':d.coKhoa?'đang <b>BẬT</b>':'đã bật nhưng <b>chưa có khoá API trên máy chủ</b>, PTB vẫn trả lời như cũ'}</span></label>
+  <div><b>Ai được dùng AI:</b> ${{tat:'đang <b>TẮT</b>, PTB trả lời như cũ',toi:'<b>chỉ mình anh/chị</b>',het:'<b>mọi người</b>'+(c.tat.length?`, trừ ${c.tat.length} người bị tắt riêng`:'')}[cd]}${c.bat&&!d.coKhoa?' – nhưng <b>chưa có khoá API trên máy chủ</b>, PTB vẫn trả lời như cũ':''}</div>
+  <div class="hang" style="gap:8px;margin-top:6px;flex-wrap:wrap">${[['tat','⏸ Tắt'],['toi','👤 Chỉ bật cho tôi'],['het','👥 Bật cho mọi người']].map(([k,t])=>`<button class="nut ${cd===k?'chinh':''}" aria-pressed="${cd===k}" onclick="datCheDoAI('${k}')">${t}</button>`).join('')}</div>
   <label class="hang" style="flex-wrap:nowrap;align-items:flex-start;gap:8px;margin-top:6px"><input type="checkbox" ${c.traLuat?'checked':''} onchange="luuQTAI({traLuat:this.checked})" style="margin-top:4px"><span><b>Cho tra cứu thông tư, chính sách, thuế</b> – chỉ tìm trên các trang Nhà nước ghi bên dưới</span></label>
   <div style="margin-top:10px"><b>Chi phí tháng này: ${usdAI(d.tien)} / ${usdAI(c.tranThang)} USD</b> (${pt}%)<div class="ai-thanh"><i class="${pt>=c.canh?'do':''}" style="width:${pt}%"></i></div></div>
   ${d.loiCuoi?`<div style="color:#c62828;margin-top:6px"><b>Lỗi gần nhất:</b> ${esc(d.loiCuoi)}</div>`:''}

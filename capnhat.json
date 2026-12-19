@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 303,
+   "ngay": "19/12/2026",
+   "tom": "Quản trị chọn nhanh ai được dùng AI của PTB: Tắt, Chỉ tôi hoặc Mọi người.",
+   "muc": [
+    {
+     "l": "Chọn ai được dùng AI",
+     "k": "moi",
+     "t": "Thẻ AI cho trợ lý PTB có 3 nút: Tắt, Chỉ bật cho tôi, Bật cho mọi người (có hỏi lại). Quản trị thử trước một mình rồi mới mở cho mọi người. Vẫn bật / tắt được từng người.",
+     "anh": {
+      "qt": "Bật thử AI một mình trước"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Quản trị hệ thống → Hệ thống → AI cho trợ lý PTB: bấm Chỉ bật cho tôi, tài khoản khác hỏi PTB vẫn như cũ."
+    }
+   ]
+  },
+  {
    "ban": 302,
    "ngay": "19/12/2026",
    "tom": "Trợ lý PTB có AI: hiểu câu hỏi tự nhiên, tra cứu thông tư – chính sách – thuế, chặn câu hỏi ngoài công việc.",
