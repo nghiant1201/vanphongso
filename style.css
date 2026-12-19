@@ -1223,13 +1223,14 @@ a.so-tv{color:inherit;text-decoration:underline dotted;text-underline-offset:3px
 .tl-nut{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:25;display:inline-flex;align-items:center;gap:6px;background:var(--chinh);color:#fff;border:0;border-radius:26px;padding:12px 18px;font:inherit;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
 .tl-nut.an{display:none}
 .tl-hop{position:fixed;right:18px;bottom:18px;z-index:45;width:min(420px,calc(calc(100vw / var(--cz,1)) - 36px));height:min(640px,calc(calc(100vh / var(--cz,1)) - 100px));background:#fff;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.3);display:flex;flex-direction:column;overflow:hidden;color:#111}
-.tl-dau{display:flex;align-items:flex-start;gap:6px;padding:12px;border-bottom:1px solid var(--vien)}
-.tl-phu{font-size:13px}
+.tl-dau{display:flex;align-items:center;gap:6px;padding:12px;border-bottom:1px solid var(--vien)}
+.tl-phu{font-size:13px}.tl-phu:empty{display:none}
 .tl-ds{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px;background:#f4f6f8}
 .tl-tin{max-width:88%;background:#fff;border:1px solid var(--vien);border-radius:12px;padding:8px 11px;line-height:1.45;overflow-wrap:anywhere;align-self:flex-start}
 .tl-tin.toi{align-self:flex-end;background:var(--chinh);color:#fff;border-color:var(--chinh)}
 .tl-lk{color:var(--chinh);font-weight:700;text-decoration:underline;cursor:pointer}
-.tl-chao{background:#fff;border:1px solid var(--vien);border-radius:12px;padding:10px 12px;line-height:1.45}
+.tl-chao{padding:2px 2px 0;line-height:1.45}   /* bản 306: 1 câu chào, không khung, không robot thứ hai */
+.tl-mat{padding:7px 12px 0;border-top:1px solid var(--vien);font-size:13px;line-height:1.35}.tl-mat:empty{display:none}.tl-mat:not(:empty)+.tl-duoi{border-top:0;padding-top:6px}
 .tl-goiy{display:flex;flex-wrap:wrap;gap:6px}.tl-goiy .nut{white-space:normal;text-align:left}
 .tl-duoi{display:flex;gap:6px;padding:10px;border-top:1px solid var(--vien);padding-bottom:calc(10px + env(safe-area-inset-bottom))}
 .tl-duoi textarea{flex:1;min-width:0;resize:none;font:inherit;padding:9px 10px;border:1px solid var(--vien);border-radius:10px;max-height:120px}
@@ -1589,8 +1590,8 @@ select.lvb-them{color:#000}
 .ptb-anh{width:30px;height:30px;flex:0 0 auto;display:block}
 .tl-nut{padding:7px 16px 7px 8px}.tl-nut .ptb-anh{width:34px;height:34px;background:#fff;border-radius:50%;padding:2px}
 .tl-dau .ptb-anh.to{width:40px;height:40px}
-.tl-chao .ptb-anh.lon{width:64px;height:64px;float:left;margin:0 10px 4px 0}
-.tl-chao::after{content:'';display:block;clear:both}
+
+
 .tl-hang{display:flex;gap:6px;align-items:flex-start;max-width:94%}.tl-hang .tl-tin{max-width:none;flex:1;min-width:0}
 .tl-hang .ptb-anh{width:28px;height:28px;margin-top:2px}
 @media (max-width:767px){ .tl-nut{padding:6px}.tl-nut .ptb-anh{width:40px;height:40px} }

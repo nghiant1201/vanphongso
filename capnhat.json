@@ -117,6 +117,21 @@
  },
  "ban": [
   {
+   "ban": 306,
+   "ngay": "19/12/2026",
+   "tom": "Khung trợ lý PTB gọn hơn: chỉ còn một phần giới thiệu.",
+   "muc": [
+    {
+     "l": "Khung Hỏi PTB gọn lại",
+     "k": "sua",
+     "t": "Đầu khung chỉ còn tên PTB, bỏ số câu kiểu 50/50; còn 5 câu trở xuống mới báo số câu còn lại. Lời chào một câu, bỏ hình robot thứ hai. Dòng nhắc không nhập thông tin mật chuyển xuống ngay trên ô nhập câu hỏi. Các nút gợi ý giữ nguyên.",
+     "anh": {},
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Mở Hỏi PTB trên máy tính, iPad, điện thoại khi AI bật và khi AI tắt."
+    }
+   ]
+  },
+  {
    "ban": 305,
    "ngay": "19/12/2026",
    "tom": "Nút tim và like mới, đẹp hơn và giống nhau trên mọi máy.",

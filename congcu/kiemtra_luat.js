@@ -98,6 +98,9 @@ const LUAT = [
   { ban: 303, noi: 'AI của PTB có 3 mức Tắt / Chỉ bật cho tôi / Mọi người; bật cho mọi người phải hỏi lại', tep: 'ptb_ai.js', ham: 'datCheDoAI', phai: [/khacToiAI\(\)/, /hoi\(`Bật AI cho mọi người/] },
   { ban: 304, noi: 'Dải luồng tờ trình: bước tự thêm hiện đúng việc đã chọn (Ký nháy, Góp ý…), không hiện mã nội bộ', tep: 'totrinh.js', phai: [/const nhanNganTTr = b =>.*b\.vai==='th'\?\(KIEU_VB\[b\.kieu\]/, /vai:nhanNganTTr\(b\)/], cam: [/VAI_NGAN_TTR\[b\.vai\]\|\|b\.vai/] },
   { ban: 305, noi: 'Tim đỏ, like vàng vẽ riêng (mẫu B), nút tròn ở góc dưới tin', tep: 'chat.js', phai: [/class="cx-h cx-tim"/, /class="cx-h cx-like"/, /\$\{nutCxCT\(m\)\}/], cam: [/CX_CT = \{tim:'❤️'/] },
+  { ban: 305, noi: 'Tra luật của PTB không khai user_location (API Claude không nhận VN, báo lỗi 400)', tep: '../TrienKhai_Server/maychu/ai_ptb.js', phai: [/allowed_domains: nguon/], cam: [/user_location: \{/] },
+  { ban: 306, noi: 'Khung PTB chỉ 1 phần giới thiệu; nhắc không nhập thông tin mật luôn hiện trên ô nhập khi AI bật', tep: 'trolyai.js', phai: [/id="tl-mat">\$\{nhacMatPTB\(\)\}/, /anh\/chị cần tra gì\?/], cam: [/ptb-anh lon/] },
+  { ban: 306, noi: 'Không hiện số câu AI kiểu 50/50; còn 5 câu trở xuống mới báo bằng chữ', tep: 'ptb_ai.js', phai: [/AI_PTB\.con>5 \? ''/, /Hôm nay còn hỏi AI được/], cam: [/<\/b>\/\$\{AI_PTB\.moiNguoi\}/] },
 ];
 
 let loi = 0;
