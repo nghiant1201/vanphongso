@@ -117,6 +117,33 @@
  },
  "ban": [
   {
+   "ban": 308,
+   "ngay": "19/12/2026",
+   "tom": "PTB tra được thuế quan Mỹ từ trang chính thức, trả lời tiếng Việt kèm câu gốc.",
+   "muc": [
+    {
+     "l": "PTB tra thuế quan nước ngoài",
+     "k": "moi",
+     "t": "Hỏi PTB về thuế Mỹ với gỗ, đá (thuế đối ứng, Mục 232, 301, 201…): PTB tìm trên ustr.gov, federalregister.gov, cbp.gov, usitc.gov, trungtamwto.vn, trả lời tiếng Việt, kèm câu gốc, đường dẫn, ngày của nguồn. Mức thuế chưa thấy trong câu gốc thì nhắc đối chiếu ở trang gốc. Quản trị bật / tắt và sửa danh sách trang ở thẻ AI cho trợ lý PTB.",
+     "anh": {
+      "chung": "Chỉ người được bật AI mới dùng; tính chung số câu tra quy định"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Hỏi: Mỹ đang áp thuế bao nhiêu cho ghế bọc nệm? ⇒ có Nguồn và Câu gốc."
+    },
+    {
+     "l": "PTB tra quy định theo ngành của Tổng công ty",
+     "k": "sua",
+     "t": "Khi tra quy định, PTB ưu tiên các ngành đá, gỗ, viên nén, bất động sản, ô tô Toyota. Câu trả lời dài không còn bị cắt giữa chừng.",
+     "anh": {
+      "chung": "Chỉ người được bật AI mới dùng"
+     },
+     "dl": "Không đổi dữ liệu.",
+     "kt": "Hỏi: mức thu lệ phí trước bạ đối với ô tô con theo nghị định mới nhất."
+    }
+   ]
+  },
+  {
    "ban": 307,
    "ngay": "19/12/2026",
    "tom": "Trợ lý PTB chào đúng tên và xoá hội thoại khi đăng xuất hoặc đổi tài khoản.",

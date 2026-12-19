@@ -70,14 +70,15 @@ async function hoiAIPTB(q){ const tra={role:'assistant',content:'Đang tìm…'}
     else if(r.kq==='tat'){ AI_PTB.bat=false; tra.content=cap1(''); }
     else if(r.kq==='het'||r.kq==='loi') tra.content=cap1(r.chu||'');
     else if(r.kq==='lenh') tra.content=chayLenhPTB(r.lenh,q);
-    else if(r.kq==='luat'){ tra.content=`🔎 **Tra cứu quy định** · chỉ tìm trên trang của Nhà nước\n\n${r.chu}`; tra.nguon=r.nguon||[]; tra.chuaDoi=r.chuaDoi||[]; }
+    else if(r.kq==='luat'){ tra.content=`${r.ngoai?'🌐 **Tra cứu thuế quan nước ngoài** · trang chính thức, dịch sang tiếng Việt':'🔎 **Tra cứu quy định** · chỉ tìm trên trang của Nhà nước'}\n\n${r.chu}`; tra.nguon=r.nguon||[]; tra.chuaDoi=r.chuaDoi||[]; tra.ngoai=!!r.ngoai; tra.mucChuaDoi=r.mucChuaDoi||[]; }
     else tra.content='🚫 '+(r.chu||'PTB không trả lời câu này.'); }
   catch(e){ tra.content='PTB gặp lỗi khi tra cứu – anh/chị thử lại hoặc báo Phòng CNTT.'; if(typeof console!=='undefined') console.error('PTB AI',e); }
   TL_AI.dang=false; TL_AI.ab=null; if(TL_AI.ds.length>40) TL_AI.ds.splice(0,TL_AI.ds.length-40); dauAIPTB(); veDsTL(); }
 /* nguồn tra cứu: luôn hiện, mở trang gốc ở tab mới */
-function nguonTL(x){ if(!x.nguon||!x.nguon.length) return ''; return `<div class="tl-nguon"><b>Nguồn:</b>${x.nguon.map(n=>`<div>• <a href="${esc(linkAnToan(n.url))}" target="_blank" rel="noopener noreferrer">${esc(n.ten)}</a></div>`).join('')}
+function nguonTL(x){ if(!x.nguon||!x.nguon.length) return ''; return `<div class="tl-nguon"><b>Nguồn:</b>${x.nguon.map(n=>`<div>• <a href="${esc(linkAnToan(n.url))}" target="_blank" rel="noopener noreferrer">${esc(n.ten)}</a>${n.ngay?` (${esc(n.ngay)})`:''}${x.ngoai&&(n.trich||[]).length?`<div class="tl-goc"><b>Câu gốc:</b> “${esc(n.trich[0])}”</div>`:''}</div>`).join('')}
   ${x.chuaDoi&&x.chuaDoi.length?`<div class="tl-canh">⚠️ Số hiệu <b>${esc(x.chuaDoi.join(', '))}</b> không thấy trong đoạn trích của nguồn – mở trang gốc để kiểm tra.</div>`:''}
-  <div><b>AI tóm tắt, có thể sai.</b> Mở văn bản gốc kiểm tra trước khi áp dụng.</div></div>`; }
+  ${x.mucChuaDoi&&x.mucChuaDoi.length?`<div><b>Cần đối chiếu ở trang gốc:</b> mức <b>${esc(x.mucChuaDoi.join(' · '))}</b> (câu gốc trích ở trên quá ngắn, chưa thấy các số này).</div>`:''}
+  <div><b>AI tóm tắt, có thể sai.</b> Mở văn bản gốc kiểm tra trước khi áp dụng.${x.ngoai?' Mức thuế cho từng lô hàng phải tra theo <b>mã HS</b>.':''}</div></div>`; }
 
 /* ---------- Quản trị hệ thống → thẻ 🤖 AI cho trợ lý PTB ---------- */
 const QT_AI = {d:null, dang:false, loi:''};
@@ -85,7 +86,7 @@ function theAIPTB(){ if(typeof DB==='undefined'||!DB.bat||!laQTHT(toi())) return
 async function napQTAI(){ QT_AI.dang=true; try{ const r=await apiDB('/api/ai/quantri'); if(r&&r.ok){ QT_AI.d=r; QT_AI.loi=''; } else QT_AI.loi=(r&&r.loi)||'Máy chủ chưa có phần AI'; }catch(e){ QT_AI.loi='Không gọi được máy chủ'; } QT_AI.dang=false; veQTAI(); }
 function veQTAI(){ const e=$('#the-ai'); if(e) e.innerHTML=ruotAIPTB(); }
 const usdAI = n => (+n||0).toLocaleString('vi-VN',{minimumFractionDigits:2,maximumFractionDigits:(+n||0)<0.1?4:2});
-const LENH_AIPTB = {ngay:'Việc trong ngày',viec:'Việc',lich:'Lịch',cho_xu_ly:'Chờ xử lý',van_ban:'Văn bản',to_trinh:'Tờ trình',tin_chat:'Tin chat',tim:'Tìm hồ sơ',huong_dan:'Hướng dẫn',phap_luat:'Quy định (không tra)',chua_ro:'Chưa rõ ý',co_nguon:'Tra quy định',khong_nguon:'Tra quy định – không có căn cứ',
+const LENH_AIPTB = {ngay:'Việc trong ngày',viec:'Việc',lich:'Lịch',cho_xu_ly:'Chờ xử lý',van_ban:'Văn bản',to_trinh:'Tờ trình',tin_chat:'Tin chat',tim:'Tìm hồ sơ',huong_dan:'Hướng dẫn',phap_luat:'Quy định (không tra)',thue_nuoc_ngoai:'Thuế nước ngoài (không tra)',co_nguon_ngoai:'Tra thuế nước ngoài',khong_nguon_ngoai:'Tra thuế nước ngoài – không có căn cứ',chua_ro:'Chưa rõ ý',co_nguon:'Tra quy định',khong_nguon:'Tra quy định – không có căn cứ',
   ngoai_pham_vi:'Từ chối: ngoài phạm vi',thong_tin_mat:'Chặn: hỏi thông tin mật',khong_phu_hop:'Chặn: không phù hợp',thao_tac:'Từ chối: nhờ làm thay',lach_luat:'Chặn: lách quy định'};
 /* bản 303 (anh chốt 19/12/2026): 3 mức Tắt / Chỉ tôi / Mọi người. "Chỉ tôi" = tắt riêng mọi tài khoản khác; máy chủ kiểm danh sách này */
 const idToiAI = () => ((typeof nguoiDN==='function'&&nguoiDN())||toi()).id;
@@ -103,18 +104,20 @@ function ruotAIPTB(){ const d=QT_AI.d; if(!d) return `<h2>🤖 AI cho trợ lý 
   <div><b>Ai được dùng AI:</b> ${{tat:'đang <b>TẮT</b>, PTB trả lời như cũ',toi:'<b>chỉ mình anh/chị</b>',het:'<b>mọi người</b>'+(c.tat.length?`, trừ ${c.tat.length} người bị tắt riêng`:'')}[cd]}${c.bat&&!d.coKhoa?' – nhưng <b>chưa có khoá API trên máy chủ</b>, PTB vẫn trả lời như cũ':''}</div>
   <div class="hang" style="gap:8px;margin-top:6px;flex-wrap:wrap">${[['tat','⏸ Tắt'],['toi','👤 Chỉ bật cho tôi'],['het','👥 Bật cho mọi người']].map(([k,t])=>`<button class="nut ${cd===k?'chinh':''}" aria-pressed="${cd===k}" onclick="datCheDoAI('${k}')">${t}</button>`).join('')}</div>
   <label class="hang" style="flex-wrap:nowrap;align-items:flex-start;gap:8px;margin-top:6px"><input type="checkbox" ${c.traLuat?'checked':''} onchange="luuQTAI({traLuat:this.checked})" style="margin-top:4px"><span><b>Cho tra cứu thông tư, chính sách, thuế</b> – chỉ tìm trên các trang Nhà nước ghi bên dưới</span></label>
+  <label class="hang" style="flex-wrap:nowrap;align-items:flex-start;gap:8px;margin-top:6px"><input type="checkbox" ${c.traNgoai?'checked':''} onchange="luuQTAI({traNgoai:this.checked})" style="margin-top:4px"><span><b>Cho tra cứu thuế quan nước ngoài</b> (Mỹ) – trả lời tiếng Việt kèm câu gốc, tính chung số câu tra quy định</span></label>
   <div style="margin-top:10px"><b>Chi phí tháng này: ${usdAI(d.tien)} / ${usdAI(c.tranThang)} USD</b> (${pt}%)<div class="ai-thanh"><i class="${pt>=c.canh?'do':''}" style="width:${pt}%"></i></div></div>
   ${d.loiCuoi?`<div style="color:#c62828;margin-top:6px"><b>Lỗi gần nhất:</b> ${esc(d.loiCuoi)}</div>`:''}
   <div class="ai-luoi">${so('moiNguoi','Mỗi người mỗi ngày',c.moiNguoi,'câu',1000)}${so('luatMoiNguoi','Trong đó tra quy định',c.luatMoiNguoi,'câu',1000)}${so('tranThang','Trần chi mỗi tháng',c.tranThang,'USD',1000)}${so('canh','Báo quản trị khi đạt',c.canh,'% trần',100)}${so('chanToiDa','Khoá AI tới hết ngày khi có',c.chanToiDa,'câu bị chặn (0 = không khoá)',100)}</div>
   <label class="ai-o"><b>Từ cấm thêm</b> (cách nhau bằng dấu phẩy; từ tục đã chặn sẵn)<textarea id="ai-tuCam" rows="2">${esc(c.tuCam.join(', '))}</textarea></label>
-  <label class="ai-o"><b>Trang được tra quy định</b> (mỗi dòng 1 trang, chỉ nhận trang Nhà nước)<textarea id="ai-nguonLuat" rows="4">${esc(c.nguonLuat.join('\n'))}</textarea></label>
+  <label class="ai-o"><b>Trang được tra quy định</b> (mỗi dòng 1 trang hoặc cách nhau bằng dấu phẩy; chỉ nhận trang Nhà nước)<textarea id="ai-nguonLuat" rows="4">${esc(c.nguonLuat.join('\n'))}</textarea></label>
+  ${Array.isArray(c.nguonNgoai)?`<label class="ai-o"><b>Trang nước ngoài được tra thuế quan</b> (nhận trang chính phủ Mỹ đuôi .gov và trungtamwto.vn)<textarea id="ai-nguonNgoai" rows="4">${esc(c.nguonNgoai.join('\n'))}</textarea></label>`:''}
   <button class="nut chinh" onclick="luuHetQTAI()">💾 Lưu</button>
   <details ${QT_AI.moNguoi?'open':''} ontoggle="QT_AI.moNguoi=this.open"><summary><b>Từng người</b> – bật / tắt, số câu, chi phí (${c.tat.length?c.tat.length+' người đang tắt':'ai cũng dùng được'})</summary>
     <input placeholder="Tìm tên…" value="${esc(QT_AI.tim||'')}" onchange="QT_AI.tim=this.value;veQTAI()" style="margin:8px 0;width:min(320px,100%)">
     <div class="ai-ds">${ds.slice(0,100).map(u=>{ const x=dl.get(u.id)||{}; return `<label class="ai-ng"><input type="checkbox" ${c.tat.includes(u.id)?'':'checked'} onchange="tatNguoiAI('${esc(u.id)}',!this.checked)"><span><b>${esc(u.name)}</b><br>Hôm nay ${x.nay||0} · tháng ${x.thang||0} câu · ${usdAI(x.gia)} USD${x.chan?` · <b style="color:#c62828">${x.chan} câu bị chặn</b>`:''}</span></label>`; }).join('')}</div>${ds.length>100?`<div>Còn ${ds.length-100} người – gõ tên để tìm.</div>`:''}</details>
   <details ${QT_AI.moGan?'open':''} ontoggle="QT_AI.moGan=this.open"><summary><b>50 câu hỏi gần nhất</b></summary><div class="ai-ds">${d.gan.length?d.gan.map(x=>`<div class="ai-ng"><span><b>${esc((U(x.uid)||{}).name||x.uid)}</b> · ${esc(new Date(x.at).toLocaleString('vi-VN',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}))} · ${esc(LENH_AIPTB[x.lenh]||x.lenh||'')}${x.loi?` · <b style="color:#c62828">${esc(x.loi)}</b>`:''}<br>${esc(x.cau||'(đã xoá nội dung)')}</span></div>`).join(''):'Chưa có câu nào.'}</div><div>Nội dung câu hỏi giữ 90 ngày; số cá nhân đã che.</div></details>`; }
 async function luuQTAI(d){ if(!laQTHT(toi())){ toast('Chỉ Quản trị hệ thống chỉnh được'); return; } let r; try{ r=await apiDB('/api/ai/quantri',{json:d}); }catch(e){ r={ok:false,loi:'Không gọi được máy chủ'}; }
-  if(r&&r.ok){ ghiNK('AI trợ lý PTB: đổi '+Object.keys(d).map(k=>({bat:d.bat?'bật AI':'tắt AI',traLuat:d.traLuat?'bật tra quy định':'tắt tra quy định',tat:'danh sách người được dùng'})[k]||'hạn mức, nguồn, từ cấm').filter((x,i,a)=>a.indexOf(x)===i).join(', ')); luu(); toast('Đã lưu'); await napQTAI(); napAIPTB(); } else { toast((r&&r.loi)||'Chưa lưu được'); veQTAI(); } }
+  if(r&&r.ok){ ghiNK('AI trợ lý PTB: đổi '+Object.keys(d).map(k=>({bat:d.bat?'bật AI':'tắt AI',traLuat:d.traLuat?'bật tra quy định':'tắt tra quy định',traNgoai:d.traNgoai?'bật tra thuế nước ngoài':'tắt tra thuế nước ngoài',tat:'danh sách người được dùng'})[k]||'hạn mức, nguồn, từ cấm').filter((x,i,a)=>a.indexOf(x)===i).join(', ')); luu(); toast('Đã lưu'); await napQTAI(); napAIPTB(); } else { toast((r&&r.loi)||'Chưa lưu được'); veQTAI(); } }
 function luuHetQTAI(){ const d={}; for(const k of ['moiNguoi','luatMoiNguoi','tranThang','canh','chanToiDa']){ const v=$('#ai-'+k).value; if(v===''||!(+v>=0)){ toast('Nhập đủ các ô số'); return; } d[k]=+v; }
-  d.tuCam=$('#ai-tuCam').value.split(/[,\n]/); d.nguonLuat=$('#ai-nguonLuat').value.split(/[\s,]+/); luuQTAI(d); }
+  d.tuCam=$('#ai-tuCam').value.split(/[,\n]/); d.nguonLuat=$('#ai-nguonLuat').value.split(/[\s,]+/); const ng=$('#ai-nguonNgoai'); if(ng) d.nguonNgoai=ng.value.split(/[\s,]+/); luuQTAI(d); }
 function tatNguoiAI(id,tat){ const s=new Set(QT_AI.d.cfg.tat); if(tat) s.add(id); else s.delete(id); luuQTAI({tat:[...s]}); }

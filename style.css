@@ -1775,6 +1775,7 @@ a.da-xem{color:inherit;text-decoration:underline dotted;cursor:pointer}
 /* bản 302: PTB có AI – nguồn tra cứu + thẻ quản trị AI */
 .tl-nguon{margin-top:8px;padding-top:8px;border-top:1px solid #c9d3d9;display:grid;gap:5px;overflow-wrap:anywhere}
 .tl-canh{color:#c62828}
+.tl-goc{margin:2px 0 4px 12px;color:#000;font-style:italic}
 .ai-thanh{height:10px;border-radius:5px;background:#dfe7eb;overflow:hidden;margin-top:4px}.ai-thanh i{display:block;height:100%;background:#0b6e99}.ai-thanh i.do{background:#c62828}
 .ai-luoi{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:12px 0}
 .ai-so span{display:flex;align-items:center;gap:6px;margin-top:3px}.ai-so input{width:90px;flex:none}

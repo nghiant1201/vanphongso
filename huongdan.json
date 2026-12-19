@@ -42,9 +42,10 @@
    "id": "moi-1512",
    "tab": "moi",
    "ic": "🆕",
-   "tieu": "Cập nhật ngày 15 – 19/12/2026 (bản 238 – 307)",
+   "tieu": "Cập nhật ngày 15 – 19/12/2026 (bản 238 – 308)",
    "tom": "Tóm tắt thay đổi trong ngày; chi tiết xem bài tương ứng.",
    "buoc": [
+    "**PTB tra được thuế quan Mỹ (bản 308):** hỏi bằng tiếng Việt, vd **Mỹ đang áp thuế bao nhiêu cho ghế bọc nệm**. PTB tìm trên trang chính thức, trả lời tiếng Việt kèm **câu gốc** và đường dẫn. Mức thuế cho từng lô hàng vẫn phải tra theo **mã HS**.",
     "**PTB theo đúng người đăng nhập (bản 307):** đăng xuất hoặc đổi tài khoản thì PTB tự đóng và **xoá hội thoại**; người sau dùng chung máy không thấy câu hỏi của người trước.",
     "**Khung Hỏi PTB gọn hơn (bản 306):** chỉ còn một phần giới thiệu ở đầu khung. Còn **5 câu AI** trở xuống trong ngày thì PTB mới báo. Dòng nhắc **không nhập thông tin mật** nằm ngay trên ô nhập câu hỏi.",
     "**Nút tim và like mới trong Chat (bản 305):** trên máy tính rê chuột vào tin, trên điện thoại và iPad chạm vào tin, rồi bấm nút tròn **tim** hoặc **like** ở góc dưới tin. Bấm lại để bỏ. Bấm vào số lượt để xem ai đã thả.",
@@ -621,7 +622,8 @@
     "PTB trả lời kèm **liên kết xanh**: bấm vào là mở đúng hồ sơ để ký, duyệt.",
     "**↺ Mới** để hỏi lại từ đầu, **✕** để đóng. Đăng xuất thì hội thoại tự xoá.",
     "Khi quản trị **bật AI**, hỏi được bằng câu tự nhiên, vd: **anh em tôi có ai trễ việc không**, **tuần sau họp gì**. Dòng **Đang tìm** cho biết PTB hiểu câu hỏi thế nào; hiểu sai thì hỏi lại rõ hơn.",
-    "Hỏi về **thông tư, chính sách, thuế**: PTB chỉ tìm trên trang của Nhà nước và ghi **Nguồn**. Bấm nguồn kiểm tra văn bản gốc trước khi áp dụng."
+    "Hỏi về **thông tư, chính sách, thuế**: PTB chỉ tìm trên trang của Nhà nước và ghi **Nguồn**. Bấm nguồn kiểm tra văn bản gốc trước khi áp dụng.",
+    "Hỏi về **thuế quan Mỹ** với hàng xuất khẩu (thuế đối ứng, Mục 232, 301, 201…): PTB tìm trên trang chính thức của Mỹ và Trung tâm WTO, trả lời tiếng Việt kèm **câu gốc**. Thấy dòng **Cần đối chiếu ở trang gốc** thì mở trang gốc kiểm tra các mức đó."
    ],
    "luu": [
     "PTB **chỉ đọc** dữ liệu anh/chị được quyền xem, **không gửi ra ngoài** và **không ký, duyệt, giao thay** – thao tác vẫn do người dùng bấm.",

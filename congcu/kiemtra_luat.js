@@ -104,6 +104,10 @@ const LUAT = [
   { ban: 307, noi: 'Rời tài khoản (đăng xuất, hết phiên) ⇒ đóng PTB và xoá hội thoại', tep: 'dangnhap.js', ham: 'khungDN', phai: [/anPTB\(\)/] },
   { ban: 307, noi: 'PTB theo đúng người đăng nhập: mỗi lần vẽ trang kiểm lại, chưa đăng nhập thì không có nút', tep: 'app.js', ham: 'veGocApp', phai: [/dongBoPTB\(\)/] },
   { ban: 307, noi: 'Đổi người dùng ⇒ xoá hội thoại PTB', tep: 'trolyai.js', ham: 'dongBoPTB', phai: [/!sanSangPTB\(\)/, /xoaHoiThoaiTL\(S\.me\)/] },
+  { ban: 308, noi: 'PTB tra thuế quan nước ngoài: chỉ nhận trang .gov và trungtamwto.vn, danh sách chỉnh ở quản trị', tep: '../TrienKhai_Server/maychu/ai_ptb.js', phai: [/const NGOAI_OK = /, /!NGOAI_OK\.test\(x\)/, /'traNgoai'\]/, /Trả lời bằng tiếng Việt/] },
+  { ban: 308, noi: 'Trả lời thuế nước ngoài luôn kèm câu gốc và nhắc đối chiếu mức thuế chưa thấy trong câu gốc', tep: 'ptb_ai.js', ham: 'nguonTL', phai: [/Câu gốc:/, /mucChuaDoi/] },
+  { ban: 308, noi: 'PTB không đọc mức thuế từ biểu thuế hts.usitc.gov (từng nhầm cột) và không nêu thuế cơ bản theo mã HS', tep: '../TrienKhai_Server/maychu/ai_ptb.js', phai: [/x !== 'hts\.usitc\.gov'/, /KHÔNG nêu thuế suất cơ bản/, /HOI_HS\.test\(cau\)/] },
+  { ban: 308, noi: 'PTB tra quy định ưu tiên các ngành của Tổng công ty: đá, gỗ, viên nén, bất động sản, Toyota', tep: '../TrienKhai_Server/maychu/ai_ptb.js', phai: [/const NGANH = '[^']*đá[^']*gỗ[^']*viên nén[^']*bất động sản[^']*Toyota/, /Các ngành của Công ty: \$\{NGANH\}/] },
 ];
 
 let loi = 0;

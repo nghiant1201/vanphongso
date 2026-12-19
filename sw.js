@@ -1,5 +1,5 @@
 /* Lưu sẵn giao diện để mở nhanh, mở được khi mạng chập chờn. */
-const BAN = 'vps-banmau-307';
+const BAN = 'vps-banmau-308';
 const TEP = ['./','index.html','style.css','data.js','app.js','kpi.js','chat.js','congvan.js','thongbao.js','kyso.js','kho.js','taikhoan.js','hieuluc.js','bangtin.js','lich.js','thuky.js','nghi.js','dexuat.js','maudenghi.js','taitep.js','thanhtoan.js','totrinh.js','luongvb.js','capnhat.js','capnhat.json','dangnhap.js','trolyai.js','ptb.js','ptb_ai.js','ptb.svg','anhdaidien.js','huongdan.js','huongdan.json','thungrac.js','dongbo.js','manifest.json','icon-192.png','icon-512.png','icon-180.png','icon-maskable-512.png','logo-phutai.png','logo-phutai-toi.png','xem.html'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(BAN).then(c => c.addAll(TEP))); self.skipWaiting(); });
 /* bản 271 (anh 16/12/2026 số trên biểu tượng "lúc mất lúc hiện"): cửa sổ app cũ đang chạy NGẦM (ẩn) không tự lên bản ⇒ bản mới vừa nhận thì
