@@ -42,9 +42,10 @@
    "id": "moi-1512",
    "tab": "moi",
    "ic": "🆕",
-   "tieu": "Cập nhật ngày 15 – 19/12/2026 (bản 238 – 303)",
+   "tieu": "Cập nhật ngày 15 – 19/12/2026 (bản 238 – 304)",
    "tom": "Tóm tắt thay đổi trong ngày; chi tiết xem bài tương ứng.",
    "buoc": [
+    "**Luồng duyệt tờ trình ghi đúng việc từng bước (bản 304):** bước quản trị tự thêm nay hiện **Góp ý**, **Ký nháy**, **Ký**, **Thẩm định** hoặc **Duyệt** dưới tên người, thay cho chữ “th”.",
     "**Chọn ai được dùng AI của PTB (bản 303):** quản trị vào Quản trị hệ thống → Hệ thống → **AI cho trợ lý PTB**, bấm **Tắt**, **Chỉ bật cho tôi** hoặc **Bật cho mọi người**.",
     "**Trợ lý PTB có AI (bản 302):** khi quản trị bật, hỏi PTB bằng câu nói tự nhiên về việc, lịch, văn bản; tra cứu **thông tư, chính sách, thuế** có kèm nguồn. Câu ngoài công việc PTB không trả lời. Không nhập thông tin mật vào câu hỏi.",
     "**Trang Đề nghị, Đề xuất gọn trên điện thoại (bản 301):** hàng đầu có ô tìm, nút **Lọc** (chọn loại đề xuất) và **＋ Tạo** (ra đủ các loại, kể cả đề nghị thanh toán), ngay dưới là danh sách cần xử lý. Có đề xuất bị trả lại thì hiện **dòng đỏ**, bấm để xem. Nút trong **🔔 Thông báo** nay luôn là **✓ Đọc hết**.",

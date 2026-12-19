@@ -361,10 +361,12 @@ function moLapTTr(id){ const cu=id?TR(id):null, me=toi(), dv=soToi();
 function docLapTTr(){ const g=k=>$('#lr-'+k); if(g('trich')) LR.trich=g('trich').value; if(g('nd')) LR.noiDung=g('nd').value; if(g('kp')) LR.kinhPhi=docSo(g('kp').value); if(g('ky')) LR.nguoiKy=g('ky').value; if(g('ptgd')) LR.ptgd=g('ptgd').value; if(g('thayso')) LR.thaySo=g('thayso').value||null; if(g('qd')&&LR.qd) LR.qd.trich=g('qd').value; }
 /* bản 119: chuỗi luồng tờ trình – hộp soạn (xem=false, chưa chọn phòng chủ trì thì hiện ô chờ) và đầu ngăn chi tiết (xem=true) */
 const VAI_NGAN_TTR = {nd:'Người soạn', ld:'LĐ đơn vị ký', tp:'Trưởng phòng ký', tm:'Chủ trì xem xét', tgd:'TGĐ duyệt', ct:'Chủ tịch duyệt', vt:'Cấp số, ban hành'};
+/* bản 304 (anh 19/12/2026 "sao ra chữ này"): bước tự thêm trong luồng (vai 'th') hiện đúng việc đã chọn – Góp ý / Ký nháy / Ký / Thẩm định / Duyệt, không hiện mã 'th' */
+const nhanNganTTr = b => laPhoTr(b)?'Phó TGĐ duyệt':b.vai==='th'?(KIEU_VB[b.kieu]||KIEU_VB.gy)[1]:VAI_NGAN_TTR[b.vai]||'Xử lý';
 function chuoiLuongTTr(d,xem){ const st=d.status, l=xem&&st!=='nhap'&&(d.luong||[]).length?d.luong:luongTTr(d);
   const ds=l.map((b,i)=>{ const xong=xem&&!!b.ky, dang=xem&&st==='trinh'&&i===d.buoc;
-    return {c:xong?'xong':dang?'dang':'', so:xong?'✓':dang?'⏳':i+1, ten:b.vai==='vt'?'Văn thư Cty':b.vai==='tm'?tenNgan(O(b.org)).replace(/^Phòng /,'P. '):tenLB(b.u), vai:laPhoTr(b)?'Phó TGĐ duyệt':VAI_NGAN_TTR[b.vai]||b.vai,
-      title:tenBuocDai(b)+' – '+(b.vai==='tm'?'chủ trì xem xét ('+((U(b.u)||{}).name||'')+')':vaiTr(b))+(xong?' · xong '+gioVN(b.ky.at):dang?' · đang xử lý':'')}; });
+    return {c:xong?'xong':dang?'dang':'', so:xong?'✓':dang?'⏳':i+1, ten:b.vai==='vt'?'Văn thư Cty':b.vai==='tm'?tenNgan(O(b.org)).replace(/^Phòng /,'P. '):tenLB(b.u), vai:nhanNganTTr(b),
+      title:tenBuocDai(b)+' – '+(b.vai==='tm'?'chủ trì xem xét ('+((U(b.u)||{}).name||'')+')':b.vai==='th'?nhanNganTTr(b)+(b.ten?' – '+b.ten:''):vaiTr(b))+(xong?' · xong '+gioVN(b.ky.at):dang?' · đang xử lý':'')}; });
   if(!xem&&d.dv!=='PT'&&!O(d.chuTri)){ const k=ds.findIndex((x,i)=>l[i].vai==='ld'); ds.splice(k+1,0,{c:'thieu', so:'?', ten:'Phòng chủ trì', vai:'chọn bên dưới', title:'Chọn phòng tham mưu chủ trì xem xét'}); ds.forEach((x,i)=>{ if(!x.c) x.so=i+1; }); }
   return chuoiLB(ds, xem ? (st==='tralai'&&d.traLai?`đang trả lại – <b>${esc(tenNg(d.traLai.u))}</b>`:'') : 'cấp nào cũng trả lại được'); }
 function veLapTTr(){ const pt=LR.dv==='PT', pdf=pdfTen(LR.files.toTrinh), phCo=(LR.phoiHop||[]).length;

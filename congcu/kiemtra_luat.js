@@ -96,6 +96,7 @@ const LUAT = [
   { ban: 302, noi: 'Quản trị chỉnh được AI: bật tắt, số câu, trần chi, từ cấm, trang được tra, từng người', tep: 'ptb_ai.js', phai: [/moiNguoi/, /tranThang/, /tuCam/, /nguonLuat/, /function tatNguoiAI\(/] },
   { ban: 302, noi: 'Máy chủ chặn nội dung trước khi gọi AI, AI mặc định TẮT, 50 câu / ngày, trần 20 USD', tep: '../TrienKhai_Server/maychu/ai_ptb.js', phai: [/bat: false, moiNguoi: 50, tranThang: 20/, /const cam = locTai\(cau, c\)/, /const TU_CHOI = \{/, /allowed_domains: nguon/] },
   { ban: 303, noi: 'AI của PTB có 3 mức Tắt / Chỉ bật cho tôi / Mọi người; bật cho mọi người phải hỏi lại', tep: 'ptb_ai.js', ham: 'datCheDoAI', phai: [/khacToiAI\(\)/, /hoi\(`Bật AI cho mọi người/] },
+  { ban: 304, noi: 'Dải luồng tờ trình: bước tự thêm hiện đúng việc đã chọn (Ký nháy, Góp ý…), không hiện mã nội bộ', tep: 'totrinh.js', phai: [/const nhanNganTTr = b =>.*b\.vai==='th'\?\(KIEU_VB\[b\.kieu\]/, /vai:nhanNganTTr\(b\)/], cam: [/VAI_NGAN_TTR\[b\.vai\]\|\|b\.vai/] },
 ];
 
 let loi = 0;

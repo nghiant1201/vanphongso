@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 304,
+   "ngay": "19/12/2026",
+   "tom": "Luồng duyệt tờ trình hiện đúng việc của bước tự thêm (Ký nháy, Góp ý, Thẩm định…), không còn chữ “th”.",
+   "muc": [
+    {
+     "l": "Nhãn bước trong luồng tờ trình",
+     "k": "loi",
+     "t": "Bước quản trị tự thêm trong luồng tờ trình hiện chữ “th” ở dải Luồng duyệt. Nay hiện đúng việc đã chọn: Góp ý, Ký nháy, Ký, Thẩm định, Duyệt. Rê chuột thấy thêm chức danh.",
+     "anh": {
+      "ttr": "Dải Luồng duyệt khi soạn và khi xem tờ trình"
+     },
+     "dl": "Không đổi dữ liệu, không đổi luồng đã cài.",
+     "kt": "Soạn tờ trình Trình Chủ tịch HĐQT: bước Bộ phận Thư ký hiện Ký nháy."
+    }
+   ]
+  },
+  {
    "ban": 303,
    "ngay": "19/12/2026",
    "tom": "Quản trị chọn nhanh ai được dùng AI của PTB: Tắt, Chỉ tôi hoặc Mọi người.",
