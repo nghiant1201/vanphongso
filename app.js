@@ -3,7 +3,7 @@ let KEY = 'vanphongso_banmau';   // bản máy chủ: dongbo.js đổi thành kh
 /* PB_APP = số phiên bản app (khớp tên bộ nhớ đệm trong sw.js: vps-banmau-<PB_APP>). Cập nhật app KHÔNG xoá dữ liệu đang thử:
    chỉ tạo dữ liệu mẫu khi máy CHƯA có dữ liệu; phần mới thêm bằng các bước bổ sung trong taiDuLieu();
    trước mỗi lần lên bản mới, giữ 1 bản dữ liệu cũ ở KEY+'_truoc_capnhat' để khôi phục nếu cần. */
-const PB_APP=306, PB_DL = 8;
+const PB_APP=307, PB_DL = 8;
 /* bản 56: lời chào theo giới tính — u.gt (nam / nu) ghi ở Sửa tài khoản; người mẫu có sẵn bảng dưới */
 const GT_MAU = {u1:'nam',u2:'nu',u3:'nam',u4:'nam',u5:'nu',u6:'nam',u7:'nu',u8:'nam',u9:'nu',u10:'nam',u11:'nam',u12:'nu',u13:'nam',u14:'nu',u15:'nam',u16:'nu',u17:'nam',u18:'nu',u19:'nam',u20:'nu',
                  u21:'nu',u22:'nu',u23:'nam',u24:'nam',u25:'nu',u26:'nu',u27:'nu',u28:'nu'};
@@ -368,6 +368,7 @@ function veGocApp(){
   if(typeof nguoiDN==='function' && !nguoiDN()) return;
   { const dn=nguoiDN&&nguoiDN(); if(dn && S.me!==dn.id && !duocDoiVai()){ S.me=dn.id; UI.chatKenh=null; } }   // chế độ thử bị tắt (máy khác / máy chủ) ⇒ về đúng người đăng nhập
   document.body.classList.toggle('doi-vai', duocDoiVai());
+  if(typeof dongBoPTB==='function') try{ dongBoPTB(); }catch(e){ console.error('PTB',e); }   // bản 307: PTB theo đúng người đang đăng nhập
   { const cb=$('.chan-ben'); if(cb) cb.innerHTML=`Phiên bản ${PB_APP} · bản mẫu – dữ liệu giả<br>Công ty CP Phú Tài`; }
   let t = TRANG[trangHienTai()] ? trangHienTai() : 'homnay';
   if(KPI_AN && (laKpi(t)||t==='thamso')){ t='homnay'; history.replaceState(null,'','#homnay'); }   // KPI đang tạm ẩn

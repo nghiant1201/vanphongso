@@ -8,8 +8,17 @@
    • Trả lời có mã [[tt:id|số]] ⇒ thành liên kết mở đúng hồ sơ. */
 const TL_AI = {s:null, ds:[], dang:false, ab:null, u:null};
 const TL_GOI_Y = ['Hôm nay tôi cần xử lý gì?', 'Đề nghị thanh toán của tôi đang ở đâu?', 'Tôi còn nợ tạm ứng bao nhiêu?', 'Trả lại đề nghị thanh toán thế nào?', 'Lịch họp tuần này của tôi'];
-if(window.claude&&typeof claude.use==='function') claude.use('sample').then(s=>{ if(s){ TL_AI.s=s; veNutTL(); } }).catch(()=>{});
+if(window.claude&&typeof claude.use==='function') claude.use('sample').then(s=>{ if(s){ TL_AI.s=s; dongBoPTB(); } }).catch(()=>{});
 
+/* bản 307 (anh 19/12/2026: PTB chào nhầm "Lê Quang Huy", còn giữ hội thoại người trước): PTB đi theo người đăng nhập.
+   dongBoPTB() gọi mỗi lần vẽ trang (veGocApp): chưa đăng nhập / chưa nhận xong dữ liệu ⇒ không có nút; đổi người ⇒ xoá hội thoại, chào lại.
+   anPTB() gọi khi hiện màn đăng nhập (đăng xuất, hết phiên, đổi mật khẩu lần đầu) ⇒ đóng khung, xoá hội thoại, bỏ nút. */
+const sanSangPTB = () => typeof nguoiDN==='function' && !!nguoiDN() && !document.body.classList.contains('chua-dn');
+function xoaHoiThoaiTL(u){ if(TL_AI.ab) TL_AI.ab.abort(); TL_AI.ab=null; TL_AI.dang=false; TL_AI.ds=[]; TL_AI.u=u||null; if(typeof AI_PTB!=='undefined'){ AI_PTB.hoi++; Object.assign(AI_PTB,{bat:false,con:0,moiNguoi:0,traLuat:false}); } }
+function anPTB(){ xoaHoiThoaiTL(null); $('#tl-hop')?.remove(); $('#tl-nut')?.remove(); }
+function dongBoPTB(){ if(!sanSangPTB()){ anPTB(); return; }
+  if(TL_AI.u!==S.me){ xoaHoiThoaiTL(S.me); if($('#tl-hop')){ const o=$('#tl-o'); if(o) o.value=''; dauAIPTB(); veDsTL(); if(!TL_AI.s) napAIPTB(); } }
+  veNutTL(); }
 function veNutTL(){ if($('#tl-nut')) return;   /* bản 145: luôn có nút – không có AI thật thì PTB cấp 1 (ptb.js) trả lời */ const b=document.createElement('button'); b.id='tl-nut'; b.className='tl-nut'; b.type='button';
   b.innerHTML='<img class="ptb-anh" src="ptb.svg" alt=""><span>Hỏi PTB</span>'; b.setAttribute('aria-label','Hỏi trợ lý PTB'); b.title='Hỏi PTB – kéo để dời chỗ';
   b.onclick=e=>{ if(b._vuaKeo) return; moTL(); }; document.body.appendChild(b); keoNutTL(b); }
@@ -27,7 +36,7 @@ function keoNutTL(b){ let x0=null, y0, r0, d0, keo=false;
     b._vuaKeo=true; setTimeout(()=>{ b._vuaKeo=false; },60); };
   b.addEventListener('pointerup',tha); b.addEventListener('pointercancel',tha);
   addEventListener('resize',()=>{ if(b.style.right) datViTriTL(b,parseFloat(b.style.right),parseFloat(b.style.bottom)); }); }
-function moTL(){ if(TL_AI.u!==S.me){ TL_AI.ds=[]; TL_AI.u=S.me; } $('#tl-hop')?.remove(); const m=document.createElement('div'); m.id='tl-hop'; m.className='tl-hop';
+function moTL(){ if(!sanSangPTB()) return; if(TL_AI.u!==S.me) xoaHoiThoaiTL(S.me); $('#tl-hop')?.remove(); const m=document.createElement('div'); m.id='tl-hop'; m.className='tl-hop';
   m.innerHTML=`<div class="tl-dau"><img class="ptb-anh to" src="ptb.svg" alt=""><div style="flex:1;min-width:0"><b>PTB – Trợ lý Phú Tài</b><div class="tl-phu" id="tl-phu">${TL_AI.s?'Có AI hỗ trợ – trả lời có thể sai, bấm vào hồ sơ để kiểm tra lại.':dongDauPTB()}</div></div>
       <button class="nut" onclick="lamMoiTL()" title="Hỏi lại từ đầu">↺ Mới</button><button class="nut" onclick="dongTL()" aria-label="Đóng">✕</button></div>
     <div class="tl-ds" id="tl-ds"></div>

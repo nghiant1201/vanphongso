@@ -142,4 +142,4 @@ function traLoiPTB(cau){ const q=bdPTB(cau);
   return KHONG_HIEU_PTB(); }
 
 /* hiện nút 🤖 Hỏi PTB ở mọi nơi (màn đăng nhập z-index 100 che nút) */
-if(typeof veNutTL==='function') setTimeout(veNutTL,0);
+if(typeof dongBoPTB==='function') setTimeout(dongBoPTB,0);   /* bản 307: chưa đăng nhập thì chưa có nút */

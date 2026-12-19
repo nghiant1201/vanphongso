@@ -42,9 +42,10 @@
    "id": "moi-1512",
    "tab": "moi",
    "ic": "🆕",
-   "tieu": "Cập nhật ngày 15 – 19/12/2026 (bản 238 – 306)",
+   "tieu": "Cập nhật ngày 15 – 19/12/2026 (bản 238 – 307)",
    "tom": "Tóm tắt thay đổi trong ngày; chi tiết xem bài tương ứng.",
    "buoc": [
+    "**PTB theo đúng người đăng nhập (bản 307):** đăng xuất hoặc đổi tài khoản thì PTB tự đóng và **xoá hội thoại**; người sau dùng chung máy không thấy câu hỏi của người trước.",
     "**Khung Hỏi PTB gọn hơn (bản 306):** chỉ còn một phần giới thiệu ở đầu khung. Còn **5 câu AI** trở xuống trong ngày thì PTB mới báo. Dòng nhắc **không nhập thông tin mật** nằm ngay trên ô nhập câu hỏi.",
     "**Nút tim và like mới trong Chat (bản 305):** trên máy tính rê chuột vào tin, trên điện thoại và iPad chạm vào tin, rồi bấm nút tròn **tim** hoặc **like** ở góc dưới tin. Bấm lại để bỏ. Bấm vào số lượt để xem ai đã thả.",
     "**Luồng duyệt tờ trình ghi đúng việc từng bước (bản 304):** bước quản trị tự thêm nay hiện **Góp ý**, **Ký nháy**, **Ký**, **Thẩm định** hoặc **Duyệt** dưới tên người, thay cho chữ “th”.",
@@ -618,7 +619,7 @@
     "Bấm nút **🤖 Hỏi PTB** ở góc dưới bên phải (có ở mọi trang, máy tính và điện thoại).",
     "Bấm một câu gợi ý hoặc gõ câu hỏi tiếng Việt (gõ không dấu cũng hiểu), vd: **Công việc hôm nay của tôi**, **Văn bản chờ tôi xử lý**, **Tờ trình của tôi đang ở đâu?**, **Lịch tuần này**, **tìm lò sấy**, **Cách trình ký văn bản**.",
     "PTB trả lời kèm **liên kết xanh**: bấm vào là mở đúng hồ sơ để ký, duyệt.",
-    "**↺ Mới** để hỏi lại từ đầu, **✕** để đóng.",
+    "**↺ Mới** để hỏi lại từ đầu, **✕** để đóng. Đăng xuất thì hội thoại tự xoá.",
     "Khi quản trị **bật AI**, hỏi được bằng câu tự nhiên, vd: **anh em tôi có ai trễ việc không**, **tuần sau họp gì**. Dòng **Đang tìm** cho biết PTB hiểu câu hỏi thế nào; hiểu sai thì hỏi lại rõ hơn.",
     "Hỏi về **thông tư, chính sách, thuế**: PTB chỉ tìm trên trang của Nhà nước và ghi **Nguồn**. Bấm nguồn kiểm tra văn bản gốc trước khi áp dụng."
    ],

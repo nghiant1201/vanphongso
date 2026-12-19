@@ -101,6 +101,9 @@ const LUAT = [
   { ban: 305, noi: 'Tra luật của PTB không khai user_location (API Claude không nhận VN, báo lỗi 400)', tep: '../TrienKhai_Server/maychu/ai_ptb.js', phai: [/allowed_domains: nguon/], cam: [/user_location: \{/] },
   { ban: 306, noi: 'Khung PTB chỉ 1 phần giới thiệu; nhắc không nhập thông tin mật luôn hiện trên ô nhập khi AI bật', tep: 'trolyai.js', phai: [/id="tl-mat">\$\{nhacMatPTB\(\)\}/, /anh\/chị cần tra gì\?/], cam: [/ptb-anh lon/] },
   { ban: 306, noi: 'Không hiện số câu AI kiểu 50/50; còn 5 câu trở xuống mới báo bằng chữ', tep: 'ptb_ai.js', phai: [/AI_PTB\.con>5 \? ''/, /Hôm nay còn hỏi AI được/], cam: [/<\/b>\/\$\{AI_PTB\.moiNguoi\}/] },
+  { ban: 307, noi: 'Rời tài khoản (đăng xuất, hết phiên) ⇒ đóng PTB và xoá hội thoại', tep: 'dangnhap.js', ham: 'khungDN', phai: [/anPTB\(\)/] },
+  { ban: 307, noi: 'PTB theo đúng người đăng nhập: mỗi lần vẽ trang kiểm lại, chưa đăng nhập thì không có nút', tep: 'app.js', ham: 'veGocApp', phai: [/dongBoPTB\(\)/] },
+  { ban: 307, noi: 'Đổi người dùng ⇒ xoá hội thoại PTB', tep: 'trolyai.js', ham: 'dongBoPTB', phai: [/!sanSangPTB\(\)/, /xoaHoiThoaiTL\(S\.me\)/] },
 ];
 
 let loi = 0;

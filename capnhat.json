@@ -117,6 +117,23 @@
  },
  "ban": [
   {
+   "ban": 307,
+   "ngay": "19/12/2026",
+   "tom": "Trợ lý PTB chào đúng tên và xoá hội thoại khi đăng xuất hoặc đổi tài khoản.",
+   "muc": [
+    {
+     "l": "PTB theo đúng người đăng nhập",
+     "k": "loi",
+     "t": "Trước đây mở PTB lúc app đang tải thì PTB có thể chào nhầm tên trong dữ liệu mẫu, và đăng xuất rồi người khác đăng nhập trên cùng máy vẫn thấy câu hỏi của người trước. Nay nút PTB chỉ hiện khi đã đăng nhập và nhận xong dữ liệu; đăng xuất, hết phiên hoặc đổi tài khoản thì PTB đóng và xoá hội thoại.",
+     "anh": {
+      "chung": "Màn đăng nhập không còn nút Hỏi PTB"
+     },
+     "dl": "Không đổi dữ liệu. Hội thoại PTB vốn chỉ nằm trên màn hình, không lưu lại.",
+     "kt": "Hỏi PTB, đăng xuất, đăng nhập tài khoản khác: PTB chào đúng tên mới, không còn câu hỏi cũ."
+    }
+   ]
+  },
+  {
    "ban": 306,
    "ngay": "19/12/2026",
    "tom": "Khung trợ lý PTB gọn hơn: chỉ còn một phần giới thiệu.",

@@ -46,7 +46,8 @@ const nutMat = id => `<button type="button" class="nut" onclick="hienAnMK('${id}
 function hienAnMK(id, b){ const i = document.getElementById(id); if(!i) return; const hien = i.type === 'password'; i.type = hien ? 'text' : 'password'; b.textContent = hien ? '🙈 Ẩn' : '👁 Hiện'; }
 function khungDN(html){ let m = document.getElementById('man-dn');
   if(!m){ m = document.createElement('div'); m.id = 'man-dn'; document.body.appendChild(m); }
-  document.body.classList.add('chua-dn'); m.innerHTML = html; const o = m.querySelector('input:not([type=hidden]):not([type=checkbox])'); if(o) setTimeout(()=>o.focus(), 50); }
+  document.body.classList.add('chua-dn'); if(typeof anPTB === 'function') anPTB();   /* bản 307: rời tài khoản ⇒ đóng PTB, xoá hội thoại */
+  m.innerHTML = html; const o = m.querySelector('input:not([type=hidden]):not([type=checkbox])'); if(o) setTimeout(()=>o.focus(), 50); }
 function dongKhungDN(){ const m = document.getElementById('man-dn'); if(m) m.remove(); document.body.classList.remove('chua-dn'); }
 const loiDN = t => { const e = document.getElementById('dn-loi'); if(e){ e.className = 'dn-loi'; e.textContent = t; } };
 
